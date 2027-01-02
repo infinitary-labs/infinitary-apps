@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
-import { chmod, mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
@@ -169,13 +169,16 @@ export type OpenerOptions = {
 const DAY_MS = 86_400_000;
 /** Short of 30 seconds, so the step's card is back within them (docs/required-actions.md, "Opening it"). */
 const OPEN_WAIT_MS = 29_000;
+/** A folder older than this is no run's any more: none waits longer than a day. */
+const LEFT_MS = 2 * DAY_MS;
 /** How often the private folder is read while the terminal opens, which the person is watching. */
 const OPEN_POLL_MS = 250;
 
 /**
  * Opens one step in the person's own terminal and waits for how it ended:
  * a fresh private folder holds the wrapper and, once the person acts, its
- * result; the folder goes once the result is read. Nothing here runs the
+ * result; the folder goes once the result is read, or days later for a run
+ * that was given up (`removeLeft`). Nothing here runs the
  * command: only the wrapper does, after the person's Return. An opener's word
  * that it opened something is never taken: on every system only the wrapper's
  * own mark in the folder says a terminal opened, and without one in time the
@@ -192,6 +195,7 @@ export async function runInTerminal(
   const base = options.env ?? personEnv();
   const own = options.platform === "win32" ? withoutModulePath(base) : base;
   const env = terminalEnv(own, getWorkDisplay());
+  await removeLeft();
   const deadline = Date.now() + (options.openWaitMs ?? OPEN_WAIT_MS);
   const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
   let over = false;
@@ -292,9 +296,8 @@ async function waitForWrapper(
 /**
  * Takes the run's claim, its `pid`, for the app, so a window that starts
  * later finds it taken and runs nothing. False when the wrapper claimed it
- * first: the terminal opened after all. The folder leaves its name before it
- * is emptied, so no window finds it with the claim already gone; one that
- * cannot, as while Windows has a file of it open, stays with its claim.
+ * first: the terminal opened after all. The folder stays, since a late window
+ * still reads the script from it and has to say it opened too late.
  */
 async function givenUp(dir: string): Promise<boolean> {
   try {
@@ -303,11 +306,24 @@ async function givenUp(dir: string): Promise<boolean> {
     if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
     throw error;
   }
-  const gone = `${dir}-over`;
-  await rename(dir, gone)
-    .then(() => rm(gone, { recursive: true, force: true }))
-    .catch(() => undefined);
   return true;
+}
+
+/** Removes the private folders that runs given up days ago left for a late window. */
+async function removeLeft(): Promise<void> {
+  const names = await readdir(tmpdir()).catch(() => []);
+  const left = names.filter((name) => /^infinitary-step-\w{6}$/.test(name));
+  await Promise.all(
+    left.map(async (name) => {
+      const dir = join(tmpdir(), name);
+      try {
+        if (Date.now() - (await stat(dir)).mtimeMs > LEFT_MS)
+          await rm(dir, { recursive: true, force: true });
+      } catch {
+        // It went meanwhile, or is another person's.
+      }
+    }),
+  );
 }
 
 async function waitForResult(dir: string, options: OpenerOptions): Promise<TerminalStepResult> {

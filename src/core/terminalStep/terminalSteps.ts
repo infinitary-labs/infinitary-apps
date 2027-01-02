@@ -78,7 +78,7 @@ function lastRun(run: StepReceipt, result: TerminalStepResult): StepLastRun {
     computer: run.computer,
     ...(run.ssh ? { ssh: true } : {}),
     ...(run.here ? { here: true } : {}),
-    at: Date.now(),
+    at: run.at ?? Date.now(),
     ...(result.status === "ran" ? { exit: result.exit } : {}),
     ...(result.status === "not-run" ? { notRun: result.reason } : {}),
     ...(result.status === "no-terminal" ? { notRun: "no-terminal" } : {}),
@@ -207,7 +207,12 @@ export class TerminalSteps {
           : m.cardRequiredActionHereAway({ computer: computer.name }),
       );
     const run = this.runOf(ask.task, task.key, action, terminal);
-    const receipt = { runId: run.runId, computer: ask.computer, here: true } as const;
+    const receipt = {
+      runId: run.runId,
+      computer: ask.computer,
+      at: Date.now(),
+      here: true,
+    } as const;
     this.running.set(ask.task, receipt);
     this.host.opened(ask.task, receipt);
     let start: TerminalStart;
@@ -253,7 +258,7 @@ export class TerminalSteps {
     return {
       terminal,
       start: (runId: string) => {
-        const receipt = { runId, computer: TERMINAL_HOME_ID, ssh: true } as const;
+        const receipt = { runId, computer: TERMINAL_HOME_ID, at: Date.now(), ssh: true } as const;
         this.running.set(task, receipt);
         this.host.opened(task, receipt);
         return (exit: number | null) => {
@@ -293,6 +298,7 @@ export class TerminalSteps {
     const receipt: StepReceipt = {
       runId: run.runId,
       computer: computerId,
+      at: Date.now(),
       ...(held ? { held: true } : {}),
     };
     this.running.set(press.task, receipt);

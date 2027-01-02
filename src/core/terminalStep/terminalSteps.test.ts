@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { CaptainAction, StepLastRun } from "@shared/requiredActions";
 import type { TerminalStepResult, TerminalStepRun } from "@shared/terminalStep";
 import type { TerminalStart } from "@shared/terminals";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { TypedWake } from "../orchestrator/wakes";
 import { type TerminalStepComputer, TerminalSteps, type TerminalStepsHost } from "./terminalSteps";
 
@@ -165,7 +165,11 @@ describe("Run in Terminal", () => {
       "It ran in your terminal on Build box and exited with status 0.\n\nswitched",
     ]);
     expect(f.completed).toEqual([
-      { id: "task-1", generation: 2, ran: { runId: f.opened[0]?.run.runId, computer: "dev-1" } },
+      {
+        id: "task-1",
+        generation: 2,
+        ran: { runId: f.opened[0]?.run.runId, computer: "dev-1", at: expect.any(Number) },
+      },
     ]);
     expect(f.offered).toEqual([]);
     expect(f.told).toEqual([]);
@@ -263,7 +267,11 @@ describe("Run in Terminal", () => {
     f.steps.check(f.press, "task-1");
     void f.steps.start(f.press);
     await Promise.resolve();
-    expect(f.step.opened).toEqual({ runId: f.opened[0]?.run.runId, computer: "dev-1" });
+    expect(f.step.opened).toEqual({
+      runId: f.opened[0]?.run.runId,
+      computer: "dev-1",
+      at: expect.any(Number),
+    });
     expect(f.offered).toEqual([]);
 
     new TerminalSteps(f.host).lost("task-1");
@@ -311,6 +319,46 @@ describe("what became of a run in the captain's terminal", () => {
     ]);
     expect(f.offered).toEqual(["task-1"]);
     expect(f.kept).toMatchObject([{ computer: "this-mac", notRun: "no-terminal" }]);
+  });
+
+  it("keeps when each run was started, not when its end was heard", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const [start, end] = [1_000_000, 9_000_000];
+      const f = setup({ on: ["this-mac"], front: ["this-mac"] });
+      // Ends only once the clock moved.
+      const later = async (): Promise<TerminalStepResult> => {
+        vi.setSystemTime(end);
+        return { status: "ran", exit: 3, output: "" };
+      };
+      f.host.open = later;
+      f.host.endedHere = later;
+      vi.setSystemTime(start);
+      await pressed(f);
+      vi.setSystemTime(start);
+      await f.steps.here({
+        task: "task-1",
+        generation: 2,
+        command: COMMAND,
+        computer: "this-mac",
+        cols: 80,
+        rows: 24,
+      });
+      await vi.waitFor(() => expect(f.kept).toHaveLength(2));
+      vi.setSystemTime(start);
+      const ssh = f.steps.remote({
+        kind: "terminal",
+        task: "task-1",
+        generation: 2,
+        card: "card-rebuild",
+      });
+      const ended = ssh?.start("run-ssh");
+      vi.setSystemTime(end);
+      ended?.(3);
+      expect(f.kept.map(({ at }) => at)).toEqual([start, start, start]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("says a computer that cannot tell was asked, never that a terminal opened", async () => {
@@ -403,7 +451,11 @@ describe("Run here", () => {
     const runId = f.opened[0]?.run.runId;
     expect(started).toEqual({ started: true, run: runId });
     expect(f.completed).toEqual([
-      { id: "task-1", generation: 2, ran: { runId, computer: "dev-1", here: true } },
+      {
+        id: "task-1",
+        generation: 2,
+        ran: { runId, computer: "dev-1", here: true, at: expect.any(Number) },
+      },
     ]);
     expect(f.said).toEqual([
       "It ran in this card on Build box and exited with status 0.\n\nswitched",

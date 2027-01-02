@@ -191,6 +191,8 @@ export type RequiredActionRevisionInput = z.infer<typeof requiredActionRevisionI
 const stepReceipt = z.object({
   runId: z.string(),
   computer: z.string(),
+  /** When it was started; absent on a receipt saved before its time was kept. */
+  at: z.number().optional(),
   ssh: z.literal(true).optional(),
   /** It runs in a terminal inside the card, which stays up with it (docs/terminals.md). */
   here: z.literal(true).optional(),
@@ -211,7 +213,7 @@ const stepLastRun = z.object({
   computer: z.string(),
   ssh: z.literal(true).optional(),
   here: z.literal(true).optional(),
-  /** When this first mate heard how it ended. */
+  /** When it was started, or when its end was heard for a run whose receipt kept no time. */
   at: z.number(),
   exit: z.number().int().optional(),
   notRun: z

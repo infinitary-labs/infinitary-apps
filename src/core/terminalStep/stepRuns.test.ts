@@ -41,6 +41,12 @@ describe("the steps a computer opened for its first mate", () => {
     expect(await runs.ended("run-2")).toEqual({ status: "unknown" });
   });
 
+  it("answers an opening that failed as unknown, never as a lost link", async () => {
+    const runs = new StepRuns(() => Promise.reject(new Error("no space left")));
+    expect(await runs.start(run("run-1"))).toEqual({ status: "unknown" });
+    expect(await runs.ended("run-1")).toEqual({ status: "unknown" });
+  });
+
   it("lets go of old ended runs, never of one still open", async () => {
     const { runs, asked } = setup();
     void runs.start(run("open"));

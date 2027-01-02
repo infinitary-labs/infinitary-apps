@@ -116,6 +116,10 @@ describe("a terminal step as each window reads it", () => {
       both[1],
     ]);
     expect(terminalStepFor(both, { reads: true, here: ["dev-1"] })).toEqual([again]);
+    // Its card overlay needs the one a window leaves out (`drawnRuns`).
+    expect(terminalStepFor(both, { reads: true, here: ["dev-1"], inCard: true, picks: true })).toBe(
+      both,
+    );
   });
 
   it("drops a step's last run from a captain action for a window from before the change", () => {

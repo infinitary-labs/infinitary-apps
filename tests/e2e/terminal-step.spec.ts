@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { CARD_OVERLAY_ATTRIBUTE } from "@shared/cardOverlay";
 import * as m from "@shared/i18n/messages.generated";
 import { CONTRACT_CHANGES } from "../../src/core/connection/contractChanges";
 import { shellWord } from "../../src/core/devices/joinCommand";
@@ -59,6 +60,11 @@ async function open(
   const launched = await launchApp({ userDataDir, env });
   const again = () => launchApp({ userDataDir, env });
   return { ...(await showStep(launched, row)), again };
+}
+
+/** Removes the private folder a run that was given up leaves for a late window, by the script's recorded path. */
+function removeFolder(given: string): void {
+  if (existsSync(given)) rmSync(dirname(readFileSync(given, "utf8")), { recursive: true });
 }
 
 /** The step's own words for finishing it by hand. */
@@ -194,10 +200,11 @@ test("a step that goes on after its command asks for the rest once it exited 0",
     await press("Run in Terminal");
     await expect(last).toContainText(m.cardRequiredActionLastExit({ exit: "0" }));
     await expect(last).toContainText(BY_HAND);
-    expect(await buttons(page, row.id)).toEqual({
-      labels: ["Not now", "It failed", "Run again", BY_HAND, "Decline"],
-      lead: BY_HAND,
-    });
+    expect((await buttons(page, row.id)).lead).toBe(BY_HAND);
+    // The card overlay needs the other one, which this window leaves out.
+    await showCard(page, TITLE);
+    await expect(shownEntry(page).getByRole("button", { name: /^Run again/ })).toHaveCount(1);
+    await expect(shownEntry(page).getByRole("button", { name: /^(Run|I ran)/ })).toHaveCount(1);
     const status = async () =>
       (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
         (task) => task.key === row.key,
@@ -210,12 +217,40 @@ test("a step that goes on after its command asks for the rest once it exited 0",
   }
 });
 
+// docs/terminals.md: the card overlay draws no terminal, so Run in Terminal leads there. Its page is
+// the window's own, marked by its preload (docs/card-overlay.md), as this reload marks it.
+test("the card overlay leads with Run in Terminal, and its Run again opens it once more", async () => {
+  const { launched, page, row } = await open("echo switched", ["this-mac"], { byHand: BY_HAND });
+  try {
+    await page.addInitScript((mark) => {
+      const put = () => document.documentElement?.setAttribute(mark, "");
+      put();
+      new MutationObserver(put).observe(document, { childList: true });
+    }, CARD_OVERLAY_ATTRIBUTE);
+    await page.reload();
+    const named = (name: RegExp) => shownEntry(page).getByRole("button", { name });
+    const runs = async () =>
+      (await thread(page, row.id)).filter((line) => line.includes("exited with status 0")).length;
+    await showCard(page, TITLE);
+    await expect(named(/^Run in Terminal/)).toHaveAttribute("data-card-action-default", "");
+    await expect(named(/^Run here/)).toHaveCount(0);
+    await named(/^Run in Terminal/).click();
+    await expect.poll(runs).toBe(1);
+    await showCard(page, TITLE);
+    await expect(named(/^Run again/)).toHaveCount(1);
+    await named(/^Run again/).click();
+    await expect.poll(runs).toBe(2);
+  } finally {
+    await launched.close();
+  }
+});
+
 // docs/required-actions.md, "Opening it": an opener's success is not an open terminal.
 test("a terminal that never opens says so within 30 seconds, and a late window runs nothing", async () => {
   test.setTimeout(120_000);
   const root = scratchDir("infinitary-terminal-opener-");
-  const [opener, script, ran] = [join(root, "open"), join(root, "script"), join(root, "ran")];
-  writeFileSync(opener, `#!/bin/sh\ncp "$1" '${script}'\n`, { mode: 0o700 });
+  const [opener, given, ran] = [join(root, "open"), join(root, "given"), join(root, "ran")];
+  writeFileSync(opener, `#!/bin/sh\nprintf '%s' "$1" > '${given}'\n`, { mode: 0o700 });
   const { launched, page, card, row } = await open(`: > '${ran}'`, ["this-mac"], { opener });
   try {
     const pressed = Date.now();
@@ -229,7 +264,7 @@ test("a terminal that never opens says so within 30 seconds, and a late window r
         /^No terminal opened on .+\. Copy the command and run it there yourself\.$/,
       ),
     ]);
-    const lateWindow = spawnSync("/bin/sh", [script], {
+    const lateWindow = spawnSync("/bin/sh", [readFileSync(given, "utf8")], {
       input: "\n\n",
       env: hostEnv({ SHELL: "/bin/sh" }),
       encoding: "utf8",
@@ -238,6 +273,7 @@ test("a terminal that never opens says so within 30 seconds, and a late window r
     expect(existsSync(ran)).toBe(false);
   } finally {
     await launched.close();
+    removeFolder(given);
   }
 });
 
@@ -248,10 +284,11 @@ test("another computer's terminal is said to have opened only once the step's sc
   const dataDir = realpathSync(scratchDir("infinitary-terminal-computer-"));
   const root = scratchDir("infinitary-terminal-opener-");
   const [opener, opens, started] = [join(root, "open"), join(root, "opens"), join(root, "started")];
+  const given = join(root, "given");
   // It fails until `opens` is there; then its window takes two seconds to start the script.
   writeFileSync(
     opener,
-    `#!/bin/sh\n[ -f '${opens}' ] || exit 1\n` +
+    `#!/bin/sh\n[ -f '${opens}' ] || { printf '%s' "$1" > '${given}'; exit 1; }\n` +
       `( sleep 2; : > '${started}'; printf '\\n' | SHELL=/bin/sh /bin/sh "$1" > /dev/null 2>&1 ) &\n`,
     { mode: 0o700 },
   );
@@ -325,6 +362,7 @@ test("another computer's terminal is said to have opened only once the step's sc
     else process.env.INFINITARY_TERMINAL_OPENER = was;
     await stop();
     await home.close();
+    removeFolder(given);
   }
 });
 

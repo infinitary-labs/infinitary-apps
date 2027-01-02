@@ -116,3 +116,4 @@ A link a program prints opens nothing, and a program cannot write to the clipboa
 With personal details hidden (`docs/private-details.md`), a terminal this window did not open is covered until Show terminal is pressed; Run here is itself that press in the window it is pressed in.
 
 Run here needs a window that can draw a terminal: the phones, the card overlay and an older Infinitary do not offer it or point to the window, and every other way to run the step stays.
+The card overlay leaves Run here out where the step also offers Run in Terminal, which leads there in its place, and keeps that one as Run again after a success (`drawnRuns`).

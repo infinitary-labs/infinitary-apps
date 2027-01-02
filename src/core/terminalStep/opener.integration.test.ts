@@ -6,10 +6,11 @@ import {
   readdirSync,
   readFileSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POWERSHELL_7_MODULE_PATH } from "../../../tests/fixtures/powershell7ModulePath";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
@@ -20,6 +21,14 @@ import { onPath, runInTerminal } from "./opener";
 // path, the result comes back from the folder, and the folder is removed
 // once the result is read. A stand-in opener plays the person's terminal: it
 // runs the wrapper under /bin/sh with what the person typed.
+
+// A run that was given up leaves its private folder, so each test's go into a folder of its own.
+let temp = "";
+beforeEach(() => {
+  temp = scratchDir("infinitary-terminal-temp-");
+  for (const name of ["TMPDIR", "TEMP", "TMP"]) vi.stubEnv(name, temp);
+  return () => vi.unstubAllEnvs();
+});
 
 function opener(answer: string | undefined): { program: string; record: string } {
   const root = scratchDir("infinitary-terminal-opener-");
@@ -136,6 +145,34 @@ describe("a terminal that never opens", () => {
       expect(opened).toBe(false);
     },
   );
+
+  it("leaves the folder for a late window, and removes ones left days ago", async () => {
+    const days = (count: number) => new Date(Date.now() - count * 86_400_000);
+    const folder = (name: string, age: number) => {
+      mkdirSync(join(temp, name));
+      writeFileSync(join(temp, name, "step.command"), "");
+      utimesSync(join(temp, name), days(age), days(age));
+    };
+    folder("infinitary-step-aaaaaa", 3);
+    folder("infinitary-step-bbbbbb", 1);
+    folder("infinitary-step-notes-1", 3);
+    expect(
+      await runInTerminal(RUN, {
+        platform: process.platform,
+        standIn: join(temp, "missing"),
+        pollMs: 20,
+        openWaitMs: 200,
+      }),
+    ).toEqual({ status: "no-terminal" });
+    const left = readdirSync(temp);
+    expect(left).not.toContain("infinitary-step-aaaaaa");
+    expect(left).toEqual(
+      expect.arrayContaining(["infinitary-step-bbbbbb", "infinitary-step-notes-1"]),
+    );
+    const given = left.filter((name) => /^infinitary-step-\w{6}$/.test(name) && !/b{6}/.test(name));
+    expect(given).toHaveLength(1);
+    expect(readdirSync(join(temp, given[0] ?? ""))).toContain("pid");
+  });
 });
 
 describe.skipIf(process.platform === "win32")("opening a step in a terminal", () => {

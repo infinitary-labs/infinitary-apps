@@ -28,6 +28,8 @@ export type TerminalStepReads = {
   here: readonly string[];
   /** Whether it draws a terminal inside a card; without it, it gets no Run here. */
   inCard?: boolean;
+  /** Whether its page leaves out the Run again it cannot use (`drawnRuns`), since its card overlay draws no terminal. */
+  picks?: boolean;
 };
 
 // A step's `terminal` and a captain action's `ran`, `opened` and `lastRun` are objects, and JSON.stringify writes no spaces.
@@ -62,7 +64,11 @@ function shows(item: unknown, reads: TerminalStepReads): boolean {
   if (op === TERMINAL_HERE_OP) return inCard;
   if (op !== TERMINAL_STEP_OP) return true;
   const press = reads.reads ? pressOf(item, terminalStepPressSchema) : undefined;
-  return !!press && press.on.some((id) => reads.here.includes(id)) && !(press.again && inCard);
+  return (
+    !!press &&
+    press.on.some((id) => reads.here.includes(id)) &&
+    !(press.again && inCard && !reads.picks)
+  );
 }
 
 function opOf(item: unknown): unknown {
@@ -159,7 +165,9 @@ export function terminalStepFor(value: unknown, reads: TerminalStepReads): unkno
  * turns only on the computers it stands in front of, in any order.
  */
 function readsKey(reads: TerminalStepReads): string {
-  return reads.reads ? JSON.stringify([!!reads.inCard, ...[...reads.here].sort()]) : "";
+  return reads.reads
+    ? JSON.stringify([!!reads.inCard, !!reads.picks, ...[...reads.here].sort()])
+    : "";
 }
 
 /** A frame parsed from its text with its terminal steps as this window reads them. */

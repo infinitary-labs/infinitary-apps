@@ -33,14 +33,15 @@ export class StepRuns {
     const mark = new Promise<TerminalStepOpened>((resolve) => {
       opened = () => resolve({ status: "opened" });
     });
-    const end = this.open(run, opened);
+    // Nothing says what became of a run whose opening failed; a start that answers nothing would
+    // read as a lost link.
+    const end = this.open(run, opened).catch(() => ({ status: "unknown" }) as const);
     const kept: Kept = { opened: Promise.race([mark, end]), end, over: false };
     this.runs.set(run.runId, kept);
-    const over = () => {
+    void end.then(() => {
       kept.over = true;
       this.forget();
-    };
-    end.then(over, over);
+    });
     return kept.opened;
   }
 

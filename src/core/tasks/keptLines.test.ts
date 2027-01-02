@@ -5,6 +5,7 @@ import { grownFromRecord } from "../orchestrator/reviewHistory";
 import { stoppedCall } from "../policy/actionGateService";
 import type { AppDatabase } from "../storage/db";
 import { savedWorkPage } from "../storage/savedWork";
+import { terminalTasks } from "../terminals/taskCopies";
 import { keptRefFor } from "../workspace/workspaceRefs";
 import { seedTask } from "./seedTask";
 import { startHoldsOf } from "./startWaits";
@@ -238,7 +239,27 @@ const FACTS: Fact[] = [
     },
     expected: "number",
   },
+  {
+    name: "that a terminal opened in its working copy, said once",
+    write: ({ tasks }) => tellsOfTerminal(tasks),
+    read: ({ tasks }) => tellsOfTerminal(tasks),
+    expected: false,
+  },
 ];
+
+/** Whether its crewmate is told of the terminal as it is noted. */
+function tellsOfTerminal(tasks: TaskService): boolean {
+  let told = false;
+  terminalTasks({
+    tasks,
+    placed: { copyFolder: () => undefined },
+    nameOf: (computer) => computer,
+    tell: () => {
+      told = true;
+    },
+  }).opened(TASK, { run: "run-7", computer: "home" });
+  return told;
+}
 
 describe("a fact read back from a history past the compaction cap", () => {
   it.each(FACTS)("still finds $name", async (fact) => {

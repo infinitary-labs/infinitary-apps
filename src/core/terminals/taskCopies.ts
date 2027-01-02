@@ -75,10 +75,7 @@ export function terminalTasks({
       return computerOf(record) === computer ? undefined : "moved";
     },
     opened: (taskId, { run, computer, device }) => {
-      const noted = tasks
-        .eventsOfKinds(taskId, ["note"])
-        .some(({ data }) => data?.terminal === run);
-      if (noted) return;
+      if (tasks.hasNoteWith(taskId, "terminal", run)) return;
       tasks.note(
         taskId,
         said("recordNoteTerminalOpened", {

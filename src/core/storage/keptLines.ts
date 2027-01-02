@@ -81,6 +81,9 @@ export const KEPT_KEYS = {
     // A yes the captain took back, which its card is read back with after the
     // kept yes itself is gone (`ConsentCards.takenBack`).
     "allowanceWithdrawn",
+    // A terminal opened in the task's working copy, one line for each, said
+    // once (`TerminalTasks.opened`).
+    "terminal",
     // Every field edit: the policies a crewmate was not told of yet, and who
     // set the internal step mark (`updateTaskFields`).
     "changes",

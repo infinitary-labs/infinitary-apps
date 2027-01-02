@@ -93,10 +93,8 @@ async function world(tasks: Map<string, Partial<TaskRecord>>, runsIn: () => unkn
     get: (id: string) => tasks.get(id),
     listLive: () => [...tasks.values()],
     placement: { runsInOf: runsIn },
-    eventsOfKinds: (id: string) =>
-      notes
-        .filter((each) => each.startsWith(id))
-        .map((each) => ({ data: { terminal: each.slice(id.length) } })),
+    hasNoteWith: (id: string, key: string, run: string) =>
+      key === "terminal" && notes.includes(`${id}${run}`),
     note: (id: string, _said: unknown, { data }: { data: { terminal: string } }) =>
       notes.push(`${id}${data.terminal}`),
   } as unknown as TaskService;

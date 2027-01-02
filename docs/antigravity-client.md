@@ -190,9 +190,12 @@ each only while the person's own home holds it:
 an empty `antigravity-unified-session` of its own,
 and a link to `antigravity-cli/antigravity-oauth-token-unified-session`. #2565 reported the sign-in check answering signed out while `agy acp --login` refused a second sign-in, so nothing connected.
 A stand-in that looks for a marker in the folder it is given shows the same, and the markers end it there.
-Which marker the program looks for, and whether it looks in the `--gemini-dir` folder at all, is not established:
-agy 1.6.4 on a Mac, its own home holding the first marker, opened a session in a folder with neither.
-So the app carries both.
+On a Mac with the sign-in in the login keychain the program does not look there:
+agy 1.6.7 under a home with the first marker opened a session in a `--gemini-dir` folder with neither,
+and under a home with no marker answered signed out whichever markers that folder held.
+Where it looks on Windows, on Linux or for a sign-in kept as a file is not established,
+so the app carries both markers,
+and #2565's cause stays open.
 The links and the markers go when their run ends (`dropAgyOwnSignInLink`):
 on every system,
 a link on Windows being a hard link that would otherwise keep the token's bytes in the app's folder after the program signs out or replaces its file.

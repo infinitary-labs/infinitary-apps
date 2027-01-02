@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "antigravity-unified-sign-in-markers",
+      "reason": "No change a person would see is shown: on a Mac, Antigravity CLI 1.6.7 signs in with or without the markers these folders now carry, and no other system was tried with the real program."
+    }
+  ]
+}

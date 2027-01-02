@@ -57,9 +57,9 @@ export const ANTIGRAVITY_UNIFIED_SESSION_FILE = "antigravity-unified-session";
 
 /**
  * The second marker agy may keep of a unified sign-in, in `antigravity-cli`
- * beside its token names. Which of the two agy looks for, and whether it
- * looks in `--gemini-dir`, is not established, so a run's folder carries each
- * one the person's own home holds (#2565).
+ * beside its token names. On a Mac's keychain agy 1.6.7 looks for a marker in
+ * its home, not in `--gemini-dir`; elsewhere that is not established, so a
+ * run's folder carries each one the person's own home holds (#2565).
  */
 export const ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME =
   "antigravity-oauth-token-unified-session";

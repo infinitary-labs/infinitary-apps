@@ -254768,6 +254768,10 @@
               "minLength": 1,
               "maxLength": 255
             },
+            "projectSignInUnopened": {
+              "type": "boolean",
+              "const": true
+            },
             "projectBlock": {
               "type": "object",
               "properties": {
@@ -259765,6 +259769,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "unopened": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

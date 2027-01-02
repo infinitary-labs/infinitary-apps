@@ -168,6 +168,8 @@
   "settleProblemNotSignedIn": "ứng dụng chưa đăng nhập vào nơi lưu trữ dự án - hãy đăng nhập trong Cài đặt → Dự án, hoặc giữ dự án trên máy tính này",
   "settleProblemProjectNotFound": "không tìm thấy dự án ở nơi lưu trữ dự án",
   "settleProblemSignInAgain": "máy chủ dự án không chấp nhận đăng nhập trên máy tính này - hãy đăng nhập lại trong Cài đặt → Dự án",
+  "settleProblemSignInLocked": "ứng dụng không mở được thông tin đăng nhập lưu trên {computer} - hãy nhấn Mở khóa hoặc kiểm tra lại trong Cài đặt → Bí mật trước khi đăng nhập lại",
+  "settleProblemSignInLockedThere": "ứng dụng không mở được thông tin đăng nhập lưu trên {computer} - hãy mở khóa kho bí mật trên máy đó trước khi đăng nhập lại",
   "settleProblemSignInRefused": "máy chủ dự án không chấp nhận đăng nhập trên máy tính này",
   "settleProblemSigningUnanswered": "dự án này ký các commit của mình, và chương trình ký của bạn không trả lời trong {seconds} giây. Không có gì thay đổi. Hãy mở khóa chương trình đó, rồi gộp lại.",
   "settleProblemSingleSignOn": "{organization} yêu cầu đăng nhập một lần của tổ chức trên {host} - hãy đăng nhập ở đó, rồi thử lại",

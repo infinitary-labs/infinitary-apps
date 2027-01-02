@@ -58,5 +58,6 @@
   "keptReviewProjectUnread": "Wartet auf Review: Zusammenführen braucht in diesem Projekt ein Review, und {place} hat nicht angegeben, wer hier genehmigt hat. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald die App eine Genehmigung liest.",
   "keptReviewUnnamed": "Wartet auf Review: {place} hält das Zusammenführen für eine erforderliche Genehmigung zurück. Dein Zusammenführen bleibt vorgemerkt und läuft nach der Genehmigung.",
   "keptSignIn": "Noch kein Zusammenführen möglich: Die App braucht ihre Anmeldung bei {place}. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald du dich erneut anmeldest.",
+  "keptSignInLocked": "Noch kein Zusammenführen möglich: Die App konnte die auf {computer} gespeicherte Anmeldung bei {place} nicht öffnen. Drücke unter Einstellungen → Geheimnisse auf „Entsperren oder erneut prüfen“. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald sich die Anmeldung öffnet.",
   "keptUnclear": "Noch kein Zusammenführen möglich: {place} hat keine eindeutige Antwort gegeben. Dein Zusammenführen bleibt vorgemerkt, und die App versucht es gleich noch einmal."
 }

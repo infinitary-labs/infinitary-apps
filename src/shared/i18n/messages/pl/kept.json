@@ -60,5 +60,6 @@
   "keptReviewProjectUnread": "Oczekiwanie na recenzję: scalenia w tym projekcie wymagają recenzji, a serwis {place} nie podał, kto zatwierdził tę zmianę. Twoje scalenie jest zachowane i zostanie wykonane, gdy aplikacja odczyta zatwierdzenie.",
   "keptReviewUnnamed": "Oczekiwanie na recenzję: serwis {place} blokuje scalenie do czasu wymaganego zatwierdzenia. Twoje scalenie jest zachowane i zostanie wykonane po zatwierdzeniu.",
   "keptSignIn": "Nie można jeszcze scalić: aplikacja musi zalogować się do serwisu {place}. Twoje scalenie jest zachowane i zostanie wykonane, gdy zalogujesz się ponownie.",
+  "keptSignInLocked": "Nie można jeszcze scalić: aplikacja nie mogła otworzyć logowania do serwisu {place} zapisanego na komputerze {computer}. Naciśnij Odblokuj lub sprawdź ponownie w sekcji Ustawienia → Sekrety. Twoje scalenie jest zachowane i zostanie wykonane, gdy logowanie się otworzy.",
   "keptUnclear": "Nie można jeszcze scalić: serwis {place} nie dał jasnej odpowiedzi. Twoje scalenie jest zachowane, a aplikacja wkrótce spróbuje ponownie."
 }

@@ -82,6 +82,8 @@ export class SignInCustody {
   private readonly held = new Map<string, Held>();
   /** Kept values this computer answered it can never open, by `keptKey`: those sign-ins need making again. */
   private readonly unopenable = new Set<string>();
+  /** Kept values this computer's store would not open at their last use, by `keptKey`, until it opens them. */
+  private readonly shut = new Set<string>();
   private readonly reading = new Map<string, Promise<KeptAnswer<string>>>();
   private readonly moving = new Map<string, Promise<void>>();
   private forgettingLeft: Promise<void> | undefined;
@@ -438,7 +440,11 @@ export class SignInCustody {
     if (held && stored) this.held.set(host, { from: keptKey(next), token: held.token });
   }
 
-  /** One use of a kept value; an answer that it can never open here is remembered for health. */
+  /**
+   * One use of a kept value; an answer that it can never open here is
+   * remembered for health, and one that the store would not open it now for
+   * the refusals that name it (`unopened`).
+   */
   private async spendKept<T>(
     host: string,
     record: ForgeSignInRecord,
@@ -446,12 +452,29 @@ export class SignInCustody {
     use: "read" | "renew",
     work: (value: string) => Promise<T>,
   ): Promise<KeptAnswer<T>> {
-    if (!this.values) return { problem: "unavailable" };
+    const key = keptKey(record);
+    if (!this.values) {
+      this.shut.add(key);
+      return { problem: "unavailable" };
+    }
     const answer = await this.values
       .use({ host, name: this.reach.provider(host)?.name ?? host, kept, use, work })
       .catch((): KeptAnswer<T> => ({ problem: "unavailable" }));
-    if ("problem" in answer && answer.problem === "absent") this.unopenable.add(keptKey(record));
+    const problem = "problem" in answer ? answer.problem : undefined;
+    if (problem === "absent") this.unopenable.add(key);
+    if (problem === "unavailable" || problem === "silent") this.shut.add(key);
+    else this.shut.delete(key);
     return answer;
+  }
+
+  /**
+   * Whether a sign-in has no token to send because this computer's store
+   * would not open its kept value at the last use, rather than for want of a
+   * sign-in. A value it can never open, or no longer keeps, needs a new
+   * sign-in and is not one.
+   */
+  unopened(host: string, record: ForgeSignInRecord): boolean {
+    return this.shut.has(keptKey(record)) && !this.heldFor(host, record);
   }
 
   /**
@@ -493,7 +516,10 @@ export class SignInCustody {
   async reread(host: string): Promise<void> {
     const forget = () => {
       const record = this.reach.usable(host);
-      if (record) this.unopenable.delete(keptKey(record));
+      if (record) {
+        this.unopenable.delete(keptKey(record));
+        this.shut.delete(keptKey(record));
+      }
       this.held.delete(host);
     };
     forget();

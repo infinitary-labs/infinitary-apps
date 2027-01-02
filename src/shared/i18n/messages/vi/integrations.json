@@ -168,6 +168,7 @@
   "integrationsDiscordUseReason": "{name} trả lời một thao tác Discord",
   "integrationsDiscordUseResult": "Câu trả lời của Discord",
   "integrationsForgeSignInKeyLabel": "Đăng nhập {name}: {account}",
+  "integrationsForgeSignInLocked": "Không mở được thông tin đăng nhập {name} lưu trên {computer}. Hãy nhấn Mở khóa hoặc kiểm tra lại trong Cài đặt → Bí mật.",
   "integrationsForgeSignInReadOperation": "Đọc đăng nhập {name} của bạn vào bộ nhớ của Infinitary cho các yêu cầu và git của chính nó",
   "integrationsForgeSignInRenewOperation": "Gia hạn đăng nhập {name} của bạn để các dự án của bạn ở đó tiếp tục hoạt động",
   "integrationsForgeSignInUseLabel": "Đăng nhập {name}",

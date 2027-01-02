@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "L’hébergeur n’a pas indiqué qui serait sollicité.",
   "draftOnlyRefused": "L’hébergeur a refusé la demande d’envoi du brouillon en revue.",
   "draftOnlySignIn": "L’hébergeur n’a pas accepté la connexion. Le brouillon n’a pas été envoyé en revue.",
+  "draftOnlySignInLocked": "L’app n’a pas pu ouvrir la connexion qu’elle conserve sur {computer}. Appuyez sur Déverrouiller ou revérifier dans Réglages → Secrets, puis envoyez à nouveau le brouillon. Le brouillon n’a pas été envoyé en revue.",
   "draftOnlyUnavailable": "Une erreur temporaire de l’hébergeur a empêché l’envoi du brouillon en revue.",
   "draftOnlyUnknown": "L’application n’a pas pu confirmer que le brouillon était prêt. Elle ne renverra pas la demande.",
   "draftOnlyUnsupported": "L’hébergeur ne permet pas d’envoyer ce brouillon en revue."

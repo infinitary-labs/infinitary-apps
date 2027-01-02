@@ -73,7 +73,7 @@ import { Questions } from "../../../worker-environments/drivers/container/runtim
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
-import { computerName } from "../devices/computerName";
+import { computerName, ownComputerName } from "../devices/computerName";
 import { dialHome } from "../devices/dial";
 import { ownFirewallLook } from "../devices/firewall";
 import { HomeLink, type HomeLinkState } from "../devices/homeLink";
@@ -527,6 +527,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         dir: join(dataDir, "git-endpoint"),
         helper: options.gitHelper,
         signIns: gitSource,
+        computer: { name: () => ownComputerName({ packaged, env: process.env }), at: "work" },
         packaged,
         resetHosts: gitSource.gitHosts,
       })

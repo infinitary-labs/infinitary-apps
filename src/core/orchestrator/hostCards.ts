@@ -1,6 +1,6 @@
 import { budgetSheetItem } from "@shared/budget";
 import { escapeHtml } from "@shared/cardBodyMarkup";
-import { type Card, type CardAction, FIRSTMATE_CARD_META } from "@shared/cards";
+import { type Card, type CardAction, FIRSTMATE_CARD_META, type OpenEffect } from "@shared/cards";
 import {
   CLAUDE_ACCESS_PAUSE_TITLE,
   CLAUDE_ACCESS_SIGN_IN_TITLE,
@@ -767,9 +767,14 @@ export function authDecisionCard(
  */
 export const FORGE_SIGN_IN_WAITING_ACTION = "sign-in-waiting";
 
+/** A sign-in kept and not opened, in the card of a task that waits for it: what happened, then the unlock. */
+function lockedSignInBody(name: string, computer: string, how: string): string {
+  return `<p>${escapeHtml(m.cardSignInLockedBody({ name, computer }))}</p><p>${escapeHtml(how)}</p>`;
+}
+
 /**
  * The one host card for a sign-in where projects live (git integration PR
- * 1.2): "Sign in to GitHub again" for one the host refused, whose one action
+ * 1.2): "Sign in to GitHub again" for one the host refused, whose action
  * lands on Settings -> Integrations with the sign-in already started (its
  * effect names `projects`, which `openedSection` routes there). A body names
  * what waits on it; it never suggests the host is required.
@@ -779,6 +784,10 @@ export const FORGE_SIGN_IN_WAITING_ACTION = "sign-in-waiting";
  * `components/devices/SignInOnAMac`, "GitHub on another device";
  * docs/forge.md, "A computer's own sign-in"): "Sign in to GitHub on Mac
  * mini", whose action starts that computer's sign-in under its row.
+ *
+ * With `unopened`, the computer keeps the sign-in and its store would not
+ * open it: "Unlock the GitHub sign-in on Studio", with the unlock before a
+ * new sign-in.
  */
 export function forgeSignInCard(
   id: string,
@@ -794,24 +803,31 @@ export function forgeSignInCard(
       place: PlaceWords;
       /** The host's number for the account the project uses, when it records one. */
       account?: string;
+      /** That computer's name when it keeps the sign-in and could not open it, so unlocking it there comes first. */
+      unopened?: string | undefined;
     };
     /** The title names this computer, as a card for one of several accounts does. */
     here?: boolean;
+    /** This computer's name when it keeps the sign-in a task waits for and could not open it. */
+    unopened?: string | undefined;
   } = {},
 ): HostCard {
   const there = options.there;
   if (there) {
-    const title = forgeSignInTitle(name, false, there.place.where);
+    const signInTitle = forgeSignInTitle(name, false, there.place.where);
+    const computer = there.unopened;
     return hostCard({
       id,
-      title,
+      title: computer ? m.cardSignInLockedTitle({ name, computer }) : signInTitle,
       meta: there.place.label,
-      body: deviceForgeSignInBody(there.project, there.place, name),
+      body: computer
+        ? lockedSignInBody(name, computer, m.cardSignInLockedHowThere({ computer }))
+        : deviceForgeSignInBody(there.project, there.place, name),
       actions: [
         {
           id: "sign-in",
-          label: title,
-          variant: "primary",
+          label: signInTitle,
+          variant: computer ? "secondary" : "primary",
           effect: {
             kind: "open",
             target: "projects",
@@ -826,6 +842,33 @@ export function forgeSignInCard(
     });
   }
   const reauth = options.reauth ?? true;
+  const signIn: OpenEffect = { kind: "open", target: "projects", signIn: host };
+  const signInLabel = `Sign in to ${name}`;
+  // The sign-in is on file, so unlocking it comes before a new one. The
+  // second action stays the waiting one (`isWaitingSignInCard`).
+  if (!reauth && options.unopened) {
+    const computer = options.unopened;
+    return hostCard({
+      id,
+      title: m.cardSignInLockedTitle({ name, computer }),
+      meta: name,
+      body: lockedSignInBody(name, computer, m.cardSignInLockedHow()),
+      actions: [
+        {
+          id: "open-secrets",
+          label: m.commandSettingsSecrets(),
+          variant: "primary",
+          effect: { kind: "open", target: "settings", section: "secrets" },
+        },
+        {
+          id: FORGE_SIGN_IN_WAITING_ACTION,
+          label: signInLabel,
+          variant: "secondary",
+          effect: signIn,
+        },
+      ],
+    });
+  }
   // A sign-in through GitHub CLI is signed in again in GitHub CLI itself, never here.
   const cli = reauth && options.cli === true;
   const waiting =
@@ -845,9 +888,9 @@ export function forgeSignInCard(
     actions: [
       {
         id: reauth ? "sign-in" : FORGE_SIGN_IN_WAITING_ACTION,
-        label: cli ? INTEGRATIONS_WORDS.open : reauth ? "Sign in again" : `Sign in to ${name}`,
+        label: cli ? INTEGRATIONS_WORDS.open : reauth ? "Sign in again" : signInLabel,
         variant: "primary",
-        effect: { kind: "open", target: "projects", signIn: host },
+        effect: signIn,
       },
     ],
   });

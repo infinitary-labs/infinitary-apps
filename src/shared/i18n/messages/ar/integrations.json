@@ -183,6 +183,7 @@
   "integrationsDiscordUseReason": "يجيب {name} عن إجراء في Discord",
   "integrationsDiscordUseResult": "إجابة Discord",
   "integrationsForgeSignInKeyLabel": "تسجيل الدخول إلى {name}: {account}",
+  "integrationsForgeSignInLocked": "تعذّر فتح تسجيل الدخول إلى {name} المحفوظ على {computer}. اضغط «فتح القفل أو التحقق مجددًا» في الإعدادات ← الأسرار.",
   "integrationsForgeSignInReadOperation": "قراءة تسجيل دخولك إلى {name} في ذاكرة Infinitary لطلباته الخاصة وgit",
   "integrationsForgeSignInRenewOperation": "تجديد تسجيل دخولك إلى {name} لتستمر مشاريعك هناك في العمل",
   "integrationsForgeSignInUseLabel": "تسجيل الدخول إلى {name}",

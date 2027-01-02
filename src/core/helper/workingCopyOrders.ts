@@ -197,6 +197,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
             host: caught.host,
             // A long server address fits the order's word; the home names the host itself.
             name: caught.place.slice(0, 64),
+            ...(caught.unopened ? { unopened: true as const } : {}),
           };
           answer = refused;
         }

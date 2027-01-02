@@ -59,5 +59,6 @@
   "keptReviewProjectUnread": "Esperando revisión: las fusiones de este proyecto necesitan revisión y {place} no indicó quién aprobó esta. Tu fusión queda pendiente y se hace cuando la app lea una aprobación.",
   "keptReviewUnnamed": "Esperando revisión: {place} retiene la fusión por una aprobación obligatoria. Tu fusión queda pendiente y se hace cuando se apruebe.",
   "keptSignIn": "Todavía no se puede fusionar: hace falta el inicio de sesión de la app en {place}. Tu fusión queda pendiente y se hace cuando vuelvas a iniciar sesión.",
+  "keptSignInLocked": "Todavía no se puede fusionar: la app no pudo abrir el inicio de sesión en {place} que guarda en {computer}. Pulsa Desbloquear o volver a revisar en Configuración → Secretos. Tu fusión queda pendiente y se hace cuando se abra el inicio de sesión.",
   "keptUnclear": "Todavía no se puede fusionar: {place} no dio una respuesta clara. Tu fusión queda pendiente y la app lo vuelve a intentar en breve."
 }

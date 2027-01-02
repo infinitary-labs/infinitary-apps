@@ -27,6 +27,8 @@ export type RemoteHost = {
   key?: string;
   name: string;
   signedIn: boolean;
+  /** This computer's name when it keeps the sign-in read and could not open it. */
+  unopened?: () => string | undefined;
   login: string | null;
   list: () => Promise<{ projects: ForgeProject[]; complete: boolean }>;
   /** One project by its exact owner/name, or null; absent where the host cannot. */
@@ -100,12 +102,17 @@ export async function remoteProjectsText(input: {
       ({ projects, complete } = await host.list());
     } catch (caught) {
       if (isSignInForgeFailure(caught)) {
+        const unopened = host.unopened?.();
         parts.push(
           renderSignInRefusal(
             signInRefusal({
               host: host.host,
               name: host.name,
-              context: `${host.name} no longer accepts the sign-in, so its projects cannot be listed.`,
+              unopened,
+              context: unopened
+                ? // i18n-exempt: served to the first mate, which stays English
+                  "its projects cannot be listed."
+                : `${host.name} no longer accepts the sign-in, so its projects cannot be listed.`,
             }),
           ),
         );

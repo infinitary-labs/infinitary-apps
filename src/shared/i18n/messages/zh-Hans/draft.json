@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "托管平台未说明会向谁请求审查。",
   "draftOnlyRefused": "托管平台拒绝了草稿送审请求。",
   "draftOnlySignIn": "托管平台未接受此次登录。草稿未送审。",
+  "draftOnlySignInLocked": "应用无法打开保存在 {computer} 上的登录。请在 设置 → 机密 中按“解锁或重新检查”，然后重新发送草稿。草稿未送审。",
   "draftOnlyUnavailable": "托管平台发生临时错误，草稿未能送审。",
   "draftOnlyUnknown": "应用无法确认草稿已就绪，不会再次发送请求。",
   "draftOnlyUnsupported": "托管平台不支持将此草稿送审。"

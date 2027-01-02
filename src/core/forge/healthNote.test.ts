@@ -25,6 +25,14 @@ describe("the feed line a sign-in's health change writes", () => {
     expect(forgeHealthNote({ ...githubOut, from: "unavailable", to: "ok" }, 13)).toBeNull();
   });
 
+  it("points to the unlock, never the host, when this computer could not open the sign-in it keeps", () => {
+    const locked = { ...gitlabOut, host: "github.com", name: "GitHub" };
+    expect(forgeHealthNoteLine(locked, 13, "Studio")?.text).toBe(
+      "Could not open the GitHub sign-in kept on Studio. Press Unlock or check again in Settings → Secrets.",
+    );
+    expect(forgeHealthNoteLine(locked, 0, "Studio")).toBeNull();
+  });
+
   // Issue #613: Activity records that sign-in succeeded instead of ending on
   // "GitHub sign-in started", even before any project on that host exists.
   it("records fresh and re-authenticated sign-ins without firing on startup health checks", () => {

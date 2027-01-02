@@ -3,6 +3,7 @@ import { HERE } from "@shared/deviceNames";
 import { FORGE_CLI_WORDS, notSignedInText } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
 import { blockPlace, type ProjectBlock, projectBlockText } from "@shared/projectBlocks";
+import { unlockSignIn, unopenedSignInFact } from "@shared/unopenedSignIn";
 
 /**
  * "Not signed in to <host>" as an OUTCOME with ways out (git integration
@@ -11,6 +12,8 @@ import { blockPlace, type ProjectBlock, projectBlockText } from "@shared/project
  * the Firstmate raises one decision in its own words - but the host names
  * the typed ways, so the card carries them as they are:
  *
+ * - open Secrets, first and only when this computer keeps the sign-in and
+ *   could not open it: an unlock brings it back with no new sign-in;
  * - sign in: an `open` effect that lands on Settings -> Projects with the
  *   host's sign-in already started, so the code is on screen;
  * - keep it on this Mac: `app_change project-settings delivery local-only`, the
@@ -108,15 +111,27 @@ export function signInRefusal(input: {
   repoId?: string;
   /** What could not be done without it, after the fact. */
   context?: string;
+  /** The computer that keeps this sign-in and could not open it (`Forge.signInUnopened`). */
+  unopened?: string | undefined;
 }): SignInRefusal {
-  const fact = notSignedInText(input.name, input.host);
+  const fact = input.unopened
+    ? unopenedSignInFact(input.name, input.host, input.unopened)
+    : notSignedInText(input.name, input.host);
+  const text = input.context ? `${fact}: ${input.context}` : `${fact}.`;
   return {
     refused: "not-signed-in",
     host: input.host,
-    ways: signInWays(input),
-    text: input.context ? `${fact}: ${input.context}` : `${fact}.`,
+    // Unlocking comes first: the sign-in is on file, and a new one is the other way.
+    ways: input.unopened ? [OPEN_SECRETS, ...signInWays(input)] : signInWays(input),
+    text: input.unopened ? `${text} ${unlockSignIn()}` : text,
   };
 }
+
+const OPEN_SECRETS: SignInWay = {
+  // i18n-exempt: a way out served to the first mate, which stays English
+  label: "Open Secrets to unlock it",
+  effect: { kind: "open", target: "settings", section: "secrets" },
+};
 
 /** Carries the same sign-in fact to callers without replacing their surface's words. */
 export class SignInRequiredError extends Error {

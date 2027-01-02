@@ -23,6 +23,9 @@ export function keptReason(problem: KeptProblem): string {
   if (problem === "silent")
     // i18n-exempt: a line of the health log, as the two beside it
     return "its kept sign-in could not be read: this computer's keyring is not answering";
+  if (problem === "gone")
+    // i18n-exempt: a line of the health log, as the three beside it
+    return "its kept sign-in is no longer in Secrets";
   return "its kept sign-in could not be read now";
 }
 

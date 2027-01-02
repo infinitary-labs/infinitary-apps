@@ -12,6 +12,7 @@ import { forgeOf, withoutSignIn } from "@shared/forge";
 import { englishOf, said, saidLine, saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
 import { moveOutOfReachSaid } from "@shared/recordBar";
+import { unopenedSignInText } from "@shared/unopenedSignIn";
 import {
   CHECKED_FILES_MAX_PER_ORDER,
   followProjectOrder,
@@ -376,10 +377,14 @@ export class PlacedCopies {
         this.options.tasks.placement.releasePlacement(taskId, committed.orderId, "ended");
       // The host the computer named, so the task waits behind that host's
       // own gate and card, and its sign-in there releases it.
+      const place = computerForgeName(answer.host);
       throw new ForgeAuthRequiredError(
-        `${answer.name} requires ${name}'s own sign-in to fetch this project.`,
+        answer.unopened
+          ? unopenedSignInText(place, answer.host, name, "work")
+          : `${answer.name} requires ${name}'s own sign-in to fetch this project.`,
         answer.host,
-        computerForgeName(answer.host),
+        place,
+        answer.unopened,
       );
     }
     if (base && answer.headSha !== base.headSha)

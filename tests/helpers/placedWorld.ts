@@ -455,8 +455,12 @@ export async function world(
     allowance?: () => QuotaSnapshotView | null;
     /** The computer's own sign-ins where projects live, as it lists them. */
     forges?: () => ComputerForges;
-    /** Whether the computer's clone is refused by GitHub for want of its own sign-in there. */
-    refuseClone?: () => boolean | string;
+    /**
+     * Whether the computer's clone is refused by GitHub for want of its own
+     * sign-in there; an address is refused by that address's host, and an
+     * error is the refusal itself.
+     */
+    refuseClone?: () => boolean | string | Error;
     /** What the computer's conversations run on; this file's stub unless named. */
     runtime?: ModelRuntime;
     /**
@@ -697,6 +701,7 @@ export async function world(
             const refused = options.refuseClone?.();
             if (refused === true)
               throw new ForgeAuthRequiredError("GitHub requires sign-in to fetch this project.");
+            if (refused instanceof Error) throw refused;
             if (typeof refused === "string") {
               // That address's host refused it, read the way this computer reads
               // its git's words, by the hosts it knows (`computerKnownHosts`).

@@ -163,7 +163,7 @@ export class GitHubAttachments implements ForgeAttachments {
       throw new AttachmentUploadError(
         "failed",
         error instanceof ForgeError ? error.failure : "transient",
-        "GitHub access could not be checked before uploading. No file was sent.",
+        `GitHub access could not be checked before uploading. No file was sent.${error instanceof ForgeError ? ` ${error.message}` : ""}`,
       );
     }
     const base = (this.options.uploadBaseUrl ?? UPLOAD_BASE).replace(/\/+$/, "");

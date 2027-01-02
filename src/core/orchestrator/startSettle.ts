@@ -112,7 +112,7 @@ export class StartSettle {
    */
   settleFailedStart(taskId: string, caught: unknown, machine: string, swept: boolean): void {
     if (caught instanceof ForgeAuthRequiredError) {
-      this.holdForSignIn(taskId, machine, caught.host, caught.place);
+      this.holdForSignIn(taskId, machine, caught.host, caught.place, caught.unopened);
       return;
     }
     if (caught instanceof OrganizationBlocksError) {
@@ -135,9 +135,17 @@ export class StartSettle {
    * and the card asking for it goes up: on this computer the app's own
    * sign-in for `host`, on another that computer's own. Both a start
    * refused for it and an Automatic start no computer took for want of it
-   * (INF-9012) wait here, until the sign-in resumes them.
+   * (INF-9012) wait here, until the sign-in resumes them. `unopened` is
+   * another computer's word that it keeps the sign-in and could not open it;
+   * this computer's own is read as the card goes up.
    */
-  holdForSignIn(taskId: string, machine: string, host: string, place: string): void {
+  holdForSignIn(
+    taskId: string,
+    machine: string,
+    host: string,
+    place: string,
+    unopened = false,
+  ): void {
     if (machine !== LOCAL_MACHINE_ID) {
       this.core.placement.holdForDeviceForge(taskId, machine, host);
       const waiting = this.core.options.tasks.get(taskId);
@@ -145,6 +153,7 @@ export class StartSettle {
         this.core.placement.sayPlacedWait(this.core.placement.waitSubject(waiting), machine, {
           kind: "forge",
           host,
+          unopened,
         });
     } else {
       // A project that records its account waits for that account alone,
@@ -169,8 +178,12 @@ export class StartSettle {
         held?.key ?? host,
         name,
         0,
-        // One of several accounts names the computer it is wanted on, as a work computer's card does.
-        user ? { reauth: false, here: true } : { reauth: false },
+        {
+          reauth: false,
+          // One of several accounts names the computer it is wanted on, as a work computer's card does.
+          ...(user ? { here: true } : {}),
+          unopened: this.core.options.unopenedForgeSignIn?.(host, user),
+        },
       );
     }
     this.core.cards.scheduleBroadcast();

@@ -2,6 +2,7 @@ import { forgeOf, forgePlace, GITHUB_COM, type KnownForgeHost } from "@shared/fo
 import { signInHost, signsInTo } from "@shared/forgeKinds";
 import { refusedForAddress } from "@shared/gitRefusals";
 import { type ProjectBlock, projectBlockText } from "@shared/projectBlocks";
+import { opensUnopenedSignIn } from "@shared/unopenedSignIn";
 
 /** A host refusal that the app's own sign-in for that host can recover. */
 export class ForgeAuthRequiredError extends Error {
@@ -11,6 +12,8 @@ export class ForgeAuthRequiredError extends Error {
     readonly host: string = GITHUB_COM,
     /** The person's word for it: "GitHub", or the host's own address. */
     readonly place: string = "GitHub",
+    /** The sign-in is on file and its computer could not open it (`@shared/unopenedSignIn`). */
+    readonly unopened = false,
   ) {
     super(message);
     this.name = "ForgeAuthRequiredError";
@@ -105,9 +108,13 @@ export function forgeAuthRequired(
   const rejectedCredential = /Authentication failed for/i.test(message) && https.test(message);
   if (!unableToPrompt && !rejectedCredential) return undefined;
   const place = forgePlace(where) ?? where.host;
+  // The endpoint's own words, where it says the sign-in is kept and did not open.
+  const unopened = message.split("\n").find((line) => opensUnopenedSignIn(line.trim()));
   return new ForgeAuthRequiredError(
-    `${place} requires sign-in to fetch this project.`,
+    unopened?.trim().replace(/^remote:\s*/, "") ??
+      `${place} requires sign-in to fetch this project.`,
     where.host,
     place,
+    unopened !== undefined,
   );
 }

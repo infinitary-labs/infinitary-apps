@@ -177,6 +177,7 @@
   "integrationsDiscordUseReason": "{name} odpovídá na akci Discordu",
   "integrationsDiscordUseResult": "Odpověď Discordu",
   "integrationsForgeSignInKeyLabel": "Přihlášení ke službě {name}: {account}",
+  "integrationsForgeSignInLocked": "Přihlášení ke službě {name} uložené na počítači {computer} se nepodařilo otevřít. Stiskněte Odemknout nebo znovu zkontrolovat v Nastavení → Tajné údaje.",
   "integrationsForgeSignInReadOperation": "Načíst vaše přihlášení ke službě {name} do paměti aplikace Infinitary pro její vlastní požadavky a git",
   "integrationsForgeSignInRenewOperation": "Obnovit vaše přihlášení ke službě {name}, aby vaše tamní projekty dál fungovaly",
   "integrationsForgeSignInUseLabel": "Přihlášení ke službě {name}",

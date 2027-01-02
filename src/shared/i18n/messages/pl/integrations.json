@@ -177,6 +177,7 @@
   "integrationsDiscordUseReason": "{name} odpowiada na działanie Discorda",
   "integrationsDiscordUseResult": "Odpowiedź Discorda",
   "integrationsForgeSignInKeyLabel": "Logowanie do {name}: {account}",
+  "integrationsForgeSignInLocked": "Nie udało się otworzyć logowania do serwisu {name} zapisanego na komputerze {computer}. Naciśnij Odblokuj lub sprawdź ponownie w sekcji Ustawienia → Sekrety.",
   "integrationsForgeSignInReadOperation": "Wczytać twoje logowanie do {name} do pamięci Infinitary na potrzeby jego własnych żądań i gita",
   "integrationsForgeSignInRenewOperation": "Odnowić twoje logowanie do {name}, aby twoje projekty tam dalej działały",
   "integrationsForgeSignInUseLabel": "Logowanie do {name}",

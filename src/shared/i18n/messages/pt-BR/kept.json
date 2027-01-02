@@ -59,5 +59,6 @@
   "keptReviewProjectUnread": "Aguardando revisão: as mesclagens deste projeto precisam de revisão, e o {place} não informou quem aprovou esta. Sua mesclagem está guardada e acontece assim que o app ler uma aprovação.",
   "keptReviewUnnamed": "Aguardando revisão: o {place} retém a mesclagem por uma aprovação obrigatória. Sua mesclagem está guardada e acontece assim que for aprovada.",
   "keptSignIn": "Ainda não é possível mesclar: o app precisa do login no {place}. Sua mesclagem está guardada e acontece assim que você fizer login de novo.",
+  "keptSignInLocked": "Ainda não é possível mesclar: o app não conseguiu abrir o login no {place} que guarda em {computer}. Clique em Desbloquear ou verificar de novo em Ajustes → Segredos. Sua mesclagem está guardada e acontece assim que o login abrir.",
   "keptUnclear": "Ainda não é possível mesclar: o {place} não deu uma resposta clara. Sua mesclagem está guardada e o app tenta de novo em breve."
 }

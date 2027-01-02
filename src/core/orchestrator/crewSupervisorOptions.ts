@@ -561,6 +561,12 @@ export type CrewSupervisorOptions = {
    */
   forgeAccountOf?: (host: string, user: string) => { key?: string; login?: string };
   /**
+   * This computer's name when it keeps the sign-in a task waits for and could
+   * not open it (`HomeForges.unopenedOn`), so the wait's card says to unlock
+   * it. Absent, as in tests with no code host, a wait asks for a sign-in.
+   */
+  unopenedForgeSignIn?: (host: string, user?: string) => string | undefined;
+  /**
    * Whether the sign-in on a computer (null: the first mate's) opens a
    * project now, for a task held on the organization that stopped it
    * (`AutomaticPlacement.projectReading`). Absent, as in tests with no code

@@ -168,6 +168,8 @@
   "settleProblemNotSignedIn": "应用没有登录项目托管处——请在 设置 → 项目 中登录，或把项目保留在这台电脑上",
   "settleProblemProjectNotFound": "在项目托管处找不到这个项目",
   "settleProblemSignInAgain": "项目的托管平台没有接受这台电脑上的登录——请在 设置 → 项目 中重新登录",
+  "settleProblemSignInLocked": "应用无法打开保存在 {computer} 上的登录——重新登录之前，请先在 设置 → 机密 中按“解锁或重新检查”",
+  "settleProblemSignInLockedThere": "应用无法打开保存在 {computer} 上的登录——重新登录之前，请先在那台电脑上解锁机密存储",
   "settleProblemSignInRefused": "项目的托管平台没有接受这台电脑上的登录",
   "settleProblemSigningUnanswered": "这个项目会为提交签名，而你的签名程序没有在 {seconds} 秒内回应。没有任何改动。请解锁它，然后重新合并。",
   "settleProblemSingleSignOn": "{organization} 在 {host} 上要求单点登录——请在那里登录，然后重试",

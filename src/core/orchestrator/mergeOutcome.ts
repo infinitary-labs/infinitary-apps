@@ -1,5 +1,6 @@
 import { englishOf, type Said, type SaidPart, saidPart } from "@shared/i18n/said";
 import type { SkippedRule } from "@shared/mergeReview";
+import type { Forge } from "../forge";
 import type { MergeResult } from "../storage/mergeReceipt";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import type { SignInFact } from "./changeContext";
@@ -62,6 +63,11 @@ export type PrOutcome = {
    * turns this into the not-signed-in refusal and its two ways.
    */
   signIn?: SignInFact;
+  /**
+   * Beside `stop: "sign-in"`: this computer's name when it keeps that
+   * sign-in and could not open it, so a kept merge waits for the unlock.
+   */
+  unopened?: string;
   /**
    * On a stop for GitHub's branch rules (INF-4360): whether this sign-in may
    * skip every rule set holding the merge, with squash allowed, read once
@@ -241,4 +247,12 @@ export function withdrawnOutcome(why: LastLookRefusal): PrOutcome {
     text: `Cannot merge: ${message}${message.endsWith(".") ? "" : "."}`,
     ...(typeof why === "string" ? {} : { refusal: why }),
   };
+}
+
+/** A read or a send the app's sign-in stopped, with this computer's name when its store would not open it. */
+export function signInStop(
+  forge: Pick<Forge, "signInUnopened">,
+): Pick<PrOutcome, "unopened"> & { stop: "sign-in" } {
+  const unopened = forge.signInUnopened?.();
+  return { stop: "sign-in", ...(unopened ? { unopened } : {}) };
 }

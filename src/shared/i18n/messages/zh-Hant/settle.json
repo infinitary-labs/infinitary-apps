@@ -168,6 +168,8 @@
   "settleProblemNotSignedIn": "應用程式沒有登入專案所在處，請在 設定 → 專案 中登入，或把專案留在這部電腦上",
   "settleProblemProjectNotFound": "在專案所在處找不到這個專案",
   "settleProblemSignInAgain": "專案的主機沒有接受這部電腦上的登入，請在 設定 → 專案 中重新登入",
+  "settleProblemSignInLocked": "應用程式無法開啟保存在 {computer} 上的登入，重新登入之前，請先在 設定 → 機密 中按「解鎖或再檢查一次」",
+  "settleProblemSignInLockedThere": "應用程式無法開啟保存在 {computer} 上的登入，重新登入之前，請先在那部電腦上解鎖機密儲存區",
   "settleProblemSignInRefused": "專案的主機沒有接受這部電腦上的登入",
   "settleProblemSigningUnanswered": "這個專案會簽署提交，但你的簽署程式沒有在 {seconds} 秒內回應。沒有任何變更。請解鎖它，然後重新合併。",
   "settleProblemSingleSignOn": "{organization} 在 {host} 上要求單一登入，請在那裡登入，然後再試一次",

@@ -62,7 +62,7 @@ import {
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
 import { guardedSend, mergedReceipt } from "./mergeHostState";
 import { approvalOwner } from "./mergeIssuerWords";
-import { reasonOf, withdrawnOutcome } from "./mergeOutcome";
+import { reasonOf, signInStop, withdrawnOutcome } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest } from "./otherBranch";
 import { mergedPastRulesLine } from "./settleWords";
 import { samePull } from "./theirChange";
@@ -542,7 +542,7 @@ export class MergeReviews {
       return { ok: false, text: "this host cannot merge past its branch rules." };
     }
     const read = forge.pull.bind(forge);
-    const reread = await this.reread(located.record, review, async () => ({
+    const reread = await this.reread(forge, located.record, review, async () => ({
       pull: await read(review.number),
       waited: 0,
     }));
@@ -580,11 +580,13 @@ export class MergeReviews {
    * since.
    */
   private async reread(
+    forge: Forge,
     record: TaskRecord,
     review: MergeReview,
     read: () => Promise<{ pull: ForgePull; waited: number }>,
   ): Promise<
-    { ok: true; pull: ForgePull; waited: number } | { ok: false; text: string; stop?: MergeStop }
+    | { ok: true; pull: ForgePull; waited: number }
+    | { ok: false; text: string; stop?: MergeStop; unopened?: string }
   > {
     let pull: ForgePull;
     let waited = 0;
@@ -595,11 +597,11 @@ export class MergeReviews {
       return {
         ok: false,
         text: `the pull request could not be read. ${message}`,
-        stop: isSignInForgeFailure(caught)
-          ? "sign-in"
+        ...(isSignInForgeFailure(caught)
+          ? signInStop(forge)
           : isTransientForgeFailure(caught)
-            ? "transient"
-            : undefined,
+            ? { stop: "transient" as const }
+            : {}),
       };
     }
     const project = `${review.owner}/${review.name}`;
@@ -750,7 +752,7 @@ export class MergeReviews {
         ok: false,
         text: `Cannot merge: ${message}. Nothing merged, and it is not sent again.`,
         problem: message,
-        ...(isSignInForgeFailure(caught) ? { stop: "sign-in" as const } : {}),
+        ...(isSignInForgeFailure(caught) ? signInStop(forge) : {}),
       };
     }
   }
@@ -809,7 +811,7 @@ export class MergeReviews {
     const read = own
       ? (number: number) => this.context.readPull(taskId, forge, number)
       : forge.pull.bind(forge);
-    const reread = await this.reread(located.record, review, () =>
+    const reread = await this.reread(forge, located.record, review, () =>
       readDecided(() => read(review.number), review.headSha, click ? UNDECIDED_REREAD_MS : []),
     );
     if (!reread.ok) return reread;
@@ -833,7 +835,7 @@ export class MergeReviews {
       return {
         ok: false,
         text: `the checks could not be read. ${message}`,
-        stop: isSignInForgeFailure(caught) ? "sign-in" : "checks",
+        ...(isSignInForgeFailure(caught) ? signInStop(forge) : { stop: "checks" as const }),
       };
     }
     const items = checks.items;
@@ -1092,11 +1094,11 @@ export class MergeReviews {
             // i18n-exempt: served to the agents in the merge answer
             text: `Cannot merge: ${located.said}`,
           };
-        const last = await this.reread(located.record, candidate, async () => ({
+        const last = await this.reread(forge, located.record, candidate, async () => ({
           pull: await this.context.pullOf(forge, review.number),
           waited: 0,
         }));
-        if (!last.ok) return { ok: false, text: `Cannot merge: ${last.text}`, stop: last.stop };
+        if (!last.ok) return { ...last, text: `Cannot merge: ${last.text}` };
       }
       if (review.batch && guard) {
         const lined = await this.merges.outsideInLine(taskId, review, forge, change, guard);

@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "Serwer nie wskazał, kto otrzyma prośbę o recenzję.",
   "draftOnlyRefused": "Serwer odrzucił prośbę o wysłanie wersji roboczej do recenzji.",
   "draftOnlySignIn": "Serwer nie zaakceptował logowania. Nie wysłano wersji roboczej do recenzji.",
+  "draftOnlySignInLocked": "Aplikacja nie mogła otworzyć logowania zapisanego na komputerze {computer}. Naciśnij Odblokuj lub sprawdź ponownie w sekcji Ustawienia → Sekrety, a potem wyślij wersję roboczą ponownie. Nie wysłano wersji roboczej do recenzji.",
   "draftOnlyUnavailable": "Tymczasowy błąd serwera uniemożliwił wysłanie wersji roboczej do recenzji.",
   "draftOnlyUnknown": "Aplikacja nie mogła potwierdzić, że wersję roboczą oznaczono jako gotową. Nie wyśle prośby ponownie.",
   "draftOnlyUnsupported": "Serwer nie obsługuje wysyłania tej wersji roboczej do recenzji."

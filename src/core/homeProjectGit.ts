@@ -38,7 +38,12 @@ export function homeProjectWorkspace(
   );
 }
 
-export function openHomeProjectGit(app: HostAppInfo, paths: AppPaths, forgeSignIns: ForgeSignIns) {
+export function openHomeProjectGit(
+  app: HostAppInfo,
+  paths: AppPaths,
+  forgeSignIns: ForgeSignIns,
+  computerName: () => string,
+) {
   // Every child's git reaches a host the app signs in to through the app's
   // git endpoint, which alone adds the sign-in (docs/forge.md, "Crew git
   // through the app"); opened before any child starts.
@@ -48,6 +53,7 @@ export function openHomeProjectGit(app: HostAppInfo, paths: AppPaths, forgeSignI
       ? join(app.resourcesDir, "git-credential-infinitary")
       : join(app.appDir, "resources", "git-credential-infinitary"),
     signIns: forgeSignIns,
+    computer: { name: computerName, at: "home" },
     packaged: app.packaged,
     resetHosts: () => forgeSignIns.gitHosts(),
   });

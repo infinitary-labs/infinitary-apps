@@ -490,8 +490,9 @@ export class ForgeWriteError extends ForgeError {
     failure: ForgeFailure,
     message: string,
     readonly facts?: OpenRefusalFacts,
+    beforeSend = false,
   ) {
-    super(failure, message);
+    super(failure, message, beforeSend);
     this.name = "ForgeWriteError";
   }
 }
@@ -700,6 +701,12 @@ export interface Forge {
    * What is kept from an answer for later reads is kept under it.
    */
   signInStamp?: () => string | undefined;
+  /**
+   * This computer's name while that sign-in is on file and could not be
+   * opened here at its last use (`ForgeSignIns.unopened`): a refusal then
+   * names the computer and its unlock, never a missing sign-in.
+   */
+  signInUnopened?: () => string | undefined;
   /** Native evidence attachments, offered only on hosts qualified for publication. */
   readonly attachments?: ForgeAttachments;
   readonly contributions?: ForgeContributions;

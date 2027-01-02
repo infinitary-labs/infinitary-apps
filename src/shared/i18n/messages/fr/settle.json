@@ -184,6 +184,8 @@
   "settleProblemNotSignedIn": "l’app n’est pas connectée là où se trouve le projet – connectez-la dans Réglages → Projets, ou gardez le projet sur cet ordinateur",
   "settleProblemProjectNotFound": "le projet est introuvable là où il est hébergé",
   "settleProblemSignInAgain": "l’hébergeur du projet n’a pas accepté la connexion sur cet ordinateur – reconnectez-vous dans Réglages → Projets",
+  "settleProblemSignInLocked": "l’app n’a pas pu ouvrir la connexion qu’elle conserve sur {computer} – appuyez sur Déverrouiller ou revérifier dans Réglages → Secrets avant de vous reconnecter",
+  "settleProblemSignInLockedThere": "l’app n’a pas pu ouvrir la connexion qu’elle conserve sur {computer} – déverrouillez-y le stockage des secrets avant de vous reconnecter",
   "settleProblemSignInRefused": "l’hébergeur du projet n’a pas accepté la connexion sur cet ordinateur",
   "settleProblemSigningUnanswered": "ce projet signe ses commits, et votre programme de signature n’a pas répondu en {seconds} secondes. Rien n’a changé. Déverrouillez-le, puis fusionnez à nouveau.",
   "settleProblemSingleSignOn": "{organization} exige son authentification unique sur {host} – connectez-vous-y, puis réessayez",

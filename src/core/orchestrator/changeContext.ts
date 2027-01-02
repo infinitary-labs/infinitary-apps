@@ -10,6 +10,7 @@ import { acceptedValidation } from "@shared/liveValidation";
 import { MERGE_REVIEW_CAP, type MergeReview, type PullAuthor } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
+import { unopenedSignInText } from "@shared/unopenedSignIn";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import {
   branchWorkGoesInto,
@@ -189,8 +190,11 @@ export type ChangeDeliveryOptions = {
   unpushed?: (taskId: string, pushed: string) => Promise<Unpushed | undefined | null>;
 };
 
-/** Where a sign-in was missing, and the project it was for. */
-export type SignInFact = { host: string; name: string; repoId?: string };
+/**
+ * Where a sign-in was missing, and the project it was for. `unopened` names
+ * this computer when it keeps the sign-in and could not open it.
+ */
+export type SignInFact = { host: string; name: string; repoId?: string; unopened?: string };
 
 /**
  * The checked change, and the forge that answered, for the put-in that
@@ -435,10 +439,12 @@ export class ChangeContext {
   }
 
   signInFact(forge: Forge, repoId: string | null | undefined): SignInFact {
+    const unopened = forge.signInUnopened?.();
     return {
       host: forge.host ?? "github.com",
       name: forge.place ?? forge.host ?? "the project's host",
       ...(repoId ? { repoId } : {}),
+      ...(unopened ? { unopened } : {}),
     };
   }
 
@@ -906,5 +912,8 @@ export function placeWords(forge: Forge): string {
 }
 
 export function crewSignInText(fact: SignInFact): string {
+  if (fact.unopened)
+    // i18n-exempt: served to a crewmate, which stays English
+    return `${unopenedSignInText(fact.name, fact.host, fact.unopened)} Report this as a blocker: the captain unlocks it there. Do not sign in yourself, and do not look for another way in.`;
   return `${notSignedInText(fact.name, fact.host)}. Report this as a blocker: the captain signs in to ${fact.name} in the app's Settings. Do not sign in yourself, and do not look for another way in.`;
 }

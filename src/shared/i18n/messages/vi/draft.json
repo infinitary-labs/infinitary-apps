@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "Máy chủ không cho biết ai sẽ nhận yêu cầu.",
   "draftOnlyRefused": "Máy chủ từ chối yêu cầu gửi bản nháp để xét duyệt.",
   "draftOnlySignIn": "Máy chủ không chấp nhận thông tin đăng nhập. Bản nháp chưa được gửi để xét duyệt.",
+  "draftOnlySignInLocked": "Ứng dụng không mở được thông tin đăng nhập lưu trên {computer}. Hãy nhấn Mở khóa hoặc kiểm tra lại trong Cài đặt → Bí mật, rồi gửi lại bản nháp. Bản nháp chưa được gửi để xét duyệt.",
   "draftOnlyUnavailable": "Lỗi tạm thời của máy chủ khiến bản nháp không thể gửi đi xét duyệt.",
   "draftOnlyUnknown": "Ứng dụng không xác nhận được bản nháp đã sẵn sàng. Ứng dụng sẽ không gửi lại yêu cầu.",
   "draftOnlyUnsupported": "Máy chủ không hỗ trợ gửi bản nháp này để xét duyệt."

@@ -168,6 +168,7 @@
   "integrationsDiscordUseReason": "{name} が Discord の操作に応答",
   "integrationsDiscordUseResult": "Discord の応答",
   "integrationsForgeSignInKeyLabel": "{name} のサインイン: {account}",
+  "integrationsForgeSignInLocked": "{computer} に保存している {name} のサインインを開けませんでした。設定 → シークレットで「ロック解除または再確認」を押してください。",
   "integrationsForgeSignInReadOperation": "Infinitary 自身のリクエストと git のために {name} のサインインを Infinitary のメモリに読み込む",
   "integrationsForgeSignInRenewOperation": "{name} のプロジェクトが動き続けるように {name} のサインインを更新する",
   "integrationsForgeSignInUseLabel": "{name} のサインイン",

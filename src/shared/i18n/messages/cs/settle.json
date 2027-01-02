@@ -192,6 +192,8 @@
   "settleProblemNotSignedIn": "aplikace není přihlášená tam, kde je projekt uložený – přihlaste se v Nastavení → Projekty, nebo projekt ponechte na tomto počítači",
   "settleProblemProjectNotFound": "projekt se nepodařilo najít tam, kde je uložený",
   "settleProblemSignInAgain": "hostitel projektu nepřijal přihlášení na tomto počítači – přihlaste se znovu v Nastavení → Projekty",
+  "settleProblemSignInLocked": "aplikace nemohla otevřít přihlášení uložené na počítači {computer} – než se znovu přihlásíte, stiskněte Odemknout nebo znovu zkontrolovat v Nastavení → Tajné údaje",
+  "settleProblemSignInLockedThere": "aplikace nemohla otevřít přihlášení uložené na počítači {computer} – než se znovu přihlásíte, odemkněte tam úložiště tajných údajů",
   "settleProblemSignInRefused": "hostitel projektu nepřijal přihlášení na tomto počítači",
   "settleProblemSigningUnanswered": "tento projekt podepisuje své commity a váš podepisovací program neodpověděl do {seconds} sekund. Nic se nezměnilo. Odemkněte ho a slučte znovu.",
   "settleProblemSingleSignOn": "organizace {organization} vyžaduje na {host} své jednotné přihlášení – přihlaste se tam a zkuste to znovu",

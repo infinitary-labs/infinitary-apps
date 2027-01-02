@@ -184,6 +184,8 @@
   "settleProblemNotSignedIn": "o app não fez login onde o projeto fica - faça login em Ajustes → Projetos ou mantenha o projeto neste computador",
   "settleProblemProjectNotFound": "o projeto não foi encontrado onde ele fica",
   "settleProblemSignInAgain": "o host do projeto não aceitou o login neste computador - faça login de novo em Ajustes → Projetos",
+  "settleProblemSignInLocked": "o app não conseguiu abrir o login que guarda em {computer} - clique em Desbloquear ou verificar de novo em Ajustes → Segredos antes de fazer login de novo",
+  "settleProblemSignInLockedThere": "o app não conseguiu abrir o login que guarda em {computer} - desbloqueie o armazenamento de segredos lá antes de fazer login de novo",
   "settleProblemSignInRefused": "o host do projeto não aceitou o login neste computador",
   "settleProblemSigningUnanswered": "este projeto assina seus commits, e o seu programa de assinatura não respondeu em {seconds} segundos. Nada mudou. Desbloqueie-o e mescle de novo.",
   "settleProblemSingleSignOn": "{organization} exige o login único da organização no {host} - faça login lá e tente de novo",

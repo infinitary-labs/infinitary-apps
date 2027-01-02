@@ -762,3 +762,31 @@ it.each([
     expect(approvalOf(world)?.status).toBe("standing");
   },
 );
+
+// Issue #2739: a merge kept behind a sign-in the computer keeps and could not
+// open told the captain to sign in again, when an unlock is what it waits for.
+describe("a kept merge whose sign-in this computer could not open", () => {
+  it.each(["click", "host"] as const)(
+    "waits for the unlock on that computer, never a new sign-in, after the %s's attempt",
+    async (who) => {
+      const world = approved();
+      world.merge = async () => ({
+        ok: false,
+        text: "Cannot merge: the sign-in did not open.",
+        stop: "sign-in",
+        signIn: { host: "github.com", name: "GitHub", unopened: "Studio" },
+      });
+      const told =
+        who === "click"
+          ? (await world.settle.reportCardSettle(TASK, "merge-pr")).text
+          : (await world.kept.runMergeAuthorization(TASK), JSON.stringify(world.wakes));
+      expect(approvalOf(world)?.waiting?.on).toBe("sign-in");
+      expect(told).toContain("on Studio now");
+      expect(told).toContain("the merge runs once the unlock named above opens it");
+      expect(told).not.toContain("sign in again");
+      expect(settleLines(world.tasks, TASK).at(-1)).toMatch(
+        /could not open the .+ sign-in it keeps on Studio\. Press Unlock or check again in Settings → Secrets\. Your merge is kept/,
+      );
+    },
+  );
+});

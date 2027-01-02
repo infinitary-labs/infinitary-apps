@@ -86,7 +86,8 @@ export type PlacedWaitFor =
   | ({ kind: "cut-off" } & HeldSignIn)
   | { kind: "no-sign-ins" }
   | { kind: "update" }
-  | { kind: "forge"; host: string };
+  /** `unopened`: that computer keeps the sign-in and could not open it, so its card asks for the unlock first. */
+  | { kind: "forge"; host: string; unopened?: boolean };
 
 /**
  * The feed's one line when a computer's only sign-in is cut off
@@ -1336,7 +1337,7 @@ export class TaskPlacement {
     // own once-per-subject rule in `deviceForgeSignInNeeded`.
     if (waitFor?.kind === "forge") {
       if (wait?.on !== on) this.placedWaits.set(key, { since: now, dayTold: false, on });
-      this.deviceForgeSignInNeeded(device, waitFor.host, subject);
+      this.deviceForgeSignInNeeded(device, waitFor.host, subject, waitFor.unopened);
       return;
     }
     if (wait?.on !== on) {
@@ -1432,12 +1433,16 @@ export class TaskPlacement {
    * its own there (docs/forge.md, "A computer's own sign-in"): the feed
    * says its next task waits for that sign-in, and the host's GitHub card
    * for that computer goes up - unless that computer's setup card is on the
-   * stack, which already asks for the sign-in in its own row.
+   * stack, which already asks for the sign-in in its own row. With
+   * `unopened` the computer keeps that sign-in and could not open it, which
+   * no setup card asks for, so the card goes up beside one and asks for the
+   * unlock there first.
    */
   deviceForgeSignInNeeded(
     deviceId: string,
     host: string,
     subject: { key: string; name: string; project: string; repoId?: string | null },
+    unopened = false,
   ): void {
     const place = this.options.machines?.placeOf(deviceId);
     if (!place) return;
@@ -1455,16 +1460,26 @@ export class TaskPlacement {
       });
     }
     // The setup card asks for a first github.com sign-in alone, so only that
-    // waits behind it: every other host, and a further account, asks for its own.
+    // waits behind it: every other host, a further account, and a sign-in that
+    // computer keeps and could not open, asks for its own.
     const setup = this.host.cards.get(deviceSetupCardId(deviceId));
     if (
+      !unopened &&
       host === GITHUB_COM &&
       setup &&
       (!user || setup.actions.some((action) => action.id === DEVICE_SETUP_ACTIONS.github))
     )
       return;
+    const on = this.options.machines?.nameOf(deviceId) ?? place.who;
     this.host.cards.hostCards.addForgeSignInCard(forgeSignInCardId(host, deviceId), host, name, 0, {
-      there: { deviceId, project: subject.project, place, ...(user ? { account: user } : {}) },
+      there: {
+        deviceId,
+        project: subject.project,
+        place,
+        ...(user ? { account: user } : {}),
+        // Another user on this computer keeps a secret store of their own there.
+        ...(unopened ? { unopened: place.who === on ? on : `${on} (${place.who})` } : {}),
+      },
     });
     this.host.cards.scheduleBroadcast();
   }

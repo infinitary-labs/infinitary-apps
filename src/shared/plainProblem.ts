@@ -17,6 +17,7 @@ import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
 import { blockSaidIn } from "./projectBlocks.ts";
+import { unopenedSignInIn } from "./unopenedSignIn.ts";
 
 /**
  * What a failure means for the person, in the vocabulary's words (roadmap
@@ -207,6 +208,18 @@ const GIT_RULES: readonly WordedRule[] = [
   {
     test: (error) => blockSaidIn(error) !== undefined,
     line: (error) => blockSaidIn(error) ?? saidPart("settleProblemProjectNotFound"),
+  },
+  // A sign-in on file whose store would not open: before the rules for a
+  // missing or refused one, since git's own line beside it reads as refused.
+  {
+    test: (error) => unopenedSignInIn(error) !== undefined,
+    line: (error) => {
+      const { computer = "", at } = unopenedSignInIn(error) ?? {};
+      return saidPart(
+        at === "work" ? "settleProblemSignInLockedThere" : "settleProblemSignInLocked",
+        { computer },
+      );
+    },
   },
   // The app's own sign-in where projects live (git integration PR 1.2):
   // the forge seam's words for no sign-in, and a host's REST answers as the

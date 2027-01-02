@@ -10,6 +10,7 @@ import {
 import { forgeSignInCardId, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerForges } from "@shared/signIns";
+import { unopenedSignInText } from "@shared/unopenedSignIn";
 import { workOrders } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
@@ -37,6 +38,7 @@ import { Router } from "../routing/router";
 import { SCRATCH_PROJECT_ID } from "../storage/projectStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { couldNotStartOf, seedTask } from "../tasks/seedTask";
+import { forgeAuthRequired } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
 
 /** Keep the adopted address, but let real Git clone the disposable project. */
@@ -736,6 +738,58 @@ describe("a task that runs on a computer that runs work", () => {
     await home.supervisor.placement.resumeDeviceForgeSignInTasks(at.deviceId, "github.com");
     await expect.poll(() => home.tasks.get("t-refused")?.status).toBe("active");
     expect(at.holds().workingCopies).toEqual(["t-refused"]);
+  });
+
+  // #2739: the sign-in is on file there and its secret store is locked, so a new sign-in is the second way.
+  it("asks for the unlock on the computer that keeps the sign-in and could not open it, beside a setup card", async () => {
+    let refused: Error | undefined;
+    const at = await world(undefined, {
+      routing: THIS_MAC_ON_CODEX,
+      signedInTo: [computerAccount("acct_grok_there", "xai")],
+      served: GROK_THERE,
+      refuseClone: () => refused ?? false,
+    });
+    const home = at.home();
+    const project = await gitProject();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.setRunsOn(repo.id, at.deviceId);
+    const place = home.placed.placeOf(at.deviceId);
+    const origin = "https://github.com/acme/website.git";
+    const said = unopenedSignInText("github.com", "github.com", place.label, "work");
+    refused = forgeAuthRequired(origin, {
+      stderr: `remote: ${said}\nfatal: Authentication failed for '${origin}/'`,
+    });
+    seedTask(home.tasks, {
+      id: "t-locked",
+      title: "website",
+      prompt: "Fix the footer.",
+      status: "queued",
+      repoId: repo.id,
+    });
+    home.supervisor.cards.hostCards.raiseHostCard({
+      id: deviceSetupCardId(at.deviceId),
+      title: `Set up ${place.label}`,
+      meta: place.label,
+      body: "<p>Choose a project to run there.</p>",
+      actions: [],
+    });
+    await home.supervisor.starts.dispatchQueuedTask("t-locked");
+    expect(home.tasks.get("t-locked")?.gate).toMatchObject({
+      ref: deviceForgeGateRef("github.com", at.deviceId),
+    });
+    const card = () =>
+      home.cards().find((each) => each.id === forgeSignInCardId("github.com", at.deviceId));
+    await expect.poll(card).toBeDefined();
+    // It runs as another user of its Mac, whose own secret store is the locked one.
+    expect(card()?.title).toBe("Unlock the GitHub sign-in on Mac mini (Builder)");
+    expect(card()?.body).toContain("Unlock the secret store on Mac mini (Builder).");
+    expect(card()?.actions).toMatchObject([
+      {
+        label: `Sign in to GitHub ${place.where}`,
+        variant: "secondary",
+        effect: { forgeSignInOn: { deviceId: at.deviceId, host: "github.com" } },
+      },
+    ]);
   });
 
   it("holds a task whose clone GitLab refused on its computer behind that computer's own GitLab sign-in, not GitHub's", async () => {

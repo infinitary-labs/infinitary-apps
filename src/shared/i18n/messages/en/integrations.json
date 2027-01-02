@@ -171,6 +171,7 @@
   "integrationsDiscordUseReason": "{name} answers a Discord action",
   "integrationsDiscordUseResult": "Discord's answer",
   "integrationsForgeSignInKeyLabel": "{name} sign-in: {account}",
+  "integrationsForgeSignInLocked": "Could not open the {name} sign-in kept on {computer}. Press Unlock or check again in Settings → Secrets.",
   "integrationsForgeSignInReadOperation": "Read your {name} sign-in into Infinitary's memory for its own requests and git",
   "integrationsForgeSignInRenewOperation": "Renew your {name} sign-in so your projects there keep working",
   "integrationsForgeSignInUseLabel": "{name} sign-in",

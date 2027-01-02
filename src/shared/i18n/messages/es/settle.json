@@ -184,6 +184,8 @@
   "settleProblemNotSignedIn": "la app no ha iniciado sesión donde está el proyecto: inicia sesión en Configuración → Proyectos o deja el proyecto en esta computadora",
   "settleProblemProjectNotFound": "no se encontró el proyecto donde está alojado",
   "settleProblemSignInAgain": "el sitio que aloja el proyecto no aceptó el inicio de sesión en esta computadora: vuelve a iniciar sesión en Configuración → Proyectos",
+  "settleProblemSignInLocked": "la app no pudo abrir el inicio de sesión que guarda en {computer}: pulsa Desbloquear o volver a revisar en Configuración → Secretos antes de volver a iniciar sesión",
+  "settleProblemSignInLockedThere": "la app no pudo abrir el inicio de sesión que guarda en {computer}: desbloquea allí el almacén de secretos antes de volver a iniciar sesión",
   "settleProblemSignInRefused": "el sitio que aloja el proyecto no aceptó el inicio de sesión en esta computadora",
   "settleProblemSigningUnanswered": "este proyecto firma sus confirmaciones y tu programa de firma no respondió en {seconds} segundos. No cambió nada. Desbloquéalo y vuelve a fusionar.",
   "settleProblemSingleSignOn": "{organization} exige su inicio de sesión único en {host}: inicia sesión ahí y vuelve a intentarlo",

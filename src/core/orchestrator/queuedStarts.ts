@@ -405,10 +405,10 @@ export class QueuedStarts {
           this.core.facts.broadcastCrewCounts();
         }
         // Only a sign-in where its project lives ends it: held on it and asked for (INF-9012).
-        const { computerId, host, place, block } = waiting?.signIn ?? {};
+        const { computerId, host, place, unopened, block } = waiting?.signIn ?? {};
         if (block) this.settle.holdForOrganization(taskId, computerId ?? LOCAL_MACHINE_ID, block);
         else if (host && place)
-          this.settle.holdForSignIn(taskId, computerId ?? LOCAL_MACHINE_ID, host, place);
+          this.settle.holdForSignIn(taskId, computerId ?? LOCAL_MACHINE_ID, host, place, unopened);
         return;
       }
       if (selected) this.core.options.tasks.placement.setPlacementWait(taskId, null);

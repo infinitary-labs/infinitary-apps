@@ -175,6 +175,8 @@ export const workingCopyOrders = {
         host: z.string().min(1).max(253),
         /** The person's word for the host ("GitHub"). */
         name: z.string().min(1).max(64),
+        /** This computer keeps that sign-in and could not open it; an older home asks for a new one. */
+        unopened: z.literal(true).optional(),
       }),
     ]),
   },

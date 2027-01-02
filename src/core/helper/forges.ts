@@ -106,7 +106,7 @@ export type HeldForges = {
   /** What a project's host names as stopping this computer's own sign-in from it (`ProjectBlocks.on`). */
   projectBlock: ProjectBlocks["on"];
   /** What this computer's git endpoint asks of its sign-ins (`computerGitSource`). */
-  git: Pick<GitSignInSource, "gitSignIn" | "rejected">;
+  git: Pick<GitSignInSource, "gitSignIn" | "unopened" | "rejected">;
   close: () => void;
 };
 
@@ -150,6 +150,7 @@ export function computerGitSource(options: {
     routedGitHosts: (hosts = []) => hosts.filter(signedIn),
     loginsOn: (host) => store.loginsOn(host),
     gitSignIn: async (key) => (await options.held()).git.gitSignIn(key),
+    unopened: async (key) => (await options.held()).git.unopened?.(key) ?? false,
     keyServing: (project) => signInServingProject(project, held(project.host)),
     keyOn: (host) => firstAccountOn(host, held(host)),
     noteGit: (line) => {

@@ -1,5 +1,7 @@
 import { join } from "node:path";
+import { HERE } from "@shared/deviceNames";
 import { settingFrom } from "@shared/envSettings";
+import { unopenedSignInText } from "@shared/unopenedSignIn";
 import { clearGitRoute, configureGitRoute } from "../../hostEnv";
 import type { ForgeSignIns } from "../signIns";
 import { GitEndpoint, type GitEndpointOptions, type GitSignIn } from "./gitEndpoint";
@@ -20,13 +22,21 @@ export async function signInServing(
   host: string,
   repository: string,
 ): Promise<GitSignIn | undefined> {
-  const project = await accountFor(owner, host, repository);
-  const key = project
-    ? signIns.keyServing({ host, account: project.account })
-    : signIns.keyOn(host);
+  const key = await keyServingRequest(signIns, accountFor, owner, host, repository);
   if (!key) return undefined;
   const signIn = await signIns.gitSignIn(key);
   return signIn ? { ...signIn, key } : undefined;
+}
+
+async function keyServingRequest(
+  signIns: Pick<GitSignInSource, "keyServing" | "keyOn">,
+  accountFor: AccountFor,
+  owner: KeyOwner,
+  host: string,
+  repository: string,
+): Promise<string | undefined> {
+  const project = await accountFor(owner, host, repository);
+  return project ? signIns.keyServing({ host, account: project.account }) : signIns.keyOn(host);
 }
 
 /**
@@ -50,7 +60,14 @@ export { isRepository } from "@shared/forge";
 export type GitSignInSource = Pick<
   ForgeSignIns,
   "gitSignIn" | "routedGitHosts" | "noteGit" | "rejected" | "keyServing" | "keyOn" | "loginsOn"
->;
+> & {
+  /**
+   * `ForgeSignIns.unopened`, asked of the held sign-ins on a computer that
+   * runs work. Absent, as in tests that keep none, a sign-in not given is
+   * one not there.
+   */
+  unopened?: (key: string) => boolean | Promise<boolean>;
+};
 
 export type GitRouteHandle = {
   endpoint: GitEndpoint;
@@ -88,16 +105,29 @@ export async function openGitRoute(options: {
    * (`githubApiBaseUrl`); a packaged app reaches only the host itself.
    */
   packaged: boolean;
+  /**
+   * This computer's name, and whether it is the first mate's or only runs
+   * work, for a refusal of a sign-in it keeps and cannot open. Absent, as in
+   * tests, it is this computer and the first mate's.
+   */
+  computer?: { name: () => string | Promise<string>; at: "home" | "work" };
   upstream?: GitEndpointOptions["upstream"];
 }): Promise<GitRouteHandle> {
   let reads: Parameters<GitRouteHandle["attach"]>[0] = { ownedBranches: () => [] };
   const { signIns } = options;
+  const accountFor: AccountFor = (...asked) => reads.accountFor?.(...asked);
   const endpoint = await GitEndpoint.open({
     keysDir: join(options.dir, "keys"),
     createdFile: join(options.dir, "created.json"),
     hosts: () => signIns.routedGitHosts(options.resetHosts()),
     signInFor: (owner, host, repository) =>
-      signInServing(signIns, (...asked) => reads.accountFor?.(...asked), owner, host, repository),
+      signInServing(signIns, accountFor, owner, host, repository),
+    unopenedFor: async (owner, host, repository) => {
+      const key = await keyServingRequest(signIns, accountFor, owner, host, repository);
+      if (!key || !(await signIns.unopened?.(key))) return undefined;
+      const { name, at } = options.computer ?? { name: () => HERE.this, at: "home" as const };
+      return unopenedSignInText(host, host, await name(), at);
+    },
     ownedBranches: (taskId) => reads.ownedBranches(taskId),
     workingBranches: (host, repository) => reads.workingBranches?.(host, repository) ?? [],
     log: (line) => signIns.noteGit(line),

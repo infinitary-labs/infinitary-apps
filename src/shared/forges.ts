@@ -495,7 +495,7 @@ export function forgeSignInCardId(host: string, deviceId?: string): string {
 
 /**
  * The sign-in card's title: "Sign in to GitHub again" for a sign-in the host
- * refused, "Sign in to GitHub" for a task waiting on one never made, and
+ * refused, "Sign in to GitHub" for a task waiting on one it lacks, and
  * "Sign in to GitHub on Mac mini" for one a computer that runs work needs
  * (`where`, `wordedPlace`).
  */

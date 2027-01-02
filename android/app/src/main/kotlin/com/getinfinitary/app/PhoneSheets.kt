@@ -3,11 +3,14 @@ package com.getinfinitary.app
 import android.os.Build
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -20,6 +23,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
@@ -121,6 +125,17 @@ fun PhoneSheet(
         SheetBlur(frosted)
         content()
     }
+}
+
+/**
+ * Scrolls a sheet's page. A scroll by TalkBack or another accessibility service moves only the page: through the sheet's
+ * nested scrolling, what a scroll up past the top could not use would drag the sheet down and leave it there, even off
+ * the screen with its window still over the app.
+ */
+@Composable
+internal fun Modifier.sheetScroll(scroll: ScrollState): Modifier {
+    val scope = rememberCoroutineScope()
+    return semantics { scrollBy { _, y -> scope.launch { scroll.scrollBy(y) }; true } }.verticalScroll(scroll)
 }
 
 /** Blurs what lies behind the sheet's window, on Android 12 and later while the frost holds. */

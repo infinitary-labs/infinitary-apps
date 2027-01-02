@@ -1,7 +1,6 @@
 package com.getinfinitary.app.journeys
 
 import android.graphics.Rect
-import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -192,8 +191,6 @@ class SettingsModelsJourney : SettingsJourney() {
         val deadline = SystemClock.uptimeMillis() + 20_000
         var forward = true
         do {
-            // A page that took another's place can be missing from the cached nodes, so each look reads them again.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
             val page = instrumentation.uiAutomation.windows.firstNotNullOfOrNull { pageIn(it.root) }
             val frame = page?.let { node -> Rect().also(node::getBoundsInScreen) }
             val found = waitFor(selector, 500)

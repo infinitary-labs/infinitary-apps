@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SegmentedButton
@@ -74,7 +72,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -320,12 +317,8 @@ fun SettingsSheet(
         val scroll = when { sharedFile != null -> fileScroll; sharedItem != null -> itemScroll; else -> pageScroll }
         PhoneMotion.Scroll(scroll)
         Column(
-            // A scroll by TalkBack or another accessibility service moves only the page: through the sheet's nested
-            // scrolling, what a scroll up past the top could not use would drag the sheet down and leave it there, even
-            // off the screen.
             Modifier.fillMaxWidth()
-                .semantics { scrollBy { _, y -> scope.launch { scroll.scrollBy(y) }; true } }
-                .verticalScroll(scroll)
+                .sheetScroll(scroll)
                 .padding(horizontal = PhoneTheme.space4)
                 .padding(bottom = PhoneTheme.space5).testTag("settings-sheet"),
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),

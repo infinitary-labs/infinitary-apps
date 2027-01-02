@@ -21,7 +21,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -149,7 +148,7 @@ internal fun ColumnScope.RowPageBody(page: PhoneRowPage, onPress: (String, Strin
     // A page under another starts at its own top, and keeps nothing typed on the last one.
     key(page.id) {
         CompositionLocalProvider(LocalRowLanding provides rememberRowLanding(page.rows)) { Column(
-            Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState().also { PhoneMotion.Scroll(it) })
+            Modifier.fillMaxWidth().weight(1f, fill = false).sheetScroll(rememberScrollState().also { PhoneMotion.Scroll(it) })
                 .padding(horizontal = PhoneTheme.space5).padding(bottom = PhoneTheme.space5).testTag("row-page"),
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
         ) {

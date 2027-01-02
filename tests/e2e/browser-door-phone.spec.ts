@@ -7,23 +7,16 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
-import { FM_THREAD_CARD_TITLE } from "./crewCards";
-import { THREAD_PROSE_REPLY, THREAD_REVISE_REPLY } from "./crewScripts";
 import { cardBody, panelBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
 import { type Point, settled, within } from "./layout";
+import type { Scenario } from "./mockProvider";
 import { pairTab } from "./pairedBrowser";
-import { promptInput } from "./prompt";
+import { answering } from "./providerRequest";
 import { nowFrame, pressRow, recordFrame, showRecordTab } from "./rails";
 import { readSavedData } from "./savedData";
-import {
-  FM_THREAD_CARD_REVISED_TITLE,
-  FM_THREAD_PROMPT_MARKER,
-  FM_THREAD_PROSE_ANSWER,
-  FM_THREAD_REVISE_ANSWER,
-  firstmateThread,
-} from "./scenarios/firstmateThread";
-import { cardReply, shownCard, shownEntry } from "./stack";
+import { cardReply, showCard, shownCard, shownEntry } from "./stack";
 
 /**
  * The phone layout in a real paired tab (docs/browser-door.md, "On a phone's
@@ -53,9 +46,42 @@ const LONG_BODY = Array.from(
     `<p>Rule ${n + 1}. A boat over nine metres takes the outer wall from October to March, and its owner tells the harbour office the day before it leaves.</p>`,
 ).join("");
 const QUAY_ANSWER = "The east one.";
+/** The first mate's own card, whose replies it answers as the tab looks on. */
+const BERTH = {
+  id: "card-fm-berth",
+  title: "Keep the outer berth",
+  revised: "Keep the inner berth",
+};
+const ASKS = { why: "Why the outer one?", change: "Take the inner one instead" };
+const SAYS = { why: "It is the deeper of the two.", change: "The card now keeps the inner berth." };
 const STAYS = "Log the winter storms";
 /** Long enough together, in the reply box's column, that the footer comes after the words. */
 const LONG_CHOICES = ["Agree every rule", "Ask the boat owners", "Leave them for spring"];
+
+/** Answers a question under the berth's card in words, and a change by revising that card. */
+const berthAnswers: Scenario =
+  () =>
+  ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
+    if (!isFirstmate || !wantsStream || hasToolResults) return undefined;
+    if (!latestUserTail.includes(`about: card ${BERTH.id}`)) return undefined;
+    if (latestUserTail.includes(ASKS.change))
+      return {
+        calls: [
+          {
+            name: "emit_card",
+            args: {
+              id: BERTH.id,
+              title: BERTH.revised,
+              body: "<p>The inner berth is free from Monday.</p>",
+              actions: [{ id: "keep", label: "Keep it", default: true }],
+              reply: SAYS.change,
+              ...answering(latestUserTail),
+            },
+          },
+        ],
+      };
+    return latestUserTail.includes(ASKS.why) ? { text: SAYS.why } : undefined;
+  };
 
 /** Drags one finger over the page, as a phone sends it, and reads what `held` reads before it lifts. */
 async function drag(
@@ -392,6 +418,17 @@ test("a card's replies are on its back, and only the person's own tap or reply t
       who: line % 2 ? "captain" : "firstmate",
       text: `Note ${line}. The outer wall takes the long boats, and the harbour office hears of each the day before it leaves.`,
     });
+  cards.upsert({
+    id: BERTH.id,
+    title: BERTH.title,
+    author: "firstmate",
+    meta: "firstmate",
+    priority: 8,
+    body: "<p>The outer berth is free from Monday.</p>",
+    status: "ready",
+    createdAt: Date.now(),
+    actions: [{ id: "keep", label: "Keep it", default: true }],
+  });
   const answered = seedTask(tasks, { id: "harbour-lamps", title: TASK, status: "completed" });
   cards.upsert({
     id: "harbour-lamps-card",
@@ -418,7 +455,7 @@ test("a card's replies are on its back, and only the person's own tap or reply t
   const launched = await launchApp({
     userDataDir,
     withMockProvider: true,
-    scenarios: [firstmateThread],
+    scenarios: [berthAnswers],
     env: { INFINITARY_BROWSER_DOOR_PORT: String(await claimedPort()) },
   });
   let browser: Browser | undefined;
@@ -491,36 +528,28 @@ test("a card's replies are on its back, and only the person's own tap or reply t
     await onFace();
 
     // A reply sent from the face turns the card to show it, and the first mate has it.
-    await promptInput(launched.page).fill(FM_THREAD_PROMPT_MARKER);
-    await promptInput(launched.page).press("Enter");
-    await expect(shownCard(launched.page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
-    const cardId = (await cardReply(launched.page).row.getAttribute("data-card-reply")) ?? "";
-    for (let step = 0; step < 3 && !(await shownCard(tab, FM_THREAD_CARD_TITLE).count()); step++) {
-      await tab.locator("[data-phone-page=previous]").first().tap();
-      await settled(tab, () => card.boundingBox());
-    }
-    await expect(shownCard(tab, FM_THREAD_CARD_TITLE)).toBeVisible();
+    await tab.locator("[data-phone-page=next]").first().tap();
+    await expect(shownCard(tab, BERTH.title)).toBeVisible();
+    await leaveSettings(launched.page);
+    await showCard(launched.page, BERTH.title);
     await expect(line).toHaveCount(0);
-    await face.getByRole("textbox").fill(THREAD_PROSE_REPLY);
+    await face.getByRole("textbox").fill(ASKS.why);
     await face.getByRole("button", { name: CARD_CHAT_LABEL, exact: true }).tap();
     await onBack();
-    await expect(back.getByText(THREAD_PROSE_REPLY)).toBeInViewport();
-    await expect(back.getByText(FM_THREAD_PROSE_ANSWER)).toBeVisible({ timeout: 30_000 });
+    await expect(back.getByText(ASKS.why)).toBeInViewport();
+    await expect(back.getByText(SAYS.why)).toBeVisible({ timeout: 30_000 });
     const kept = () =>
       launched.page.evaluate(async (id) => {
         const { messages } = await window.infinitary.cards.thread(id);
         return messages.map(({ who, text }) => `${who}: ${text}`);
-      }, cardId);
-    expect(await kept()).toEqual([
-      `captain: ${THREAD_PROSE_REPLY}`,
-      `firstmate: ${FM_THREAD_PROSE_ANSWER}`,
-    ]);
+      }, BERTH.id);
+    expect(await kept()).toEqual([`captain: ${ASKS.why}`, `firstmate: ${SAYS.why}`]);
 
     // The first mate's next answer lands while the face shows: the line marks it, and the card stays.
     await turnBack.tap();
     await onFace();
     const home = cardReply(launched.page);
-    await home.field.fill(THREAD_PROSE_REPLY);
+    await home.field.fill(ASKS.why);
     await home.send.click();
     await expect.poll(async () => (await kept()).length, { timeout: 30_000 }).toBe(4);
     await expect(line).toContainText(m.cardThreadNewCount({ count: "1" }));
@@ -530,15 +559,15 @@ test("a card's replies are on its back, and only the person's own tap or reply t
     await line.tap();
     await onBack();
     await expect(turnBack).not.toContainText(m.cardThreadCardUpdated());
-    await home.field.fill(THREAD_REVISE_REPLY);
+    await home.field.fill(ASKS.change);
     await home.send.click();
-    await expect(back.getByText(FM_THREAD_REVISE_ANSWER)).toBeVisible({ timeout: 30_000 });
+    await expect(back.getByText(SAYS.change)).toBeVisible({ timeout: 30_000 });
     await expect(turnBack).toContainText(m.cardThreadCardUpdated());
     await onBack();
     await turnBack.tap();
     await onFace();
-    await expect(shownCard(tab, FM_THREAD_CARD_REVISED_TITLE)).toBeVisible();
-    await expect(line).toContainText(FM_THREAD_REVISE_ANSWER);
+    await expect(shownCard(tab, BERTH.revised)).toBeVisible();
+    await expect(line).toContainText(SAYS.change);
 
     // An answered card, opened from its task's record, has the same line and back, with no reply box.
     await tab.getByRole("tab", { name: m.phoneTabTasks(), exact: true }).tap();

@@ -864,7 +864,7 @@ A paired browser narrower than the desktop layout has no room beside a card, so 
 `entryView` answers `home: "back"` while the back shows, and `turns` for a card that has one.
 The shell's `cardSides` keeps each card's side and how many of the others' messages its back has shown, by the rules in `cards/cardSide.ts`.
 The thread's key, ⌘\, turns the card over and back, and no arriving line does, unlike the desktop's collapse.
-`src/renderer/src/cards/cardSide.test.ts` tries every order of up to six events against those rules, and `tests/browser/phone-layout.test.tsx` drives both sides.
+`src/renderer/src/cards/cardSide.test.ts` tries every order of up to six events against those rules, and `tests/browser/phone-card-back.test.tsx` drives both sides.
 
 ### Keeping your place
 

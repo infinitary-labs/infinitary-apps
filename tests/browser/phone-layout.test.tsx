@@ -1,7 +1,6 @@
 import type { NotificationsHere } from "@shared/browserPush";
-import type { Card, CardMessage } from "@shared/cards";
+import type { Card } from "@shared/cards";
 import { FILE_WORDS } from "@shared/composer";
-import type { ThisMac } from "@shared/devices";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
@@ -14,6 +13,23 @@ import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { afterNextFrame } from "./devicesTab";
 import { seededHome, subscribed } from "./freshHome";
+import {
+  barsBack,
+  barsStill,
+  button,
+  cardEdges,
+  cardTitle,
+  MERGE,
+  one,
+  PAIRED,
+  PHONE,
+  paragraph,
+  reading,
+  rect,
+  scrolledTo,
+  scroller,
+  WORDS,
+} from "./phoneCard";
 import { messageBox } from "./prompt";
 import {
   answerStack,
@@ -43,38 +59,12 @@ import { openWindow } from "./window";
  * bars aside by the phone apps' one rule (`src/renderer/src/phone/phoneChrome.ts`,
  * whose every case is phoneChrome.test.ts's), the words keep their place, and
  * the message box rests on one line beside a card.
- *
- * Then the same plan's part "replies-on-the-back": a card's replies are on its
- * back, as in the iPhone app (docs/ios.md, "A card's thread is on its back").
- * Which side shows after every order of events is cardSide.test.ts's.
  */
 
-const PHONE = { width: 393, height: 852 };
 const TITLES = ["Alpha", "Bravo", "Charlie"];
-const PAIRED: ThisMac = {
-  role: "view",
-  name: "Studio Mac",
-  address: "localhost:47624",
-  joinedAt: 0,
-  contact: "in-reach",
-  readOnly: null,
-  heardAt: 1,
-  caughtUp: 0,
-};
 
-const one = (selector: string): HTMLElement => {
-  const found = document.querySelector<HTMLElement>(selector);
-  if (!found) throw new Error(`The window drew no ${selector}`);
-  return found;
-};
 const tab = (name: string) => page.getByRole("tab", { name, exact: true });
-const button = (name: string) => page.getByRole("button", { name, exact: true });
-const cardTitle = () => shownEntry()?.querySelector("[data-card-title]")?.textContent;
 
-const MERGE = "fix(merge): read risk limits and review conditions together";
-const paragraph = (n: number) =>
-  `<p>Paragraph ${n}. A merge direction can hold two risk rules, so a change that meets either one goes on without asking, and one that meets neither still asks. The reading keeps each rule whole and names the one it used.</p>`;
-const WORDS = Array.from({ length: 18 }, (_, index) => paragraph(index + 1)).join("");
 /** The phone's page, and the least room its words keep with the bars in place and while reading, px (INF-24186's plan). */
 const ROOMS = [
   { width: 402, height: 690, words: 460, reading: 610 },
@@ -82,48 +72,12 @@ const ROOMS = [
   { width: 375, height: 553, words: 325, reading: 475 },
 ];
 
-const rect = (selector: string) => inShown(selector).getBoundingClientRect();
-const scroller = () => inShown("[data-card-body]");
-
-/** The shown card as it is drawn now: its scroller reaches past it, under the page's bars. */
-function cardEdges(): { top: number; bottom: number } {
-  const plate = inShown("[data-card-plate]");
-  const drawn = window.getComputedStyle(plate, "::before");
-  const box = plate.getBoundingClientRect();
-  return {
-    top: box.top + plate.clientTop + Number.parseFloat(drawn.top),
-    bottom: box.bottom - plate.clientTop - Number.parseFloat(drawn.bottom),
-  };
-}
-
-const reading = () => document.documentElement.hasAttribute("data-phone-reading");
-
-/** Once the bars have gone or come back all the way. */
-async function barsStill(): Promise<void> {
-  await afterNextFrame();
-  await expect
-    .poll(() => document.getAnimations().filter((each) => each instanceof CSSTransition).length)
-    .toBe(0);
-}
-
-/** A tap on the card's top line, which brings the bars back. */
-async function barsBack(): Promise<void> {
-  inShown("[data-card-head]").click();
-  await barsStill();
-  expect(reading()).toBe(false);
-}
-
 /** The height in which the shown card's words can be read: its page's part of the card that nothing covers. */
 function wordsInSight(): number {
   const card = cardEdges();
   const words = rect("[data-card-body] iframe");
   const top = Math.max(card.top, words.top, rect("[data-card-head]").bottom);
   return Math.min(card.bottom, words.bottom, rect("[data-card-foot]").top) - top;
-}
-
-async function scrolledTo(top: number): Promise<void> {
-  scroller().scrollTop = top;
-  await afterNextFrame();
 }
 
 /** A reply of five lines, as Shift+Return types it. */
@@ -757,355 +711,5 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   ).toBeNull();
   expect(addFiles()).not.toBeNull();
   window.removeEventListener("scrollend", hold, true);
-  expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
-
-const REPLIES = [
-  "Does either rule pass a change?",
-  "Yes, and the card names the rule it used.",
-] as const;
-const line = () => inShown("[data-thread-cue-turns]");
-const lineSays = () => line().querySelector("[data-thread-cue-state]")?.textContent;
-const back = () => shownEntry()?.querySelector<HTMLElement>("[data-card-back]") ?? null;
-const face = () => inShown("[data-response-card]");
-const cardButton = () => inShown("[data-card-turn-back]");
-/** The card's sides the person can reach now: one of them, also while the card turns. */
-const facing = () => [
-  ...(back() && !back()?.inert ? ["back"] : []),
-  ...(face().inert ? [] : ["face"]),
-];
-const turning = () =>
-  inShown("[data-card-surface]")
-    .getAnimations()
-    .filter((each) => !(each instanceof CSSTransition) && each.playState === "running");
-/** The card stands still on `side`, with nothing left of the other one to draw over it. */
-async function turnedTo(side: "back" | "face"): Promise<void> {
-  await expect.poll(facing).toEqual([side]);
-  await expect.poll(() => turning().length).toBe(0);
-  await expect
-    .poll(() => window.getComputedStyle(side === "back" ? face() : line()).opacity)
-    .toBe(side === "back" ? "0" : "1");
-  await stageAtRest();
-}
-const replyFields = () =>
-  page
-    .getByRole("textbox", { name: m.cardThreadReplyField(), exact: true })
-    .elements() as HTMLTextAreaElement[];
-const message = (
-  cardId: string,
-  id: number,
-  who: CardMessage["who"],
-  text: string,
-): CardMessage => ({
-  id,
-  cardId,
-  who,
-  text,
-  at: id,
-});
-
-test("a card's replies are on its back on a phone, and only the person turns it", {
-  timeout: 120_000,
-}, async () => {
-  document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "darwin");
-  document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
-  const home = subscribed(
-    await seededHome({ titles: TITLES, merge: { title: MERGE, body: WORDS, replies: REPLIES } }),
-  );
-  const bridge = fakeBridge(home);
-  answerStack(bridge, home);
-  bridge.answer("inf:devices:this-mac", PAIRED);
-  bridge.answer("inf:cards:seen", { ok: true });
-  bridge.answer("inf:card-links:card", { shareable: false, closed: false });
-  const merge = (home["inf:cards:list"] as Card[]).find((card) => card.title === MERGE) as Card;
-  let thread = [
-    message(merge.id, 1, "captain", REPLIES[0]),
-    message(merge.id, 2, "crewmate", REPLIES[1]),
-  ];
-  const says = (who: CardMessage["who"], text: string) => {
-    thread = [...thread, message(merge.id, thread.length + 1, who, text)];
-    bridge.push("inf:cards:thread", { cardId: merge.id, messages: thread });
-  };
-  bridge.answer("inf:cards:thread", (cardId) => ({
-    cardId,
-    messages: cardId === merge.id ? thread : [],
-  }));
-  bridge.answer("inf:cards:reply", (cardId, reply) => {
-    thread = [
-      ...thread,
-      message(
-        merge.id,
-        thread.length + 1,
-        "captain",
-        typeof reply === "string" ? reply : (reply.text ?? ""),
-      ),
-    ];
-    return { cardId, messages: thread };
-  });
-  await page.viewport(PHONE.width, PHONE.height);
-  await openWindow(bridge);
-  await expect.poll(cardTitle).toBe(TITLES[0]);
-  await stageAtRest();
-
-  // Section: a card nobody wrote under has no line and no other side.
-  expect(shownEntry()?.querySelector("[data-thread-cue-turns], [data-card-back]")).toBeNull();
-  await userEvent.click(button(m.uiCardStackPrevious()));
-  await expect.poll(cardTitle).toBe(MERGE);
-  await bodyDrawn(MERGE);
-  await stageAtRest();
-
-  // Section: one line over the reply box says who wrote last, their words and how many there are.
-  const words = face().querySelector("iframe");
-  expect(line().textContent).toContain(REPLIES[1]);
-  expect(line().querySelector("[data-thread-cue-who]")?.textContent).toBe(
-    m.cardThreadWhoCrewmate(),
-  );
-  expect(lineSays()).toBe(m.cardThreadMessageCount({ count: 2 }));
-  expect(line().offsetHeight).toBeGreaterThanOrEqual(44);
-  expect(rect("[data-thread-cue-turns]").bottom).toBeLessThanOrEqual(
-    replyFields()[0]?.getBoundingClientRect().top ?? 0,
-  );
-  expect(shownEntry()?.querySelector("[data-thread-messages]")).toBeNull();
-
-  // Section: a tap on it turns the card over in --dur-med, and the side it turns from is gone at once.
-  await userEvent.click(line());
-  expect(facing()).toEqual(["back"]);
-  expect(replyFields()).toHaveLength(1);
-  expect(turning()).toHaveLength(1);
-  const half = Number.parseFloat(
-    window.getComputedStyle(document.documentElement).getPropertyValue("--dur-med"),
-  );
-  expect(turning()[0]?.effect?.getTiming().duration).toBe(half / 2);
-  await turnedTo("back");
-  const messages = () => [...(back()?.querySelectorAll("[data-thread-message]") ?? [])];
-  expect(messages()).toHaveLength(2);
-  const head = () => inShown("[data-card-back] [data-card-head]");
-  expect(head().textContent).toContain(MERGE);
-  expect(head().textContent).toContain(m.cardThreadCount({ count: "2" }));
-
-  // Section: its foot has the reply box and the same buttons, at the card's edge, and only they can be reached.
-  const names = (within: HTMLElement) =>
-    [...within.querySelectorAll("[data-card-actions] button")].map((each) => each.textContent);
-  expect(names(back() as HTMLElement)).toEqual(names(face()));
-  const foot = () => rect("[data-card-foot-holds]");
-  expect(foot().bottom).toBeCloseTo(cardEdges().bottom - 1, 0);
-  for (const each of page.getByRole("button", { name: "Discard", exact: true }).elements())
-    expect(back()?.contains(each)).toBe(true);
-  const middle = rect("[data-card-back] [data-thread-messages]");
-  for (let y = cardEdges().top + 6; y < cardEdges().bottom; y += 40)
-    expect(
-      back()?.contains(document.elementFromPoint(middle.left + middle.width / 2, y)),
-      `a tap ${y} px down`,
-    ).toBe(true);
-  cardButton().focus();
-  for (let step = 0; step < 14; step++) {
-    await userEvent.tab();
-    expect(face().contains(document.activeElement)).toBe(false);
-  }
-
-  // Section: Card turns it back, to the same body, never built again.
-  await userEvent.click(cardButton());
-  expect(facing()).toEqual(["face"]);
-  await turnedTo("face");
-  expect(back()).toBeNull();
-  expect(face().querySelector("iframe")).toBe(words);
-
-  // Section: a second turn while the first runs takes it back where it stands.
-  await userEvent.click(line());
-  const first = turning()[0];
-  await userEvent.click(cardButton());
-  expect(facing()).toEqual(["face"]);
-  expect(turning()[0]).toBe(first);
-  await turnedTo("face");
-  expect(back()).toBeNull();
-
-  // Section: a reply that lands marks the line and never turns the card; the back shows it, and then nothing is new.
-  says("crewmate", "Both rules are read whole now.");
-  await expect.poll(lineSays).toBe(m.cardThreadNewCount({ count: "1" }));
-  says("crewmate", "The card says which one it used.");
-  await expect.poll(lineSays).toBe(m.cardThreadNewCount({ count: "2" }));
-  expect(line().textContent).toContain("The card says which one it used.");
-  expect(line().querySelector("[data-thread-cue-dot]")).not.toBeNull();
-  expect(facing()).toEqual(["face"]);
-
-  // Section: by key: the thread's key turns it over and back, and so do Enter on the line and on Card.
-  const threadKey = "{Meta>}{\\}{/Meta}";
-  (document.activeElement as HTMLElement | null)?.blur();
-  await userEvent.keyboard(threadKey);
-  await turnedTo("back");
-  expect(messages()).toHaveLength(4);
-  expect(document.activeElement).toBe(cardButton());
-  await userEvent.keyboard("{Enter}");
-  await turnedTo("face");
-  expect(document.activeElement).toBe(line());
-  expect(lineSays()).toBe(m.cardThreadMessageCount({ count: 4 }));
-  await userEvent.keyboard("{Enter}");
-  await turnedTo("back");
-  await userEvent.keyboard(threadKey);
-  await turnedTo("face");
-
-  // Section: the line says that the author is working, and the back shows it at the foot of the messages.
-  const mate = (activity: "running" | "idle") => {
-    if (!merge.taskId) throw new Error("The merge card names no task");
-    bridge.push("inf:event", {
-      type: "task_changed",
-      taskId: merge.taskId,
-      key: "",
-      kind: "work",
-      status: "active",
-      from: "active",
-      activity,
-      closedReason: null,
-      seq: 1_000,
-    });
-  };
-  mate("running");
-  await expect.poll(lineSays).toBe(m.cardThreadWorking());
-  expect(line().getAttribute("aria-label")).toBe(m.cardThreadCueWorking());
-  expect(line().querySelector("[data-thread-cue-spinner]")).not.toBeNull();
-  await userEvent.click(line());
-  await turnedTo("back");
-  expect(back()?.querySelector("[data-thread-working]")).not.toBeNull();
-  mate("idle");
-  await expect.poll(() => back()?.querySelector("[data-thread-working]")).toBeNull();
-  await userEvent.click(cardButton());
-  await turnedTo("face");
-  expect(lineSays()).toBe(m.cardThreadMessageCount({ count: 4 }));
-
-  // Section: one draft serves both sides, the field keeps the caret through a turn, and each side its reading place.
-  await scrolledTo(0);
-  await scrolledTo(500);
-  await barsBack();
-  const readAt = scroller().scrollTop;
-  await userEvent.fill(replyFields()[0] as HTMLElement, "Half a thought");
-  const draftAt = scroller().scrollTop;
-  await userEvent.keyboard(threadKey);
-  await turnedTo("back");
-  expect(replyFields().map((each) => each.value)).toEqual(["Half a thought"]);
-  expect(document.activeElement).toBe(replyFields()[0]);
-  await userEvent.keyboard(" and the rest");
-  await userEvent.keyboard(threadKey);
-  await turnedTo("face");
-  expect(replyFields().map((each) => each.value)).toEqual(["Half a thought and the rest"]);
-  expect(scroller().scrollTop).toBe(draftAt);
-  expect(readAt).toBeGreaterThan(0);
-
-  // Section: a reply sent from the face turns the card to show its line, and one from the back stays there.
-  const sent = () => messages().at(-1)?.textContent;
-  await userEvent.click(button("Chat"));
-  await expect.poll(sent).toContain("Half a thought and the rest");
-  await turnedTo("back");
-  expect(replyFields().map((each) => each.value)).toEqual([""]);
-  await userEvent.fill(replyFields()[0] as HTMLElement, "One more");
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(sent).toContain("One more");
-  await turnedTo("back");
-
-  // Section: a revision leaves the back showing and marks Card, until Card shows it.
-  expect(cardButton().textContent).toBe(m.cardThreadCard());
-  const cards = home["inf:cards:list"] as Card[];
-  bridge.push(
-    "inf:cards",
-    cards.map((card) =>
-      card.id === merge.id
-        ? { ...card, offerId: `${card.offerId}-revised`, body: `${paragraph(99)}${WORDS}` }
-        : card,
-    ),
-  );
-  await expect
-    .poll(() => cardButton().textContent)
-    .toBe(`${m.cardThreadCard()}${m.cardThreadCardUpdated()}`);
-  expect(facing()).toEqual(["back"]);
-
-  // Section: on a long back the bars step aside by the same rule, and the reply box stays at the card's edge.
-  for (let index = 0; index < 8; index++)
-    says("crewmate", "The reading keeps each rule whole. ".repeat(8));
-  await expect.poll(() => messages().length).toBe(14);
-  await stageAtRest();
-  const end = () => scroller().scrollHeight - scroller().clientHeight;
-  // It follows its newest message while read at its foot.
-  await expect.poll(() => end() - scroller().scrollTop).toBeLessThan(2);
-  await scrolledTo(0);
-  await barsStill();
-  expect(reading()).toBe(false);
-  const atRest = cardEdges();
-  await scrolledTo(300);
-  await barsStill();
-  expect(reading()).toBe(true);
-  expect(one(".phone-top").getBoundingClientRect().bottom).toBeLessThanOrEqual(0);
-  expect(cardEdges().bottom).toBeGreaterThan(atRest.bottom + 20);
-  expect(foot().bottom).toBeCloseTo(cardEdges().bottom - 1, 0);
-  const box = replyFields()[0]?.getBoundingClientRect();
-  expect(box?.bottom).toBeLessThan(window.innerHeight);
-  await barsBack();
-  const threadAt = scroller().scrollTop;
-  expect(threadAt).toBe(300);
-
-  // Section: Card shows the revised card, and the back is where it was left, its jump down over the messages.
-  await userEvent.click(cardButton());
-  await turnedTo("face");
-  await bodyDrawn(MERGE);
-  await userEvent.click(button("Chat"));
-  await turnedTo("back");
-  expect(cardButton().textContent).toBe(m.cardThreadCard());
-  expect(document.activeElement).toBe(replyFields()[0]);
-  expect(scroller().scrollTop).toBe(threadAt);
-  await userEvent.click(inShown("[data-thread-jump]"));
-  await expect.poll(() => end() - scroller().scrollTop).toBeLessThan(2);
-  await expect.poll(() => shownEntry()?.querySelector("[data-thread-jump]")).toBeNull();
-
-  // Section: a card paged away and back keeps its side.
-  await userEvent.click(button(m.uiCardStackNext()));
-  await expect.poll(cardTitle).toBe(TITLES[0]);
-  await stageAtRest();
-  await userEvent.click(button(m.uiCardStackPrevious()));
-  await expect.poll(cardTitle).toBe(MERGE);
-  await turnedTo("back");
-
-  // Section: with motion reduced a turn is a cut.
-  await commands.emulateReducedMotion("reduce");
-  await userEvent.click(cardButton());
-  expect(turning()).toHaveLength(0);
-  expect(back()).toBeNull();
-  await commands.emulateReducedMotion("no-preference");
-
-  // Section: an answered card keeps its thread on its back, with no reply box there.
-  const { offerId, lifecycleId, createdAt, status, taskId, ...kept } = merge;
-  void [offerId, lifecycleId, createdAt, status];
-  bridge.answer("inf:cards:past", (id) => ({
-    id,
-    ...(taskId ? { taskId } : {}),
-    author: kept.author,
-    title: kept.title,
-    meta: kept.meta,
-    body: kept.body,
-    actions: kept.actions.map(({ id, label }) => ({ id, label })),
-    ending: { how: "chose", at: 1, actionId: "review", by: "captain" },
-    answers: [],
-    messages: id === "answered" ? thread.slice(0, 2) : [],
-  }));
-  const openPast = async (id: string) => {
-    useShellStore.getState().openPastCard(id);
-    await expect.poll(() => shownEntry()?.querySelector(`[data-past-card="${id}"]`)).not.toBeNull();
-    await stageAtRest();
-  };
-  await openPast("answered-silently");
-  expect(shownEntry()?.querySelector("[data-thread-cue-turns]")).toBeNull();
-  await openPast("answered");
-  expect(line().textContent).toContain(REPLIES[1]);
-  await userEvent.click(line());
-  await turnedTo("back");
-  expect(messages()).toHaveLength(2);
-  expect(replyFields()).toHaveLength(0);
-  expect(back()?.querySelector("[data-card-foot]")).toBeNull();
-  await userEvent.keyboard(threadKey);
-  await turnedTo("face");
-
-  // Section: from 960 wide the thread stands beside the card, and no card has a back.
-  await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
-  await expect.poll(() => document.querySelector("[data-phone-tab]")).toBeNull();
-  await stageAtRest();
-  expect(document.querySelector("[data-card-back], [data-thread-cue-turns]")).toBeNull();
-  expect(inShown("[data-card-thread] [data-thread-messages]").textContent).toContain(REPLIES[1]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

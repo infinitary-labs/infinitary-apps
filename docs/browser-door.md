@@ -551,6 +551,7 @@ a text size of its own,
 and approvals the app keeps in the phone's own keychain.
 
 `tests/browser/phone-layout.test.tsx` drives the layout at 393 × 852 and across 960, and a long card's room at three phone sizes,
+`tests/browser/phone-card-back.test.tsx` a card's two sides,
 and `tests/e2e/browser-door-phone.spec.ts` a real paired tab.
 
 ## Pages it would open

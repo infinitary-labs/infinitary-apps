@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
-import { type CSSProperties, useRef } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
@@ -45,6 +45,10 @@ export function CardBack({
   children: (scroller: React.RefObject<HTMLDivElement | null>) => React.ReactNode;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  // The messages place themselves in their scroller as they are first drawn, and a parent's ref
+  // is set only after its children's effects ran, so they come one pass later, before the paint.
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => setScrolls(true), []);
   const pane = usePhoneCard(true, foot !== undefined);
   const find = useCardFindField();
   const keys = useCommandKeys("cards.thread");
@@ -123,7 +127,7 @@ export function CardBack({
           </div>
           <div data-card-back-title="">{title}</div>
         </div>
-        <div data-card-back-thread="">{children(scroller)}</div>
+        <div data-card-back-thread="">{scrolls && children(scroller)}</div>
         <div aria-hidden="true" style={{ flex: "1 0 12px" }} />
         {foot !== undefined && (
           <div

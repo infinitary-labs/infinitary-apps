@@ -9,9 +9,10 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { englishOf, type Said } from "@shared/i18n/said";
 import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
@@ -570,6 +571,11 @@ class MachineWorld {
     writeFileSync(join(folder, "mounted.txt"), "a file a container reads");
     copyFileSync(process.execPath, join(this.outside, MACHINE), constants.COPYFILE_FICLONE);
     chmodSync(join(this.outside, MACHINE), 0o755);
+    // Homebrew's Node loads libnode relative to the executable, even after the copy.
+    if (process.platform === "darwin") {
+      const nodeLib = join(dirname(realpathSync(process.execPath)), "..", "lib");
+      if (existsSync(nodeLib)) symlinkSync(nodeLib, join(root, "lib"));
+    }
   }
 
   async start() {

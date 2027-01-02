@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "shared-machine-test-node-libs",
+      "reason": "The macOS shared-machine tests preserve the Node stand-in's library lookup. App behavior is unchanged."
+    }
+  ]
+}

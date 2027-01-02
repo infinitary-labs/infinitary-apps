@@ -54,6 +54,26 @@ const turning = () =>
   inShown("[data-card-surface]")
     .getAnimations()
     .filter((each) => !(each instanceof CSSTransition) && each.playState === "running");
+/**
+ * Presses `control` and holds the turn it starts at its middle. Nothing but the
+ * page's own commit runs between the press and the hold, however slow the run.
+ */
+async function heldTurn(control: HTMLElement): Promise<Animation> {
+  control.click();
+  await Promise.resolve();
+  return held();
+}
+function held(): Animation {
+  const [move, ...others] = turning();
+  if (!move) throw new Error("The card does not turn");
+  expect(others).toEqual([]);
+  move.pause();
+  move.currentTime = Number(move.effect?.getTiming().duration) / 2;
+  return move;
+}
+/** How much of its width the turning card shows: 1 flat, 0 edge-on. */
+const width = () =>
+  new DOMMatrix(window.getComputedStyle(inShown("[data-card-surface]")).transform).m11;
 /** The card stands still on `side`, with nothing left of the other one to draw over it. */
 async function turnedTo(side: "back" | "face"): Promise<void> {
   await expect.poll(facing).toEqual([side]);
@@ -146,15 +166,10 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   );
   expect(shownEntry()?.querySelector("[data-thread-messages]")).toBeNull();
 
-  // Section: a tap on it turns the card over in --dur-med, and the side it turns from is gone at once.
+  // Section: a tap on it turns the card over, and the side it turns from is gone at once.
   await userEvent.click(line());
   expect(facing()).toEqual(["back"]);
   expect(replyFields()).toHaveLength(1);
-  expect(turning()).toHaveLength(1);
-  const half = Number.parseFloat(
-    window.getComputedStyle(document.documentElement).getPropertyValue("--dur-med"),
-  );
-  expect(turning()[0]?.effect?.getTiming().duration).toBe(half / 2);
   await turnedTo("back");
   const messages = () => [...(back()?.querySelectorAll("[data-thread-message]") ?? [])];
   expect(messages()).toHaveLength(2);
@@ -189,12 +204,34 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(back()).toBeNull();
   expect(face().querySelector("iframe")).toBe(words);
 
-  // Section: a second turn while the first runs takes it back where it stands.
-  await userEvent.click(line());
-  const first = turning()[0];
-  await userEvent.click(cardButton());
+  // Section: a turn is two halves of --dur-med, and turned again in either one it goes back from where it stands.
+  const whole = Number.parseFloat(
+    window.getComputedStyle(document.documentElement).getPropertyValue("--dur-med"),
+  );
+  const first = await heldTurn(line());
+  expect(first.effect?.getTiming().duration).toBe(whole / 2);
+  let stood = width();
+  expect(stood).toBeLessThan(1);
+  cardButton().click();
+  await Promise.resolve();
   expect(facing()).toEqual(["face"]);
-  expect(turning()[0]).toBe(first);
+  expect(turning()).toEqual([first]);
+  expect(first.playbackRate).toBe(-1);
+  expect(width()).toBeCloseTo(stood, 2);
+  await turnedTo("face");
+  expect(back()).toBeNull();
+  const opening = await heldTurn(line());
+  await new Promise<void>((resolve) => {
+    opening.addEventListener("finish", () => resolve(), { once: true });
+    opening.finish();
+  });
+  expect(held().effect?.getTiming().duration).toBe(whole / 2);
+  stood = width();
+  expect(stood).toBeLessThan(1);
+  cardButton().click();
+  await Promise.resolve();
+  expect(facing()).toEqual(["face"]);
+  expect(width()).toBeCloseTo(stood, 2);
   await turnedTo("face");
   expect(back()).toBeNull();
 

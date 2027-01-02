@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "second-take-over-steps-down",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Two first mates no longer run at once after a second takeover",
+      "body": "When a computer had taken over your first mate and another computer took over from it later, the earlier one never heard of it, and both first mates went on working. Now the earlier one steps down by itself as soon as it reaches the newer one, and Settings, Devices lists what never reached it. If two are running now, update the earlier computer: it steps down when Infinitary starts again there.",
+      "noPicture": "Nothing looks new: the earlier computer shows the same Stepped down note it already shows after a first takeover.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

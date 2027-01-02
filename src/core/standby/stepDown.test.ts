@@ -50,7 +50,7 @@ function setUp(options: {
   const twoHomes: ({ deviceId: string; name: string } | null)[] = [];
   const settled = new SettledBeforeAct();
   const watch = new StepDownWatch({
-    returning: () => WAY_BACK,
+    returning: () => [WAY_BACK],
     homeKey: () => "HOME-PIN",
     homeNumber: () => homeNumber,
     takeOver: () => options.takeOver ?? null,

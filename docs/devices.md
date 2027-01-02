@@ -2394,7 +2394,13 @@ running work and keeping a copy from then on:
 its Runs your first mate is off and its Can run your first mate and Can control on.
 Controlling in Settings shows what never reached the new home, with each task and time.
 Its work takes each task's stops and keeps from the record it set aside, and the new home runs those stops there (`docs/leftover-programs.md`, "A takeover").
-A home that took over dials as the Mac it was before, whose grant it set aside on arriving, since another copy lists that Mac and not its way back.
+A home that took over dials each copy as both it may be listed as,
+at once:
+the Mac it was before,
+whose grant it set aside on arriving and which a copy kept before its takeover lists,
+and its own way back,
+which a copy kept since lists instead (`src/core/core.secondTakeOver.integration.test.ts`).
+It opens as a Mac of the new home with the grant that home let in.
 
 ### Two homes with one number
 
@@ -3607,6 +3613,12 @@ A link that expires with nothing paired stops the listener.
   `src/core/homeMove/leaveRecord.windows.integration.test.ts`: the same on Windows, over its own open database and a file another program holds (`.github/windows-tests/leave-record.yml`).
   `tests/e2e/move-undo-refusal.spec.ts`: the window and the command run while a move is placed or taken back.
 - `src/core/homeMove/handOverObjects.property.test.ts`: after every run of up to two pieces of work in a copy, each of a commit, an amend, a dropped commit, a staged edit, a file to add later and a rebase with a conflict, git's own whole check finds nothing missing in the project once the copy is re-linked, nor once the repair ran over what an earlier version left behind; `src/core/homeMove/handOverRepair.test.ts`: git's cleanup stopping in a project an earlier version left short, and finishing after the repair, which is taken again when the clone could not be read; `src/core/core.boot.test.ts`, "a project folder an earlier hand-over left short": the first mate's start runs it.
+- `src/core/standby/stepDown.bounded.test.ts`:
+  over every pairing of what two copies list this home as and who answers there,
+  heard by a look alone or told by a window first,
+  a home steps down by itself exactly when a home with a higher number lets it in,
+  to one with its own number only once the captain keeps that one,
+  and always as the identity that copy's list holds.
 - `src/core/standby/leftCopy.bounded.test.ts`:
   across every pairing of a grant,
   an unsettled join,

@@ -228,15 +228,15 @@ export function standbyCopies(
   const watch = new StepDownWatch({
     remoteAccessSignal: () => services.policy.remoteAccessSignal(["work-computers"]),
     returning: () => {
-      if (stream.named().length === 0) return null;
+      if (stream.named().length === 0) return [];
       const takeOver = services.devices.takeOver();
-      // A home that took over dials as the Mac it was, which another copy that took over lists too.
+      // A copy from before this home took over lists the Mac it was, and one kept since its way back.
       const before = takeOver
         ? new JoinedHome(join(userData, MOVED_AWAY_DIR, takeOver, "joined"), () => {}).read()
         : null;
-      return before
-        ? { deviceId: before.grant.deviceId, key: before.grant.key, cert: before.grant.cert }
-        : services.devices.ownReturning();
+      return [before?.grant, services.devices.ownReturning()].flatMap((each) =>
+        each ? [{ deviceId: each.deviceId, key: each.key, cert: each.cert }] : [],
+      );
     },
     homeKey: () => services.devices.identity().pin,
     homeNumber: () => services.devices.homeNumber(),

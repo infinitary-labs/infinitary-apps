@@ -42,11 +42,12 @@ export const NEVER_SENT_FILE = "never-sent.json";
 export type StepDownOptions = {
   remoteAccessSignal?: () => AbortSignal;
   /**
-   * Who this home dials the copies as: the Mac it was before it took over,
-   * which every copy from before lists, or else the way back it made
-   * (`DevicePairing.returningIdentity`); null while it has neither.
+   * Each identity a copy may list this home as: the Mac it was before it took
+   * over, which a copy from before lists, and the way back it made
+   * (`DevicePairing.returningIdentity`), which a copy kept since lists
+   * instead. None while it keeps no copy.
    */
-  returning: () => ReturningIdentity | null;
+  returning: () => readonly ReturningIdentity[];
   /** This home's own key's pin, which a home that took over shows too. */
   homeKey: () => string;
   homeNumber: () => number;
@@ -71,6 +72,12 @@ export type StepDownOptions = {
   lookMs?: readonly number[];
 };
 
+/**
+ * A home heard where a copy answers, and which of this home's identities it
+ * let in; null for one only a window heard.
+ */
+type HeardThere = { copy: WatchedCopy; heard: HeardHome; as: ReturningIdentity | null };
+
 /** Waits before looking again while a copy stays out of reach: each next one, staying at the last. */
 const LOOK_MS = [1_000, 5_000, 15_000, 60_000] as const;
 
@@ -78,13 +85,13 @@ const LOOK_MS = [1_000, 5_000, 15_000, 60_000] as const;
  * An old home that returns (docs/devices.md, "An old home that returns"):
  * a computer that kept a copy may have taken over while this home was out
  * of its reach. While any copy is out of reach, and at start, the home dials
- * each copy where a first mate there would answer, as its own way back,
- * pinned to its own key, only to hear a welcome. A home there with a higher
- * number took over: this one lists what it saved after that copy, sets its
- * record aside and opens as a Mac of it, which keeps a copy from then on. A
- * home there with this home's own number is a second home: both wait before
- * any act that cannot be undone until the captain keeps one. Nothing here
- * takes over; it only steps down.
+ * each copy where a first mate there would answer, as each identity that
+ * copy may list it as, pinned to its own key, only to hear a welcome. A
+ * home there with a higher number took over: this one lists what it saved
+ * after that copy, sets its record aside and opens as a Mac of it, which
+ * keeps a copy from then on. A home there with this home's own number is a
+ * second home: both wait before any act that cannot be undone until the
+ * captain keeps one. Nothing here takes over; it only steps down.
  */
 export class StepDownWatch {
   private timer: NodeJS.Timeout | null = null;
@@ -95,7 +102,7 @@ export class StepDownWatch {
   private disposed = false;
   private steppedDown = false;
   /** The second home heard, while the captain has not kept one. */
-  private second: { copy: WatchedCopy; heard: HeardHome } | null = null;
+  private second: HeardThere | null = null;
 
   constructor(private readonly options: StepDownOptions) {}
 
@@ -138,7 +145,9 @@ export class StepDownWatch {
       return true;
     }
     if (choice !== second.copy.deviceId) return false;
-    return this.down(second.copy, second.heard);
+    // One only a window heard has this home's number, so its copy is most likely older than this home's takeover.
+    const as = second.as ?? this.options.returning()[0];
+    return as ? this.down(second.copy, second.heard, as) : false;
   }
 
   /**
@@ -170,6 +179,7 @@ export class StepDownWatch {
     this.second = {
       copy,
       heard: { homeNumber: other.homeNumber, takeOver: other.takeOver, name: other.name },
+      as: null,
     };
     this.options.twoHomes({ deviceId: copy.deviceId, name: copy.name });
     return true;
@@ -213,11 +223,11 @@ export class StepDownWatch {
 
   private async lookOnce(): Promise<void> {
     const signal = this.options.remoteAccessSignal?.();
-    const returning = this.options.returning();
-    if (signal?.aborted || !returning) return;
+    const identities = this.options.returning();
+    if (signal?.aborted || identities.length === 0) return;
     const own = this.options.homeNumber();
     const ownTakeOver = this.options.takeOver();
-    let secondSeen: { copy: WatchedCopy; heard: HeardHome } | null = null;
+    let secondSeen: HeardThere | null = null;
     // Whether the second home heard before still answers as one; unknown while it cannot be heard.
     const before = this.second;
     let secondStays = before !== null;
@@ -230,26 +240,23 @@ export class StepDownWatch {
         continue;
       }
       if (copy.addresses.length === 0) continue;
-      const [at, ...also] = copy.addresses as [string, ...string[]];
-      const heard = await this.options
-        .hear({
-          at,
-          ...(also.length ? { also: also.slice(0, PAIRING_LINK_ALSO_MAX) } : {}),
-          homeKey: this.options.homeKey(),
-          deviceId: returning.deviceId,
-          kind: "mac",
-          key: returning.key,
-          cert: returning.cert,
-        })
-        .catch(() => null);
+      // Asked as each at once, so a copy that does not answer holds the look up no longer.
+      const answers = await Promise.all(
+        identities.map(async (as) => {
+          const heard = await this.options.hear(this.grantOf(copy, as)).catch(() => null);
+          return heard && { heard, as };
+        }),
+      );
       if (this.disposed || signal?.aborted) return;
-      if (!heard) continue;
+      const answer = answers.find((each) => each !== null);
+      if (!answer) continue;
+      const { heard, as } = answer;
       if (heard.homeNumber > own) {
-        this.down(copy, heard);
+        this.down(copy, heard, as);
         return;
       }
       const second = heard.homeNumber === own && heard.takeOver !== ownTakeOver;
-      if (second) secondSeen = { copy, heard };
+      if (second) secondSeen = { copy, heard, as };
       else if (isSecond) secondStays = false;
     }
     // A second home a window reported while this look ran is not this look's to clear.
@@ -258,22 +265,32 @@ export class StepDownWatch {
       this.second = null;
       this.options.twoHomes(null);
     }
-    if (secondSeen && this.second?.copy.deviceId !== secondSeen.copy.deviceId) {
-      this.options.log(`${secondSeen.copy.name} answers as a home with this home's number`);
-      this.second = secondSeen;
-      this.options.twoHomes({ deviceId: secondSeen.copy.deviceId, name: secondSeen.copy.name });
-    }
+    if (!secondSeen) return;
+    const known = this.second?.copy.deviceId === secondSeen.copy.deviceId;
+    // One a window reported is kept as heard here too: that says who it let in.
+    this.second = secondSeen;
+    if (known) return;
+    this.options.log(`${secondSeen.copy.name} answers as a home with this home's number`);
+    this.options.twoHomes({ deviceId: secondSeen.copy.deviceId, name: secondSeen.copy.name });
+  }
+
+  /** How this home reaches the first mate at a copy's addresses as one of its identities. */
+  private grantOf(copy: WatchedCopy, as: ReturningIdentity): DeviceGrant {
+    const [at, ...also] = copy.addresses as [string, ...string[]];
+    return {
+      at,
+      ...(also.length ? { also: also.slice(0, PAIRING_LINK_ALSO_MAX) } : {}),
+      homeKey: this.options.homeKey(),
+      deviceId: as.deviceId,
+      kind: "mac",
+      key: as.key,
+      cert: as.cert,
+    };
   }
 
   /** Lists what never reached that copy, and opens this computer as a Mac of the home there. */
-  private down(copy: WatchedCopy, heard: HeardHome): boolean {
-    const returning = this.options.returning();
-    if (
-      !returning ||
-      this.steppedDown ||
-      this.disposed ||
-      this.options.remoteAccessSignal?.().aborted
-    )
+  private down(copy: WatchedCopy, heard: HeardHome, as: ReturningIdentity): boolean {
+    if (this.steppedDown || this.disposed || this.options.remoteAccessSignal?.().aborted)
       return false;
     this.steppedDown = true;
     const now = this.options.now ?? Date.now;
@@ -293,21 +310,12 @@ export class StepDownWatch {
     } catch (error) {
       this.options.log(`could not keep what never reached ${copy.name}: ${String(error)}`);
     }
-    const [at, ...also] = copy.addresses as [string, ...string[]];
     this.options.log(`${name} took over as home ${heard.homeNumber}; this home steps down`);
     this.options.stepDown({
       move,
       homeNumber: heard.homeNumber,
       name,
-      grant: {
-        at,
-        ...(also.length ? { also: also.slice(0, PAIRING_LINK_ALSO_MAX) } : {}),
-        homeKey: this.options.homeKey(),
-        deviceId: returning.deviceId,
-        kind: "mac",
-        key: returning.key,
-        cert: returning.cert,
-      },
+      grant: this.grantOf(copy, as),
       steppedDown,
     });
     return true;

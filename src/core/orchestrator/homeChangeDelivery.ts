@@ -182,6 +182,7 @@ export function startHomeChangeDelivery({
     batches: () => batches,
     guidanceChangedWork: (taskId) =>
       later.supervisor().settling.approvals.guidanceChangedWork(taskId),
+    guidanceWordsSha: (record) => later.supervisor().mergeDirections?.guidanceWordsSha(record),
     mergeQuestionOn: () => later.supervisor().mergeDirections?.enabled() === true,
     onNote: (text, taskId) => broadcastEvent({ type: "firstmate_note", text, taskId }),
     steer: (taskId, wake) => {

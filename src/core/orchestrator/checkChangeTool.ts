@@ -427,6 +427,7 @@ export class CheckChangeTool {
         located.record.id,
         captainGuidance,
         this.context.now(),
+        this.options.guidanceWordsSha,
       );
       if (!declaration.read) return declaration.text;
       declared = declaration.text;

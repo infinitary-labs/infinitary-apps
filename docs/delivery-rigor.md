@@ -427,6 +427,10 @@ The host checks every dimension and the review covering the offered head (`revie
 The author's reading of prose is a judgment, not permission: the app checks the direction's scope, confirmation and revision, or the project's actual setting, before recording a decision.
 A direction cannot pass asks-first, pending checks, review, proof or other holds.
 Changed facts, including withdrawal of a pass, invalidate that recommendation rather than triggering another model call.
+For a standing project approval with no applicable direction,
+marked replies follow the [guidance hold](saved-data/project-merge-guidance.md):
+a declaration of unchanged work covers only the words at that mark,
+never another change of facts.
 A new offer needs its own recommendation; a captain's own approval follows its existing rules.
 
 ### Raising care from a merge card

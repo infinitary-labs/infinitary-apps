@@ -55,6 +55,7 @@ const mergeReceiptSchema = z.object({
   version: z.string(),
   stateSha: z.string(),
   contextSha: z.string(),
+  projectGuidanceSha: z.string().optional(),
   choice: z.string(),
   direction: z.object({ id: z.string(), revision: z.number(), words: z.string() }).optional(),
   /** A positive author recommendation must still pass its cited conditions when read back. */

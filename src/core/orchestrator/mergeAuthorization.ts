@@ -778,6 +778,7 @@ export function declareMergeGuidance(
   taskId: string,
   input: MergeGuidanceDeclaration,
   now: number,
+  guidanceWordsSha?: (record: TaskRecord) => string | undefined,
 ): { text: string; read: boolean } {
   const task = tasks.get(taskId);
   if (!task) return { read: false, text: "Guidance declaration refused: task not found." };
@@ -870,7 +871,7 @@ export function declareMergeGuidance(
     tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {
         ...authorization,
-        guidance: after,
+        guidance: { ...after, wordsSha: guidanceWordsSha?.(task) },
         // The wait it stood on was this guidance: the next run reads every gate again.
         ...(authorization.waiting?.on === "guidance"
           ? { waiting: undefined, retries: undefined }

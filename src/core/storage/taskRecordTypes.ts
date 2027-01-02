@@ -442,6 +442,7 @@ export type MergeAuthorization = {
   guidance?: {
     latest: number;
     declared: number;
+    wordsSha?: string;
     at: number;
     scope?: string;
     from?: number;

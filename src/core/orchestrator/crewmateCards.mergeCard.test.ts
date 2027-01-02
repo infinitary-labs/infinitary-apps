@@ -49,7 +49,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { CrewFacts } from "./crewFacts";
 import type { CrewmateSpec } from "./crewSession";
-import { coveredNextStep, mergeHold } from "./mergeAuthorization";
+import { coveredNextStep, declareMergeGuidance, mergeHold } from "./mergeAuthorization";
 import { heldLine } from "./settleCardFacts";
 import { renderWake } from "./wakes";
 
@@ -1006,7 +1006,7 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     heard: { from: "turn" as const },
     scope: "meter",
   };
-  const asked = (directions: (typeof direction)[]) => {
+  const asked = (directions: (typeof direction)[], words = () => "Share the meter fix") => {
     const decide = vi.fn<EventScreenModels["decide"]>(async () => {
       throw new Error("Unexpected model call");
     });
@@ -1014,7 +1014,7 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
       mergeDecision: (db) => ({
         models: { allowsUse: () => true, switchMark: () => 0, decide },
         ledger: new DecisionStore(db),
-        words: () => "Share the meter fix",
+        words,
         directions: () => directions,
       }),
       copiesOf: () =>
@@ -1027,6 +1027,68 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     };
     return { decide, extras };
   };
+  it.each([
+    ["pending", "standing"],
+    ["unchanged", "consumed"],
+    ["changed-work", "invalidated"],
+    ["later mark", "standing"],
+    ["unmarked", "revoked"],
+    ["unmarked after declaration", "revoked"],
+    ["new direction", "revoked"],
+  ])(
+    "keeps a project-only approval behind the captain's guidance: %s",
+    async (caseName, expected) => {
+      let words = "Share the meter fix";
+      const directions: (typeof direction)[] = [];
+      const { extras } = asked(directions, () => words);
+      let green = false;
+      const at = await ready("green", true, {
+        ...extras,
+        mergePullRequest: async () =>
+          green
+            ? { ok: true, text: "Merged #7.", receipt: { head: HEAD } }
+            : { ok: false, text: "Checks are running.", notGreen: true, stop: "checks" },
+      });
+      at.repos.configure("meter", { autonomy: true });
+      vi.mocked(at.supervisor.facts.taskAutonomy).mockReturnValue(true);
+      await recommend((input) => at.call({ id: "merge-meter", ...input }), "project");
+      await tick();
+      await endTurn(at.crewmate, at.taskId);
+      const approval = () => at.tasks.get(at.taskId)?.delivery?.mergeAuthorization;
+      expect(approval()).toMatchObject({
+        status: "standing",
+        issuer: "autonomy",
+        questionHead: HEAD,
+      });
+      const { approvals, kept } = at.supervisor.settling;
+      if (caseName !== "unmarked") expect(approvals.holdForGuidance(at.taskId)).toBe(1);
+      words += "\n\nKeep the old readings.";
+      if (caseName !== "unmarked" && caseName !== "pending") {
+        expect(
+          declareMergeGuidance(
+            at.tasks,
+            at.taskId,
+            {
+              mark: 1,
+              impact: caseName === "changed-work" ? "changed-work" : "none",
+              evidence: "Read the answer.",
+            },
+            Date.now(),
+            (record) => at.supervisor.mergeDirections?.guidanceWordsSha(record),
+          ).read,
+        ).toBe(true);
+      }
+      if (caseName === "unmarked after declaration") words += "\n\nWait for my click.";
+      if (caseName === "new direction") directions.push(direction);
+      if (caseName === "later mark") expect(approvals.holdForGuidance(at.taskId)).toBe(2);
+      green = true;
+      await kept.runMergeAuthorization(at.taskId);
+      await tick();
+      expect(approval()?.status).toBe(expected);
+      expect(at.tasks.get(at.taskId)?.closedReason === "merged").toBe(caseName === "unchanged");
+    },
+  );
+
   const shown = async (directions: (typeof direction)[], under?: string, projectMerges = false) => {
     const { decide, extras } = asked(directions);
     const at = await ready("green", true, extras);

@@ -37,6 +37,7 @@ import type { DirectionApproval, MergeAuthorization, TaskRecord } from "../stora
 import { authorChoice, permitsMerges } from "./authorMerge";
 import { changeMergesInto } from "./changeBase";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { coveringApproval, outstandingGuidance } from "./mergeAuthorization";
 import { MergeQuestionReads, type MergeReadsAhead } from "./mergeQuestionReads";
 import { branchProjectMergesInto } from "./projectBranch";
 import { reviewCoversHead } from "./reviewCarry";
@@ -243,6 +244,15 @@ export class MergeDirections {
     );
   }
 
+  /** A declaration covers the words read at its mark, never a subsequent change to the transcript. */
+  guidanceWordsSha(record: TaskRecord): string | undefined {
+    try {
+      return sha(this.input.words(record));
+    } catch {
+      return undefined;
+    }
+  }
+
   /** The app can only approve the offered version. */
   questionHead(record: TaskRecord, review?: string): string | undefined {
     return this.decides(record) ? target(record, review)?.head : undefined;
@@ -382,8 +392,25 @@ export class MergeDirections {
       const receipt = this.input.ledger.merge(record.id, t.key);
       if (!receipt || receipt.head !== t.head || receipt.version !== AUTHOR_VERSION) return ask;
       const facts = this.facts(record, t.head, t.repo, !t.pull);
-      if (!facts || facts.unread || receipt.contextSha !== this.context(record, t.repo, facts))
-        return ask;
+      if (!facts || facts.unread) return ask;
+      if (receipt.contextSha !== this.context(record, t.repo, facts)) {
+        // For a kept project-only approval, marked replies have their own hold. They do not
+        // cancel the approval before the crewmate can declare whether the work changed.
+        const kept = coveringApproval(record, t.head, review);
+        if (
+          !receipt.projectGuidanceSha ||
+          kept?.issuer !== "autonomy" ||
+          kept.questionHead !== t.head ||
+          kept.target.repoId !== t.repo ||
+          !kept.guidance ||
+          kept.guidance.latest <= (kept.guidance.from ?? 0) ||
+          receipt.projectGuidanceSha !==
+            this.context(record, t.repo, { ...facts, captainWords: "" })
+        )
+          return ask;
+        if (outstandingGuidance(kept) !== undefined) return "checking";
+        if (kept.guidance.wordsSha !== sha(facts.captainWords)) return ask;
+      }
       if (answerAsks(receipt)) return receipt;
       const accepted = authorChoice(
         { autoMerge: true, mergeSource: receipt.source },
@@ -621,6 +648,9 @@ export class MergeDirections {
           choice,
           outcome: "answered",
           ...(answer !== "unsure" ? { source: author.mergeSource } : {}),
+          ...(answer === "none" && !facts.directions.length
+            ? { projectGuidanceSha: this.context(current, t.repo, { ...latest, captainWords: "" }) }
+            : {}),
           ...(start ? { start: { ...start, ...(hold ? { hold } : {}) } } : {}),
           card: offeredCard,
           digest: this.digest(current, t.repo, latest),

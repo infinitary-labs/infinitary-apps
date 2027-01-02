@@ -116,6 +116,7 @@ export type ChangeDeliveryOptions = {
    * Read late, since the kept approval is built after the owners that use it.
    */
   guidanceChangedWork?: (taskId: string) => void;
+  guidanceWordsSha?: (record: TaskRecord) => string | undefined;
   /**
    * Whether the decision model's merge question is on now, which decides who
    * takes a new merge card after a repair changed the approved work

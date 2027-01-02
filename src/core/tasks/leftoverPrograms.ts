@@ -1,6 +1,5 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
-import { access } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Said } from "@shared/i18n/said";
 import {
@@ -29,7 +28,7 @@ import { keepLeftovers, LeftBehindHere, type LeftBehindOptions } from "./leftBeh
 import { dropStopsLeftWith, readStopsLeftWith } from "./stopsLeftWith";
 import { handOverStops, stampGitBranches, takeKeeps, takeStops } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
-import { taskTempEnv } from "./taskTempEnv";
+import { openTaskTempEnv } from "./taskTempEnv";
 import { endWindowsTree } from "./windowsTree";
 
 /**
@@ -240,10 +239,7 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
   if (!input.handTo) {
     const stops = takeStops(input.taskFolder, { inside: false });
     const folder = join(input.taskFolder, TEMP_DIR_NAME);
-    const temp = await access(folder).then(
-      () => taskTempEnv(folder),
-      () => undefined,
-    );
+    const temp = await openTaskTempEnv(folder);
     for (const stop of stops)
       ran.push({
         stop,

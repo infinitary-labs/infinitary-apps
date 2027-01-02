@@ -10,6 +10,7 @@ import {
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { hostEnv } from "../hostEnv";
 import { SECRET_BRING_WORDS } from "../secrets/commandWords";
+import { openTaskTempEnv } from "../tasks/taskTempEnv";
 import { SecretUsesThere } from "./secretUses";
 import type { SessionHostAsks } from "./sessionHostAsks";
 import type { Held } from "./sessionHostHeld";
@@ -69,6 +70,7 @@ export class SessionHostSecrets {
       new SecretUsesThere({
         runsDir,
         environment: () => hostEnv(),
+        taskEnvironment: () => openTaskTempEnv(this.options.tasks.folders(held.task).temp),
         ...(this.options.commandFolders ? { commandFolders: this.options.commandFolders } : {}),
         takesFilesRemoved: () =>
           listsChange(this.options.homeChanges?.() ?? null, SECRET_RUN_FILES),

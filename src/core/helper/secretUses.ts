@@ -63,6 +63,8 @@ export type SecretUsesThereOptions = {
   runsDir: string;
   /** The environment a recipient keeps its few variables from (`hostEnv`). */
   environment: () => NodeJS.ProcessEnv;
+  /** What the task's own commands have over that: its temporary folder (`openTaskTempEnv`). */
+  taskEnvironment?: () => Promise<NodeJS.ProcessEnv>;
   log?: (line: string) => void;
   /** Whether the home reads an end's count of removed files (`secret-run-files`); an older one refuses the field. */
   takesFilesRemoved?: () => boolean;
@@ -171,6 +173,7 @@ export class SecretUsesThere implements SecretsCommand {
           return this.bringsHome(input);
         },
         environment: this.options.environment,
+        ...(this.options.taskEnvironment ? { taskEnvironment: this.options.taskEnvironment } : {}),
         keysRunsDir: () => (this.bringsTakeKeys ? this.options.runsDir : undefined),
         pageKeys: () => this.bringsPages?.() ?? { refused: SECRET_BRING_WORDS.pagesNotHere },
         ...(this.options.log ? { log: this.options.log } : {}),
@@ -462,10 +465,13 @@ export class SecretUsesThere implements SecretsCommand {
       this.seen({ request, state: "executing" });
       let ended: Ended;
       try {
+        // No folder of this computer crosses into an environment's variables.
+        const inside = recipient.facts.environment !== undefined;
+        const own = inside ? undefined : await this.options.taskEnvironment?.();
         // The home checked the saved decisions as it handed the values over.
         const result: LaunchResult = await recipient.launch(
           values,
-          this.options.environment(),
+          { ...this.options.environment(), ...own },
           () => true,
         );
         ended = result === "changed" || result === "undeliverable" ? { outcome: result } : result;

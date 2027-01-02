@@ -7,8 +7,10 @@ import type { SecretsInstall } from "@shared/secrets";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
+import { appPathsFor, crewmateTempDir } from "../paths";
 import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
+import { openTaskTempEnv } from "../tasks/taskTempEnv";
 import { readLinuxInstallation } from "../update/linuxInstall";
 import type { LinuxPackage } from "../update/releaseBuilds";
 import { SecretBrings } from "./bring";
@@ -164,6 +166,8 @@ export function startSecrets(options: {
 }): { secrets: SecretsSettings; secretBrings: SecretBrings } {
   const { host, userData, supervisor, tasks, emit } = options;
   const hostCards = supervisor.cards.hostCards;
+  const paths = appPathsFor(userData);
+  const taskEnvironment = (task: string) => openTaskTempEnv(crewmateTempDir(paths, task));
   const taskOpen = (task: string) =>
     !TaskService.isClosed(tasks.get(task) ?? { status: "dropped" });
   const taskTitle = (task: string) => tasks.get(task)?.title;
@@ -198,6 +202,7 @@ export function startSecrets(options: {
               custody: host.custody,
               ...(host.authentication ? { authentication: host.authentication } : {}),
               environment: hostEnv,
+              taskEnvironment,
               workingCopy: (task) => workingCopyOf(tasks.get(task), options.worktreesDir),
               ...(options.environmentOf ? { environmentOf: options.environmentOf } : {}),
               ...(options.approves ? { approves: options.approves } : {}),
@@ -280,6 +285,7 @@ export function startSecrets(options: {
     owner: async (initialize) => (await secrets.ready(initialize))?.protected,
     offered: !!host,
     environment: hostEnv,
+    taskEnvironment,
     ...(options.pageKeys ? { pageKeys: options.pageKeys } : {}),
     raise: (card) => hostCards.raiseHostCard(card),
     withdraw: (id, reason) => hostCards.withdrawHostCard(id, reason),

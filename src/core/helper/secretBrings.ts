@@ -29,6 +29,8 @@ export type SecretBringsThereOptions = {
   home: SecretBringsHome;
   /** The environment a source starts from; only the recipient's base variables are kept (`hostEnv`). */
   environment: () => NodeJS.ProcessEnv;
+  /** What the task's own commands have over that (`SecretUsesThereOptions.taskEnvironment`). */
+  taskEnvironment?: () => Promise<NodeJS.ProcessEnv>;
   log?: (line: string) => void;
   /** How long a source may run; the request lifetime by default. */
   lifetimeMs?: number;
@@ -247,7 +249,7 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
     let launched: Awaited<ReturnType<PreparedRecipient["launch"]>> | "failed";
     try {
       launched = await unlock.recipient
-        .launch(values, this.options.environment(), () => true)
+        .launch(values, await this.runEnvironment(), () => true)
         .catch(() => "failed" as const);
     } finally {
       for (const value of Object.values(values)) value.fill(0);
@@ -260,12 +262,17 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
     }
     const read = await readBrought(
       boundFrom(run.source),
-      this.options.environment(),
+      await this.runEnvironment(),
       this.lifetime,
       { reads: run.reads, ...(run.trim ? { trim: run.trim } : {}), names: run.names },
       output,
     ).catch(() => ({ failed: {} }) as const);
     return encoded(read);
+  }
+
+  /** What a source's program starts from: this computer's variables, with the task's own laid over. */
+  private async runEnvironment(): Promise<NodeJS.ProcessEnv> {
+    return { ...this.options.environment(), ...(await this.options.taskEnvironment?.()) };
   }
 
   /** Reads the page key the home's card showed off this task's own browser, or nothing when it moved. */
@@ -284,7 +291,7 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
     const source = boundFrom(run.source);
     const read = await readBrought(
       source,
-      this.options.environment(),
+      await this.runEnvironment(),
       this.lifetime,
       {
         reads: run.reads,

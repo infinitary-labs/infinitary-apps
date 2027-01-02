@@ -10,14 +10,16 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { dropTempLinks, taskTempEnv, withTaskTemp } from "./taskTempEnv";
+import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
+import { dropTempLinks, removeTempLinks, taskTempEnv, withTaskTemp } from "./taskTempEnv";
 
 // Intent: issue #4068 - two tasks on one computer wrote one file name to $TMPDIR, and each read
 // the other's words (docs/task-retention.md, "What its programs take as their temporary folder").
 
 const NAMES = ["TMPDIR", "TMP", "TEMP"] as const;
 const SYSTEMS = ["darwin", "linux", "win32"] as const;
+/** A Windows computer makes no link, and may refuse to. */
+const linkIt = it.skipIf(process.platform === "win32");
 
 /** A home, and a data folder in it whose path holds a space, as a Mac's does. */
 function computer() {
@@ -45,7 +47,7 @@ describe("a task's temporary folder as its commands are given it", () => {
     }
   });
 
-  it("is named short and without a space where its own path would break programs", async () => {
+  linkIt("is named short and without a space where its own path would break programs", async () => {
     const mac = computer();
     const link =
       (await taskTempEnv(mac.temp("one"), { platform: "darwin", home: mac.home })).TMPDIR ?? "";
@@ -53,17 +55,15 @@ describe("a task's temporary folder as its commands are given it", () => {
     expect(link.slice(mac.home.length)).toMatch(/^\/Library\/Infinitary\/temp\/[0-9a-f]{12}$/);
 
     // Past 74 bytes Chromium ends on Linux, so a longer path is linked and one of 74 is not.
-    const root = scratchDir("t-");
+    const root = socketScratchDir("t-");
     const padded = (bytes: number) => join(root, "a".repeat(bytes - Buffer.byteLength(root) - 1));
     const linux = async (temp: string) =>
       (await taskTempEnv(temp, { platform: "linux", home: root })).TMPDIR;
-    if (Buffer.byteLength(root) < 73) expect(await linux(padded(74))).toBe(padded(74));
-    expect(await linux(padded(Math.max(75, Buffer.byteLength(root) + 2)))).toContain(
-      "/.infinitary/temp/",
-    );
+    expect(await linux(padded(74))).toBe(padded(74));
+    expect(await linux(padded(75))).toContain("/.infinitary/temp/");
   });
 
-  it("is made again under the same name once a cleaner took its link", async () => {
+  linkIt("is made again under the same name once a cleaner took its link", async () => {
     const { home, temp } = computer();
     const place = { platform: "darwin", home } as const;
     const link = (await taskTempEnv(temp("one"), place)).TMPDIR ?? "";
@@ -73,7 +73,7 @@ describe("a task's temporary folder as its commands are given it", () => {
     expect(existsSync(join(temp("one"), "story.json"))).toBe(true);
   });
 
-  it("gives the folder itself where its link's name leads elsewhere", async () => {
+  linkIt("gives the folder itself where its link's name leads elsewhere", async () => {
     const { home, temp } = computer();
     const place = { platform: "darwin", home } as const;
     const link = (await taskTempEnv(temp("one"), place)).TMPDIR ?? "";
@@ -82,7 +82,7 @@ describe("a task's temporary folder as its commands are given it", () => {
     expect((await taskTempEnv(temp("one"), place)).TMPDIR).toBe(temp("one"));
   });
 
-  it("loses its link once the folder is gone, and no other", async () => {
+  linkIt("loses its link once the folder is gone, and no other", async () => {
     const { home, temp } = computer();
     const place = { platform: "darwin", home } as const;
     const gone = (await taskTempEnv(temp("one"), place)).TMPDIR ?? "";
@@ -97,6 +97,22 @@ describe("a task's temporary folder as its commands are given it", () => {
     );
     expect(readlinkSync(open)).toBe(temp("two"));
   });
+
+  linkIt(
+    "leaves nothing of its links once the app's work is gone, and keeps a person's file",
+    async () => {
+      for (const note of [false, true]) {
+        const { home, temp } = computer();
+        const place = { platform: "darwin", home } as const;
+        const links = dirname((await taskTempEnv(temp("one"), place)).TMPDIR ?? "");
+        if (note) writeFileSync(join(links, "notes"), "a person's own");
+        rmSync(temp("one"), { recursive: true });
+        await removeTempLinks(place);
+        expect(existsSync(join(home, "Library", "Infinitary"))).toBe(note);
+        if (note) expect(readdirSync(links)).toEqual(["notes"]);
+      }
+    },
+  );
 
   it("is laid over a shell's own environment, and never in a container", async () => {
     const temp = join(scratchDir("inf-task-temp-shell-"), "temp");

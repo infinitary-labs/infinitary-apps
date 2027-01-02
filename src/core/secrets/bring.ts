@@ -327,6 +327,8 @@ export type SecretBringsOptions = {
   offered: boolean;
   /** The base environment a source starts from; only the recipient's base variables are kept. */
   environment: () => NodeJS.ProcessEnv;
+  /** What the asking task's own commands have over that (`ProtectedSecretsOptions.taskEnvironment`). */
+  taskEnvironment?: (task: string) => Promise<NodeJS.ProcessEnv>;
   /** This computer's task browsers, for a key a page shows; none refuses a page's bring. */
   pageKeys?: () => PageKeys | undefined;
   raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
@@ -763,6 +765,7 @@ export class SecretBrings {
             copied.reason,
             key,
             this.lifetime,
+            task,
             () => {
               const entry = this.book.get(key);
               return (
@@ -1051,7 +1054,7 @@ export class SecretBrings {
         : captured;
     const read = await readBrought(
       source,
-      this.options.environment(),
+      { ...this.options.environment(), ...(await this.options.taskEnvironment?.(bring.task)) },
       this.lifetime,
       { reads: bring.reads, ...(bring.trim ? { trim: bring.trim } : {}), names },
       shown,

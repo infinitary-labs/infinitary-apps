@@ -265,14 +265,14 @@ So `TMPDIR`,
 `TMP` and `TEMP` name the task's own temporary folder for every command of a task,
 whichever model runs it and whichever computer it runs on (`taskTempEnv`,
 `src/core/tasks/taskTempEnv.ts`):
-the crewmate's shell (`withTaskTemp`), the person's hooks around its calls, the command its page is served by, and its registered stops at the close.
-In a container the three stay the container's own, which no other task shares.
+the crewmate's shell (`withTaskTemp`), the person's hooks around its calls, the command its page is served by, a program it runs with an approved secret or brings one from (`openTaskTempEnv`), and its registered stops at the close.
+A command in a container gets none of the three, since no path of the computer crosses into its variables (`src/core/environments/enterScript.ts`), so there a crewmate names the folder, which the container shares, by its path.
 
 On a Mac the folder's path holds a space, which splits an unquoted `$TMPDIR`, and is too long for a local socket.
 There the three name a short link to it in `~/Library/Infinitary/temp/`, and on Linux one in `~/.infinitary/temp/` where the path holds such a character or passes 74 bytes (`LINUX_TEMP_MAX_BYTES`).
 The link's name comes from the folder's path, so a task keeps one name across restarts.
 It is outside the system's temporary folder and `Caches`, which the system empties while a task rests, and is made again whenever the task's shell opens.
-Each close removes the links whose folder is gone.
+Each close removes the links whose folder is gone, and so do a reset and a computer's removal (`removeTempLinks`).
 Where no link can be made, the three name the folder itself.
 
 What this does not move:
@@ -282,7 +282,7 @@ What this does not move:
   Its names are random, so two tasks do not meet there, but a command that publishes does not read from it (`docs/axi-commands/files-a-published-call-reads.md`).
 - A program kept running past the close loses the folder with the task, so it needs a folder of its own.
 
-`taskTempEnv.test.ts` holds it.
+`taskTempEnv.test.ts` holds the names, `taskTempEnv.integration.test.ts` a socket opened there and the link's end with its task, and `src/core/secrets/taskTemp.integration.test.ts` the programs run through Secrets.
 
 ## A resting task's files
 

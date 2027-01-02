@@ -17,6 +17,7 @@ import { removeUnlocking } from "../removePastRefusals";
 import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import { STANDBY_DIR } from "../standby/keeper";
 import { KEPT_INDEX_DIR } from "../tasks/leftBehind";
+import { removeTempLinks } from "../tasks/taskTempEnv";
 import { CLONE_SETTINGS_FOLDER } from "../workspace/cloneSettings";
 import { COPY_NOTES_DIR, copyNoteName } from "../workspace/copyNote";
 import { taskCloneAt, taskCloneFile } from "../workspace/taskCloneFile";
@@ -279,6 +280,7 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     else left.push(path);
   }
   await removeEmptied(tasksDir, remove);
+  await removeTempLinks();
   // The note stays for a copy kept and a folder left, and each note while nobody can list them:
   // the next removal tells by it whose each is.
   const notes = join(dataDir, COPY_NOTES_DIR);

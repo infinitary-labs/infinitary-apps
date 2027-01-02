@@ -7,6 +7,7 @@ import { finishReset, RESET_FINISH_SEAMS, type ResetFinish } from "@core/reset/f
 import type { ResetOutsideKind } from "@core/reset/mark";
 import { homeSecretRunsDir, workSecretRunsDir } from "@core/secrets/runFolder";
 import { MOVE_LOCK_SUFFIX } from "@core/storage/moveLock";
+import { removeTempLinks } from "@core/tasks/taskTempEnv";
 import { OWN_IDENTITY } from "@shared/codeNames";
 import { type BuildFlavor, olderUserDataFolders } from "@shared/userDataFolders";
 import { app } from "electron";
@@ -35,6 +36,13 @@ export async function finishResetAtStart(input: {
   choice: UserDataChoice;
   dataDir: string;
 }): Promise<ResetFinish> {
+  const finished = await finish(input);
+  // The short names of the tasks' temporary folders that went with it.
+  if (finished.kind === "done") await removeTempLinks();
+  return finished;
+}
+
+async function finish(input: { choice: UserDataChoice; dataDir: string }): Promise<ResetFinish> {
   const { choice, dataDir } = input;
   // The count of starts that did not get through sits beside any folder,
   // and a fresh start begins with none (./startAttempts.ts).

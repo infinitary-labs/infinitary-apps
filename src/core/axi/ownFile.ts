@@ -31,7 +31,7 @@ export async function ownFile(path: string, cwd: string, folders: readonly strin
 /** Why it was refused, naming what passes. */
 export function outsideWords(label: string, path: string): string {
   // i18n-exempt: served to the crew in English
-  return `${label} refused: ${path} is outside this task's own folders and working copy, so another task may have written it, and this command publishes what it reads. Write it again in your temporary folder, which $TMPDIR names, or your working copy, and name it there`;
+  return `${label} refused: ${path} is outside this task's own folders and working copy, so another task may have written it, and this command publishes what it reads. Write it again in your temporary folder, by its path, or in your working copy, and name it there`;
 }
 
 /**

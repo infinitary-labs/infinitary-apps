@@ -18,7 +18,7 @@ import {
   ProtectedAuthority,
   type StandbyLockEntry,
 } from "./authority";
-import type { SourceOutput } from "./bringOutput";
+import type { OutputCapture } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
 import type { SecretBroker } from "./brokers";
 import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
@@ -109,6 +109,8 @@ export type ProtectedSecretsOptions = {
   authentication?: FreshAuthentication;
   /** The host environment a recipient's few base variables come from (`hostEnv`). */
   environment: () => NodeJS.ProcessEnv;
+  /** What the asking task's own commands have over that: its temporary folder (`openTaskTempEnv`). */
+  taskEnvironment?: (task: string) => Promise<NodeJS.ProcessEnv>;
   now?: () => number;
   /** Trusted consumer adapters, supplied as code by composition, never from agent or saved input. */
   brokers?: readonly SecretBroker[];
@@ -446,7 +448,7 @@ export class ProtectedSecrets implements SecretsBackend {
   async prepareBringProgram(
     input: Injection,
     request: string,
-    capture: { limitMs: number; authorized(): boolean; receive(output: SourceOutput): void },
+    capture: OutputCapture,
   ): Promise<Prepared> {
     if (!validInjection(input)) return undefined;
     return this.prepareProgram(input, request, capture);
@@ -455,7 +457,7 @@ export class ProtectedSecrets implements SecretsBackend {
   private async prepareProgram(
     input: Injection,
     request: string,
-    capture?: { limitMs: number; authorized(): boolean; receive(output: SourceOutput): void },
+    capture?: OutputCapture,
     asker?: UseAsker,
   ): Promise<Prepared> {
     if (this.recovering || this.retired) return undefined;
@@ -464,7 +466,9 @@ export class ProtectedSecrets implements SecretsBackend {
     const entries = await this.crewEntries(ready, input.env);
     if (!entries) return undefined;
     const runDir = join(runsDirOf(this.options), request);
-    const base = this.options.environment();
+    const owner = asker?.task ?? capture?.task;
+    const own = owner ? await this.options.taskEnvironment?.(owner) : undefined;
+    const base = { ...this.options.environment(), ...own };
     const place = asker ? this.options.workingCopy?.(asker.task) : undefined;
     const commands = this.options.commandFolders?.() ?? [];
     let environment: RunEnvironment | undefined;

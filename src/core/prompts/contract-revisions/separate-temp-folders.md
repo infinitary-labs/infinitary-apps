@@ -11,7 +11,7 @@ The first mate's prompt and tools do not change, so its fixed context does not g
 - Before: Do not redirect every process's temp dir there or alter another project's own test conventions.
   After: Do not alter another project's own test conventions.
   Mark: dropped: the first half, since the app itself now points every command's temporary folder there; the second half is kept.
-- Added: Your shell's TMPDIR, TMP and TEMP name it already, except in a container, which has its own: write temporary files as "$TMPDIR/name", never in /tmp, which every task on the computer shares.
+- Added: Your shell's TMPDIR, TMP and TEMP name it already: write temporary files as "$TMPDIR/name", never in /tmp, which every task on the computer shares. In a container none of the three is set, so name this folder by its path there.
 - Added: On a Mac a bare mktemp ignores TMPDIR.
 - Added: What a card, a change story or a write to the code host reads must be in your own folders or working copy.
 - Added: A program kept running past the close needs a folder elsewhere.

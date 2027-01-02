@@ -36,6 +36,7 @@ export async function prepareBringUnlock(
   reason: string,
   key: string,
   limitMs: number,
+  task: string,
   authorized: () => boolean,
   there?: BringUnlockThere,
 ): Promise<PreparedBringUnlock | undefined> {
@@ -59,6 +60,7 @@ export async function prepareBringUnlock(
         request,
         {
           limitMs,
+          task,
           authorized,
           receive: (one) => {
             output = one;

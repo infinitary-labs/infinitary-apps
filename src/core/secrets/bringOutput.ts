@@ -13,6 +13,14 @@ export type SourceOutput =
   | "changed"
   | "too-large";
 
+/** How a program a bring runs hands its stdout over, for how long it may run, and the task that asked. */
+export type OutputCapture = {
+  task?: string;
+  limitMs: number;
+  authorized(): boolean;
+  receive(output: SourceOutput): void;
+};
+
 /** Capture only stdout, in memory. The caller owns and wipes the returned buffer. */
 export function readRunOutput(
   path: string,

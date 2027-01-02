@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { askedResetMark, writeResetMark } from "@core/reset/mark";
 import { homeSecretRunsDir, workSecretRunsDir } from "@core/secrets/runFolder";
+import { taskTempEnv } from "@core/tasks/taskTempEnv";
 import { afterEach, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { finishResetAtStart } from "./atStart";
@@ -32,5 +33,23 @@ it.skipIf(process.platform === "win32")(
     const choice = { kind: "isolated", dir: dataDir } as never;
     expect(await finishResetAtStart({ choice, dataDir })).toEqual({ kind: "done", left: [] });
     expect([dataDir, ...runs].filter(existsSync)).toEqual([]);
+  },
+);
+
+it.skipIf(process.platform === "win32")(
+  "a reset takes the short names of the tasks' temporary folders it deleted",
+  async () => {
+    const home = scratchDir("reset-temp-links-");
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("INFINITARY_TASK_TEMP_LINKS", "");
+    const dataDir = join(home, "Library", "Application Support", "infinitary");
+    const temp = join(dataDir, "crewmates", "one", "temp");
+    mkdirSync(temp, { recursive: true });
+    const link = (await taskTempEnv(temp)).TMPDIR ?? "";
+    expect(existsSync(link) && link !== temp).toBe(true);
+    writeResetMark(dataDir, askedResetMark([]));
+    const choice = { kind: "isolated", dir: dataDir } as never;
+    await finishResetAtStart({ choice, dataDir });
+    expect(existsSync(join(home, "Library", "Infinitary"))).toBe(false);
   },
 );

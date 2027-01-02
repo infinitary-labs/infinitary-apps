@@ -1,7 +1,17 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readdir, readlink, stat, symlink, unlink } from "node:fs/promises";
+import {
+  access,
+  lstat,
+  mkdir,
+  readdir,
+  readlink,
+  rmdir,
+  stat,
+  symlink,
+  unlink,
+} from "node:fs/promises";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { hostPlatform } from "../platform";
 import type { TaskShell } from "../session/session";
@@ -34,7 +44,18 @@ export async function taskTempEnv(temp: string, place = here()): Promise<Record<
   };
 }
 
-/** A crewmate's shell with its task's temporary folder laid in. A container has one of its own. */
+/** The same for a program started beside a shell; nothing where the folder is gone or was never made. */
+export async function openTaskTempEnv(temp: string): Promise<Record<string, string>> {
+  return access(temp).then(
+    () => taskTempEnv(temp),
+    () => ({}),
+  );
+}
+
+/**
+ * A crewmate's shell with its task's temporary folder laid in. A container's
+ * commands take none of these: no path crosses into one (`enterScript.ts`).
+ */
 export async function withTaskTemp(
   shell: TaskShell | undefined,
   temp: string | undefined,
@@ -100,4 +121,11 @@ export async function dropTempLinks(place = here()): Promise<void> {
   } catch {
     // No link was ever made, or two closes at once reached for one; the next close looks again.
   }
+}
+
+/** After everything of the app went from this computer: its links, and their folders once nothing else is in them. */
+export async function removeTempLinks(place = here()): Promise<void> {
+  await dropTempLinks(place);
+  const dir = linksDir(place);
+  for (const folder of dir ? [dir, dirname(dir)] : []) await rmdir(folder).catch(() => undefined);
 }

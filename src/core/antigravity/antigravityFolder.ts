@@ -56,15 +56,14 @@ export const ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME = "antigravity-oauth-token-unif
 export const ANTIGRAVITY_UNIFIED_SESSION_FILE = "antigravity-unified-session";
 
 /**
- * The second marker agy may keep of a unified sign-in, in `antigravity-cli`
- * beside its token names. On a Mac's keychain agy 1.6.7 looks for a marker in
- * its home, not in `--gemini-dir`; elsewhere that is not established, so a
- * run's folder carries each one the person's own home holds (#2565).
+ * The empty file agy (1.6.7) keeps beside a unified sign-in's token file. In
+ * a folder given as `--gemini-dir` that holds the token without it, agy
+ * answers as signed out (#2565).
  */
 export const ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME =
   "antigravity-oauth-token-unified-session";
 
-/** Every name agy may keep its own sign-in, or a marker of it, under in `antigravity-cli`. */
+/** Every name agy may keep its own sign-in, or its marker, under as a file in `antigravity-cli`. */
 export const AGY_OWN_TOKEN_FILE_NAMES = [
   ANTIGRAVITY_TOKEN_FILE_NAME,
   ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME,
@@ -240,8 +239,6 @@ export function agyOwnTokenFile(
  * Then, for each token name agy keeps as a file, the folder's path of that
  * name links to it (a symlink, a hard link on Windows), never reading or
  * copying it; with the sign-in in the system keyring, agy finds it there.
- * The folder also carries agy's unified session marker while agy's own home
- * holds one (`markUnifiedSession`), in case agy looks for it there.
  */
 export function linkAgyOwnSignIn(
   geminiDir: string,
@@ -254,9 +251,9 @@ export function linkAgyOwnSignIn(
   } catch (error) {
     if (!isNotFound(error)) throw error;
   }
-  for (const path of ownSignInPaths(geminiDir)) rmSync(path, { force: true });
   for (const name of AGY_OWN_TOKEN_FILE_NAMES) {
     const from = join(appDataDir, name);
+    rmSync(from, { force: true });
     const own = agyOwnTokenFile(env, platform, name);
     try {
       if (!statSync(own).isFile()) continue;
@@ -265,26 +262,6 @@ export function linkAgyOwnSignIn(
     }
     applyAntigravityLink({ from, to: own }, platform);
   }
-  markUnifiedSession(geminiDir, agyOwnHome(env, platform));
-}
-
-/** Every path `linkAgyOwnSignIn` may fill in a folder of the app's own. */
-function ownSignInPaths(geminiDir: string): string[] {
-  return [
-    ...AGY_OWN_TOKEN_FILE_NAMES.map((name) => join(antigravityAppDataDir(geminiDir), name)),
-    join(geminiDir, ANTIGRAVITY_UNIFIED_SESSION_FILE),
-  ];
-}
-
-/**
- * Gives a `.gemini` folder of the app's own, holding no unified session
- * marker yet, an empty one when agy's own home (`personHome`) holds one; the
- * marker carries no sign-in.
- */
-function markUnifiedSession(geminiDir: string, personHome: string): void {
-  if (!existsSync(join(personHome, ".gemini", ANTIGRAVITY_UNIFIED_SESSION_FILE))) return;
-  mkdirSync(geminiDir, { recursive: true, mode: 0o700 });
-  writeFileSync(join(geminiDir, ANTIGRAVITY_UNIFIED_SESSION_FILE), "", { mode: 0o600 });
 }
 
 /**
@@ -294,9 +271,9 @@ function markUnifiedSession(geminiDir: string, personHome: string): void {
  * replaces its file. Removing the name leaves agy's own file as it is.
  */
 export function dropAgyOwnSignInLink(geminiDir: string): void {
-  for (const path of ownSignInPaths(geminiDir)) {
+  for (const name of AGY_OWN_TOKEN_FILE_NAMES) {
     try {
-      rmSync(path, { force: true });
+      rmSync(join(antigravityAppDataDir(geminiDir), name), { force: true });
     } catch {
       // A file still held open on Windows goes at the next run's link.
     }
@@ -341,7 +318,12 @@ export function prepareAntigravityReadHome(
   removeAntigravityReadHome(readHome);
   mkdirSync(readHome, { recursive: true, mode: 0o700 });
   if (platform !== "win32") chmodSync(readHome, 0o700);
-  markUnifiedSession(join(readHome, ".gemini"), personHome);
+  if (existsSync(join(personHome, ".gemini", ANTIGRAVITY_UNIFIED_SESSION_FILE))) {
+    mkdirSync(join(readHome, ".gemini"), { mode: 0o700 });
+    writeFileSync(join(readHome, ".gemini", ANTIGRAVITY_UNIFIED_SESSION_FILE), "", {
+      mode: 0o600,
+    });
+  }
   if (platform !== "darwin") return;
   const library = join(readHome, LIBRARY);
   mkdirSync(library, { mode: 0o700 });

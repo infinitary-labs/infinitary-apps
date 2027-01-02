@@ -22,7 +22,6 @@ import { AccountVault } from "../pi/accountVault";
 import { AntigravityAuthBackend } from "./antigravityAuth";
 import {
   ANTIGRAVITY_TOKEN_FILE_NAME,
-  ANTIGRAVITY_UNIFIED_SESSION_FILE,
   ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME,
   ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME,
   agyOwnTokenFile,
@@ -91,16 +90,25 @@ describe("rule (a): no agy run carries Infinitary's own sign-in", () => {
   });
 
   // agy 1.6.0 names a unified sign-in's token file `antigravity-oauth-token-unified`
-  // (#1965, #855): each name agy keeps as a file is linked, and only those.
-  it("points a run's folder only at agy's own token files, for every platform, agy sign-in and leftover (3 x 4 x 5 = 60 cases)", () => {
+  // (#1965, #855), and 1.6.7 finds it only beside its marker (#2565): each
+  // name agy keeps as a file is linked, and only those.
+  it("points a run's folder only at agy's own token files, for every platform, agy sign-in and leftover (3 x 5 x 5 = 75 cases)", () => {
     const LEFTOVERS = ["empty", "token-file", "token-link", "dir-link", "fresh"] as const;
     const KEPT = {
       "legacy-file": [ANTIGRAVITY_TOKEN_FILE_NAME],
       "unified-file": [ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME],
+      "unified-file-and-marker": [
+        ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME,
+        ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME,
+      ],
       "both-files": [ANTIGRAVITY_TOKEN_FILE_NAME, ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME],
       "in-keyring": [],
     } as const;
-    const NAMES = [ANTIGRAVITY_TOKEN_FILE_NAME, ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME] as const;
+    const NAMES = [
+      ANTIGRAVITY_TOKEN_FILE_NAME,
+      ANTIGRAVITY_UNIFIED_TOKEN_FILE_NAME,
+      ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME,
+    ] as const;
     let cases = 0;
     for (const [platform, agyFile, leftover] of crossed<string>([
       PLATFORMS,
@@ -156,59 +164,7 @@ describe("rule (a): no agy run carries Infinitary's own sign-in", () => {
           expect(readFileSync(own(name), "utf8"), `${label}/${name}`).toBe(`agy's own ${name}`);
       }
     }
-    expect(cases).toBe(60);
-  });
-
-  // #2565: the app's folders held neither marker of agy's unified sign-in, so
-  // agy answered signed out there. The rule, from that report: a run's folder
-  // holds each marker exactly when agy's own home does, whatever an earlier
-  // run left, and neither once the run ends.
-  it("carries each unified session marker agy's own home holds, and neither after the run, for every platform, set of markers and leftover (3 x 4 x 5 = 60 cases)", () => {
-    const A = ANTIGRAVITY_UNIFIED_SESSION_FILE;
-    const B = join("antigravity-cli", ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME);
-    const HELD: Record<string, readonly string[]> = { none: [], A: [A], B: [B], both: [A, B] };
-    const LEFTOVERS = ["fresh", "empty", "files", "links", "dir-link"] as const;
-    let cases = 0;
-    for (const [platform, held, leftover] of crossed<string>([
-      PLATFORMS,
-      Object.keys(HELD),
-      LEFTOVERS,
-    ])) {
-      cases += 1;
-      const label = `${platform}/${held}/${leftover}`;
-      const home = scratchDir("infinitary-agy-home-");
-      const env = platform === "win32" ? { USERPROFILE: home } : { HOME: home };
-      const own = (marker: string) => join(home, ".gemini", marker);
-      const holds: readonly string[] = HELD[held as string] ?? [];
-      mkdirSync(join(home, ".gemini", "antigravity-cli"), { recursive: true });
-      for (const marker of holds) writeFileSync(own(marker), `agy's own ${marker}`);
-      const runDir = join(scratchDir("infinitary-agy-run-"), ".gemini");
-      const elsewhere = scratchDir("infinitary-agy-elsewhere-");
-      const outside = join(elsewhere, ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME);
-      writeFileSync(outside, "another folder's");
-      if (leftover !== "fresh") mkdirSync(runDir, { recursive: true });
-      if (leftover === "files" || leftover === "links")
-        mkdirSync(join(runDir, "antigravity-cli"), { recursive: true });
-      for (const marker of [A, B]) {
-        if (leftover === "files") writeFileSync(join(runDir, marker), "");
-        if (leftover === "links") symlinkSync(outside, join(runDir, marker));
-      }
-      if (leftover === "dir-link") symlinkSync(elsewhere, join(runDir, "antigravity-cli"));
-
-      linkAgyOwnSignIn(runDir, env, platform as NodeJS.Platform);
-      for (const marker of [A, B])
-        expect(existsSync(join(runDir, marker)), `${label}/${marker}`).toBe(holds.includes(marker));
-
-      dropAgyOwnSignInLink(runDir);
-      for (const marker of [A, B]) {
-        expect(existsSync(join(runDir, marker)), `${label}/${marker}`).toBe(false);
-        expect(existsSync(own(marker)), `${label}/${marker}`).toBe(holds.includes(marker));
-        if (holds.includes(marker))
-          expect(readFileSync(own(marker), "utf8"), label).toBe(`agy's own ${marker}`);
-      }
-      expect(readFileSync(outside, "utf8"), label).toBe("another folder's");
-    }
-    expect(cases).toBe(60);
+    expect(cases).toBe(75);
   });
 });
 

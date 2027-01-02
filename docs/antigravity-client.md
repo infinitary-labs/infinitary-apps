@@ -55,19 +55,7 @@ The app ships and downloads no program.
 On macOS and Linux, `resolveAgyExecutable` looks in `~/.local/bin` (where Antigravity's `install.sh` puts `agy`), `/opt/homebrew/bin` and `/usr/local/bin`, then the search path of the host's environment.
 On Windows, `resolveAgyExecutable` looks in `%LOCALAPPDATA%\agy\bin` (where Antigravity's `install.ps1` puts `agy.exe`) first, then the search path of the host's environment, which there includes Windows' saved `Path` read again while the app runs (`docs/windows.md`, "Programs installed while the app runs"), so an install made while the app or a work computer's runner is running, by `install.ps1` or by an installer that adds its folder to the saved `Path` such as WinGet, is found without a restart; it never checks the macOS and Linux folders there, and never runs a path inside the app's own archive on any system.
 Every start of `agy` passes `windowsHide: true` (`acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so `agy.exe` never opens or flashes a console window on Windows.
-A crewmate's session starts `agy acp --gemini-dir <folder>` in the task's working copy with the task's shell environment (`withTaskShell`),
-using the task's own `antigravity` folder beside its record ("Instructions");
-on agy's own sign-in it removes whatever stands at `<folder>/antigravity-cli/antigravity-oauth-token` and,
-only when agy keeps its sign-in as a file,
-links that path to agy's own token file,
-and it carries the unified sign-in's markers while agy's own home holds them (`linkAgyOwnSignIn`,
-"One account on agy's own sign-in");
-with the several-account path on,
-for a folder account it keeps `<folder>/antigravity-cli` as a real directory,
-links only `<folder>/antigravity-cli/antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux,
-hard link on Windows),
-and passes `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` (plus `AGY_CLI_DISABLE_AUTO_UPDATE=true` and `AGY_CLI_HIDE_ACCOUNT_INFO=true`),
-while a legacy terminal account removes any such token link and uses the Terminal's Keychain sign-in.
+A crewmate's session starts `agy acp --gemini-dir <folder>` in the task's working copy with the task's shell environment (`withTaskShell`), using the task's own `antigravity` folder beside its record ("Instructions"); on agy's own sign-in it removes whatever stands at `<folder>/antigravity-cli/antigravity-oauth-token` and, only when agy keeps its sign-in as a file, links that path to agy's own token file (`linkAgyOwnSignIn`, "One account on agy's own sign-in"); with the several-account path on, for a folder account it keeps `<folder>/antigravity-cli` as a real directory, links only `<folder>/antigravity-cli/antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows), and passes `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` (plus `AGY_CLI_DISABLE_AUTO_UPDATE=true` and `AGY_CLI_HIDE_ACCOUNT_INFO=true`), while a legacy terminal account removes any such token link and uses the Terminal's Keychain sign-in.
 A crewmate's program must be 1.5.1 or later, the release that fixed cancel and resume after 1.5.0 added `agy acp`, and must reach MCP servers over HTTP.
 The installed program (1.5.6) names no MCP capability in its `initialize` answer, yet lists an HTTP tool server's tools before it answers `session/new`; so a program that says it serves HTTP is trusted, and for a crewmate any other must list the tools when the conversation opens (`AcpToolServer.takeListed`).
 A missing program, an older one, one that says it has no MCP over HTTP or never lists the tools, and a signed-out one (the protocol's `auth_required`) each refuse the session with plain words (`ANTIGRAVITY_WORDS`); a missing or older program refuses the sign-in with the same words ("Signing in").
@@ -171,7 +159,7 @@ The program cuts a tool answer longer than about 10,000 bytes to its two ends an
 
 Google asked that the integration use the sign-in the program keeps for itself, and that Infinitary manage no sign-in of its own.
 So each computer keeps one Antigravity account, and every run of the program uses the program's own sign-in, in the system keyring or, on a computer with none, the file the program writes at `~/.gemini/antigravity-cli/antigravity-oauth-token` (agy #1336), which agy 1.6.0 names `antigravity-oauth-token-unified` for a unified sign-in.
-That second name comes from the program itself; no keyring-less unified sign-in has been seen writing it.
+The Linux build of 1.6.7 was seen reading that second name from a made-up sign-in file; no real keyring-less unified sign-in has been seen writing it.
 Infinitary never reads, copies or moves that sign-in, makes no account folder and never passes `AGY_CLI_FORCE_FILE_TOKEN_STORAGE`.
 
 The several-account path, with each account's sign-in in a folder of its own, a second account, Make active and "Sign in with another Google account", stays in the code behind one switch, `antigravityMultiAccount` in `src/shared/providers.ts`, off in every build (docs/architecture.md §16.1).
@@ -185,27 +173,22 @@ Otherwise it runs the program's own sign-in, `agy acp --login` with no `--gemini
 Once that sign-in exits 0, it asks the program once more the same way, and a session that opens keeps the new sign-in's plan tier and models, so the lists name every model it offers at once; any other answer leaves the account signed in with the shipped list until the next offer check ("The model list").
 A row's Sign in does the same.
 The sign-in check, the offer check, a crewmate and the allowance read each run in a folder of the app's own whose token path under each name either is absent or links to the program's own token file of that name (`linkAgyOwnSignIn`), so a link to an account folder from before or a token the program wrote there goes first.
-Each of those folders also carries the program's two markers of a unified sign-in,
-each only while the person's own home holds it:
-an empty `antigravity-unified-session` of its own,
-and a link to `antigravity-cli/antigravity-oauth-token-unified-session`. #2565 reported the sign-in check answering signed out while `agy acp --login` refused a second sign-in, so nothing connected.
-A stand-in that looks for a marker in the folder it is given shows the same, and the markers end it there.
-On a Mac with the sign-in in the login keychain the program does not look there:
-agy 1.6.7 under a home with the first marker opened a session in a `--gemini-dir` folder with neither,
-and under a home with no marker answered signed out whichever markers that folder held.
-Where it looks on Windows, on Linux or for a sign-in kept as a file is not established,
-so the app carries both markers,
-and #2565's cause stays open.
-The links and the markers go when their run ends (`dropAgyOwnSignInLink`):
-on every system,
-a link on Windows being a hard link that would otherwise keep the token's bytes in the app's folder after the program signs out or replaces its file.
+One of those names is no token but the empty marker of a unified sign-in kept as a file, `antigravity-oauth-token-unified-session`.
+On WSL, in a container, over SSH or with no session bus, agy 1.6.7 keeps that sign-in as files and looks for the token and the marker in the `--gemini-dir` folder alone.
+Without the marker there it answers signed out, while `agy acp --login` refuses a second sign-in because the person's own home holds it (#2565).
+On a Mac the sign-in is in the login keychain and the program looks in the person's own home instead,
+for `.gemini/antigravity-unified-session`,
+so these folders need no copy of that one;
+the allowance read,
+whose home is the app's own,
+makes one ("The allowance").
+That link goes when its run ends (`dropAgyOwnSignInLink`): on every system, a link on Windows being a hard link that would otherwise keep the token's bytes in the app's folder after the program signs out or replaces its file.
 Every session of a task shares its folder, and a renewal starts the next program before the last has exited, so a crewmate's link goes only when the last program running in that folder ends (`programsOnLink` in `antigravitySession.ts`).
-A run the app did not see end leaves its links and markers,
+A run the app did not see end leaves its link,
 so each start clears the sign-in from every open task's folder before any program opens,
 following no link,
 and the next run makes its own again (`clearHomeSignIns`,
 `src/core/homeMove/ownSignIns.ts`).
-That clearing leaves the empty `antigravity-unified-session`, which carries no sign-in, until the next run in that folder writes or removes it.
 A start clears it from a copy of the first mate's record kept on that computer,
 and from a move's files there,
 the same way (`clearSignInsIn`,

@@ -83,7 +83,7 @@ export type AgyCommandScenario = {
    */
   unifiedSignIn?: { platform: NodeJS.Platform };
   /**
-   * Plays a program signed in through the unified sign-in that finds it only
+   * Plays a program whose unified sign-in is kept as files: it finds it only
    * when the `.gemini` folder it is given (`--gemini-dir`, or its home's for
    * `agy usage`) holds each of these files, and otherwise answers as signed
    * out (#2565).

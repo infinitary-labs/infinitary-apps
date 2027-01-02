@@ -435,7 +435,7 @@ describe("what a stopped backup says", () => {
   });
 
   // A spent allowance passes by itself.
-  it("keeps going after GitHub's rate limit, told by its headers, but stops for a 403 that refuses the sign-in", async () => {
+  it("keeps going after GitHub's rate limit, told by its headers, but stops for a 403 that refuses the push", async () => {
     const answer = (rateLimit: { remaining: number; resetAt: string | null } | null) =>
       new ShareGitHub({
         call: async () => ({
@@ -489,10 +489,16 @@ describe("what a stopped backup says", () => {
       "sign-in",
     );
     expect(classifyFailure(rejected)).toEqual({ text: m.backupSignInFirst(), stops: false });
+    const refused = new ShareGitHubError(
+      "GitHub answered 403 to GET /repos/acme/panels",
+      403,
+      "permission",
+    );
+    expect(classifyFailure(refused)).toEqual({ text: m.backupNoRights(), stops: true });
   });
 
   it("ends a push that passes its limit as a time-out, which tries again", async () => {
-    const { root, dir, remote } = await workspace();
+    const { dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default null;");
     const hook = join(remote, "hooks", "pre-receive");
     writeFileSync(hook, "#!/bin/sh\nsleep 6\n");
@@ -508,7 +514,6 @@ describe("what a stopped backup says", () => {
     ).catch((caught: unknown) => caught);
     expect(failure).toBeInstanceOf(GitTookTooLong);
     expect(classifyFailure(failure)).toEqual({ text: m.backupTimedOut(), stops: false });
-    expect(root).toBeTruthy();
   });
 
   it("reads only what git printed, so a commit id holding 403 on a lost connection still tries again", () => {

@@ -294,6 +294,8 @@ a required project filter that fails on the old files too,
 or a git older than 2.38, which cannot say what a merge commit was writing.
 The refusal then says the folder was not put back and where copies of the replaced ignored files are.
 Any other failure that leaves no unmerged paths, such as a project filter that fails on the change's files, is refused with git's own reason and never as a conflict.
+A merge commit carries the name and email Git's saved settings give,
+and `Infinitary <infinitary@localhost>` where they do not give both, whatever names the app's own environment holds (`savedOrAppIdentityEnv` in `src/core/workspace/commitName.ts`).
 A merge commit is signed when the project's own `commit.gpgsign` asks for it,
 which every other git command the app runs leaves off, a new project's first commit aside (`MergeSigner` in `src/core/workspace/signedMerge.ts`; `docs/fleet.md`, "A new project's first commit").
 It is signed before the folder or the branch changes,

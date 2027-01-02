@@ -2,6 +2,7 @@
 
 `src/core/workspace/localLandSigning.bounded.test.ts` runs every case of the rule that a local merge in a project that signs its commits goes in signed or changes nothing,
 a real git project and an SSH key of its own a case.
+It also reads the name each merge commit carries, with a name and an email saved, only a name, and neither, each with and without other names in the app's environment.
 Its budget is 15 s per case (Mac slowest case 1.4 s, on a loaded host).
 
 `src/core/orchestrator/settleService.localLandSigning.git.test.ts` settles such merges through the crew harness with real git and reads what Activity and the task's record say.

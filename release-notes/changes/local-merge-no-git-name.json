@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "local-merge-no-git-name",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A local merge works without a Git name or email",
+      "body": "In a project that lives only on your computer, a merge that needs a merge commit no longer fails because Git has no name and email saved. The merge commit then carries Infinitary's own name. If you saved a name and an email in Git, your merges keep them.",
+      "noPicture": "A merge that failed now goes through; no view changes.",
+      "noDocsSite": "No page says which name a local merge commit carries.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

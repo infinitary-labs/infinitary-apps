@@ -43,6 +43,7 @@ beforeEach(() => {
   for (const name of Object.keys(process.env))
     if (/^GIT_CONFIG_(COUNT|KEY_|VALUE_)/.test(name)) vi.stubEnv(name, undefined);
   vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+  vi.stubEnv("GIT_CONFIG_SYSTEM", "/dev/null");
   // No key of the person's own is offered or asked for.
   vi.stubEnv("SSH_AUTH_SOCK", undefined);
 });
@@ -52,6 +53,7 @@ afterEach(() => {
 });
 
 const git = gitCommands.git;
+const APP_NAMED = `${gitCommands.APP_GIT_NAME} <${gitCommands.APP_GIT_EMAIL}>`;
 
 function write(root: string, path: string, content: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -70,6 +72,20 @@ const places = Object.keys(PLACES) as Place[];
 const SIGNERS = ["signs", "has no key", "never answers"] as const;
 type Signer = (typeof SIGNERS)[number];
 
+const SAVED = {
+  "no name and no email": { drops: ["user.name", "user.email"], commitsAs: APP_NAMED },
+  "a name and no email": { drops: ["user.email"], commitsAs: APP_NAMED },
+  "a name and an email": { drops: [], commitsAs: "Test <test@localhost>" },
+} as const;
+type Saved = keyof typeof SAVED;
+
+const FOREIGN_NAMES = {
+  GIT_AUTHOR_NAME: "Foreign Author",
+  GIT_AUTHOR_EMAIL: "author@foreign.invalid",
+  GIT_COMMITTER_NAME: "Foreign Committer",
+  GIT_COMMITTER_EMAIL: "committer@foreign.invalid",
+};
+
 /**
  * A project whose task branch waits to go in. Its signer is `ssh-keygen`
  * behind a script that counts each signature asked for and first runs
@@ -82,6 +98,7 @@ async function project(
     setting?: "true" | "false" | "unset";
     mainMoved?: boolean;
     whileSigning?: string;
+    saved?: Saved;
   } = {},
 ) {
   const { place = "in the folder", signer = "signs", setting = "true" } = options;
@@ -141,6 +158,8 @@ exec ssh-keygen "$@"
   if (PLACES[place].folder !== "main")
     await git(dir, ["checkout", "--quiet", "-b", PLACES[place].folder]);
   write(dir, "my draft.md", "half written\n");
+  for (const name of SAVED[options.saved ?? "a name and an email"].drops)
+    await git(dir, ["config", "--unset", name]);
 
   if (PLACES[place].oldGit)
     vi.spyOn(gitCommands, "git").mockImplementation(async (repo, args, opts) =>
@@ -242,6 +261,32 @@ describe("a merge that needs no signature", () => {
       expect(await parentsOf(dir, "main")).toEqual([from, head]);
       expect(await isSigned(dir, "main")).toBe(false);
       expect(timesAsked()).toBe(0);
+    },
+  );
+});
+
+describe("the name a merge commit carries", () => {
+  it.each(
+    places.flatMap((place) =>
+      (Object.keys(SAVED) as Saved[]).flatMap((saved) =>
+        (["true", "false"] as const).flatMap((setting) =>
+          (["no", "foreign"] as const).map((inherited) => ({ place, saved, setting, inherited })),
+        ),
+      ),
+    ),
+  )(
+    "fits a project with $saved saved, $inherited names inherited and commit.gpgsign $setting, written $place",
+    async ({ place, saved, setting, inherited }) => {
+      const { dir, head, from, land } = await project({ place, saved, setting });
+      for (const [name, value] of Object.entries(FOREIGN_NAMES))
+        vi.stubEnv(name, inherited === "foreign" ? value : undefined);
+
+      expect(await land()).toMatchObject({ mode: "merge", into: "main" });
+      expect(await parentsOf(dir, "main")).toEqual([from, head]);
+      const names = await git(dir, ["log", "-1", "--format=%an <%ae>%n%cn <%ce>", "main"]);
+      expect(names.split("\n")).toEqual([SAVED[saved].commitsAs, SAVED[saved].commitsAs]);
+      expect(await isSigned(dir, "main")).toBe(setting === "true");
+      expect(await git(dir, ["status", "--porcelain"])).toBe('?? "my draft.md"');
     },
   );
 });

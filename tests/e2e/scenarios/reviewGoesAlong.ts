@@ -9,6 +9,7 @@ import type { ValidationScenario } from "../../../src/shared/liveValidation";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario, ScenarioAnswer, ScenarioRequest } from "../mockProvider";
 import { contextRepos, sinceLastUser } from "../providerRequest";
+import { evidenceFolder } from "./evidenceFolder";
 
 /**
  * A Careful builder whose independent review passed the code and waits for
@@ -17,8 +18,8 @@ import { contextRepos, sinceLastUser } from "../providerRequest";
  * plans one check, commits and reports; the first mate starts the review the
  * app's wake asks for, and the reviewer clears the code. On the proof handoff
  * the builder reports with a check-back, so nothing returns to the reviewer,
- * and waits. Once it moved, it goes on there and reports, and that report
- * reaches the review where it went.
+ * and waits. Once it moved, it runs its proof there and reports the run,
+ * which reaches the review where it went.
  */
 export const REVIEW_ALONG_MARKER = "review goes along";
 export const REVIEW_ALONG_TITLE = `Fix the meter, ${REVIEW_ALONG_MARKER}`;
@@ -112,9 +113,25 @@ function reviewerMove(body: string): ScenarioAnswer {
 function builderMove(body: string): ScenarioAnswer {
   const turn = sinceLastUser(body);
   const step = turn.results.length;
-  // Moved, it goes on there and reports, which returns to its review.
-  if (turn.user.includes(CONTEXT_CONTINUE_TEXT))
-    return step === 0 ? { calls: [report(MOVED_REPORT)] } : { text: MOVED_REPORT };
+  // Moved, it runs its proof there and reports the run, which returns to its review.
+  if (turn.user.includes(CONTEXT_CONTINUE_TEXT)) {
+    const proof = `${evidenceFolder(body)}/meter.txt`;
+    if (step === 0)
+      return {
+        calls: [
+          {
+            name: "bash",
+            args: {
+              command: `mkdir -p "$(dirname '${proof}')" && printf 'meter 12:00\\n' > '${proof}' && git rev-parse HEAD`,
+            },
+          },
+        ],
+      };
+    const head = turn.results[0]?.match(/\b[0-9a-f]{40}\b/)?.[0];
+    if (step === 1 && head)
+      return { calls: [report(MOVED_REPORT, { validation: proofRun(head, proof) })] };
+    return { text: MOVED_REPORT };
+  }
   // The proof handoff: it waits for the move, with a check-back, so nothing returns to review.
   if (turn.user.includes(PROOF))
     return step === 0
@@ -159,6 +176,32 @@ function builderMove(body: string): ScenarioAnswer {
     if (step === 2) return { calls: [report(READY_REPORT)] };
   }
   return { text: READY_REPORT };
+}
+
+/** The meter check observed live on the computer the task moved to. */
+function proofRun(head: string, proof: string): Record<string, unknown> {
+  return {
+    kind: "run",
+    id: "meter-run",
+    head,
+    scenarioRevision: 1,
+    completion: "complete",
+    verdict: "go",
+    reason: "The meter check ran on the Mac mini.",
+    observations: [
+      {
+        scenario: CHECK.id,
+        result: "pass",
+        live: true,
+        actual: "The meter read 12:00 on the first paint.",
+        evidence: ["meter"],
+        standIns: [],
+        unproven: [],
+        attempted: [],
+      },
+    ],
+    evidence: [{ id: "meter", path: proof, description: "The meter's first value" }],
+  };
 }
 
 function report(text: string, more: Record<string, unknown> = {}): ScriptedCall {

@@ -31,3 +31,14 @@ reviewed zh-hans/integrations.md #where-integrations-live read=4a1dc044fb627af1 
 reviewed zh-hant/iphone-and-ipad.md #settings-on-the-phone read=457c55d835f2030c lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
 reviewed zh-hant/a-computer-with-no-screen.md #6-connect-a-subscription read=86347b06825e2097 lines=707cff39,c894ff68
 reviewed zh-hant/integrations.md #where-integrations-live read=4a1dc044fb627af1 lines=dec1025f
+reviewed ar/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed de/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed es/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed fr/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed ja/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed ko/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed pt-br/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed ru/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed vi/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed zh-hans/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5
+reviewed zh-hant/iphone-and-ipad.md #settings-on-the-phone read=c6daedc3d58c5d82 lines=b448d723,eee34a87,4a897330,7d0a26c6,264796c1,c599629c,9430ab03,3c5878d5

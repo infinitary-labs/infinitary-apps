@@ -89,7 +89,7 @@ import {
 import type { PlacedWork } from "./placedWork";
 import { RecordCopy } from "./recordCopy";
 import { sendSourceFile } from "./sourceFiles";
-import { rosterRowOfStay, rosterStays, STAY_NUMBERS } from "./stays";
+import { rosterRowOfStay, rosterStays, STAY_NUMBERS, stayFor } from "./stays";
 import type { WorkDevices } from "./workDevices";
 
 /**
@@ -935,18 +935,36 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (!roster) return false;
     const placed = this.current(taskId);
     if (placed?.adopting) return false;
-    const there = roster.tasks.get(taskId);
-    if (!there) return true;
+    const listed = roster.tasks.get(taskId);
+    if (!listed) return true;
+    const record = this.options.tasks.get(taskId);
+    // The roster is read once per contact, and a move off that computer since
+    // then ended the stay its row names: that row holds nothing still to hear
+    // (`rosterRowOfStay`). On a computer the task holds nothing on now, no words
+    // wait there either, so the task may move back at once (INF-20430).
+    const facts = {
+      stay: this.options.tasks.placement.stayOf(taskId),
+      move: record?.shape?.computer_move,
+    };
+    const held = stayFor(facts, machine);
+    const landing = stayFor(facts, machine, true);
+    if (
+      held === undefined &&
+      listed.stay !== undefined &&
+      landing !== undefined &&
+      listed.stay < landing
+    )
+      return true;
+    const there = rosterRowOfStay(listed, held);
     // The closed conversation a move off that computer, out of reach, left
     // there is not caught up on: it goes before the task moves back there.
-    const record = this.options.tasks.get(taskId);
     const left = record?.shape?.away_copies?.findLast((entry) => entry.from === machine);
     if (record?.deviceId !== machine && left?.kept && left.kept.removed === undefined) return true;
-    const held = placed ?? this.load(taskId, machine);
+    const place = placed ?? this.load(taskId, machine);
     // Words claimed for an open that then waits for this read would sit unsent
     // meanwhile, and a sweep that comes then would find nothing to send.
-    if (held.ledgerRead) return false;
-    return held.through >= there.seq;
+    if (place.ledgerRead) return false;
+    return place.through >= there.seq;
   }
 
   conversationOpen(machine: string, taskId: string): boolean {

@@ -135,7 +135,7 @@ function CardSurface({
         gridTemplateRows: "minmax(0, 1fr) auto",
         maxHeight: CARD_MAX_HEIGHT,
         minHeight: cardFloor(340),
-        height: turnsAway ? stood.current : undefined,
+        height: undefined,
       }}
     >
       {children}

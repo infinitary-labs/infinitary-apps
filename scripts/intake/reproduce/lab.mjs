@@ -1,7 +1,8 @@
 /**
  * What this repository's side reads of the reproduce lab (docs/outside-intake.md, "Reproduced on
  * GitHub"): its newest results and whether its workflow was turned off. `--news` says whether the
- * newest hand-off already told both, so a hand-off, and with it a local round, starts only for news.
+ * newest hand-off already told all a round needs of it, so a hand-off, and with it a local round,
+ * starts only for news.
  */
 
 import { execFileSync } from "node:child_process";
@@ -25,13 +26,21 @@ export async function labState(gh) {
 }
 
 /**
- * Whether the lab holds something the newest hand-off did not tell: a counted reproduction of an
- * issue that hand-off lists and tells no such time of, or that it went off or on again.
+ * Whether the newest hand-off is behind: the lab went off or on again, holds a counted reproduction
+ * of an issue that hand-off lists and tells no such time of, or ended a try of a bug that hand-off
+ * still gives GitHub; or GitHub's time with such a bug passed, which makes it the crew's
+ * (who-tries.mjs).
  */
-export function hasNews({ index, entries, off }) {
+export function hasNews({ index, entries, off, now = Date.now() }) {
   if (off !== (index?.lab?.off ?? null)) return true;
-  const told = new Map((index?.items ?? []).map((item) => [item.number, item.reproducedAt ?? null]));
-  return entries.some((entry) => entry.status === "reproduced" && told.has(entry.number) && (told.get(entry.number) === null || Date.parse(entry.endedAt) > Date.parse(told.get(entry.number))));
+  const items = index?.items ?? [];
+  if (items.some(({ tries }) => tries?.by === "github" && now >= Date.parse(tries.crewFrom))) return true;
+  const told = new Map(items.map((item) => [`${item.number} ${item.actAt}`, item]));
+  return entries.some((entry) => {
+    const item = told.get(`${entry.number} ${entry.actAt}`);
+    if (item?.tries?.by === "github") return true;
+    return item !== undefined && entry.status === "reproduced" && !(Date.parse(entry.endedAt) <= Date.parse(item.reproducedAt));
+  });
 }
 
 async function main() {

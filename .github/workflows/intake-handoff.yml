@@ -111,10 +111,16 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/previous.zip"
             unzip -q "$RUNNER_TEMP/previous.zip" -d "$RUNNER_TEMP/previous"
           fi
-      # The lab never holds up a hand-off: without it, the bugs keep their local step.
+      # Neither of these holds up a hand-off: without them each bug keeps the turn
+      # the previous one gave it, and the crew takes it once that time passed
+      # (docs/outside-intake.md, "Who tries a bug").
       - name: Read the reproduce lab
         continue-on-error: true
         run: node scripts/intake/reproduce/lab.mjs --out "$RUNNER_TEMP/lab"
+      - name: Read the release tags
+        continue-on-error: true
+        shell: bash
+        run: git ls-remote --tags --refs "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'v*' | sed 's#.*refs/tags/##' > "$RUNNER_TEMP/tags.txt"
       # A pattern, since a name that matches nothing fails the job.
       - if: ${{ inputs.run != '' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -134,7 +140,7 @@ jobs:
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
       - name: List the labeled issues, with no model
-        run: node scripts/intake/shadow/handoff.mjs --source "$RUNNER_TEMP/source" --previous "$RUNNER_TEMP/previous" --lab "$RUNNER_TEMP/lab" --out "$RUNNER_TEMP/out"
+        run: node scripts/intake/shadow/handoff.mjs --source "$RUNNER_TEMP/source" --previous "$RUNNER_TEMP/previous" --lab "$RUNNER_TEMP/lab" --tags "$RUNNER_TEMP/tags.txt" --out "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intake-handoff

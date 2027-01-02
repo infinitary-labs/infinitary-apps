@@ -1513,7 +1513,9 @@ describe("owed-items.mjs reads, bounded: following it saves every page the round
                 pages: {},
                 openReadAt: Infinity,
                 handoff: {},
+                handedAt: null,
                 turns: {},
+                issues: [],
                 discordRead: [],
                 commentsRead: [],
               };

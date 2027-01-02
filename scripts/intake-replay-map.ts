@@ -157,6 +157,8 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   // It describes GitHub's side, whose agents' prompts do not carry it.
   "On GitHub": [],
   "The hand-off": ["list", "proposer"],
+  // The list names the steps to hold and the wake holds them; "The proposals" and "Reproduce first" hold the proposer's part.
+  "Who tries a bug": ["list", "wake"],
   // A round's own part of it is the list's lines; "After the reproduce step" holds the proposer's.
   "Reproduced on GitHub": ["list"],
   // It describes GitHub's side, as "On GitHub" does.

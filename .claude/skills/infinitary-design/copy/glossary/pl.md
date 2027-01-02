@@ -147,6 +147,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Graphics chip | układ graficzny | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | zasady grupy | Windows' own Polish word. |
 | guest (an anonymous viewer of a shared card) | gość | "Gość 3". |
+| guidance (a direction you have not confirmed) | wskazówka | Approves nothing. |
 | guidance (words held for a crewmate) | wskazówka |  |
 | hand-over folder | folder przekazywania |  |
 | harness (the program the crew runs in, which enforces its rules) | środowisko uruchomieniowe | "Infinitary to własne środowisko uruchomieniowe". |

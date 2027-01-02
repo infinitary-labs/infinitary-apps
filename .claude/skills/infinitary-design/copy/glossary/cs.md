@@ -161,6 +161,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Graphics chip | grafický čip | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | Zásady skupiny | Windows' own Czech name; kept apart from a direction, "zásada", by „skupiny“. |
 | guest (an anonymous viewer of a shared card) | host | "Host 3"; kept apart from "hostitel", the project's host. |
+| guidance (a direction you have not confirmed) | vodítko | Neuter; approves nothing. |
 | guidance (words held for a crewmate) | usměrnění | Neuter; kept apart from "pokyny", a person's instructions. |
 | hand-over folder | složka pro předání | |
 | harness (the program the crew runs in, which enforces its rules) | běhové prostředí | Neuter; "Infinitary je svým vlastním běhovým prostředím". |

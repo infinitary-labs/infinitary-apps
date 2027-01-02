@@ -69,6 +69,8 @@ import SwiftUI
     var onDrawn: (() -> Void)?
     var onLink: ((URL) -> Void)?
     var onDraft: ((String) -> Void)?
+    /// A button of the card's own is about to send its choice.
+    var onPress: (() -> Void)?
     var onTask: ((String) -> Void)?
     /// A press on one of the body's sound clips' Listen buttons: the clip's served name, caption and length.
     var onSound: ((PhoneJSON) -> Void)?
@@ -685,6 +687,7 @@ import SwiftUI
                 let words = session.changeRefusal ?? PhoneMessages.phoneCardWebChoiceInProgress()
                 notice = words; replyHandler(nil, words); return
             }
+            onPress?()
             Task {
                 defer { busy = false }
                 do {

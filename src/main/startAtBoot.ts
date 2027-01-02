@@ -27,7 +27,6 @@ import * as m from "@shared/i18n/messages.generated";
 import type { StartEntry } from "./besideRun";
 import {
   lockHolder,
-  processAlive,
   RUN_REFUSED_EXIT,
   RUN_SETTINGS_EXIT,
   RUN_UPDATED_EXIT,
@@ -333,8 +332,8 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
   // with the new file; any other Infinitary open here keeps the folder, so
   // the service waits for the next start rather than failing beside it.
   if (await systemd.reload()) {
-    const holder = lockHolder(context.dataDir);
-    const open = typeof holder === "number" && (context.alive ?? processAlive)(holder);
+    const holder = lockHolder(context.dataDir, context.platform, context.alive);
+    const open = typeof holder === "number";
     const main = open
       ? Number(
           (await user(["show", "--property=MainPID", "--value", `${context.label}.service`]))
@@ -465,8 +464,8 @@ async function macStartNow(context: BootContext, agent: string, domain: string):
   const later = [BOOT_WORDS.macNextLogIn(context.user)];
   if (!launchctl || !(await launchctl(["print", domain])).ok) return later;
   const job = `${domain}/${context.label}`;
-  const holder = lockHolder(context.dataDir);
-  const open = typeof holder === "number" && (context.alive ?? processAlive)(holder);
+  const holder = lockHolder(context.dataDir, context.platform, context.alive);
+  const open = typeof holder === "number";
   if (open && !(await launchctl(["print", job])).ok) return [...BOOT_WORDS.openNow];
   // As the window loads its own agent, this same one.
   askAgentRunStop(context.dataDir);
@@ -538,8 +537,7 @@ async function windowsStartAtBoot(asked: BootAsked, context: BootContext): Promi
     };
   }
   const lines: string[] = [...BOOT_WORDS.windowsSet(context.user)];
-  const holder = lockHolder(context.dataDir, context.platform);
-  const open = holder === undefined || (holder !== null && (context.alive ?? processAlive)(holder));
+  const open = lockHolder(context.dataDir, context.platform, context.alive) !== null;
   if (open) lines.push(...BOOT_WORDS.openNow);
   else if (await startRunTask(schtasks, context.label))
     lines.push(

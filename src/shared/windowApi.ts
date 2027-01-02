@@ -15,6 +15,7 @@ import type {
 import type { BatchAnswer } from "./batches";
 import type { BatchNameFiles } from "./batchNames";
 import type { BuildMenu } from "./buildMenu";
+import type { BuildWaits } from "./buildWaits";
 import type { CallAsk, SharedCall } from "./callShare";
 import type { CaptureKinds, CaptureStarted } from "./capture";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
@@ -226,6 +227,14 @@ import type {
   TaskDetail,
 } from "./tasks";
 import type {
+  TerminalChunk,
+  TerminalRead,
+  TerminalResize,
+  TerminalStepStart,
+  TerminalStepStarted,
+  TerminalTyped,
+} from "./terminals";
+import type {
   PresenceSettings,
   UpdateChannel,
   UpdateInstallOptions,
@@ -313,6 +322,12 @@ export type FirstmateApi = SignInsApi & {
      * is ended by force and started again. False where nothing offers it.
      */
     restartCommand: () => Promise<boolean>;
+    /**
+     * Restart from this copy, beside a first mate that runs from the work's
+     * kept copy (`ThisMac.keptCopy`): it stops and starts again from this
+     * window's copy. False where nothing offers it.
+     */
+    restartHere: () => Promise<boolean>;
     /**
      * Stop, beside Infinitary started by a command (`ThisMac.byCommand`):
      * its first mate and crew stop until the person starts Infinitary again.
@@ -575,6 +590,8 @@ export type FirstmateApi = SignInsApi & {
     /** Records keys in Keyboard settings: the window's keys pass to it until it stops. */
     record: (recording: boolean) => Promise<{ ok: true }>;
     onRecorded: (listener: (key: RecordedKey) => void) => () => void;
+    /** Whether the person types in a terminal, whose keys the window leaves to it. */
+    terminal: (typing: boolean) => Promise<{ ok: true }>;
     /** The key reminder's switch and the keys pressed (docs/keyboard.md, "The key reminder"). */
     reminders: () => Promise<import("./keyReminders").KeyReminders>;
     onReminders: (listener: (value: import("./keyReminders").KeyReminders) => void) => () => void;
@@ -934,6 +951,8 @@ export type FirstmateApi = SignInsApi & {
     reviewModels?: (cardId: string, actionId: string) => Promise<ReviewModels>;
     /** What the settings menu on a plan's approval lists, for the computer picked there now or null (docs/task-graph.md, "Settings picked at approval"); absent on an older preload. */
     buildMenu?: (cardId: string, actionId: string, computer: string | null) => Promise<BuildMenu>;
+    /** How many heavy runs wait where that approval's builds may run and where its plan ran; absent on an older preload. */
+    buildWaits?: (cardId: string, actionId: string) => Promise<BuildWaits>;
     /** What this window changed in one card's draft since it last heard it at `change.since`. */
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
     /** The card a click on its notification asked this window to open, once; null for none. */
@@ -1074,6 +1093,15 @@ export type FirstmateApi = SignInsApi & {
     onBoardJson: (listener: (board: string) => void) => () => void;
     /** Every board change after the first push; `applyTaskBoardDelta` folds one onto a board. */
     onBoardDelta: (listener: (delta: TaskBoardDelta) => void) => () => void;
+  };
+  /** A terminal inside Infinitary, on whichever computer its shell runs (docs/terminals.md). */
+  terminal: {
+    /** The person's Return at the prompt in a step's card. */
+    startStep: (step: TerminalStepStart) => Promise<TerminalStepStarted>;
+    /** What the shell wrote after what this window drew; waits a moment for something new. */
+    read: (ask: TerminalRead) => Promise<TerminalChunk>;
+    type: (typed: TerminalTyped) => Promise<{ ok: boolean }>;
+    resize: (size: TerminalResize) => Promise<{ ok: boolean }>;
   };
   /**
    * A task's own browser, as the captain watches it (docs/task-browser.md,

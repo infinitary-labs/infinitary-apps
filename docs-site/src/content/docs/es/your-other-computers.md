@@ -160,8 +160,9 @@ Tus otros primeros oficiales se quedan, y un primer oficial guardado en la compu
 En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial de la computadora que estás usando, y la pregunta antes de unirse dice cuál de las dos cosas hace.
 Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
 
-Con más de uno, la esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
-Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.
+La esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
+Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para abrir un menú: lista cada primer oficial y si responde desde aquí, para que puedas cambiar, y luego **Conectar con un primer oficial existente**, que abre **Unirse por su dirección**, y **Gestionar primeros oficiales**.
+Donde unirse reemplazaría al primer oficial de la computadora que estás usando, esa esquina queda vacía.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
 La fila de cada primer oficial en Configuración → **Dispositivos** ofrece **Salir**, se muestre o no.
@@ -282,6 +283,7 @@ El registro de la tarea muestra entonces una ejecución que espera su turno, y e
 Desactivarlo mientras hay ejecuciones en espera pregunta primero y dice cuántas empiezan de inmediato.
 Las ejecuciones que ya están en marcha siguen en marcha en ambos casos.
 Tras la actualización que lo añadió, una computadora cuya tripulación tenía ejecuciones en espera o en marcha lo mantuvo activado; las demás empiezan con él desactivado.
+Con él activado, tu tripulación también inicia una descarga de unos cuantos gigabytes de modo que ceda el paso: mientras usas esa computadora, o en la de tu primer oficial mientras estás en cualquier ventana o teléfono, todo lo demás en su conexión sigue rápido, y cuando no hay nadie la descarga va a toda velocidad. Las subidas y algunas herramientas, como la descarga de imágenes de Docker, no ceden el paso.
 
 Cuando otra computadora puede tomar ese trabajo ahora, no espera durante horas.
 Cuando una ejecución lleva 30 minutos esperando, la app pasa su tarea a una computadora que acepta trabajo, le quedan más de 30 minutos de su horario, no tiene ninguna ejecución pesada en espera y tiene espacio para ella, salvo que hayas elegido o mantenido la computadora de la tarea o que tus directrices digan otra cosa.

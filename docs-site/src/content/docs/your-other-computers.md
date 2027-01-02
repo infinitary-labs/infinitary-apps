@@ -160,8 +160,9 @@ Your other first mates stay, and a first mate kept on the computer you are using
 At a first launch where nothing was set up yet, joining replaces the first mate of the computer you are using instead, and the question before the join says which it does.
 A computer that has its own first mate, or runs work for one, only controls the first mates it adds, and their work does not run there.
 
-With more than one, the top left of the window names the first mate shown.
-Press it, or ⌘I (Ctrl+I on Linux and Windows), to switch: the menu lists each first mate and whether it answers from here, then **Add another first mate** and **Manage first mates**.
+The top left of the window names the first mate shown.
+Press it, or ⌘I (Ctrl+I on Linux and Windows), for a menu: it lists each first mate and whether it answers from here, so you can switch, then **Connect to an existing first mate**, which opens **Join by its address**, and **Manage first mates**.
+Where joining would replace the first mate of the computer you are using, the top left stays empty.
 Every first mate you keep that is not shown sends its cards here as notifications, each named for its first mate; click one to show that first mate and its card.
 
 Each first mate's row in Settings → **Devices** offers **Leave**, whether it is shown or not.
@@ -282,6 +283,7 @@ The task record then shows a run waiting its turn, and it starts by itself once 
 Turning it off while runs wait asks first and says how many start at once.
 Runs already going keep going either way.
 After the update that added it, a computer whose crew had runs waiting or running kept it on; the others start with it off.
+With it on, your crew also starts a download of a few gigabytes so that it gives way: while you use that computer, or on your first mate's computer while you are at any window or phone, everything else on its connection stays quick, and with nobody there the download runs at full speed. Uploads and some tools, such as Docker image pulls, do not give way.
 
 When another computer can take that work now, it does not wait for hours.
 After a run has waited 30 minutes, the app moves its task to a computer that takes work, has more than 30 minutes left in its hours, has no heavy run waiting and has room for it, unless you chose or kept the task's computer or your directions say otherwise.

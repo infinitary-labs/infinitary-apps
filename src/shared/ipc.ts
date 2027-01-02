@@ -28,6 +28,7 @@ import {
 import { signInChannels } from "./channels/signIns";
 import { talkChannels } from "./channels/talk";
 import { taskChannels } from "./channels/tasks";
+import { terminalChannels } from "./channels/terminals";
 import { upkeepChannels } from "./channels/upkeep";
 import { workChannels } from "./channels/work";
 import {
@@ -153,6 +154,7 @@ type InvokeContract = typeof healthcheckChannels &
   typeof callChannels &
   typeof knowledgeChannels &
   typeof taskChannels &
+  typeof terminalChannels &
   typeof settingsChannels &
   typeof secretsChannels &
   typeof shellChannels &
@@ -172,6 +174,7 @@ export const invokeContract: InvokeContract = {
   ...callChannels,
   ...knowledgeChannels,
   ...taskChannels,
+  ...terminalChannels,
   ...settingsChannels,
   ...secretsChannels,
   ...shellChannels,

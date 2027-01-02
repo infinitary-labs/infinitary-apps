@@ -5,7 +5,7 @@ import vm from "node:vm";
 import type { ApprovalMode } from "@shared/approvalMode";
 import { INVOKE_CHANNELS } from "@shared/ipc";
 import type { ModelSlotsView } from "@shared/modelSlots";
-import { type RoutingSettings, servedModelKey } from "@shared/quota";
+import { type PiModelRefView, type RoutingSettings, servedModelKey } from "@shared/quota";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { requests } from "../scripts/phone-requests";
 import type {
@@ -218,16 +218,28 @@ describe("a phone sets the first mate's and the crew's models", () => {
 
   it("chooses the first mate's model and account", () =>
     asPhone(async (phone) => {
+      const model = async () => {
+        const now = await phone.read<PiModelRefView | null>("inf:settings:firstmate-model:get");
+        return now && keyOf(now);
+      };
+      // Automatic has the computer pick one itself and keep it, once its first mate is ready.
+      await phone.open("firstmate");
+      await phone.press("firstmate-model", "");
+      const own = await vi.waitFor(async () => {
+        const picked = await model();
+        if (!picked) throw new Error("The computer picked no model yet");
+        return picked;
+      }, 5_000);
+
       await phone.open("firstmate");
       const pick = phone.row("firstmate-model");
       if (pick.kind !== "pick") throw new Error("The model is no pick");
-      const codex = pick.options.find((option) => option.id.startsWith("openai-codex/"));
+      const codex = pick.options.find(
+        (option) => option.id.startsWith("openai-codex/") && option.id !== own,
+      );
       if (!codex) throw new Error(JSON.stringify(pick));
       await phone.press("firstmate-model", codex.id);
-      const chosen = await phone.read<{ provider: string; id: string }>(
-        "inf:settings:firstmate-model:get",
-      );
-      expect(keyOf(chosen)).toBe(codex.id);
+      expect(await model()).toBe(codex.id);
 
       // Each in turn, so neither can pass as the account the computer already had.
       for (const account of [PHONE_SETTINGS_ACCOUNTS.work, PHONE_SETTINGS_ACCOUNTS.personal]) {
@@ -238,7 +250,7 @@ describe("a phone sets the first mate's and the crew's models", () => {
 
       await phone.open("firstmate");
       await phone.press("firstmate-model", "");
-      expect(await phone.read("inf:settings:firstmate-model:get")).toBeNull();
+      await vi.waitFor(async () => expect(await model()).toBe(own), 5_000);
     }));
 
   it("sets how the crew acts and what a task may spend unasked", () =>

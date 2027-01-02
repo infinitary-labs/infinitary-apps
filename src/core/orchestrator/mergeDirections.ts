@@ -28,6 +28,7 @@ import {
   readMergeQuestion,
   type StartHold,
   startHold,
+  unpermittedHold,
 } from "../decisions/mergeQuestion";
 import { MergeReadings, RADAR_READING, WORDS_READING, wordsSha } from "../decisions/mergeReadings";
 import { banHolding, heldByBan, permitsMerging } from "../decisions/mergeWords";
@@ -39,8 +40,11 @@ import {
   type MergeReceipt,
 } from "../storage/decisionStore";
 import type { DirectionApproval, MergeAuthorization, TaskRecord } from "../storage/taskRecords";
+import { changeMergesInto } from "./changeBase";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { MergeQuestionReads, type MergeReadsAhead } from "./mergeQuestionReads";
+import { branchProjectMergesInto } from "./projectBranch";
+import { reviewCoversHead } from "./reviewCarry";
 import { mergesInOwnBatch } from "./workShape";
 
 export type MergeDecisionInputs = {
@@ -67,11 +71,16 @@ export type MergeDecisionInputs = {
   /** Hears each change that may turn a decision use on or off; the answer stops it. */
   onUsesChanged?(listener: () => void): () => void;
 } & MergeReadsAhead;
-type Host = Pick<CrewSupervisorOptions, "tasks" | "repos" | "copiesOf" | "now">;
+type Host = Pick<
+  CrewSupervisorOptions,
+  "tasks" | "repos" | "copiesOf" | "now" | "hostDefaultBranch"
+>;
 /** What the question read of the offered card: its words and the risk radar it declared. */
 type OfferedCard = { title: string; text: string; risk?: RiskDeclaration };
 const sha = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const short = (value: unknown) => sha(value).slice(0, 16);
+/** How many times an answer that only an unread direction stopped is asked before an approval ends on it. */
+const UNREAD_ASKS = 3;
 const heardAs = (d: MergeDirection) => `${d.id}:${wordsSha(d)}`;
 
 function target(record: TaskRecord, review?: string) {
@@ -102,35 +111,57 @@ function target(record: TaskRecord, review?: string) {
     : undefined;
 }
 
-export function mergeAnswerWords(receipt: MergeReceipt) {
+/**
+ * What the answer says, and the revision of the direction those words name.
+ * No revision where the answer kept none, or where the words say the direction
+ * has changed since: only its current words are true of that line.
+ */
+export function mergeAnswerLine(receipt: MergeReceipt): { words: SaidPart; revision?: number } {
   const d = receipt.direction;
   // A start-set task's line says what its setting does with the answer.
   const start = receipt.start;
-  if (start) {
+  // A direction that forbids the merge is the one its line names, not the one set at start.
+  if (start && start.hold !== "banned") {
     const id = `d:${start.id}`;
-    if (start.hold === "changed") return saidPart("mergeStartHoldChanged", { id });
-    if (start.hold === "unread") return saidPart("mergeStartHoldUnread", { id });
-    if (start.hold === "risk") return saidPart("mergeStartHoldRisk", { id });
-    if (start.hold === "ask") return saidPart("mergeDirectionAsk", { id });
-    if (start.hold === "unpermitted") return saidPart("mergeStartHoldUnpermitted", { id });
-    if (start.hold === undefined) return startSetWords(start);
+    const { revision } = start;
+    if (start.hold === "changed") return { words: saidPart("mergeStartHoldChanged", { id }) };
+    if (start.hold === "unread")
+      return { words: saidPart("mergeStartHoldUnread", { id }), revision };
+    if (start.hold === "risk") return { words: saidPart("mergeStartHoldRisk", { id }), revision };
+    if (start.hold === "ask") return { words: saidPart("mergeDirectionAsk", { id }), revision };
+    if (start.hold === "unpermitted")
+      return { words: saidPart("mergeStartHoldUnpermitted", { id }), revision };
+    if (start.hold === "elsewhere")
+      return { words: saidPart("mergeStartHoldElsewhere", { id }), revision };
+    return { words: startSetWords(start), revision };
   }
-  if (d && receipt.choice === `ask:d:${d.id}` && receipt.stoppedBy === d.id)
-    return saidPart("mergeDirectionBanUnclear", { id: `d:${d.id}` });
   if (receipt.choice === "unsure" && receipt.stoppedBy)
-    return saidPart(
-      receipt.answer?.value === `merge:d:${receipt.stoppedBy}`
-        ? "mergeDirectionReadingStopped"
-        : "mergeDirectionUnread",
-      { id: `d:${receipt.stoppedBy}` },
-    );
-  if (d && receipt.choice === `merge:d:${d.id}`)
-    return saidPart("mergeDirectionSource", { id: `d:${d.id}`, words: d.words });
-  if (d && receipt.choice === `ask:d:${d.id}`)
-    return saidPart("mergeDirectionAsk", { id: `d:${d.id}` });
-  return receipt.choice === "none"
-    ? saidPart("mergeDirectionNone")
-    : saidPart("mergeDirectionUnsure");
+    return {
+      words: saidPart(
+        receipt.answer?.value === `merge:d:${receipt.stoppedBy}`
+          ? "mergeDirectionReadingStopped"
+          : "mergeDirectionUnread",
+        { id: `d:${receipt.stoppedBy}` },
+      ),
+    };
+  if (d) {
+    const id = `d:${d.id}`;
+    const { revision } = d;
+    if (receipt.choice === `merge:${id}`)
+      return { words: saidPart("mergeDirectionSource", { id }), revision };
+    if (receipt.choice === `ask:${id}`)
+      return {
+        words: saidPart(
+          receipt.stoppedBy === d.id ? "mergeDirectionBanUnclear" : "mergeDirectionAsk",
+          { id },
+        ),
+        revision,
+      };
+  }
+  return {
+    words:
+      receipt.choice === "none" ? saidPart("mergeDirectionNone") : saidPart("mergeDirectionUnsure"),
+  };
 }
 
 /** Where a task's merging by itself came from when a direction set it at start. */
@@ -164,7 +195,7 @@ export type MergeRecheck =
   | { ends: string; newerVersion?: true }
   | "again";
 
-/** Only a direction heard from the person themself permits a merge (docs/decision-models.md). */
+/** Only a direction that stands as the person's yes permits a merge (`mergeDirectionOf`, docs/decision-models.md). */
 const permitsMerges = (d: MergeDirection): boolean =>
   Boolean(d.heard) && d.origin === "captain-turn";
 
@@ -379,8 +410,11 @@ export class MergeDirections {
         : null,
       batchFix: !!batch && declarationsOf(batch, { taskId: record.id, head }).length > 0,
       care: policy.rigor.value,
-      reviewAtHead:
-        record.delivery?.reviewSha === head ? (record.delivery.reviewVerdict ?? null) : null,
+      reviewAtHead: reviewCoversHead(record.delivery, head)
+        ? "pass"
+        : record.delivery?.reviewSha === head
+          ? (record.delivery.reviewVerdict ?? null)
+          : null,
       directions: this.input
         .directions(repo)
         .map(({ id, revision, text, origin, scope, heard }) => ({
@@ -453,10 +487,14 @@ export class MergeDirections {
       const held = this.settingHeld(t.head, facts, receipt);
       if (held) return held;
     }
-    // A failed answer may have read no words of a direction still being read ahead, so it holds
-    // the setting's merge like no answer. Any other answer read every direction's words.
+    // An answer that failed, or that an earlier version of the questions gave, may have read no
+    // words of a direction still being read ahead, so it holds the setting's merge like no
+    // answer. Any other answer read every direction's words.
     if (
-      (!receipt || !fresh || receipt.outcome === "failed") &&
+      (!receipt ||
+        !fresh ||
+        receipt.outcome === "failed" ||
+        !currentMergeVersion(receipt.version)) &&
       (facts.projectMerges || facts.start) &&
       this.stillUnheard(facts.directions)
     )
@@ -483,16 +521,19 @@ export class MergeDirections {
    * the same way after the facts it read change, while the words of the
    * direction it named do. And a merge set at start stands on the cited
    * direction's words, so with no answer at this version of the question it
-   * waits until they were read as permitting merges.
+   * is left to the person unless they were read as permitting merges. While
+   * they are out to be read for the first time nothing is settled yet: an ask
+   * then would end a kept approval that the read may let go on.
    *
    * None of these is the answer an approval under a direction was taken on, so
-   * that approval asks again instead (`recheck`).
+   * that approval asks again instead (`recheck`), as a setting's does first
+   * where only an earlier version's answer is `outdated`.
    */
   private settingHeld(
     head: string,
     facts: NonNullable<ReturnType<MergeDirections["facts"]>>,
     receipt: MergeReceipt | undefined,
-  ): MergeReceipt | undefined {
+  ): MergeReceipt | "checking" | undefined {
     const { directions, start } = facts;
     if (!facts.projectMerges && !start) return undefined;
     const words = this.readers.words.kept(directions);
@@ -532,7 +573,8 @@ export class MergeDirections {
     const cited = directions.find((d) => d.id === start.id && d.revision === start.revision);
     const said = cited && words[cited.id];
     if (permitsMerging(said)) return undefined;
-    const hold = !cited ? "changed" : !said || said === "unsure" ? "unread" : "unpermitted";
+    if (cited && !said && this.stillUnheard([cited])) return "checking";
+    const hold = !cited ? "changed" : !said || said === "unsure" ? "unread" : unpermittedHold(said);
     return { ...held, choice: "unsure", start: { ...start, hold } };
   }
 
@@ -578,9 +620,10 @@ export class MergeDirections {
    * direction recorded, revised or retired, the captain's words, the
    * rigor or the review - the question is asked again at the same
    * version with the card's own words, and the approval stands on an
-   * answer that names a current, heard direction of the captain's. Any
-   * other answer, or a change the question cannot be asked again for,
-   * ends it in words that say what changed.
+   * answer that names a current, confirmed direction of the captain's. An
+   * answer only an unread direction stopped is asked again first
+   * (`askUntilRead`). Any other answer, or a change the question cannot
+   * be asked again for, ends it in words that say what changed.
    */
   async recheck(
     record: TaskRecord,
@@ -605,7 +648,7 @@ export class MergeDirections {
     if (!receipt.card) return { ends: recheckEnd(changeList(before), undefined) };
     let next: MergeReceipt | undefined;
     try {
-      next = await this.ask(record, review, receipt.card);
+      next = await this.askUntilRead(record, review, receipt.card);
     } catch (caught) {
       if (caught instanceof SupersededMergeOffer) return "again";
       throw caught;
@@ -617,6 +660,86 @@ export class MergeDirections {
         stands: { ...approval, id: d.id, revision: d.revision, words: d.words, row: next.row },
       };
     return { ends: recheckEnd(changes, next) };
+  }
+
+  /**
+   * Whether a setting's merge is held only because its answer came from an earlier version of the
+   * questions, over what this version's has yet to settle: a ban on some merges it never weighed, or
+   * the cited direction's words not read yet. The approval kept on that answer asks again
+   * (`askAgain`) before it ends, as one under a direction does (`recheck`). What needs no answer - a
+   * ban on every merge, or words kept as unsure or as permitting none - holds it as it stands.
+   */
+  outdated(record: TaskRecord, review: string | undefined, head: string): boolean {
+    return this.outdatedCard(record, review, head) !== undefined;
+  }
+
+  /** The offered card such an answer read, which it is asked again with. */
+  private outdatedCard(
+    record: TaskRecord,
+    review: string | undefined,
+    head: string,
+  ): OfferedCard | undefined {
+    const t = target(record, review);
+    if (!t || t.head !== head) return undefined;
+    const receipt = this.input.ledger.merge(record.id, t.key);
+    if (receipt?.head !== head || currentMergeVersion(receipt.version)) return undefined;
+    const held = this.current(record, review, head);
+    if (!held || held === "checking" || !answerAsks(held)) return undefined;
+    const unsettled =
+      held.start?.hold === "unread" ? this.stoppedUnread(held, t.repo) : held.stoppedBy;
+    return unsettled ? receipt.card : undefined;
+  }
+
+  /**
+   * Asks the question again for an approval a setting issued whose answer is `outdated`: whether an
+   * answer at this version was recorded, which `current` then reads, or "again" when another offer
+   * took this question's place.
+   */
+  async askAgain(
+    record: TaskRecord,
+    review: string | undefined,
+    head: string,
+  ): Promise<boolean | "again"> {
+    const card = this.outdatedCard(record, review, head);
+    if (!card) return false;
+    try {
+      return (await this.askUntilRead(record, review, card)) !== undefined;
+    } catch (caught) {
+      if (caught instanceof SupersededMergeOffer) return "again";
+      throw caught;
+    }
+  }
+
+  /**
+   * An approval's question, asked again while only a direction the model could not read stopped its
+   * answer. It is bounded, not left waiting, since an open batch carrying the change waits
+   * for the answer (`ownBatches`), so one direction no model reads would hold its other changes.
+   */
+  private async askUntilRead(
+    record: TaskRecord,
+    review: string | undefined,
+    card: OfferedCard,
+  ): Promise<MergeReceipt | undefined> {
+    const repo = target(record, review)?.repo;
+    for (let asked = 1; ; asked++) {
+      const next = await this.ask(record, review, card);
+      if (!next || !repo || asked >= UNREAD_ASKS || !this.stoppedUnread(next, repo)) return next;
+    }
+  }
+
+  /**
+   * Whether only a reading that was not kept stopped this answer: most votes on the direction's
+   * words abstained, or the read failed. A later read may well give one, so the answer is never
+   * used again (`ask`). A kept unsure stands until the words change.
+   */
+  private stoppedUnread(receipt: MergeReceipt, repo: string): boolean {
+    const { start, choice, stoppedBy } = receipt;
+    const id = start ? start.hold === "unread" && start.id : choice === "unsure" && stoppedBy;
+    const direction = id ? this.input.directions(repo).filter((d) => d.id === id) : [];
+    const { words, radar } = this.readers;
+    return direction.some(
+      (d) => words.kept([d])[d.id] !== "unsure" && radar.kept([d])[d.id] !== "unsure",
+    );
   }
 
   /**
@@ -640,6 +763,29 @@ export class MergeDirections {
     return hold ? { hold } : {};
   }
 
+  /** The branch this merge goes into, as its card names it; null where it cannot be read, never a guess. */
+  private async goesInto(
+    record: TaskRecord,
+    review: string | undefined,
+    requestBase: string | undefined,
+    project: RepoView | undefined,
+  ): Promise<string | null> {
+    const delivery = this.host.tasks.policiesOf(record)?.delivery.value;
+    const local = !opensPullRequest(delivery) && !review;
+    try {
+      const branch = await changeMergesInto(
+        record,
+        project,
+        requestBase,
+        { elsewhere: false, local },
+        (at) => branchProjectMergesInto(at, local, this.host.hostDefaultBranch),
+      );
+      return branch ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   private async ask(
     record: TaskRecord,
     review: string | undefined,
@@ -661,7 +807,8 @@ export class MergeDirections {
       (previous.outcome === "answered" || previous.outcome === "abstained") &&
       currentMergeVersion(previous.version) &&
       previous.contextSha === contextSha &&
-      previous.stateSha === stateSha
+      previous.stateSha === stateSha &&
+      !this.stoppedUnread(previous, t.repo)
         ? previous
         : undefined;
     let stateSha = sha([t.head, contextSha, offeredCard]);
@@ -681,19 +828,22 @@ export class MergeDirections {
         if (t.repo !== record.repoId || (t.pull && !t.pull.base && t.pull.branch !== record.branch))
           return fallback;
         const project = this.host.repos.get(t.repo);
-        const branch =
-          t.pull?.base ?? record.delivery?.prBase ?? branchWorkGoesInto(record, project);
+        const requestBase = t.pull?.base ?? record.delivery?.prBase;
+        const branch = requestBase ?? branchWorkGoesInto(record, project);
         // A new rebuild instruction names a possible base for a later commit, not a change to this head’s permission.
         const batchBases =
           facts.batchDelivery && project?.batch
             ? offeredRebuildBases(project.batch, record.id)
             : undefined;
-        const files = await this.host
-          .copiesOf?.(record.deviceId ?? null)
-          .fileStats(record.id, t.head, branch, batchBases);
+        const [files, goesInto] = await Promise.all([
+          this.host
+            .copiesOf?.(record.deviceId ?? null)
+            .fileStats(record.id, t.head, branch, batchBases),
+          this.goesInto(record, review, requestBase, project),
+        ]);
         if (!files || controller.signal.aborted) return fallback;
         const { risk, ...card } = offeredCard;
-        const input = { ...facts, card, files, ...(risk ? { risk } : {}) };
+        const input = { ...facts, card, files, goesInto, ...(risk ? { risk } : {}) };
         // Compare the actual question inputs, never the random fence around the card.
         stateSha = sha(input);
         return (
@@ -792,7 +942,7 @@ export class MergeDirections {
       );
       const line = said("mergeDirectionAtVersion", {
         head: t.head.slice(0, 12),
-        answer: mergeAnswerWords(receipt),
+        answer: mergeAnswerLine(receipt).words,
       });
       this.host.tasks.note(record.id, englishOf(line), {
         news: true,

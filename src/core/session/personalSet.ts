@@ -553,8 +553,11 @@ export async function personalSetVersion(
     }
     if (!stat.isFile() || stat.size > PERSONAL_FILE_BYTES) continue;
     const stamp = stampOf(stat);
-    let known = digests.get(abs);
-    if (known?.stamp !== stamp || known.bytes === undefined) {
+    const existing = digests.get(abs);
+    let resolved: { stamp: string; sha: string; bytes: number };
+    if (existing?.stamp === stamp && existing.bytes !== undefined) {
+      resolved = { stamp, sha: existing.sha, bytes: existing.bytes };
+    } else {
       let raw: string;
       try {
         raw = await fs.promises.readFile(abs, "utf8");
@@ -562,12 +565,12 @@ export async function personalSetVersion(
         continue;
       }
       const data = Buffer.from(raw.replace(/^\uFEFF/, ""), "utf8");
-      known = { stamp, sha: sha(data), bytes: data.length };
-      digests.set(abs, known);
+      resolved = { stamp, sha: sha(data), bytes: data.length };
+      digests.set(abs, resolved);
     }
     kept.add(abs);
-    entries.push([posix(relative(home, abs)), known.sha, false]);
-    bytes += known.bytes;
+    entries.push([posix(relative(home, abs)), resolved.sha, false]);
+    bytes += resolved.bytes;
     break;
   }
 
@@ -602,11 +605,7 @@ export async function personalSetVersion(
         ownSkills.push(skill);
       }
       if (ownSkills.length === 0) continue;
-      const size = await listPluginAsync(
-        { ...plugin, skills: ownSkills },
-        listed,
-        PERSONAL_SET_BUDGET_BYTES - bytes,
-      );
+      const size = await listPluginAsync(plugin, listed, PERSONAL_SET_BUDGET_BYTES - bytes);
       if (size === undefined) skillsLeft.push(plugin.id);
       else bytes += size;
     }

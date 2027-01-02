@@ -1035,8 +1035,15 @@ export class ChangeChecks {
     expected?: ForgeChange,
     notify = true,
   ): ForgePull | undefined {
-    if (!displaysPinnedContribution(record.delivery, record.branch ?? undefined)) return pull;
-    if (forge.kind === "github") {
+    const pinned = displaysPinnedContribution(record.delivery, record.branch ?? undefined);
+    const openedOther =
+      !pinned &&
+      contributesUpstream(record.delivery?.contribution) &&
+      record.delivery?.checkTarget?.opened === true &&
+      record.delivery.contributionState?.number === record.delivery.checkTarget.number &&
+      pull?.number === record.delivery.checkTarget.number;
+    if (!pinned && !openedOther) return pull;
+    if (pinned && forge.kind === "github") {
       const current = this.options.tasks.get(record.id)?.delivery;
       if (!current) return undefined;
       if (!pull) {

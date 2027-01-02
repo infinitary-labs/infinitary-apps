@@ -8,7 +8,7 @@ import {
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { storyFixture } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { type ForgeChange, ForgeError } from "../forge";
+import { type Forge, type ForgeChange, ForgeError } from "../forge";
 import { git } from "../workspace/git";
 import { DRAFT_OPEN_WORDS } from "./contributionDraft";
 import { contributionStatusLine } from "./settleWords";
@@ -23,6 +23,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // as a draft when the person asks for one, and the app leaves it a draft.
 describe("an upstream contribution asked for as a draft", () => {
   class DraftForge extends FakeForge {
+    pull?: Forge["pull"];
     override async openChange(input: Parameters<FakeForge["openChange"]>[0]) {
       const change = await super.openChange(input);
       this.change = { ...change, body: input.body, draft: input.draft === true };
@@ -293,6 +294,30 @@ describe("an upstream contribution asked for as a draft", () => {
     expect(contributionStatusLine(afterOtherSettled)).toContain(
       saidMark(said("taskPostureContributionDraft"), "strong"),
     );
+
+    // Marking that other-branch draft ready on the host refreshes contributionState on check,
+    // flipping posture and the note back to Waiting for the maintainers.
+    if (forge.change) forge.change = { ...forge.change, draft: false };
+    forge.pull = async (number) => ({
+      number,
+      url: "https://github.com/examples/project/pull/42",
+      state: "open",
+      merged: false,
+      readiness: "clean",
+      headSha: head,
+      base: "main",
+      updatedAt: "2026-12-30T12:00:00Z",
+    });
+    await service.checkTool.checkForCrew(task.id);
+    const afterOtherReadied = tasks.get(task.id);
+    if (!afterOtherReadied) throw new Error("The task record was lost.");
+    expect(afterOtherReadied.delivery?.contributionState?.draft).toBeUndefined();
+    expect(deriveWorkPosture(afterOtherReadied, () => idleFacts)).toEqual({
+      state: "idle",
+      reason: "checks",
+      maintainers: true,
+    });
+    expect(contributionStatusLine(afterOtherReadied)).toContain(CONTRIBUTION_WORDS.waiting);
 
     // The task's own branch still opens an unasked prerequisite draft that reads as waiting for
     // maintainers and graduates automatically once proof and review pass.

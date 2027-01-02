@@ -28,7 +28,6 @@ import { openedByTask } from "../storage/changeProjection";
 import { seedProject } from "../workspace/seedProject";
 import { ChangeContext } from "./changeContext";
 import { BATCH_OPEN_WORDS } from "./changePublication";
-import { reviewCoversHead } from "./reviewCarry";
 
 // Integration cohort (docs/test-cohorts.md): real git at the run's own
 // priority, the slowest test (a held batch's fix confirmed on its branch)

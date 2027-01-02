@@ -184,11 +184,11 @@
   },
   "code-hosts": {
     "iphone": 222000,
-    "ipad": 200000
+    "ipad": 252000
   },
   "code-hosts-manage": {
-    "iphone": 192000,
-    "ipad": 300000
+    "iphone": 264000,
+    "ipad": 342000
   },
   "move-reach": {
     "ipad": 96543

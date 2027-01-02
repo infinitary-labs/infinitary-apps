@@ -369,17 +369,17 @@
       "launches": 1
     },
     "ipad": {
-      "reads": 1604,
+      "reads": 2023,
       "launches": 1
     }
   },
   "code-hosts-manage": {
     "iphone": {
-      "reads": 1139,
+      "reads": 1256,
       "launches": 1
     },
     "ipad": {
-      "reads": 3065,
+      "reads": 1944,
       "launches": 1
     }
   },

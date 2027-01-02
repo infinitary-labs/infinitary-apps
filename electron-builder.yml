@@ -169,6 +169,7 @@ extraResources:
       - drivers/container/exec.sh
       - drivers/cloud/exec.sh
       - drivers/tart/exec.sh
+      - drivers/lima/exec.sh
       - drivers/windows/guest/*
       - helpers/*
 

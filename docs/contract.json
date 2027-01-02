@@ -13243,6 +13243,7 @@
                       "tart-macos",
                       "wsl",
                       "hyperv",
+                      "lima",
                       "cloud"
                     ]
                   },
@@ -24132,6 +24133,10 @@
               "windows": {
                 "type": "boolean",
                 "const": true
+              },
+              "lima": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -24159,7 +24164,8 @@
                     "tart-linux",
                     "tart-macos",
                     "wsl",
-                    "hyperv"
+                    "hyperv",
+                    "lima"
                   ]
                 },
                 "state": {
@@ -24170,8 +24176,14 @@
                     "missing",
                     "needs-access",
                     "needs-git",
+                    "needs-kvm",
+                    "needs-qemu",
                     "unsupported"
                   ]
+                },
+                "command": {
+                  "type": "string",
+                  "maxLength": 500
                 }
               },
               "required": [
@@ -260145,7 +260157,8 @@
                         "tart-linux",
                         "tart-macos",
                         "wsl",
-                        "hyperv"
+                        "hyperv",
+                        "lima"
                       ]
                     },
                     "resume": {
@@ -262340,7 +262353,8 @@
                     "tart-linux",
                     "tart-macos",
                     "wsl",
-                    "hyperv"
+                    "hyperv",
+                    "lima"
                   ]
                 }
               },
@@ -262391,7 +262405,8 @@
                         "tart-linux",
                         "tart-macos",
                         "wsl",
-                        "hyperv"
+                        "hyperv",
+                        "lima"
                       ]
                     },
                     "state": {
@@ -262402,8 +262417,14 @@
                         "missing",
                         "needs-access",
                         "needs-git",
+                        "needs-kvm",
+                        "needs-qemu",
                         "unsupported"
                       ]
+                    },
+                    "command": {
+                      "type": "string",
+                      "maxLength": 500
                     }
                   },
                   "required": [
@@ -264225,7 +264246,8 @@
                     "tart-linux",
                     "tart-macos",
                     "wsl",
-                    "hyperv"
+                    "hyperv",
+                    "lima"
                   ]
                 }
               },
@@ -279749,6 +279771,10 @@
                 "windows": {
                   "type": "boolean",
                   "const": true
+                },
+                "lima": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -279773,7 +279799,8 @@
                   "tart-linux",
                   "tart-macos",
                   "wsl",
-                  "hyperv"
+                  "hyperv",
+                  "lima"
                 ]
               },
               "state": {
@@ -279784,8 +279811,14 @@
                   "missing",
                   "needs-access",
                   "needs-git",
+                  "needs-kvm",
+                  "needs-qemu",
                   "unsupported"
                 ]
+              },
+              "command": {
+                "type": "string",
+                "maxLength": 500
               }
             },
             "required": [

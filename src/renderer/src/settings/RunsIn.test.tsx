@@ -4,7 +4,7 @@ import type { RunsIn } from "@shared/runsIn";
 import type { DeviceSignIns } from "@shared/signIns";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { markedComputer, RunsInControl } from "./RunsIn";
+import { markedComputer, RunsInControl, RunsInNeeds } from "./RunsIn";
 
 /**
  * Runs in marks each container app not installed or not running on the
@@ -44,6 +44,7 @@ describe("Runs in's options", () => {
         { runtime: "tart-macos", state: "unsupported" },
         { runtime: "wsl", state: "unsupported" },
         { runtime: "hyperv", state: "unsupported" },
+        { runtime: "lima", state: "needs-kvm" },
       ]),
     ).toEqual([
       "Working copy",
@@ -52,6 +53,7 @@ describe("Runs in's options", () => {
       "Apple container",
       "Tart (Linux)",
       "Tart (macOS)\u2003needs a Mac with Apple silicon",
+      "Lima\u2003needs KVM",
     ]);
   });
 
@@ -87,6 +89,7 @@ describe("Runs in's options", () => {
       "Apple container",
       "Tart (Linux)",
       "Tart (macOS)",
+      "Lima",
       "WSL",
       "Hyper-V",
     ]);
@@ -96,6 +99,25 @@ describe("Runs in's options", () => {
   // that still sends the place in Runs in.
   it("show a cloud sandbox an older first mate sends, and let nobody choose it there", () => {
     expect(drawn(null, "cloud")).toMatch(/<option[^>]*disabled=""[^>]*>Cloud sandbox</);
+  });
+});
+
+// INF-25099's goal: "Say plainly in Settings when the computer does not allow KVM or lacks the tool,
+// and what the person can do", "showing the exact step".
+describe("what Lima still needs, under Runs in", () => {
+  const drawn = (fact: Parameters<typeof RunsInNeeds>[0]["fact"], there: string | null = "box") =>
+    renderToStaticMarkup(<RunsInNeeds fact={fact} there={there} here={(text) => text} />);
+
+  it("is said with the computer's name and the exact command, apart from the sentence", () => {
+    const text = drawn({ runtime: "lima", state: "needs-access", command: "sudo the-step" });
+    expect(text).toMatch(/box[^<]*<\/div>/);
+    expect(text.match(/sudo the-step/g)).toHaveLength(1);
+    expect(drawn({ runtime: "lima", state: "needs-kvm" })).toMatch(/KVM/);
+  });
+
+  it("is nothing for a ready one or another app", () => {
+    expect(drawn({ runtime: "lima", state: "ready" })).toBe("");
+    expect(drawn({ runtime: "docker", state: "missing" })).toBe("");
   });
 });
 

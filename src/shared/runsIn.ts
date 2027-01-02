@@ -17,6 +17,7 @@ export const containerRuntimeSchema = z.enum([
   "tart-linux",
   "tart-macos",
   ...windowsRuntimeSchema.options,
+  "lima",
 ]);
 export type ContainerRuntime = z.infer<typeof containerRuntimeSchema>;
 export type WindowsRuntime = z.infer<typeof windowsRuntimeSchema>;
@@ -40,9 +41,9 @@ export const CONTAINER_RUNTIMES = containerRuntimeSchema.options;
 export const isWindowsRuntime = (runtime: ContainerRuntime): runtime is WindowsRuntime =>
   windowsRuntimeSchema.safeParse(runtime).success;
 
-/** Whether it is one of Tart's, which hold a Linux or a macOS on a Mac. */
+/** Whether it is a virtual machine of Tart's, on a Mac, or of Lima's, on Linux. */
 export const isGuest = (runtime: ContainerRuntime) =>
-  runtime === "tart-linux" || runtime === "tart-macos";
+  runtime === "tart-linux" || runtime === "tart-macos" || runtime === "lima";
 
 /** Whether it holds a task in a virtual machine, and not in a container. */
 export const isVirtualMachine = (runtime: ContainerRuntime) =>
@@ -62,6 +63,7 @@ export const RUNTIME_APPS: Readonly<Record<ContainerRuntime, string>> = {
   "tart-macos": "Tart",
   wsl: "WSL",
   hyperv: "Hyper-V",
+  lima: "Lima",
 };
 
 /** Each choice's own name. */
@@ -74,6 +76,7 @@ export const RUNTIME_NAMES: Readonly<Record<ContainerRuntime, string>> = {
   "tart-macos": "Tart (macOS)",
   wsl: "WSL",
   hyperv: "Hyper-V",
+  lima: "Lima",
 };
 
 /**
@@ -91,21 +94,35 @@ export const runtimeFactSchema = z.object({
   runtime: containerRuntimeSchema,
   /**
    * `stopped`: installed, and its engine or service does not answer; for WSL and Hyper-V, Windows did not answer.
-   * `needs-access`: Windows lets only a member of its Hyper-V Administrators use it.
+   * `needs-kvm`: the computer does not offer its processor's virtual machines.
+   * `needs-access`: the person's account may not use them, by KVM's permission or Windows' Hyper-V Administrators.
+   * `needs-qemu`: the program Lima's machines run in is missing.
    * `needs-git`: Hyper-V is reached with the ssh of Git for Windows, which is not there.
    * `unsupported`: a computer it cannot run on.
    */
-  state: z.enum(["ready", "stopped", "missing", "needs-access", "needs-git", "unsupported"]),
+  state: z.enum([
+    "ready",
+    "stopped",
+    "missing",
+    "needs-access",
+    "needs-git",
+    "needs-kvm",
+    "needs-qemu",
+    "unsupported",
+  ]),
+  /** What a person runs there to change that, where one command does (`lima-guests.md`). */
+  command: z.string().max(500).optional(),
 });
 export type RuntimeFact = z.infer<typeof runtimeFactSchema>;
 
 /**
- * Asks for the virtual machine apps too, and for WSL and Hyper-V: a side from
- * before either could not read them (`tart-guests.md`, `windows-linux.md`).
+ * Asks for the virtual machine apps too, for WSL and Hyper-V, and for Lima: a side from
+ * before any of them could not read it (`tart-guests.md`, `windows-linux.md`, `lima-guests.md`).
  */
 export const guestsTooSchema = z.object({
   guests: z.literal(true),
   windows: z.literal(true).optional(),
+  lima: z.literal(true).optional(),
 });
 export type GuestsToo = z.infer<typeof guestsTooSchema>;
 

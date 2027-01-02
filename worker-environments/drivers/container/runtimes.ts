@@ -58,7 +58,7 @@ export type Found = {
 
 /** The few operations of a container runtime the driver needs. None of them stops or changes the shared runtime. */
 export interface Runtime {
-  readonly name: RuntimeName | "tart";
+  readonly name: RuntimeName | "tart" | "lima";
   readonly isolation: Isolation;
   readonly wholeCpus: boolean;
   /** Whether a folder of the host's can stand inside under its own path. Absent, it can. */

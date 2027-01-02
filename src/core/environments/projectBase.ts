@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
+import { arch } from "node:os";
 import { join } from "node:path";
 import { CLOUD, type EnvironmentKind } from "@shared/runsIn";
 import type { Size } from "../../../worker-environments/drivers/container/runtimes.ts";
+import { isImage } from "../../../worker-environments/drivers/lima/lima.ts";
 import { PROGRAMS } from "./containerDriver";
 import type { HostSpec } from "./driverHost";
 
@@ -13,6 +15,9 @@ const GUEST_IMAGES = {
   linux: "ghcr.io/cirruslabs/ubuntu:24.04",
   macos: "ghcr.io/cirruslabs/macos-tahoe-xcode:latest",
 } as const;
+
+/** Ubuntu's own disk for clouds, which Lima's machines start from: it has git, perl and Python. */
+const LIMA_IMAGE = `https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-${arch() === "arm64" ? "arm64" : "amd64"}.img`;
 
 /**
  * An image a registry serves, by Tart's own grammar for one (its Reference.g4)
@@ -32,26 +37,36 @@ const FILES = [".devcontainer/devcontainer.json", ".devcontainer.json"];
  * What a project's own `devcontainer.json` says its container starts from: its
  * `image` and `hostRequirements`, and nothing else of it. For a virtual
  * machine the image is the one for its system under
- * `customizations.infinitary.tart`. A file in the repository describes the
+ * `customizations.infinitary.tart`, or for Lima the address of a disk under
+ * `customizations.infinitary.lima`. A file in the repository describes the
  * environment. It never chooses to have one, opens a port, mounts a folder,
  * names a secret or a machine of the computer's, so a pull request cannot.
  */
 export async function projectBase(cwd: string, runtime: EnvironmentKind): Promise<ProjectBase> {
   const { os, size } = runtime === CLOUD ? PROGRAMS.docker : PROGRAMS[runtime];
-  const { image, guests, resources } = await described(cwd);
+  const { image, guests, disk, resources } = await described(cwd);
   if (os !== "linux" && os !== "macos")
     return { base: { image: image ?? DEFAULT_IMAGE }, ...resources };
+  const guest = (vmImage: string): ProjectBase => ({
+    base: { vmImage },
+    ...(resources.resources && { resources: atLeast(size.least, resources.resources) }),
+    platform: { os },
+  });
+  if (runtime === "lima") {
+    if (disk !== undefined && !(typeof disk === "string" && isImage(disk)))
+      // i18n-exempt: said to the first mate and an agent
+      throw new Error(
+        `customizations.infinitary.lima in the project's devcontainer.json is not the https address of a disk image, such as ${LIMA_IMAGE}`,
+      );
+    return guest(disk ?? LIMA_IMAGE);
+  }
   const own = guests?.[os];
   if (own !== undefined && !(typeof own === "string" && SERVED.test(own)))
     // i18n-exempt: said to the first mate and an agent
     throw new Error(
       `customizations.infinitary.tart.${os} in the project's devcontainer.json is not an image a registry serves, such as ${GUEST_IMAGES[os]}`,
     );
-  return {
-    base: { vmImage: own ?? GUEST_IMAGES[os] },
-    ...(resources.resources && { resources: atLeast(size.least, resources.resources) }),
-    platform: { os },
-  };
+  return guest(own ?? GUEST_IMAGES[os]);
 }
 
 /** The file asks for what the project needs, and a guest needs its own least besides. */
@@ -66,6 +81,7 @@ type ProjectBase = Pick<HostSpec, "base" | "resources" | "platform">;
 type Described = {
   image?: string;
   guests?: Record<string, unknown>;
+  disk?: unknown;
   resources: { resources?: Partial<Size> };
 };
 
@@ -82,7 +98,7 @@ async function described(cwd: string): Promise<Described> {
     }
     const { image, hostRequirements, customizations } = (file ?? {}) as {
       image?: unknown;
-      customizations?: { infinitary?: { tart?: Record<string, unknown> } };
+      customizations?: { infinitary?: { tart?: Record<string, unknown>; lima?: unknown } };
       hostRequirements?: { cpus?: unknown; memory?: unknown };
     };
     const cpus = Number(hostRequirements?.cpus);
@@ -91,10 +107,11 @@ async function described(cwd: string): Promise<Described> {
       ...(cpus > 0 && { cpus }),
       ...(memoryMiB && { memoryMiB }),
     };
-    const guests = customizations?.infinitary?.tart;
+    const { tart: guests, lima: disk } = customizations?.infinitary ?? {};
     return {
       ...(typeof image === "string" && { image }),
       ...(guests && { guests }),
+      ...(disk !== undefined && { disk }),
       resources: Object.keys(resources).length > 0 ? { resources } : {},
     };
   }

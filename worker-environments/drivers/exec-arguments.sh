@@ -41,7 +41,7 @@ shift 2
 for WORKENV_NAME in $WORKENV_NAMES; do
   # Names a driver's own programs read: one set for the command would steer the program instead.
   case $WORKENV_NAME in
-    DOCKER_* | BUILDKIT_* | PODMAN_* | CONTAINER_* | CONTAINERS_* | REGISTRY_* | LD_* | DYLD_* | XDG_* | TART_* | WORKENV_* | \
+    DOCKER_* | BUILDKIT_* | PODMAN_* | CONTAINER_* | CONTAINERS_* | REGISTRY_* | LD_* | DYLD_* | XDG_* | TART_* | LIMA_* | QEMU_* | WORKENV_* | \
       NODE_OPTIONS | PATH | HOME | TMPDIR | SSH_AUTH_SOCK)
       refused "env.$WORKENV_NAME" "this name steers the driver"
       ;;

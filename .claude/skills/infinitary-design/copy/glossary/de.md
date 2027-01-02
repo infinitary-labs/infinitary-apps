@@ -339,7 +339,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | user (another user account on this computer) | Benutzer | "as {user}" is "als {user}"; "Läuft als {user}" for running as that user. |
 | version (replaces SHA, hash) | Version | |
 | video generation, video (Settings > Intelligence list) | Videoerzeugung, Video | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | virtuelle Maschine | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | virtuelle Maschine | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | Stimme, abstimmen | Voting is "die Abstimmung". |
 | waiting on others (sub-line under Working) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |

@@ -20,14 +20,16 @@ A project or one task can also run them in a cloud sandbox ("Cloud sandboxes").
 - `worker-environments/helpers/`: the scripts an orchestrator copies inside, in shell and one in Perl, for the journal, for a carried service and for one connection to a port inside.
 - `worker-environments/drivers/container/`: the driver for the `docker`, `podman` and Apple `container` command lines.
 - `worker-environments/drivers/tart/`: Tart's virtual machines behind that same driver, which reaches a runtime only through the `Runtime` type in `container/runtimes.ts`.
+- `worker-environments/drivers/lima/`: Lima's virtual machines on a Linux computer, behind that same driver.
 - `worker-environments/drivers/cloud/`: the driver for E2B, boat.dev and Agent37, one file for each provider.
 - `worker-environments/drivers/windows/`: WSL and Hyper-V behind it too (below, "A Linux on Windows").
-- `worker-environments/drivers/exec-face.sh`: what the exec faces of the container and Tart drivers share.
+- `worker-environments/drivers/exec-face.sh`: what the exec faces of the container, Tart and Lima drivers share.
 - `worker-environments/drivers/exec-arguments.sh`: how every exec face reads its arguments.
 - `worker-environments/kit/`: the checks that run against any driver.
 - `src/core/environments/driverHost.ts`: the one way the app's code reaches a driver.
 - `src/core/environments/taskEnvironments.ts`: the environments of one computer's tasks.
 - `src/core/environments/containerDriver.ts`: what each local choice of Runs in starts: its program, driver, system and size.
+- `src/core/environments/limaFacts.ts`: what a computer lacks for Lima's machines, and the command that gives it.
 - `src/core/environments/cloudSandboxes.ts`:
   the accounts a person connected at cloud providers, on the first mate's computer,
   with their keys (`cloudKeys.ts`),
@@ -94,6 +96,39 @@ A machine whose name has another owner's digest is never read, stopped or delete
   A clone never deletes the person's other images to make room (`TART_NO_AUTO_PRUNE`).
 - **Two macOS guests.** macOS runs at most two on one Mac, whichever program started them, so a third start fails as the provider's and may be tried again.
 
+## What the Lima driver remembers
+
+Lima opens virtual machines on a Linux computer through QEMU and the system's own KVM.
+It was chosen because it alone needs neither an administrator to run nor a service that stays on, takes any Linux disk made for clouds, and is free and open source.
+Incus and Multipass need a service that runs as root,
+and whoever may speak to Incus's is as good as root. libvirt has no way to run a command in a guest,
+Firecracker and Cloud Hypervisor need a kernel of their own and a network an administrator makes,
+and Vagrant is not free software.
+QEMU alone would leave the boot, the keys and the disk downloads to the driver.
+
+A machine's name holds digests of its owner and its id, as Tart's does, and its labels are in the driver's folder for the id.
+One caller at a time makes, starts or stops a machine, under a lock that ends with the caller.
+
+- **Plain machines.**
+  Lima shares no folder with them, installs nothing in them and opens none of their ports on the computer, whatever the person's settings for their own machines say.
+- **The disk** is named by an https address.
+  Lima would also take a file of this computer and its own templates, which can hold commands it runs here, so the driver refuses any other name.
+- **The computer's own ports.**
+  QEMU's network hands what a guest sends to one of its addresses to the computer's loopback, where programs listen that trust whoever reaches them, and has no setting against it.
+  So the guest's own routing refuses those addresses, but for its name server, its SSH answers and its address's renewal.
+  The driver adds the rules whether or not the guest has a route there yet, tests after every start that they are there and hold, and opens no machine where they do not.
+  The crewmate's user may become root inside, as in a cloud's own machine, and root can take the rule away: it stops what reaches there by mistake, and is no wall against a program set on it.
+- **KVM.**
+  Lima would start a machine without it too, many times slower, so the driver refuses first.
+  Listing and deleting need neither KVM nor QEMU, so clean-up asks for neither.
+  Once Lima itself is gone, its machines count as left behind only while one is still in Lima's own folder (`holdsMachines`).
+- **A stop.**
+  Lima asks the guest to turn itself off, and cuts one off that takes too long.
+  So the guest writes out its files first, and a guest that cannot is left running and the stop fails.
+- **Lima 2.1 or newer.**
+  Lima 2.0 answers a command sent to a stopped machine with success and runs nothing.
+- **Never `network: none`, pause or a lease**, which the driver does not claim.
+
 ## A Linux on Windows
 
 `drivers/windows/` gives the container driver two more runtimes, and `ContainerDriver` keeps every rule above for them.
@@ -144,6 +179,7 @@ the default,
 a local container on Docker,
 Podman or Apple `container`,
 a Linux or macOS virtual machine on Tart,
+a Linux one on Lima,
 or on a Windows PC a Linux of WSL's or Hyper-V's.
 A cloud sandbox is no place on a computer, so Runs on names it instead ("Cloud sandboxes").
 What follows calls each local one a container, and says where another differs.
@@ -152,6 +188,8 @@ A task settles its own in the write that begins its start (`TaskStarts.claimForD
 and `runsInOf` in `src/core/tasks/taskRunsIn.ts` is the one reader,
 so a later change of the setting moves no started task.
 Each one not installed, not running, not allowed to the person's account or not for the project's chosen computer is marked in the list.
+Lima's mark also says whether that computer lacks KVM, keeps it from the person's account or lacks QEMU.
+While Lima is chosen, the row says under it what the person can do, with the exact command (`limaNeeds`); the app runs none of them.
 The window asks `inf:computers:container-apps`, the home answers for itself or asks that computer (`containerAppsOf`), and Automatic or a computer that cannot say marks nothing.
 WSL and Hyper-V are listed except for a chosen computer that says it can have neither.
 A mark refuses nothing: each start reads the app again.
@@ -195,6 +233,7 @@ The files are the computer's own, in folders the container shares, unless the ta
 The image is Debian with Node, git and Python, or the `image` of the project's own `devcontainer.json`, whose `hostRequirements` give the size.
 A virtual machine starts from Cirrus Labs' Ubuntu or macOS image, and the macOS one has Xcode.
 A project names its own under `customizations.infinitary.tart`, as `linux` or `macos`, and only an image a registry serves is taken, never a machine on the person's Mac.
+Lima's machines start from Ubuntu's own disk for clouds, or the one whose https address a project names as `customizations.infinitary.lima`.
 Its size is never less than its system needs.
 Nothing else of that file is read, since a pull request can change it.
 The network is open.
@@ -395,7 +434,8 @@ Where WSL or Hyper-V is not installed, or the account is not one of the Hyper-V 
 Only the person runs it: the first mate declares it as a step for their terminal (`docs/required-actions.md`, "A step that runs in your terminal"), and no crewmate raises that prompt.
 Automatic asks each computer for the runtime as a required program (`runtimeTool`), and an older Infinitary answers that it has none.
 Docker and Podman are refused on Windows, since its folders have no such path inside, and WSL and Hyper-V everywhere else.
-Only a Mac with Apple silicon has a virtual machine of Tart's.
+Only a Mac with Apple silicon has a virtual machine of Tart's, and only a Linux computer that offers KVM has one of Lima's.
+An Intel Mac has none.
 A computer whose Infinitary does not list the change of its choice is not sent a task for one (`runsInChange`).
 A task that moves to another computer runs the stops registered inside, destroys its container and opens a new one there.
 When the home itself moves onto a computer that already ran its tasks,
@@ -577,7 +617,10 @@ A first mate that steps down for one that took over leaves its machines to their
 
 ## The kit on every change
 
-`worker-environments.yml` runs the kit on Docker and Podman for each change to the standard, the host, a driver or the app's use of them (`docs/testing/own-files-checks.md`).
+`worker-environments.yml` runs the kit on Docker,
+on Podman and in Lima's virtual machines for each change to the standard,
+the host,
+a driver or the app's use of them (`docs/testing/own-files-checks.md`).
 It runs it on WSL and Hyper-V too, on GitHub's hosted Windows Server, whose Hyper-V gets a switch of its own first.
 Beside them `src/core/environments/windowsLinux.integration.test.ts` takes a task through each by the app's own code, from its opening to its close.
 On WSL `windowsCloud.integration.test.ts` does the same with a cloud sandbox, whose provider is a stand-in and whose machine is a Linux of WSL's with a real SSH server.
@@ -595,7 +638,7 @@ node worker-environments/kit/run.ts --vm-image ghcr.io/cirruslabs/macos-tahoe-xc
 ```
 
 The second keeps to one macOS guest at a time, since macOS allows two and other work can hold one.
-`tests/worker-environments/tart.integration.test.ts` runs the real driver over a stand-in `tart` on every change.
+`tests/worker-environments/tart.integration.test.ts` runs the real driver over a stand-in `tart` on every change, and `lima.integration.test.ts` beside it the Lima driver over a stand-in `limactl`.
 
 The kit makes its environments under an owner of its own, and destroys them when it ends.
 
@@ -658,6 +701,7 @@ the client's own Read, Edit, Write and Bash calls work there, and no sign-in of 
 their commit, edits and evidence come home before the machine is deleted, and a provider that refuses the key keeps both where they are.
 `tests/containers/automatic-cloud.spec.ts` has Automatic start two tasks in one on a standing direction's word:
 the record quotes the direction, and the task whose sandbox lacks something goes on at the first mate's computer with no card.
+On Lima it runs the journeys whose copy is inside and the one with a secret, since a virtual machine shares no folder.
 The journey suite's machines have no container runtime, so it has a configuration of its own, and `INFINITARY_CONTAINER_RUNTIME` names the runtime.
 A change to the container driver also runs it on Apple `container`, after `pnpm build`:
 

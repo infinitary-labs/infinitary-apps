@@ -1069,7 +1069,7 @@ async function buildServices(
     paths,
     containerApps: (deviceId, more) =>
       containerAppsOf(deviceId, {
-        ...(more && { more }),
+        more,
         fact: (runtime) => environments.fact(runtime),
         work: workDevices,
       }),

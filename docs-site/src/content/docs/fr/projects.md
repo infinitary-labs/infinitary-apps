@@ -172,6 +172,7 @@ Installez vous-même l’app de conteneurs et gardez-la lancée sur chaque ordin
 Antigravity exécute ses commandes sur l’ordinateur lui-même, il ne prend donc aucune tâche dans un tel projet.
 Sur un Mac avec puce Apple, la liste propose aussi une machine virtuelle Linux ou macOS avec **Tart**, que vous installez vous-même. Celle sous macOS contient Xcode.
 La première machine virtuelle d’un ordinateur télécharge son système, souvent des dizaines de gigaoctets, et macOS autorise au plus deux machines virtuelles macOS à la fois sur un Mac.
+Sur un ordinateur Linux avec KVM, elle propose une machine virtuelle Linux avec **Lima**. S’il manque quelque chose, **S’exécute dans** dit quoi, avec la commande à exécuter.
 Sur un PC Windows, **WSL** et **Hyper-V** donnent plutôt à chaque tâche un Linux à elle, avec la copie de la tâche à l’intérieur.
 Si Windows n’a pas encore activé l’un d’eux, ou n’autorise pas encore votre compte à utiliser Hyper-V, la tâche ne démarre pas et indique la commande à exécuter dans PowerShell.
 Claude n’y prend aucune tâche non plus, car ses propres outils travaillent sur les fichiers de l’ordinateur.

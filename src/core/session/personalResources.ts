@@ -136,7 +136,7 @@ export async function personalResources(
   // A name already taken - the project's, the person's own skill folders,
   // an earlier plugin's - wins over a plugin's skill, on every provider.
   const taken = new Set([...excluded, INFINITARY_COMMAND, ...skills.map((skill) => skill.name)]);
-  const plugins: (ClaudePlugin & {
+  const plugins: (Omit<ClaudePlugin, "skills"> & {
     skills: { name: string; dir: string; digest: string }[];
   })[] = [];
   for (const plugin of "none" in source

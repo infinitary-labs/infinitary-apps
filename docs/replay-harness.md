@@ -354,7 +354,7 @@ It runs as a step of the `mac` lane in `.github/workflows/verify.yml` - inside e
   `settleRefusals.ts` and `settleLocks.ts`),
   `reportSort.ts`,
   `firstmateAgent.ts` (with the owners it composes:
-  `firstmateSeat.ts`,
+  `firstmateSeat.ts` with `firstmatePausedSeat.ts`,
   `firstmateModelPick.ts`,
   `firstmateContext.ts`,
   `firstmateTools.ts`,

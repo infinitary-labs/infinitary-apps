@@ -27,6 +27,13 @@
   "feedBatchAnswerTryAgain": "poproszono o ponowną próbę wstrzymanego pakietu",
   "feedBatchBlocked": "{project}: pakiet {label} ma zaliczone kontrole, ale {place} blokuje go z powodu wymaganej recenzji lub innej reguły gałęzi głównej. Zostanie scalony, gdy tylko ta reguła go przepuści.",
   "feedBatchBlockedHost": "{project}: pakiet {label} ma zaliczone kontrole, ale hosting projektu blokuje go z powodu wymaganej recenzji lub innej reguły gałęzi głównej. Zostanie scalony, gdy tylko ta reguła go przepuści.",
+  "feedBatchBranchesKept": {
+    "plural": "count",
+    "one": "{project}: {place} nie usuwa {count} gałęzi zmiany scalonej w pakiecie {label}. Nie wpływa to na scalenie. Odpowiedź: „{detail}”",
+    "few": "{project}: {place} nie usuwa {count} gałęzi zmian scalonych w pakiecie {label}. Nie wpływa to na scalenie. Odpowiedź: „{detail}”",
+    "many": "{project}: {place} nie usuwa {count} gałęzi zmian scalonych w pakiecie {label}. Nie wpływa to na scalenie. Odpowiedź: „{detail}”",
+    "other": "{project}: {place} nie usuwa {count} gałęzi zmian scalonych w pakiecie {label}. Nie wpływa to na scalenie. Odpowiedź: „{detail}”"
+  },
   "feedBatchChecksNotCancelled": "{project}: pakiet {label} przerwano, ale trwających jeszcze kontroli nie anulowano tam, gdzie znajduje się projekt, więc będą działać do końca: {detail}",
   "feedBatchControlPause": "zapauzowano nowe pakiety w projekcie {project}",
   "feedBatchControlResume": "wznowiono nowe pakiety w projekcie {project}",

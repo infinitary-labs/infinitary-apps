@@ -46,6 +46,25 @@ function forgeAnswering(answer: (method: string, path: string, init?: RequestIni
 }
 
 describe("GitLabForge", () => {
+  // Intent: #2873: a merged change's branch stays while "an open pull request starts from it or goes
+  // into it (a new read on each host)", and while that "read failed".
+  it("says whether an open merge request goes into a branch, and never guesses from an unread answer", async () => {
+    const answers = [
+      Response.json([request({ target_branch: "fm/task&1" })]),
+      Response.json([]),
+      Response.json({}),
+      Response.json({ message: "404 Project Not Found" }, { status: 404 }),
+    ];
+    const { forge, fetcher } = forgeAnswering(() => answers.shift() as Response);
+    await expect(forge.hasChangeInto("fm/task&1")).resolves.toBe(true);
+    await expect(forge.hasChangeInto("fm/task&1")).resolves.toBe(false);
+    await expect(forge.hasChangeInto("fm/task&1")).rejects.toThrow();
+    await expect(forge.hasChangeInto("fm/task&1")).rejects.toThrow();
+    expect(String(fetcher.mock.calls[0]?.[0])).toBe(
+      `https://${HOST}/api/v4${PROJECT}/merge_requests?state=opened&target_branch=fm%2Ftask%261&per_page=1`,
+    );
+  });
+
   it("reads requested GitLab users, not eligible approvers, after a review-only send", async () => {
     const { forge } = forgeAnswering(() =>
       Response.json(

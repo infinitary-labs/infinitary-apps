@@ -25,6 +25,11 @@
   "feedBatchAnswerTryAgain": "asked for the held batch to be tried again",
   "feedBatchBlocked": "{project}: {label} passed its checks, and {place} holds it for a required review or another rule on the main branch. It merges once that rule lets it through.",
   "feedBatchBlockedHost": "{project}: {label} passed its checks, and the project's host holds it for a required review or another rule on the main branch. It merges once that rule lets it through.",
+  "feedBatchBranchesKept": {
+    "plural": "count",
+    "one": "{project}: {place} did not delete {count} branch of a change that merged in {label}. The merge is not affected. It said: \"{detail}\"",
+    "other": "{project}: {place} did not delete {count} branches of changes that merged in {label}. The merge is not affected. It said: \"{detail}\""
+  },
   "feedBatchChecksNotCancelled": "{project}: {label} stopped, but the checks still running for it were not cancelled where the project lives, so they run until they finish: {detail}",
   "feedBatchControlPause": "paused new batches of {project}",
   "feedBatchControlResume": "resumed new batches of {project}",

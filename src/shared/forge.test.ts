@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   branchComparePage,
+  commitPageBeside,
   forgeOf,
   forgePlace,
   hasChangeRequests,
@@ -296,5 +297,48 @@ describe("hasChangeRequests", () => {
       ["none", false],
       [undefined, false],
     ]);
+  });
+});
+
+// #2873: "Link a merged change with no pull request to its merge commit, not its branch's compare page."
+describe("a merged change's commit page", () => {
+  const SHA = "c0ffee00d15ea5e0b16b00b5ca5cade0ddba11ed";
+  it.each([
+    ["github", "github.com", "acme", "https://github.com/acme/meter/commit"],
+    [
+      "gitlab",
+      "gitlab.example.com",
+      "team/sub",
+      "https://gitlab.example.com/team/sub/meter/-/commit",
+    ],
+    ["bitbucket", "bitbucket.org", "acme", "https://bitbucket.org/acme/meter/commits"],
+    [
+      "bitbucket",
+      "bitbucket.example.com",
+      "scm/prj",
+      "https://bitbucket.example.com/projects/PRJ/repos/meter/commits",
+    ],
+  ] as const)("is read from its compare page on %s at %s", (kind, host, owner, commits) => {
+    for (const branch of [
+      "fm/task-1",
+      "fix/compare/commits",
+      "a/-/compare/b",
+      "branches/compare/c",
+    ]) {
+      const page = branchComparePage({ kind, host, owner, name: "meter", base: "main", branch });
+      expect(commitPageBeside(page as string, SHA)).toBe(`${commits}/${SHA}`);
+    }
+  });
+
+  it("is none beside any other address", () => {
+    for (const page of [
+      "https://github.com/acme/meter/pull/7",
+      `https://github.com/acme/meter/commit/${SHA}`,
+      "https://gitlab.com/acme/meter/-/merge_requests/7",
+      "https://github.com/acme/compare",
+      "https://github.com/acme/compare/pull/7",
+      "not an address",
+    ])
+      expect(commitPageBeside(page, SHA)).toBeUndefined();
   });
 });

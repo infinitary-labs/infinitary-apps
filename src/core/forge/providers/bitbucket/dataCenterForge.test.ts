@@ -698,6 +698,18 @@ describe("a Data Center pull request's page", () => {
     expect(requestLinkAtRepo(repo(`https://${HOST}/scm/fld/other-notes.git`), page)).toBe(false);
     expect(requestLinkAtRepo(repo(`https://${HOST}/scm/abc/field-notes.git`), page)).toBe(false);
   });
+
+  // Intent: #2873: a merged change's branch stays while "an open pull request starts from it or goes
+  // into it (a new read on each host)", and while that "read failed".
+  it("says whether an open pull request goes into a branch, and never guesses from an unread answer", async () => {
+    const path = `GET ${REPO}/pull-requests?state=OPEN&direction=INCOMING&at=refs%2Fheads%2Ffm%2Ftask%261&limit=1`;
+    const into = (answer: Response) =>
+      forgeWith(server({ [path]: () => answer }).fetcher).hasChangeInto("fm/task&1");
+    await expect(into(Response.json({ values: [pullRequest()] }))).resolves.toBe(true);
+    await expect(into(Response.json({ values: [] }))).resolves.toBe(false);
+    await expect(into(Response.json({}))).rejects.toThrow();
+    await expect(into(Response.json({ errors: [] }, { status: 404 }))).rejects.toThrow();
+  });
 });
 
 // Intent: rejecting another request's response after a sent Data Center write

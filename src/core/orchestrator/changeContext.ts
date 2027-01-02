@@ -696,6 +696,15 @@ export class ChangeContext {
    * checkout, with work left to commit, or when nobody can say: it then binds no commit.
    */
   async ownCommit(task: TaskRecord): Promise<string | undefined> {
+    const at = await this.ownCheckout(task);
+    return at?.dirty === false ? at.head : undefined;
+  }
+
+  /**
+   * What the task's working copy has checked out while that is the task's own branch, work left
+   * to commit or not. Undefined on another branch or a detached checkout, or when nobody can say.
+   */
+  async ownCheckout(task: TaskRecord): Promise<CheckedOut | undefined> {
     if (!task.branch) return undefined;
     // The same reading on either computer (`checkoutOf`): its own takes it here, and a task
     // placed on another answers with the one that computer took.
@@ -704,7 +713,7 @@ export class ChangeContext {
       : task.worktreeDir
         ? await checkoutOf(task.worktreeDir)
         : null;
-    return at?.branch === task.branch && at.dirty === false ? at.head : undefined;
+    return at?.branch === task.branch ? at : undefined;
   }
 
   /**

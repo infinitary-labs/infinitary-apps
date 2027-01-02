@@ -83,7 +83,12 @@ import { escapeCardText } from "./cardText";
 import { ChangeBase } from "./changeBase";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
-import { draftApprovalWords, draftNamesChanges, draftOnlyWords } from "./draftApprovalWords";
+import {
+  draftApprovalWords,
+  draftChangeWords,
+  draftNamesChanges,
+  draftOnlyWords,
+} from "./draftApprovalWords";
 import { currentHandoff } from "./draftHandoff";
 import { LineReadings, type LinesAsked, type Sharing } from "./lineReadings";
 import { ownChangeLines } from "./ownChangeLines";
@@ -821,7 +826,7 @@ export class SettleFacts {
         link ? `<a href="${link}">${label}</a>` : label,
         undefined,
         draft
-          ? `${FACT_GAP}${saidMark(said("settleChangeDraft"))}`
+          ? `${FACT_GAP}${saidMark(draftChangeWords(sendOnly ? handoff.author : undefined))}`
           : // A pull request opened before the task's delivery moved to
             // local-only: the local merge closes it (`landTaskOnce`).
             !opensPullRequest(delivery) && factsDelivery?.prNumber !== undefined

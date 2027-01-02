@@ -71,6 +71,7 @@
   "settleChangeClosesOnMerge": "the merge closes it",
   "settleChangeDraft": "draft, your click marks it ready",
   "settleChangeDraftAgain": "its pull request is a draft again",
+  "settleChangeDraftBy": "draft opened by {who}, your click marks it ready",
   "settleChangeDraftUnanswered": "the ready request got no answer, and it still reads as a draft",
   "settleChecksLabel": "Checks",
   "settleChecksNotRead": "not read yet",

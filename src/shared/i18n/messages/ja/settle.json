@@ -65,6 +65,7 @@
   "settleChangeClosesOnMerge": "マージで閉じます",
   "settleChangeDraft": "ドラフト、クリックで準備完了にします",
   "settleChangeDraftAgain": "プルリクエストが再びドラフトになっています",
+  "settleChangeDraftBy": "{who} が開いたドラフト、クリックで準備完了にします",
   "settleChangeDraftUnanswered": "準備完了にする要求に応答がなく、まだドラフトのままです",
   "settleChecksLabel": "チェック",
   "settleChecksNotRead": "未取得",

@@ -46,7 +46,6 @@ import {
   type ForgePull,
   isRedCheckState,
   isSignInForgeFailure,
-  isTransientForgeFailure,
 } from "../forge";
 import { failureWithBlock } from "../forge/projectBlocks";
 import { unstepped } from "../freeze/passSteps";
@@ -76,12 +75,24 @@ import {
   type WatchedReading,
 } from "./checkWatch";
 import { manualHoldWords, neverFinishWords, stillReadWords } from "./deliveryWakes";
-import { atPublishedHead, observeHandoff } from "./draftHandoff";
+import {
+  atPublishedHead,
+  keepOutsideDraft,
+  observeHandoff,
+  provesOutsideDraft,
+} from "./draftHandoff";
 import type { DraftReadiness } from "./draftReadiness";
 import type { MainBranchReading } from "./mainCheckWake";
 import { closingApprovalOn } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
 import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
+import {
+  assertNotOvertaken,
+  OvertakenByWatch,
+  readsAgain,
+  SupersededCheckError,
+  SupersededReading,
+} from "./overtakenReading";
 import { ProjectRuns } from "./projectRuns";
 import { publicationPlace } from "./publicationRepo";
 import { told as toldOfComments } from "./pullComments";
@@ -140,11 +151,6 @@ export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
   if (!reading.items.some(left)) return reading;
   return { ...reading, items: reading.items.filter((check) => !left(check)) };
 }
-
-class SupersededCheckError extends Error {}
-class OvertakenByWatch extends SupersededCheckError {}
-// i18n-exempt: a diagnostic returned to the model that requested the check
-const CONTRIBUTION_SUPERSEDED = "A newer contribution observation superseded this check reading.";
 
 function numberedPullFor(
   context: ChangeContext,
@@ -346,7 +352,8 @@ export class ChangeChecks {
         (!(handoff?.draft && handoff.head === change.headSha && handoff.number === change.number) ||
           (refresh && !handoff.attempt)) &&
         !!origin &&
-        atPublishedHead(this.context, record, change, origin);
+        // A draft opened outside the app has no publication to match until its full read.
+        (refresh || atPublishedHead(this.context, record, change, origin));
       // A reading where no check started reads the pull request too on the
       // same paced reads as the draft: a conflict there is why none will
       // start (#1757), so the watch wakes for it rather than waiting out its
@@ -361,6 +368,8 @@ export class ChangeChecks {
           !this.checksPending(record, { change, forge, ...project }, checks))
           ? await inTurn(readPull().catch(() => undefined))
           : undefined;
+      const outside =
+        reviewed && (await inTurn(provesOutsideDraft(this.context, record, reviewed)));
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
       return shared((): WatchedReading => {
@@ -369,6 +378,7 @@ export class ChangeChecks {
           const pull =
             contributionPull && this.observeContribution(record, forge, contributionPull, change);
           const named = pull?.baseRepoId && pull.url ? { ...change, url: pull.url } : change;
+          if (reviewed && outside) keepOutsideDraft(this.context, taskId, reviewed);
           if (reviewed) this.observeReview(taskId, reviewed);
           const observed = this.observeChecks(taskId, change.headSha, checks, false);
           // The watch's own reading leaves the watch as it is (`watchAfter`),
@@ -455,7 +465,7 @@ export class ChangeChecks {
         kind: "failed",
         // Only the host's word that the branch is not there says anything about
         // it (`pushedBranch`): any other failed read of it is read again.
-        transient: readingBranch || isTransientForgeFailure(caught) || retryAt !== undefined,
+        transient: readingBranch || readsAgain(caught) || retryAt !== undefined,
         problem: caught instanceof Error ? caught.message : String(caught),
         ...(retryAt !== undefined ? { retryAt } : {}),
         ...branchOnly,
@@ -616,6 +626,9 @@ export class ChangeChecks {
   }
 
   private readingError(record: TaskRecord, caught: unknown): unknown {
+    // The check below is not told which change was read, so it would take a newer commit of the
+    // branch's first request for another request.
+    if (caught instanceof SupersededReading) return caught;
     try {
       this.assertCheckTarget(record);
       return caught;
@@ -644,36 +657,8 @@ export class ChangeChecks {
     return { ...record, delivery: { ...record.delivery, contributionRead } };
   }
 
-  private assertCheckTarget(
-    record: NonNullable<ReturnType<TaskService["get"]>>,
-    read?: ForgeChange,
-  ): void {
-    const before = record.delivery;
-    const now = this.options.tasks.get(record.id)?.delivery;
-    if (
-      contributesUpstream(record.delivery?.contribution) &&
-      (now?.headSha !== record.delivery?.headSha ||
-        now?.prBase !== record.delivery?.prBase ||
-        now?.prNumber !== record.delivery?.prNumber ||
-        now?.prUrl !== record.delivery?.prUrl ||
-        JSON.stringify(now?.contribution) !== JSON.stringify(record.delivery?.contribution))
-    )
-      throw new SupersededCheckError(CONTRIBUTION_SUPERSEDED);
-    if (
-      now?.checkTarget?.id !== before?.checkTarget?.id ||
-      // open_change made another of the branch's requests current meanwhile (#354).
-      (before?.prNumber !== undefined &&
-        now?.prNumber !== undefined &&
-        now.prNumber !== before.prNumber &&
-        now.prNumber !== read?.number)
-    )
-      throw new SupersededCheckError(
-        "A newer pull request selection superseded this check reading.",
-      );
-    if (now?.contributionRead?.id !== before?.contributionRead?.id) {
-      const Superseded = now?.contributionRead?.watched ? OvertakenByWatch : SupersededCheckError;
-      throw new Superseded(CONTRIBUTION_SUPERSEDED);
-    }
+  private assertCheckTarget(record: TaskRecord, read?: ForgeChange): void {
+    assertNotOvertaken(record.delivery, this.options.tasks.get(record.id)?.delivery, read);
   }
 
   private async checkChange(
@@ -878,8 +863,11 @@ export class ChangeChecks {
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("reading the pull request");
       const mergeability = await readPull?.();
+      const outside =
+        mergeability && (await provesOutsideDraft(this.context, record, mergeability));
       this.assertCheckTarget(record, change);
       if (mergeability) {
+        if (outside) keepOutsideDraft(this.context, taskId, mergeability);
         const observed = this.observeContribution(record, forge, mergeability, change);
         if (observed?.baseRepoId && observed.url) change = { ...change, url: observed.url };
         this.observeReview(taskId, mergeability);
@@ -989,7 +977,7 @@ export class ChangeChecks {
         text: `Could not check CI for task ${record.id}: ${message}`,
         recorded: false,
         problem: message,
-        transient: isTransientForgeFailure(caught),
+        transient: readsAgain(caught),
         ...(isSignInForgeFailure(caught)
           ? { signIn: this.context.signInFact(forge, located.repo?.id ?? record.repoId) }
           : {}),

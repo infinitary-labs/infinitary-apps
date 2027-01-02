@@ -83,6 +83,7 @@
   "settleChangeClosesOnMerge": "scalenie go zamknie",
   "settleChangeDraft": "wersja robocza, twoje kliknięcie oznaczy ją jako gotową",
   "settleChangeDraftAgain": "jej pull request jest znów wersją roboczą",
+  "settleChangeDraftBy": "wersja robocza, autor: {who}, twoje kliknięcie oznaczy ją jako gotową",
   "settleChangeDraftUnanswered": "prośba o oznaczenie jako gotowy pozostała bez odpowiedzi i pull request nadal jest wersją roboczą",
   "settleChecksLabel": "Kontrole",
   "settleChecksNotRead": "jeszcze nie odczytano",

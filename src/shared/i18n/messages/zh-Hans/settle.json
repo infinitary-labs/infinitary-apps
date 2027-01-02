@@ -65,6 +65,7 @@
   "settleChangeClosesOnMerge": "合并会关闭它",
   "settleChangeDraft": "草稿，你点击后会标为就绪",
   "settleChangeDraftAgain": "它的拉取请求又变回了草稿",
+  "settleChangeDraftBy": "{who} 创建的草稿，你点击后会标为就绪",
   "settleChangeDraftUnanswered": "标为就绪的请求没有得到回应，它仍显示为草稿",
   "settleChecksLabel": "检查",
   "settleChecksNotRead": "尚未读取",

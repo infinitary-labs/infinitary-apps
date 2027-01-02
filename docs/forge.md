@@ -2555,8 +2555,17 @@ A task may publish its change into an existing draft, or someone may return its 
 If the project did not open it under the review rule above, its card offers **Send for review only** instead of a merge.
 A check reading with no checks run still reads pending.
 The card uses the same reviewer information and reply as a recorded draft.
+Beside the pull request it also names who opened the draft, where the host says, since a draft can be its author's own signal to wait.
 
 The task matches its publication to the open request, repository, source branch and commit.
+A draft opened on the task's own branch outside the app, such as with the host's own command line, has no publication to match.
+A check reading takes it as the task's own only while the task's working copy has that branch checked out at the draft's exact commit,
+on whichever computer it runs (`keepOutsideDraft`);
+that match is kept for that request and commit, so a later reading or press does not look at the working copy again,
+and a newer commit needs a match of its own.
+An explicit check looks for it each time; the check watch looks on its slow reads, after a crew turn and once the checks finish, never on a fast poll of running checks.
+Without that, its card would offer a merge the host refuses, since it is a draft.
+A branch name alone never shows whose draft it is, so until that first match, any other checkout, or one that cannot be read, offers no send.
 Validation drafts, selected requests, upstream contributions and branch-only changes do not qualify.
 While draft checks pend, the slow watch reads and the read after a crew turn refresh the named reviewers; fast polls do not.
 Each observed return to draft gets a new offer.

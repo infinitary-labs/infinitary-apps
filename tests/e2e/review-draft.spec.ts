@@ -21,6 +21,11 @@ import {
   githubChange,
   MOCK_GITHUB_CHANGE,
 } from "./scenarios/githubChange";
+import {
+  OUTSIDE_DRAFT_CARD_TITLE,
+  OUTSIDE_DRAFT_PROMPT_MARKER,
+  outsideDraft,
+} from "./scenarios/outsideDraft";
 import { publishOverDraft } from "./scenarios/publishOverDraft";
 import { githubChangeAfterTaskBranchRename } from "./scenarios/renamedReviewDraft";
 import { REVIEWER_REPLY, REVIEWER_REPLY_ANSWER, reviewerReply } from "./scenarios/reviewerReply";
@@ -707,6 +712,59 @@ test("an existing draft with skipped checks sends once from its card and never a
     await expect.poll(() => delivery()?.ci, { timeout: 30_000 }).toBe("green");
     expect(delivery()?.mergeAuthorization).toBeUndefined();
     expect(github.readied()).toEqual([100]);
+    expect(github.merges()).toEqual([]);
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+test("a draft opened outside the app on the task's branch sends for review from its card and never merges", async () => {
+  const userDataDir = scratchDir("infinitary-outside-draft-");
+  const project = seedPushedProject(
+    userDataDir,
+    "meterlab",
+    "https://github.com/octo/meterlab.git",
+  );
+  seedGitHubSignIn(userDataDir);
+  const github = await startGitHubStub();
+  github.headOf(project.head);
+  const draft = {
+    number: 100,
+    title: "fix: the meter reads on time",
+    draft: true,
+    author: { login: "bob", id: 7 },
+  };
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [outsideDraft(() => github.serveNext(draft))],
+    userDataDir,
+    env: { ...github.env, ...SHORT_TICK },
+  });
+  try {
+    const { page } = launched;
+    const title = `meterlab ${OUTSIDE_DRAFT_PROMPT_MARKER}`;
+    await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
+    const card = shownCard(page, OUTSIDE_DRAFT_CARD_TITLE);
+    await expect(card).toBeVisible({ timeout: 45_000 });
+    await expect(factsStrip(cardBody(page, OUTSIDE_DRAFT_CARD_TITLE)).cell("change")).toContainText(
+      m.settleChangeDraftBy({ who: "@bob" }),
+    );
+    await regionShot(card, test.info().outputPath("evidence", "outside-draft.png"));
+    const button = shownEntry(page).getByRole("button", { name: m.draftOnlyButton(), exact: true });
+    await expect(button).toBeVisible();
+    await expect(
+      shownEntry(page).getByRole("button", { name: "Merge the pull request", exact: true }),
+    ).toHaveCount(0);
+    const task = await taskOf(page, title);
+    const delivery = () =>
+      readSavedData(userDataDir, (db) => new TaskStore(db).get(task.id)?.delivery);
+    expect(github.readied()).toEqual([]);
+
+    await pressKey(button, "Enter");
+    await expect.poll(() => delivery()?.draftHandoff?.attempt?.confirmed).toBe(true);
+    expect(github.readied()).toEqual([100]);
+    expect(delivery()?.mergeAuthorization).toBeUndefined();
     expect(github.merges()).toEqual([]);
   } finally {
     await launched.close();

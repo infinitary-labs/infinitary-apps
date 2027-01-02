@@ -83,6 +83,7 @@
   "settleChangeClosesOnMerge": "sloučení ho zavře",
   "settleChangeDraft": "koncept, vaše kliknutí ho označí jako připravený",
   "settleChangeDraftAgain": "jeho pull request je znovu koncept",
+  "settleChangeDraftBy": "koncept, autor: {who}, vaše kliknutí ho označí jako připravený",
   "settleChangeDraftUnanswered": "žádost o označení jako připravený zůstala bez odpovědi a pull request je stále veden jako koncept",
   "settleChecksLabel": "Kontroly",
   "settleChecksNotRead": "zatím nenačteny",

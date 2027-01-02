@@ -65,6 +65,7 @@
   "settleChangeClosesOnMerge": "việc hợp nhất sẽ đóng nó",
   "settleChangeDraft": "nháp, nhấn sẽ đánh dấu sẵn sàng",
   "settleChangeDraftAgain": "pull request lại đang ở trạng thái nháp",
+  "settleChangeDraftBy": "nháp do {who} mở, nhấn sẽ đánh dấu sẵn sàng",
   "settleChangeDraftUnanswered": "yêu cầu đánh dấu sẵn sàng không nhận được phản hồi và pull request vẫn đang ở trạng thái nháp",
   "settleChecksLabel": "Các kiểm tra",
   "settleChecksNotRead": "chưa đọc",

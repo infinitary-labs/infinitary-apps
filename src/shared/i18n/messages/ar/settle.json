@@ -95,6 +95,7 @@
   "settleChangeClosesOnMerge": "الدمج يغلقه",
   "settleChangeDraft": "مسودة، نقرتك تجعلها جاهزة",
   "settleChangeDraftAgain": "عاد طلب السحب الخاص بها مسودة",
+  "settleChangeDraftBy": "مسودة فتحها {who}، نقرتك تجعلها جاهزة",
   "settleChangeDraftUnanswered": "لم يصل رد على طلب جعلها جاهزة، وما زالت تظهر كمسودة",
   "settleChecksLabel": "الفحوصات",
   "settleChecksNotRead": "لم تُقرأ بعد",

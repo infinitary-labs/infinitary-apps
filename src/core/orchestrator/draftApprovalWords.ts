@@ -1,7 +1,15 @@
 import { formatList } from "@shared/i18n/format";
 import { type Said, said } from "@shared/i18n/said";
+import type { PullAuthor } from "@shared/mergeReview";
 import { type KeptPullReview, reviewerHandle, reviewWho } from "@shared/pullReview";
 import type { TaskDelivery } from "../storage/taskRecords";
+
+/** A draft can be its author's own signal to wait, so a review-only send names them first. */
+export function draftChangeWords(author: PullAuthor | undefined): Said {
+  return author
+    ? said("settleChangeDraftBy", { who: reviewerHandle({ name: author.handle }) })
+    : said("settleChangeDraft");
+}
 
 /** What Send for review only does with an existing draft, as the Approval state says it. */
 export function draftOnlyWords(review: NonNullable<TaskDelivery["draftHandoff"]>): Said {

@@ -94,19 +94,28 @@ export function offeredHandoff(
 }
 
 function owns(context: ChangeContext, record: TaskRecord, pull: ForgePull): boolean {
+  const origin = ownBranchOrigin(context, record, pull);
+  return origin !== undefined && atPublishedHead(context, record, pull, origin);
+}
+
+/** The origin of an open request on the task's own branch that a review-only send may cover. */
+function ownBranchOrigin(
+  context: ChangeContext,
+  record: TaskRecord,
+  pull: ForgePull,
+): string | undefined {
   const d = record.delivery;
   const registered = record.repoId ? context.options.repos.get(record.repoId) : undefined;
   if (
     !registered ||
-    !d ||
     TaskService.isClosed(record) ||
-    d.checkTarget ||
+    d?.checkTarget ||
     taskContributesUpstream(record, registered) ||
     mergesInOwnBatch(record, registered) ||
     !opensPullRequest(deliveryForRecord(record, registered.delivery, registered)) ||
-    d.reviewDraft?.number === pull.number ||
-    d.validationReadiness?.number === pull.number ||
-    d.liveValidation?.permissions.some(
+    d?.reviewDraft?.number === pull.number ||
+    d?.validationReadiness?.number === pull.number ||
+    d?.liveValidation?.permissions.some(
       (p) =>
         p.request.kind === "effect" &&
         p.request.prerequisitePublication &&
@@ -119,7 +128,7 @@ function owns(context: ChangeContext, record: TaskRecord, pull: ForgePull): bool
     !pull.headRepo ||
     !pull.url
   )
-    return false;
+    return undefined;
   const repo = publicationRepo(record, registered);
   const location = forgeLocationOf(repo);
   const fold = (s: string) => (changeRequestHost(location.kind)?.foldsNames ? s.toLowerCase() : s);
@@ -136,8 +145,55 @@ function owns(context: ChangeContext, record: TaskRecord, pull: ForgePull): bool
       project(location.owner, location.name) ||
     !requestLinkAtRepo(repo, pull.url)
   )
-    return false;
-  return atPublishedHead(context, record, pull, repo.origin);
+    return undefined;
+  return repo.origin;
+}
+
+/** The origin of a draft on the task's own branch that no publication by the app explains. */
+function outsideDraftOrigin(
+  context: ChangeContext,
+  record: TaskRecord,
+  pull: ForgePull,
+): string | undefined {
+  if (pull.readiness !== "draft") return undefined;
+  const origin = ownBranchOrigin(context, record, pull);
+  return origin && !atPublishedHead(context, record, pull, origin) ? origin : undefined;
+}
+
+/**
+ * Whether a draft opened outside the app, such as with the host's own program, is the task's own
+ * (docs/forge.md, "Sending an existing draft without approving its merge"). The branch's name
+ * alone never shows whose draft it is: the task's working copy must have that branch checked out
+ * at the draft's exact commit.
+ */
+export async function provesOutsideDraft(
+  context: ChangeContext,
+  record: TaskRecord,
+  pull: ForgePull,
+): Promise<boolean> {
+  return (
+    outsideDraftOrigin(context, record, pull) !== undefined &&
+    (await context.ownCheckout(record))?.head === pull.headSha
+  );
+}
+
+/**
+ * Keep a proved outside draft as the task's publication. The caller first checks that no newer
+ * selection or commit superseded its reading.
+ */
+export function keepOutsideDraft(context: ChangeContext, taskId: string, pull: ForgePull): void {
+  const now = context.options.tasks.get(taskId);
+  const origin = now && outsideDraftOrigin(context, now, pull);
+  if (!origin || !pull.branch || !pull.url) return;
+  context.options.tasks.delivery.recordChangeEvidence(taskId, {
+    ownPublishedPull: {
+      origin,
+      branch: pull.branch,
+      number: pull.number,
+      head: pull.headSha,
+      url: pull.url,
+    },
+  });
 }
 
 /** Publication evidence predates handoff records when an earlier build published the story. */
@@ -191,7 +247,11 @@ export function observeHandoff(context: ChangeContext, taskId: string, pull: For
       tasks.delivery.recordChangeEvidence(taskId, { draftHandoff: { ...old, draft: false } });
     return;
   }
-  const reviewers = { asks: pull.review?.asks, eligible: pull.review?.asksEligible };
+  const people = {
+    author: pull.author,
+    asks: pull.review?.asks,
+    eligible: pull.review?.asksEligible,
+  };
   if (
     old?.draft &&
     old.origin === origin &&
@@ -201,10 +261,11 @@ export function observeHandoff(context: ChangeContext, taskId: string, pull: For
     sameRequestLink(old.url, pull.url)
   ) {
     if (
-      JSON.stringify(old.asks) !== JSON.stringify(reviewers.asks) ||
-      old.eligible !== reviewers.eligible
+      JSON.stringify(old.asks) !== JSON.stringify(people.asks) ||
+      old.eligible !== people.eligible ||
+      JSON.stringify(old.author) !== JSON.stringify(people.author)
     )
-      tasks.delivery.recordChangeEvidence(taskId, { draftHandoff: { ...old, ...reviewers } });
+      tasks.delivery.recordChangeEvidence(taskId, { draftHandoff: { ...old, ...people } });
     return;
   }
   const lastOffer = record.delivery?.completionOffers?.findLast(
@@ -230,7 +291,7 @@ export function observeHandoff(context: ChangeContext, taskId: string, pull: For
       draft: true,
       round: randomUUID(),
       earlierSends: earlierSends(old),
-      ...reviewers,
+      ...people,
     },
   });
 }

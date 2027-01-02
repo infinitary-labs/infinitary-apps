@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { copyNode } from "../../tests/helpers/copyNode";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { REMOVED_PROGRAM, runningFile } from "../core/runningFile";
 
@@ -15,7 +16,7 @@ describe.runIf(process.platform === "darwin")("which file a running Mac program 
     const program = join(app, "program");
     // Never a system program: macOS 15 kills a re-signed copy of one as it starts, since it is built
     // for arm64e, which that kernel runs only from Apple. Node is arm64 and keeps its own signature.
-    cpSync(process.execPath, program);
+    await copyNode(program);
     const child = spawn(program, ["-e", "process.stdin.pipe(process.stdout)"], {
       stdio: ["pipe", "pipe", "ignore"],
     });

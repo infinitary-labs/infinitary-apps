@@ -520,16 +520,10 @@ describe("local direct unit reach", () => {
       ["scripts/publish-downloads.ts", "scripts/release-storage.mjs"],
       "tests/release-workflows-handoff.test.ts",
     ],
-    // INF-8265 drew Live validation from section files the command process bundles; batch #338
-    // failed the secret task folder test, which forks that bundle.
-    [
-      [
-        "src/core/forge/recordSections.ts",
-        "src/core/runbooks/cardSections.ts",
-        "src/shared/cardSections.ts",
-      ],
-      "src/core/axi/secretTaskFolder.test.ts",
-    ],
+    // INF-8265 drew Live validation from section files the command process bundled; batch #338
+    // failed the secret task folder test, which forks that bundle. The process still loads this
+    // one; its other two, in src/core/forge and src/core/runbooks, no longer reach it.
+    [["src/shared/cardSections.ts"], "src/core/axi/secretTaskFolder.test.ts"],
     // INF-9638's Tailscale helper failed alphas 136 and 137; the contract test that now holds
     // every Mac packaging job to build the helper reads these by folder listing and built path.
     [

@@ -86,6 +86,13 @@ const berthAnswers: Scenario =
     return latestUserTail.includes(ASKS.why) ? { text: SAYS.why } : undefined;
   };
 
+/**
+ * How long a finger rests before it lifts, ms. The moves reach the page in
+ * uneven bursts, from which Chromium can misread the speed at the lift and
+ * throw the words back where they came from; a finger at rest throws nothing.
+ */
+const REST_MS = 120;
+
 /** Drags one finger over the page, as a phone sends it, and reads what `held` reads before it lifts. */
 async function drag(
   tab: Page,
@@ -101,6 +108,7 @@ async function drag(
   for (let step = 1; step <= 8; step++)
     await send("touchMove", { x: from.x + (dx * step) / 8, y: from.y + (dy * step) / 8 });
   await held?.();
+  await tab.waitForTimeout(REST_MS);
   await send("touchEnd");
   await input.detach();
 }
@@ -367,7 +375,7 @@ test("a finger that starts anywhere on a long card moves its words, down to its 
 
     // Near the end the bottom bar rides in under the finger, and the top bar comes as it lifts, with the words still.
     await drag(tab, words, 0, -120);
-    // A finger's scroll coasts on past its lift, and would carry the words on from where they are put.
+    // A scroll still on its way would carry the words on from where they are put.
     await scrolled(tab);
     const scroller = card.locator("[data-card-body]:not([inert] *)");
     await scroller.evaluate((element) => {

@@ -120,6 +120,8 @@ type TurnPayload =
       messageFiles?: MessageFile[];
       images?: Array<{ mimeType: string; data: string; name?: string }>;
       visibleCardId?: string;
+      /** The sender shows that card in front of the person. */
+      cardInFront?: boolean | undefined;
       /** The task the open record card points at (P4); a hint like the card. */
       taskId?: string;
       /**
@@ -582,6 +584,7 @@ export class FirstmateAgent {
     const images = typeof turn === "string" || !turn.images?.length ? undefined : turn.images;
     const visibleCardId =
       typeof turn === "string" ? undefined : turn.visibleCardId?.trim() || undefined;
+    const front = typeof turn !== "string" && turn.cardInFront ? visibleCardId : undefined;
     const aboutCardId =
       typeof turn === "string" ? undefined : turn.aboutCardId?.trim() || undefined;
     const pastCardId = typeof turn === "string" ? undefined : turn.pastCardId?.trim() || undefined;
@@ -721,6 +724,7 @@ export class FirstmateAgent {
         pastCardId,
         sourceFacts,
         captainPlace,
+        front,
       );
     // Only the first pictures ride to the model; the words say how many more came.
     const riding = images ? ridingAndMore(images).riding : undefined;

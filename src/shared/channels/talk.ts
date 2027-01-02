@@ -67,6 +67,11 @@ export const talkChannels = {
           /** The card currently on screen, if any. A hint, not the topic. */
           visibleCardId: z.string().min(1).max(128).optional(),
           /**
+           * The sender shows that card in front of the person, so "this" means
+           * it (docs/card-threads.md, "Which card is on screen").
+           */
+          cardInFront: z.boolean().optional(),
+          /**
            * The task the open record card points at (task-system P1/P4): the
            * same kind of hint as the card, filled by the renderer the way
            * visibleCardId is. Never the topic by itself.

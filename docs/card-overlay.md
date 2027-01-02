@@ -209,7 +209,11 @@ Kept words go once, the oldest first, and each kept message stays whole, so word
 A window whose box holds words of its own leaves them kept, and one whose box came to hold words while the kept words it asked for were on their way gives them back to be kept (`inf:composer:keep`).
 Words an opening took stay kept until that opening hands back, so a page whose first reads fail, or that goes while starting, loses nothing: the next opening gets them again, and no window takes them meanwhile.
 
-A send carries the shown card's id as the window's does (`visibleCardId`), as a hint, not the topic.
+A send carries the shown card's id as the window's does (`visibleCardId`):
+what "this" means while the overlay says the card is in front,
+else a hint,
+not the topic (`docs/card-threads.md`,
+"Which card is on screen").
 The box offers Call as the window's does, and during a call shows the call's row and its two lines (`docs/live-voice/in-the-card-overlay.md`).
 
 After a send from the box in this opening, the newest round - the message, the first mate's mark, its working words, its words so far as it writes and its reply line - shows above the field on the same surface; it is not a button and opens nothing, since the conversation stays in the window.

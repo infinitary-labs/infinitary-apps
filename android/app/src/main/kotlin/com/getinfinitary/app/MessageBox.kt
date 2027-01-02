@@ -315,7 +315,7 @@ fun MessageBox(
         val replaced = replaces
         // Reading only, words alone go, as one plain string, as the iPhone sends them. A project focus goes with the
         // words as a window's focus does on the Mac; All projects says nothing. The open record's task or the card in view
-        // goes as a hint, never as the message's topic (`PhoneMessageHint`). A past card on Home goes as the one the words
+        // goes with it, the card as "this" while it is in front and else a hint (`PhoneMessageHint`). A past card on Home goes as the one the words
         // were sent beside, as the iPhone names it.
         val args: List<JsonElement> = if (!canChange) listOf(JsonPrimitive(words)) else listOf(
             JsonObject(buildMap {
@@ -324,6 +324,7 @@ fun MessageBox(
                 focus?.let { put("focusedProjectId", JsonPrimitive(it)) }
                 replaced?.let { put("replaces", JsonPrimitive(it)) }
                 hint().forEach { (field, id) -> put(field, JsonPrimitive(id)) }
+                if ("visibleCardId" in hint()) put("cardInFront", JsonPrimitive(true))
                 pastCard?.let { put("pastCardId", JsonPrimitive(it)) }
             }),
         )

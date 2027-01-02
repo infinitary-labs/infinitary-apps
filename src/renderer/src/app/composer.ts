@@ -24,7 +24,7 @@ import { voiceController } from "../voice/voiceController";
 import { insertVoiceTranscript } from "../voice/voiceInput";
 import { homeTurnOf, sendPress } from "./predictedCards";
 import { messageProjectFilter } from "./projectFocus";
-import { isHeldEntry, shownEntry } from "./stack";
+import { centerView, isHeldEntry, shownEntry } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { revertible } from "./takeBack";
 
@@ -553,6 +553,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         const entry = shownEntry(get());
         const held = isHeldEntry(entry);
         const visibleCardId = held ? undefined : entry?.id;
+        const cardInFront = visibleCardId && get().view === "home" && centerView(get()) === "stack";
         // A task's browser view points the turn at its task, as its record
         // does, and a panel's card - the task board among them - at the task
         // its view aims at (docs/task-board.md, its selected tile).
@@ -604,6 +605,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
                 ...(attachedFiles.length ? { attachedFiles: attachedFiles.map(toTurnFile) } : {}),
                 images: imgs,
                 visibleCardId,
+                ...(cardInFront ? { cardInFront: true as const } : {}),
                 taskId,
                 pastCardId,
                 ...filter,

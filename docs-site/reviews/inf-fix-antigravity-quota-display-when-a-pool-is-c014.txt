@@ -1,0 +1,11 @@
+reviewed ar/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed de/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed es/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed fr/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed ja/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed ko/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed pt-br/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed ru/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed vi/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed zh-hans/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425
+reviewed zh-hant/subscriptions-and-quota.md #read-your-plans-allowance read=abbfcd940b917616 lines=b1d0d425

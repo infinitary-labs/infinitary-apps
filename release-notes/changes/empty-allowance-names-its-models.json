@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "empty-allowance-names-its-models",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "An Antigravity account with room left no longer reads as empty",
+      "body": "In Settings → Intelligence, an account that limits each group of models on its own, as Antigravity does, now names the models that ran out, such as \"Claude, GPT: empty now\". Before, the row said only \"empty now\", as if Gemini had run out too. It still says \"empty now\" alone once every group is out.",
+      "picture": {
+        "dark": "empty-allowance-names-its-models-dark.webp",
+        "light": "empty-allowance-names-its-models-light.webp",
+        "alt": "The accounts list in Settings, with an Antigravity row whose Claude and GPT limit is at 0%, whose Gemini limit is at 100%, and whose summary reads Claude, GPT: empty now"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

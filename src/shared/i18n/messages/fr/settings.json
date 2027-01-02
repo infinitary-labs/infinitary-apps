@@ -3306,6 +3306,7 @@
     "many": "{count} réinitialisations enregistrées\u2003à utiliser sur {site}",
     "other": "{count} réinitialisations enregistrées\u2003à utiliser sur {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope} : {verdict}",
   "settingsSubscriptionsSentThrough": "envoyé via {host}",
   "settingsSubscriptionsSignIn": "Se connecter",
   "settingsSubscriptionsSignInAgainState": "Reconnectez-vous.",

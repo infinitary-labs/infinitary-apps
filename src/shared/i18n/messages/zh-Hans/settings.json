@@ -3160,6 +3160,7 @@
     "plural": "count",
     "other": "{count} 次已保存的重置\u2003在 {site} 使用"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}：{verdict}",
   "settingsSubscriptionsSentThrough": "经由 {host} 发送",
   "settingsSubscriptionsSignIn": "登录",
   "settingsSubscriptionsSignInAgainState": "请重新登录。",

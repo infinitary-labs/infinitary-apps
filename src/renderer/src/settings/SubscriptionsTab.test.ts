@@ -537,11 +537,47 @@ describe("Subscriptions rowView: scope forecasts", () => {
 
   it("selects the lowest model scope without ignoring its other bounds", () => {
     const lower = { ...modelWindow, id: "model:fable", percentRemaining: 10 };
-    expect(view([modelWindow, lower]).verdict).toEqual({ text: "empty in 3m", tone: "danger" });
-    expect(view([lower, modelWindow]).verdict).toEqual({ text: "empty in 3m", tone: "danger" });
+    const verdict = { text: "Fable: empty in 3m", tone: "danger" };
+    expect(view([modelWindow, lower]).verdict).toEqual(verdict);
+    expect(view([lower, modelWindow]).verdict).toEqual(verdict);
     const unread = { id: "model:fable:1h", label: "Fable" };
     expect(view([modelWindow, lower, unread]).verdict).toBeUndefined();
     expect(view([unread, modelWindow, lower]).verdict).toBeUndefined();
+  });
+
+  // Issue #4062: with one of Antigravity's two model groups spent, its row said
+  // "empty now", which read as the whole account having nothing left.
+  it("names the empty model group while another has room", () => {
+    const limit = (id: string, label: string, percentRemaining: number, hours: number) => ({
+      id,
+      label,
+      percentRemaining,
+      resetsAtMs: now + (hours / 2) * hour,
+      windowSeconds: hours * 3600,
+    });
+    const gemini = (left: number) => limit("model:gemini:7d", "weekly (Gemini)", left, 168);
+    const claude = (left: number) =>
+      limit("model:claude+gpt:7d", "weekly (Claude, GPT)", left, 168);
+    const claudeSession = limit("model:claude+gpt:5h", "session (Claude, GPT)", 0, 5);
+
+    const verdict = (...windows: QuotaProviderView["windows"]) =>
+      view(windows, { provider: "antigravity", label: "Antigravity" }).verdict;
+
+    const claudeEmpty = { text: "Claude, GPT: empty now", tone: "danger" };
+    expect(verdict(claude(0), gemini(100))).toEqual(claudeEmpty);
+    expect(verdict(claudeSession, claude(80), gemini(100))).toEqual(claudeEmpty);
+    expect(verdict(claude(100), gemini(0))?.text).toBe("Gemini: empty now");
+    expect(verdict(claude(0), gemini(0))).toEqual({ text: "empty now", tone: "danger" });
+  });
+
+  // Issue #4062: a limit on the whole account keeps its own words.
+  it("names no model when the account-wide limit is the one running out", () => {
+    const fable = { ...modelWindow, id: "model:fable", label: "Fable" };
+    const session = { ...modelWindow, id: "session", label: "session", percentRemaining: 10 };
+    expect(view([session, modelWindow, fable]).verdict).toEqual({
+      text: "empty in 3m",
+      tone: "danger",
+    });
   });
 
   it("allows an untriggered scope but derives nothing from a stale or expired reading", () => {

@@ -115,6 +115,7 @@ Laissez le pointeur sur une jauge pour voir quand elle se réinitialise.
 - La barre devient orange quand vous êtes en avance sur l’horloge : vous dépensez plus vite qu’un rythme régulier qui durerait jusqu’à la réinitialisation.
 - Le nombre devient orange sous la moitié, et rouge sous un cinquième.
 - À côté des jauges, un mot résume le compte : **dans le rythme**, **épuisée dans** suivi d’une durée, ou **épuisée**.
+  Quand seuls certains modèles d’un compte sont épuisés ou sur le point de l’être, comme cela peut arriver sur Antigravity, le texte les nomme, par exemple **Claude, GPT : épuisée**.
 - **il y a 3 h** signifie que la dernière lecture est ancienne, donc ses nombres sont estompés.
   Une lecture de Claude reste ancienne tant que Claude refuse la connexion enregistrée ou demande à Infinitary d’attendre, car Infinitary cesse alors de la lire.
   Elle est relue dès que la connexion change ou qu’un travail s’exécute sur ce compte, après l’attente de Claude, ou quand vous appuyez sur **Actualiser**.

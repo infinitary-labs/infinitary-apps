@@ -26,7 +26,7 @@ import {
   isSensedProvider,
   type QuotaProviderView,
 } from "@shared/quota";
-import { cycleEnded, providerScopes, windowSignals } from "@shared/quotaSignals";
+import { cycleEnded, providerScopes, scopeName, windowSignals } from "@shared/quotaSignals";
 import { holdNeedsSignIn, signInRefused } from "@shared/signInState";
 import type { DeviceSignIns } from "@shared/signIns";
 import type { StatusDotTone } from "../design/core/StatusDot";
@@ -233,7 +233,19 @@ function verdictFor(kind: RowKind, row: QuotaProviderView | undefined, now: numb
     if (a.effectivePercentRemaining === undefined) return a;
     return b.effectivePercentRemaining < a.effectivePercentRemaining ? b : a;
   }, undefined);
-  return lowest ? runwayVerdict(lowest.runway, now, false) : undefined;
+  const verdict = lowest && runwayVerdict(lowest.runway, now, false);
+  // Bare "empty" words speak for the whole account, so they stand alone only
+  // when no other scope has room left; otherwise they name the scope they are about.
+  const wholeAccount =
+    scopes.length === 1 || scopes.every(({ runway }) => runway.status === "exhausted_now");
+  if (!lowest || verdict?.tone !== "danger" || wholeAccount) return verdict;
+  return {
+    ...verdict,
+    text: m.settingsSubscriptionsScopeVerdict({
+      scope: scopeName(lowest.scope),
+      verdict: verdict.text,
+    }),
+  };
 }
 
 export function rowView(

@@ -3306,6 +3306,7 @@
     "many": "{count} restablecimientos guardados\u2003usa uno en {site}",
     "other": "{count} restablecimientos guardados\u2003usa uno en {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "enviado a través de {host}",
   "settingsSubscriptionsSignIn": "Iniciar sesión",
   "settingsSubscriptionsSignInAgainState": "Vuelve a iniciar sesión.",

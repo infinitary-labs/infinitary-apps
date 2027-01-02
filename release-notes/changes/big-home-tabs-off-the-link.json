@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "big-home-tabs-off-the-link",
+      "reason": "Test only: the Android check on a home of real size takes the phone off its link while the test home writes its tasks, so the Panels tab never waits behind them; the app is unchanged."
+    }
+  ]
+}

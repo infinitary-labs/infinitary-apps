@@ -49,6 +49,59 @@ function countingFs(failNextWrite = { armed: false }) {
   return { io, counts };
 }
 
+/**
+ * Windows, which refuses to cut a file through the descriptor it was opened
+ * to append on; the armed write fails with half its bytes written.
+ */
+function appendOnlyFs(cut: "works" | "fails") {
+  const fail = { armed: false };
+  const io = {
+    ...fs,
+    ftruncateSync: () => {
+      throw Object.assign(new Error("EPERM: operation not permitted, ftruncate"), {
+        code: "EPERM",
+      });
+    },
+    truncateSync: (path: fs.PathLike, size?: number) => {
+      if (cut === "fails")
+        throw Object.assign(new Error("EPERM: operation not permitted, truncate"), {
+          code: "EPERM",
+        });
+      fs.truncateSync(path, size);
+    },
+    writeFileSync: (target: fs.PathOrFileDescriptor, text: string) => {
+      if (!fail.armed || typeof target !== "number") return fs.writeFileSync(target, text);
+      fail.armed = false;
+      fs.writeFileSync(target, text.slice(0, text.length / 2));
+      throw Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" });
+    },
+  } as typeof fs;
+  return { io, fail };
+}
+
+/** Writes event 1, fails event 2 partway, then retries it; the file after the failure and the retry. */
+function failPartwayThenRetry(cut: "works" | "fails") {
+  const file = join(scratchDir("infinitary-outbox-partway-"), "outbox.jsonl");
+  const { io, fail } = appendOnlyFs(cut);
+  const news: OutboxNews[] = [];
+  let now = 0;
+  const core = outboxWriterCore(
+    io,
+    (word) => news.push(word),
+    () => now,
+    1_000,
+  );
+  core.receive({ kind: "append", id: 1, file, lines: line(1), through: 1 });
+  core.next();
+  fail.armed = true;
+  core.receive({ kind: "append", id: 2, file, lines: line(2), through: 2 });
+  core.next();
+  const failed = { news: news.at(-1), text: fs.readFileSync(file, "utf8") };
+  now = 1_000;
+  core.next();
+  return { failed, retried: fs.readFileSync(file, "utf8") };
+}
+
 describe("the outbox's writer", () => {
   it("writes a burst asked of one task during its sync in one sync, in order", () => {
     const dir = scratchDir("infinitary-outbox-burst-");
@@ -96,6 +149,27 @@ describe("the outbox's writer", () => {
     expect(core.next()).toBe(true);
     expect(seqs(file)).toEqual([1, 2, 3]);
     expect(news.at(-2)).toEqual({ kind: "synced", file, through: 3 });
+  });
+
+  // Intent: issue #2406: a write that fails partway on Windows is not left
+  // in the outbox to join the next one into a line nobody can read.
+  it("cuts a half-written line from an append-only file, then writes each event once", () => {
+    const { failed, retried } = failPartwayThenRetry("works");
+    expect(failed.news).toMatchObject({ kind: "failed" });
+    expect(failed.text).toBe(line(1));
+    expect(retried).toBe(line(1) + line(2));
+  });
+
+  it("starts the retried event on its own line when the cut fails too", () => {
+    const { failed, retried } = failPartwayThenRetry("fails");
+    // The write's own error is the one told, not the cut's.
+    expect(failed.news).toMatchObject({
+      kind: "failed",
+      message: expect.stringContaining("ENOSPC"),
+    });
+    const half = line(2).slice(0, line(2).length / 2);
+    expect(failed.text).toBe(line(1) + half);
+    expect(retried).toBe(`${line(1) + half}\n${line(2)}`);
   });
 
   it("trims to the home's kept number and keeps the newest line unless told to let all go", () => {

@@ -57,9 +57,10 @@ function powerLossDisk(dir: string) {
       if (typeof target === "number") fileAt(target).data += text;
       else make(basename(String(target)), text);
     },
-    ftruncateSync: (fd: number, size?: number) => {
-      fs.ftruncateSync(fd, size);
-      const inode = fileAt(fd);
+    truncateSync: (path: fs.PathLike, size?: number) => {
+      fs.truncateSync(path, size);
+      const inode = names.get(basename(String(path)));
+      if (!inode) throw new Error(`${String(path)} is no file here`);
       inode.data = inode.data.slice(0, size);
     },
     fsyncSync: (fd: number) => {

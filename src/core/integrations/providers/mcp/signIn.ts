@@ -6,6 +6,7 @@ import {
   exchangeAuthorization,
   type OAuthClientInformationFull,
   OAuthError,
+  OAuthErrorCode,
   RegistrationRejectedError,
   registerClient,
   resourceUrlFromServerUrl,
@@ -78,6 +79,8 @@ export type McpOwnApp = {
 export class McpSignInError extends Error {}
 
 const CALLBACK_PATH = "/callback";
+/** The scope that asks a sign-in for a lasting key (OpenID Connect Core §11). */
+const OFFLINE_ACCESS = "offline_access";
 /** How long one request to the sign-in may take. */
 export const SIGN_IN_REQUEST_MS = 30_000;
 
@@ -88,12 +91,7 @@ export function expiryOf(expiresIn: unknown, now: number): number | undefined {
     : undefined;
 }
 
-/**
- * Sign in to the server at `server` in the person's browser and answer what
- * it issued; throws words when it cannot, and ends when `signal` aborts.
- * `open` opens the page and says the port the browser comes back to.
- */
-export async function signInToServer(options: {
+type SignInOptions = {
   name: string;
   server: string;
   network: CustomNetworkMode;
@@ -120,7 +118,27 @@ export async function signInToServer(options: {
    * server's list grows without the app.
    */
   declared?: readonly string[];
-}): Promise<McpIssued> {
+};
+
+/**
+ * Sign in to the server at `server` in the person's browser and answer what
+ * it issued; throws words when it cannot, and ends when `signal` aborts.
+ * `open` opens the page and says the port the browser comes back to. A sign-in
+ * that refuses the `offline_access` this added, wherever it says so, runs
+ * once more without it, since it worked before and would not at all now.
+ */
+export async function signInToServer(options: SignInOptions): Promise<McpIssued> {
+  try {
+    return await signInOnce(options, true);
+  } catch (error) {
+    if (!(error instanceof OfflineAccessRefused)) throw error;
+  }
+  return signInOnce(options, false);
+}
+
+class OfflineAccessRefused extends McpSignInError {}
+
+async function signInOnce(options: SignInOptions, lasting: boolean): Promise<McpIssued> {
   const { name, server, network, signal, app } = options;
   const restrict = options.restrictLoopback === true;
   const guarded = guardedSignInFetch(network, options.resolve, restrict);
@@ -146,16 +164,14 @@ export async function signInToServer(options: {
   const tokenHost = app
     ? tokenHostToName(metadata.authorization_endpoint, metadata.token_endpoint)
     : undefined;
-  const named =
-    options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
-  const declared = options.declared;
-  const scope =
-    declared && named !== undefined
-      ? named
-          .split(" ")
-          .filter((one) => declared.includes(one))
-          .join(" ") || undefined
-      : named;
+  const offered = {
+    challenge: options.challenge.scope,
+    resource: info.resourceMetadata?.scopes_supported,
+    declared: options.declared,
+  };
+  const plain = scopeToAsk(offered);
+  const scope = lasting ? scopeToAsk({ ...offered, signIn: metadata.scopes_supported }) : plain;
+  const added = scope !== plain;
 
   const state = randomBytes(16).toString("base64url");
   const ended = new AbortController();
@@ -173,29 +189,26 @@ export async function signInToServer(options: {
     let client: OAuthClientInformationFull;
     if (app) client = ownClient(app, redirectUri, metadata);
     else
-      try {
-        client = await registerClient(info.authorizationServerUrl, {
-          metadata,
-          clientMetadata: {
-            client_name: "Infinitary",
-            redirect_uris: [redirectUri],
-            grant_types: ["authorization_code", "refresh_token"],
-            response_types: ["code"],
-            token_endpoint_auth_method: "none",
-          },
-          ...(scope ? { scope } : {}),
-          fetchFn,
-        });
-      } catch (error) {
-        if (error instanceof RegistrationRejectedError)
-          throw new McpSignInError(
-            m.integrationsMcpRegistrationRejected({ name, status: String(error.status) }),
-          );
-        throw error;
-      }
+      client = await registerClient(info.authorizationServerUrl, {
+        metadata,
+        clientMetadata: {
+          client_name: "Infinitary",
+          redirect_uris: [redirectUri],
+          grant_types: ["authorization_code", "refresh_token"],
+          response_types: ["code"],
+          token_endpoint_auth_method: "none",
+        },
+        ...(scope ? { scope } : {}),
+        fetchFn,
+      });
     const clientAuth = app
       ? (client.token_endpoint_auth_method as McpSavedSignIn["clientAuth"])
       : clientAuthOf(client, metadata);
+    // The library forces a consent page for offline_access. An app of the
+    // person's own may be one only an administrator can approve, whose page
+    // would then never come back, so its page is asked without forcing one.
+    const unforced = app && added;
+    const pageScope = unforced ? plain : scope;
     const { authorizationUrl, codeVerifier } = await startAuthorization(
       info.authorizationServerUrl,
       {
@@ -203,10 +216,12 @@ export async function signInToServer(options: {
         clientInformation: client,
         redirectUrl: redirectUri,
         state,
-        ...(scope ? { scope } : {}),
+        ...(pageScope ? { scope: pageScope } : {}),
         ...(resource ? { resource } : {}),
       },
     );
+    if (unforced && scope) authorizationUrl.searchParams.set("scope", scope);
+    joinPrompts(authorizationUrl);
     await options.open(
       authorizationUrl.href,
       { port: loopback.port, ended: ended.signal },
@@ -258,6 +273,7 @@ export async function signInToServer(options: {
     };
   } catch (error) {
     if (signal.aborted) throw new McpSignInError("The sign-in was cancelled.");
+    if (added && mayRefuseScope(error)) throw new OfflineAccessRefused();
     throw signInError(error, name);
   } finally {
     ended.abort();
@@ -265,8 +281,48 @@ export async function signInToServer(options: {
   }
 }
 
+/**
+ * The scopes a sign-in asks: those the server's 401 names, else those its
+ * own document lists, kept to the person's app's fixed list where it has one
+ * (`declared`). Where the sign-in's document lists `offline_access` that
+ * joins them, since some sign-ins give a lasting key only for it (SEP-2207).
+ * It never joins a fixed list, which its app's sign-in page holds it to, nor
+ * stands alone, which would replace the sign-in's own default scopes.
+ */
+export function scopeToAsk(from: {
+  challenge?: string | undefined;
+  resource?: readonly string[] | undefined;
+  declared?: readonly string[] | undefined;
+  signIn?: readonly string[] | undefined;
+}): string | undefined {
+  const { declared } = from;
+  const named = from.challenge ?? from.resource?.join(" ");
+  if (declared)
+    return (
+      named
+        ?.split(" ")
+        .filter((one) => declared.includes(one))
+        .join(" ") || undefined
+    );
+  if (!named?.trim() || !from.signIn?.includes(OFFLINE_ACCESS)) return named;
+  return named.split(" ").includes(OFFLINE_ACCESS) ? named : `${named} ${OFFLINE_ACCESS}`;
+}
+
+/**
+ * The library adds `prompt=consent` for `offline_access` beside any `prompt`
+ * the page's address already carries, and a parameter may be sent only once
+ * (RFC 6749 §3.1), so the values join. `none` can join no other (OpenID).
+ */
+function joinPrompts(page: URL) {
+  const sent = page.searchParams.getAll("prompt");
+  if (sent.length < 2) return;
+  const values = new Set(sent.flatMap((value) => value.split(" ")).filter(Boolean));
+  values.delete("none");
+  page.searchParams.set("prompt", [...values].join(" "));
+}
+
 type DocumentsOf = Pick<
-  Parameters<typeof signInToServer>[0],
+  SignInOptions,
   "name" | "server" | "network" | "challenge" | "signal" | "resolve" | "restrictLoopback"
 >;
 
@@ -415,8 +471,37 @@ function clipAddress(address: string): string {
   return address.length <= 120 ? address : `${address.slice(0, 119)}…`;
 }
 
+/** Refusals of a key trade that are about the app, the code or the service's own trouble, never a scope. */
+const NOT_ABOUT_SCOPE: readonly string[] = [
+  OAuthErrorCode.InvalidClient,
+  OAuthErrorCode.InvalidGrant,
+  // GitHub's own words for the two above.
+  "incorrect_client_credentials",
+  "bad_verification_code",
+  OAuthErrorCode.ServerError,
+  OAuthErrorCode.TemporarilyUnavailable,
+  OAuthErrorCode.TooManyRequests,
+];
+
+/**
+ * Whether a sign-in's refusal may be of a scope it was asked: the page says
+ * so itself, while a registration and a key trade have no code they agree on
+ * for it. Trouble that passes is none, since a sign-in without the scope
+ * would then end early for no reason the person sees.
+ */
+function mayRefuseScope(error: unknown): boolean {
+  if (error instanceof LoopbackError) return error.refused === "invalid_scope";
+  if (error instanceof RegistrationRejectedError)
+    return error.status >= 400 && error.status < 500 && error.status !== 429;
+  return error instanceof OAuthError && !NOT_ABOUT_SCOPE.includes(error.code);
+}
+
 function signInError(error: unknown, name: string): McpSignInError {
   if (error instanceof McpSignInError) return error;
+  if (error instanceof RegistrationRejectedError)
+    return new McpSignInError(
+      m.integrationsMcpRegistrationRejected({ name, status: String(error.status) }),
+    );
   if (error instanceof McpAddressError || error instanceof LoopbackError)
     return new McpSignInError(error.message);
   if (error instanceof OAuthError)

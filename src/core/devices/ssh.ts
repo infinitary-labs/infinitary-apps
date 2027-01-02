@@ -62,6 +62,11 @@ export function systemSsh(): SshProgram {
  * SSH's own notes on stderr, which are read only to tell a key locked with
  * a passphrase, one its agent did not sign with, or an agent that did not
  * answer, from a key the other Mac refused (`sshRefusal`).
+ *
+ * `ControlMaster=no` alone still joins a connection the person's settings
+ * share (`ControlPath`); `ControlPath=none` gives each run a connection of
+ * its own, so it moves at the network's pace rather than a busy shared
+ * connection's, and checks the other computer's key itself.
  */
 export const SSH_OPTIONS: readonly string[] = [
   "-T",
@@ -84,6 +89,8 @@ export const SSH_OPTIONS: readonly string[] = [
   "PermitLocalCommand=no",
   "-o",
   "ControlMaster=no",
+  "-o",
+  "ControlPath=none",
   "-o",
   "RequestTTY=no",
 ];
@@ -247,6 +254,8 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
   });
 }
 
+const SHARES_NONE = new Set(["ControlMaster=no", "ControlPath=none"]);
+
 /**
  * The options of an SSH connection the app keeps for itself (docs/devices.md,
  * "Through the home's SSH"): `SSH_OPTIONS`, with the connection the app's own
@@ -258,7 +267,7 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
  */
 export const SSH_MASTER_OPTIONS: readonly string[] = [
   ...SSH_OPTIONS.filter(
-    (option, index, all) => option !== "ControlMaster=no" && all[index + 1] !== "ControlMaster=no",
+    (option, index, all) => !SHARES_NONE.has(option) && !SHARES_NONE.has(all[index + 1] ?? ""),
   ),
   "-o",
   "ControlMaster=yes",

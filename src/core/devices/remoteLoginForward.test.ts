@@ -11,7 +11,7 @@ import { SSH_SERVER_AVAILABLE } from "../../../tests/helpers/sshServer";
 import { privateSocket } from "../helper/route";
 import { hostEnv } from "../hostEnv";
 import { claimLink } from "./dial";
-import { SSH_OPTIONS } from "./ssh";
+import { SSH_MASTER_OPTIONS } from "./ssh";
 
 /**
  * The private socket the home's own SSH forwards (docs/devices.md, "Reached
@@ -26,11 +26,6 @@ vi.setConfig({ testTimeout: 15_000 });
 afterEach(closeEach);
 
 describe.runIf(SSH_SERVER_AVAILABLE)("a private socket the home's own SSH forwards", () => {
-  /** SSH's options without its refusal to share a connection: this one is the app's own, kept private. */
-  const OWN_MASTER = SSH_OPTIONS.filter(
-    (option, index, all) => option !== "ControlMaster=no" && all[index + 1] !== "ControlMaster=no",
-  );
-
   it("carries a computer's pinned connection to the home, private to its user, and nothing else", async () => {
     const sshd = await server();
     const ssh = sshd.ssh();
@@ -50,18 +45,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("a private socket the home's own SSH forwar
     delete env.SSH_ASKPASS_REQUIRE;
     const master = spawn(
       ssh.program,
-      [
-        ...ssh.args,
-        ...OWN_MASTER,
-        "-o",
-        "ControlPersist=no",
-        "-M",
-        "-S",
-        control,
-        "-N",
-        "--",
-        sshd.address,
-      ],
+      [...ssh.args, ...SSH_MASTER_OPTIONS, "-S", control, "-N", "--", sshd.address],
       { env, stdio: ["ignore", "ignore", "pipe"] },
     );
     let said = "";

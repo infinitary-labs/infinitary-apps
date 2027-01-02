@@ -73,7 +73,16 @@ export type SshServer = {
     downloads?: Record<string, string>;
     programs?: Record<string, string>;
     elsewhere?: boolean;
+    shared?: string;
   }) => SshProgram;
+  /**
+   * A connection the person's own SSH keeps open to this server and shares,
+   * as `ControlMaster auto` in their settings makes one: an ssh made with
+   * `shared` at its `path` names it, so any session that may share one joins
+   * it. `hang` stops it answering, as a shared connection too busy to move a
+   * new session's bytes. It is closed with the server.
+   */
+  share: () => Promise<{ path: string; hang: () => void }>;
   /**
    * Each run of an ssh made with `remote` or `password`, in order: its
    * arguments, and whether its environment held the invented password.
@@ -395,6 +404,8 @@ export async function startSshServer(
       downloads?: Record<string, string>;
       programs?: Record<string, string>;
       elsewhere?: boolean;
+      /** A shared connection's control socket the person's settings name, as `share` opens one. */
+      shared?: string;
     } = {},
   ) => {
     made += 1;
@@ -414,6 +425,9 @@ export async function startSshServer(
         `  IdentityAgent ${options.key === "agent" ? agentSocket() : "none"}`,
         `  UserKnownHostsFile ${configWord(knownHostsFile)}`,
         "  GlobalKnownHostsFile /dev/null",
+        ...(options.shared
+          ? ["  ControlMaster auto", `  ControlPath ${configWord(options.shared)}`]
+          : []),
         "",
       ].join("\n"),
     );
@@ -487,6 +501,53 @@ export async function startSshServer(
     return { program, args: [] };
   };
 
+  const shares = new Set<ChildProcess>();
+  const share = async () => {
+    const path = join(socketScratchDir("fm-s-"), "shared");
+    const master = spawn(
+      "/usr/bin/ssh",
+      [
+        "-F",
+        "/dev/null",
+        "-i",
+        join(dir, "good"),
+        "-p",
+        String(port),
+        "-o",
+        "IdentitiesOnly=yes",
+        "-o",
+        "IdentityAgent=none",
+        "-o",
+        `UserKnownHostsFile=${configWord(knownHostsFile)}`,
+        "-o",
+        "GlobalKnownHostsFile=/dev/null",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ControlMaster=yes",
+        "-o",
+        `ControlPath=${configWord(path)}`,
+        "-N",
+        "--",
+        `${userInfo().username}@127.0.0.1`,
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+    servers.add(master);
+    shares.add(master);
+    let said = "";
+    master.stderr?.on("data", (chunk: Buffer) => {
+      said += chunk.toString("utf8");
+    });
+    const deadline = Date.now() + 10_000;
+    while (!existsSync(path)) {
+      if (master.exitCode !== null || Date.now() > deadline)
+        throw new Error(`The shared connection did not open: ${said}`);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    return { path, hang: () => master.kill("SIGSTOP") };
+  };
+
   return {
     port,
     address: `${userInfo().username}@127.0.0.1`,
@@ -503,6 +564,7 @@ export async function startSshServer(
         : [],
     agentAnswers: (said) => writeFileSync(answer, `${said}\n`),
     agentRuns,
+    share,
     freeze: () => {
       frozen = server.pid === undefined ? [] : processTree(server.pid);
       for (const pid of frozen) signalIfAlive(pid, "SIGSTOP");
@@ -521,6 +583,11 @@ export async function startSshServer(
     stop: async () => {
       for (const pid of frozen) signalIfAlive(pid, "SIGCONT");
       frozen = [];
+      for (const master of shares) {
+        servers.delete(master);
+        master.kill("SIGKILL");
+      }
+      shares.clear();
       if (agent) stopAgent(agent.pid);
       servers.delete(server);
       if (server.exitCode !== null) return;

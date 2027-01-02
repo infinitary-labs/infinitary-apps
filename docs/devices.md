@@ -576,7 +576,15 @@ Listing asks for no entitlement and no `NSBonjourServices` list, which macOS doe
 
 Every step runs the system's own ssh - a Mac's `/usr/bin/ssh`, Linux's from its search path, since NixOS keeps none in `/usr/bin` (`systemSshTool`; so do `ssh-keyscan` and `ssh-keygen`) - with the app's environment (`hostEnv`), so the captain's own agent answers, in batch mode, so it never asks anything (`runSsh`, `src/core/devices/ssh.ts`).
 The app reads no SSH settings and no keys: SSH reads the person's own, so an alias still resolves.
-What the app adds only narrows what SSH does: no terminal, no agent or display forwarding, no port forwarding a setting asks for, no local command, and no shared connection left behind.
+What the app adds only narrows what SSH does:
+no terminal,
+no agent or display forwarding,
+no port forwarding a setting asks for,
+no local command,
+and no shared connection,
+neither one left behind nor one the person's settings share (`ControlPath=none`):
+each run opens its own,
+so it moves at the network's pace and checks the other computer's key itself.
 It never loosens how SSH checks that the other Mac is the one it reached before.
 It stores no password, and every SSH sign-in but one types none: the one that lets Infinitary's own key in (below, "The password, once").
 An Ubuntu package install types that account's password to the installer on an already signed-in session, never to SSH, and keeps none of it (below, "The Ubuntu package").
@@ -920,6 +928,7 @@ The first mate reads the same versions in `computer_versions`.
 An Ubuntu 24.04 or 26.04 computer is asked for that account's password again, in the same aside, and the new deb is installed the same way as the first one; the installed program is then told to start again, with no copy kept in the work folder.
 The copy for another system is got and checked first (above, "Infinitary for another system"), and that computer checks it again when it arrives.
 This Mac's own SSH connection to it stays up while its crew's work is saved over it (below, "Saving work before an update") and while the copy moves into a folder of its own there, and this Mac asks that save again every minute meanwhile, so the computer starts nothing new however long the copy takes (`SshConnections.hold` with `keepUp`).
+Those asks end with the update, however it ends: installed, refused, asked for a password or stopped at its time limit.
 The connection ends just before anything there is replaced - before the downloaded copy is told to install, before a sent copy's input ends (each sent form reads its copy whole before it goes on), before an Ubuntu package is installed, and before `work update` - so its controller never runs from a copy being replaced, and it is made again to the new copy after; an update refused before then still ends it and makes it again, so a computer that stopped answering reads so until it answers.
 So the update there cannot dial this Mac, and `--on-home-mac` carries this Mac's word on whether that computer runs on this Mac instead: its list's `onThisMac` (above, "Where a computer joins from"), left out while the list does not say, which the update keeps on its grant before it sets its agent up anew (`docs/helper.md`, "Started by the home").
 When the session there refused to start it in the background, the feed says "Mac mini has this computer's version of Infinitary now." then the two warning lines "Mac mini could not set itself to start in the background, so it runs no work for now." and "Ask again to update it.".

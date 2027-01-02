@@ -531,8 +531,17 @@ export class RemoteLogin {
               }
               const lookedChip = far.chips[looked.arch ?? ""];
               if (looked.arch && !lookedChip) return step.refuse("other-system");
+              // Awaited, so the finally below clears the save asked again only once
+              // this update ended: `pause` starts that repeat after the finally would
+              // otherwise have run (issue #2841).
               if (ubuntuPackageRelease(looked))
-                return this.ubuntu.updateUbuntu(device, looked, lookedChip ?? chip, steps, step);
+                return await this.ubuntu.updateUbuntu(
+                  device,
+                  looked,
+                  lookedChip ?? chip,
+                  steps,
+                  step,
+                );
             }
             if (!this.builds.canSend(far, chip)) return step.refuse("cannot-send");
             await pause(() => step.refuse("out-of-reach"));

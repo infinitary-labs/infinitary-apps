@@ -7,7 +7,7 @@ extension PhoneJourney {
     /// (tests/helpers/phoneCodeHosts.ts); nobody signs in to anything real.
     /// Completion: the Add project card opens the sign-in its repository needs; a code that ran out and one GitHub
     /// refused each leave a way on; the project is then added by itself and takes a push; a repository of an organization
-    /// that has not approved the app says who can, and is added once one does.
+    /// that has not approved the app waits on, signed in to GitHub or not, says who can, and is added once one does.
     func testCodeHostsFromThePhone() async throws {
         try await launchFresh()
         try await join()
@@ -45,7 +45,18 @@ extension PhoneJourney {
         let pushed = try await home("code-hosts-push")
         XCTAssertEqual(pushed["pushed"] as? String, "From the phone", "The private project takes a push")
 
+        _ = try await home("code-hosts-sign-out")
         try await addProject("code-hosts-limited")
+        settingsShows(signInPart("sign-in-title"), "Sign in to GitHub")
+        pressStep("go")
+        try await confirmHost()
+        settingsShows(signInPart("sign-in-code"), "WDJB-MJHT")
+        _ = try await home("code-hosts-approve")
+        settingsShows(signInPart("sign-in-title"), "acme has not approved Infinitary on GitHub")
+        pressStep("close")
+        XCTAssertTrue(signInPart("sign-in-title").waitForAbsence(timeout: 10), app.debugDescription)
+
+        try await addProject("code-hosts-limited-too")
         settingsShows(signInPart("sign-in-title"), "acme has not approved Infinitary on GitHub")
         settingsShows(signInPart("sign-in-line-0"), "One of its owners can approve Infinitary on GitHub.")
         XCTAssertTrue(signInButton("open-organization").exists, app.debugDescription)
@@ -54,9 +65,10 @@ extension PhoneJourney {
         _ = try await home("code-hosts-organization-approves")
         pressStep("again")
         try await approveCode(signedInTo: "GitHub")
+        try await added("tide-tables")
         try await added("harbor-lights")
         let asked = try await codeHosts().asked
-        XCTAssertEqual(asked, Array(repeating: "inf:forges:sign-in", count: 4), "Each sign-in had its own yes")
+        XCTAssertEqual(asked, Array(repeating: "inf:forges:sign-in", count: 5), "Each sign-in had its own yes")
     }
 
     /// INF-24984: the same person signs in to and out of each kind of host from Settings, Projects, and again from the

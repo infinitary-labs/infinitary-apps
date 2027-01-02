@@ -27,6 +27,7 @@ import {
 } from "@shared/signIns";
 import {
   forgeAsked,
+  forgeFollowed,
   forgeLeft,
   forgePress,
   forgeSent,
@@ -123,7 +124,7 @@ export type PhoneSignInState = {
   /** The step of a code host's sign-in, at `forge`. */
   forge?: PhoneForge;
   /** A card's Add was pressed here: its project may come to wait for a sign-in until then. */
-  watch?: { card: string; until: number };
+  watch?: { card: string; until: number; host?: string; after?: number };
 };
 
 export type PhoneSignInEvent = {
@@ -304,7 +305,11 @@ function turn(
     case "look":
       return restops(state, facts, effects);
     case "closed":
-      return { ...stillOwed(stopped(state, facts, effects)), at: "closed" };
+      return {
+        ...stillOwed(stopped(state, facts, effects)),
+        ...forgeFollowed(state),
+        at: "closed",
+      };
   }
 }
 
@@ -325,7 +330,11 @@ function press(
     case "close":
     case "done":
       effects.push({ do: "close" });
-      return { ...stillOwed(stopped(state, facts, effects)), at: "closed" };
+      return {
+        ...stillOwed(stopped(state, facts, effects)),
+        ...forgeFollowed(state),
+        at: "closed",
+      };
   }
   if (state.at === "forge") return forgePress(state, id, fresh, facts, effects);
   switch (id) {

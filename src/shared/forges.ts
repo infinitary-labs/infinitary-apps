@@ -178,6 +178,8 @@ export const forgeWaitingProjectSchema = z
     host: z.string().min(1).max(253),
     project: z.string().min(1).max(200),
     card: z.string().min(1).max(200),
+    /** When the host last refused it: a later one is the answer to a sign-in made since. */
+    since: z.number().int().nonnegative(),
     /** The host's organization that stops a sign-in which works elsewhere (`ProjectBlock`). */
     block: z
       .object({

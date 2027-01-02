@@ -375,7 +375,14 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   A clone offers only the sign-in way because no project exists yet.
   Other clone failures keep their original error.
   The first mate turns them into one decision card under one prompt rule (contract v4.8); the host raises no card of its own for it.
-  When a setup card's clone fails with `SignInRequiredError`, `ProjectSetups` keeps the offer with the captain's chosen settings and `work` in memory and, when that host's sign-in reaches `ok` or renews, drops any entry already added another way and retries the rest at most once, waking the first mate with the follow-up `project-setup` outcome; declining or superseding the offer clears the waiting entry.
+  When a setup card's clone fails with `SignInRequiredError`,
+  `ProjectSetups` keeps the offer with the captain's chosen settings and `work` in memory and,
+  when that host's sign-in reaches `ok` or renews,
+  drops any entry already added another way and retries the rest at most once,
+  waking the first mate with the follow-up `project-setup` outcome;
+  one that an organization stops ("An organization that blocks the app") waits on for the next sign-in,
+  and the same organization stopping it again wakes nobody;
+  declining or superseding the offer clears the waiting entry.
   When a first-mate card's `open` effect with `signIn` targets a forge host and that host's sign-in reaches `ok` or renews with no waiting project setup resumed, `CardActions` wakes the first mate once with a typed `forge-sign-in` wake naming the card and host.
   A crewmate's `open_change` and `check_change` answer the same fact as its blocker to report - it never signs in.
   The crewmate is told that once, in its prompt (`tests/crewmate-fixed-context.test.ts`); the tools do not repeat it.

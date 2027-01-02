@@ -22,6 +22,7 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { CoreDispatch } from "../dispatcher";
 import { SignInRequiredError, signInRefusal } from "../forge";
+import { blockRefusal } from "../forge/signInRefusal";
 import {
   batchSetupCardId,
   type ProjectSetupFacts,
@@ -771,6 +772,13 @@ describe("batch project-setup proposals", () => {
   // resumes once with the captain's chosen settings and work when that host's
   // sign-in becomes ready.
   describe("resuming project-setup clones after forge sign-in", () => {
+    const BLOCK = {
+      host: "github.com",
+      organization: "acme",
+      kind: "not-approved" as const,
+      page: "https://github.com/settings/connections",
+    };
+
     it("keeps chosen settings and work on a sign-in refusal and retries once when that host signs in", async () => {
       const { setups, cards, wakes } = makeHarness(async (spec) => ({
         name: spec.kind === "clone" ? (spec.name ?? "alori") : "alori",
@@ -820,7 +828,12 @@ describe("batch project-setup proposals", () => {
       expect(wakes[0]).toMatchObject({ kind: "project-setup", outcome: "failed", name: "alori" });
 
       // The setup says which card waits on which host, for a phone to open that sign-in.
-      const waiting = { host: "github.com", project: "alori", card: cards[0]?.id };
+      const waiting = {
+        host: "github.com",
+        project: "alori",
+        card: cards[0]?.id,
+        since: expect.any(Number),
+      };
       expect(setups.waiting()).toEqual([waiting]);
 
       // Another host signing in does not retry a github.com setup.
@@ -1070,12 +1083,12 @@ describe("batch project-setup proposals", () => {
      * declined, superseded, already added another way, or for another host or a
      * non-sign-in failure.
      */
-    it("bounded check: sign-in resume retries at most once across single and batch cards and all 128 cases", async () => {
+    it("bounded check: sign-in resume retries at most once across single and batch cards and all 192 cases, and an organization keeps one waiting", async () => {
       const cardKinds = ["single", "batch"] as const;
       const failures = ["sign-in", "other"] as const;
       const intervenings = ["none", "decline", "second-add", "added-elsewhere"] as const;
       const hostMatches = ["same", "other"] as const;
-      const retryOutcomes = ["succeeds", "sign-in-again"] as const;
+      const retryOutcomes = ["succeeds", "sign-in-again", "organization"] as const;
       const secondTriggers = [false, true] as const;
 
       let checkedCases = 0;
@@ -1130,7 +1143,7 @@ describe("batch project-setup proposals", () => {
                   }
 
                   let cloneCalls = 0;
-                  let phase: "first" | "second-add" | "resume" = "first";
+                  let phase: "first" | "second-add" | "resume" | "approved" = "first";
                   let lastPatch: Record<string, unknown> | undefined;
                   setups.bindDispatch((async (channel: string, args: unknown[]) => {
                     if (channel === "inf:repos:setup") {
@@ -1159,6 +1172,10 @@ describe("batch project-setup proposals", () => {
                             "https://github.com/octo/alori.git",
                           ),
                         };
+                      }
+                      if (retryOutcome === "organization" && phase === "resume") {
+                        const refusal = blockRefusal(BLOCK, "The clone was refused.");
+                        throw new SignInRequiredError(refusal.text, refusal);
                       }
                       if (retryOutcome === "sign-in-again") {
                         const refusal = signInRefusal({ host: "github.com", name: "GitHub" });
@@ -1234,7 +1251,29 @@ describe("batch project-setup proposals", () => {
                     expect(wakes.length - wakesBeforeResume).toBe(0);
                   }
 
-                  if (secondTrigger) {
+                  const waits = shouldResume && retryOutcome === "organization";
+                  if (shouldResume) {
+                    const { organization, page, kind } = BLOCK;
+                    expect(setups.waiting()).toMatchObject(
+                      waits ? [{ block: { organization, page, kind } }] : [],
+                    );
+                  }
+                  if (secondTrigger && waits) {
+                    // Stopped the same way again, it waits on and the first mate hears nothing new.
+                    const [{ since } = { since: 0 }] = setups.waiting();
+                    const told = wakes.length;
+                    expect(await setups.resumeAfterSignIn(triggerHost)).toBe(0);
+                    expect(wakes.length).toBe(told);
+                    expect(setups.waiting()[0]?.since).toBeGreaterThan(since);
+                    phase = "approved";
+                    expect(await setups.resumeAfterSignIn(triggerHost)).toBe(1);
+                    expect(setups.waiting()).toEqual([]);
+                    expect(lastPatch).toEqual({ rigor: "reviewed" });
+                    expect(wakes.at(-1)).toMatchObject({
+                      outcome: "added",
+                      work: "work on alori",
+                    });
+                  } else if (secondTrigger) {
                     const callsBeforeSecond = cloneCalls;
                     const resumedAgain = await setups.resumeAfterSignIn(triggerHost);
                     expect(resumedAgain).toBe(0);
@@ -1246,7 +1285,42 @@ describe("batch project-setup proposals", () => {
           }
         }
       }
-      expect(checkedCases).toBe(128);
+      expect(checkedCases).toBe(192);
+    });
+
+    it("keeps nothing for an organization once the captain declined while the retry ran", async () => {
+      const { setups, cards } = makeHarness(async () => ({
+        name: "alori",
+        origin: "https://github.com/acme/alori.git",
+        host: { kind: "github", name: "github.com" },
+        startsGit: false,
+      }));
+      await setups.propose({
+        kind: "clone",
+        origin: "https://github.com/acme/alori.git",
+        name: "alori",
+      });
+      const [add, decline] = cards[0]?.actions.map(({ effect }) => effect) ?? [];
+      if (add?.kind !== "host" || decline?.kind !== "host")
+        throw new Error("expected host effects");
+      let refusals = 0;
+      setups.bindDispatch((async () => {
+        refusals += 1;
+        if (refusals === 2) {
+          // A second sign-in meanwhile starts no second retry.
+          expect(await setups.resumeAfterSignIn("github.com")).toBe(0);
+          setups.decline(decline.arg);
+        }
+        const refusal =
+          refusals === 1
+            ? signInRefusal({ host: "github.com", name: "GitHub" })
+            : blockRefusal(BLOCK, "The clone was refused.");
+        throw new SignInRequiredError(refusal.text, refusal);
+      }) as CoreDispatch);
+      await setups.add(add.arg);
+      await setups.resumeAfterSignIn("github.com");
+      expect(refusals).toBe(2);
+      expect(setups.waiting()).toEqual([]);
     });
   });
 });

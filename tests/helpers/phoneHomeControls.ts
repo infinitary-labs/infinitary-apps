@@ -57,7 +57,7 @@ const FACES = {
   "POST face-away": "face-away",
 } as const;
 
-/** What the subscriptions journeys type into a sign-in's field, which the phone saves nowhere. */
+/** What the subscriptions and code-hosts-manage journeys type into a sign-in's field, which the phone saves nowhere. */
 const TYPED_ON_PHONE = ["phone-claude-code#state", "invented-phone-key", "invented-phone-host-key"];
 
 /** The simulator's Face ID and the app's saved files, or undefined for a command about neither. */

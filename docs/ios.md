@@ -2710,6 +2710,8 @@ Where the steps open:
   The phone follows the card it pressed for a minute;
   once the computer says that card's project waits for a sign-in (`ForgesView.waiting`), the sign-in opens, and nothing asks the owner before a press.
   The computer adds the project by itself once the sign-in is ready.
+  Where an organization stops that sign-in, or another project of the card waits on another host, the project waits on and its step opens next,
+  also for a minute after Done.
 - **Projects in Settings.**
   **Where your projects live** lists the sign-ins of each computer that runs work, and **Sign in to a code host** adds one.
 
@@ -2722,7 +2724,11 @@ Where the steps open:
 
 An organization that has not approved the app, or that asks for its own sign-on, is named with the page to open,
 and **Sign in again** tries once more.
-GitHub CLI's sign-in needs a terminal on the computer, so the phone names it only there, as the last way left, and on a sign-in GitHub CLI made.
+GitHub CLI's sign-in needs a terminal on the computer, so the phone names it only in three places:
+there, as the last way left;
+on a sign-in GitHub CLI made;
+and where a card opens a GitHub sign-in that works, for an organization that does not accept it.
+An Application ID the server does not accept stays in its field, with why and the way with a key beside it.
 
 Three rules hold across every order of presses, answers, drops and replies:
 

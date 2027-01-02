@@ -14,7 +14,8 @@ import org.junit.runner.RunWith
  * Data: a test home signed in to no code host, whose hosts are stand-ins with a real repository over git. Completion: the
  * Add project card opens the sign-in its repository needs; with no screen lock the computer is asked nothing; a code that
  * ran out and one GitHub refused each leave a way on; the project is then added by itself and takes a push; a repository
- * of an organization that has not approved the app says who can, and is added once one does.
+ * of an organization that has not approved the app waits on, signed in to GitHub or not, says who can, and is added once
+ * one does.
  */
 @RunWith(AndroidJUnit4::class)
 class CodeHostsJourney : CodeHostStepsJourney() {
@@ -55,7 +56,18 @@ class CodeHostsJourney : CodeHostStepsJourney() {
         added("atlas")
         assertEquals("The private project takes a push", "From the phone", home("code-hosts-push").getString("pushed"))
 
+        home("code-hosts-sign-out")
         addProject("code-hosts-limited")
+        says("sign-in-title", "Sign in to GitHub")
+        press("go")
+        confirm()
+        says("sign-in-code", "WDJB-MJHT")
+        home("code-hosts-approve")
+        says("sign-in-title", "acme has not approved Infinitary on GitHub", 40_000)
+        press("close")
+        if (!waitForGone(By.res("sign-in-title"), 10_000)) fail("The steps stayed after Close\n${dump()}")
+
+        addProject("code-hosts-limited-too")
         says("sign-in-title", "acme has not approved Infinitary on GitHub")
         says("sign-in-line-0", "One of its owners can approve Infinitary on GitHub.")
         scrolledTo(By.res("sign-in-open-organization"), "GitHub's page for the app")
@@ -64,8 +76,9 @@ class CodeHostsJourney : CodeHostStepsJourney() {
         home("code-hosts-organization-approves")
         press("again")
         approveCode()
+        added("tide-tables")
         added("harbor-lights")
-        assertEquals("Each sign-in had its own yes", List(4) { "inf:forges:sign-in" }, asked())
+        assertEquals("Each sign-in had its own yes", List(5) { "inf:forges:sign-in" }, asked())
     }
 
     /** Puts up a card to add a repository and presses Add on it. */

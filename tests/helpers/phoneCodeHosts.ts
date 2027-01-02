@@ -23,6 +23,7 @@ const PRIVATE = "octo/atlas";
 /** A repository of an organization that has not approved the app, until it does. */
 const ORGANIZATION = "acme";
 const LIMITED = `${ORGANIZATION}/harbor-lights`;
+const LIMITED_TOO = `${ORGANIZATION}/tide-tables`;
 const ENTERPRISE = "github.example.com";
 const GITLAB_CODE = "WDJBMJHT";
 
@@ -72,9 +73,13 @@ async function startGitLabCodes() {
 export async function standInCodeHosts(root: string) {
   const repositories = join(root, "code-host");
   mkdirSync(repositories);
-  for (const name of [PRIVATE, LIMITED]) hostedRepository(repositories, name);
+  for (const name of [PRIVATE, LIMITED, LIMITED_TOO]) hostedRepository(repositories, name);
   const github = await startGitHubStub();
-  github.setProjects([{ fullName: PRIVATE, private: true }, { fullName: LIMITED }]);
+  github.setProjects([
+    { fullName: PRIVATE, private: true },
+    { fullName: LIMITED },
+    { fullName: LIMITED_TOO },
+  ]);
   const enterprise = await startGitHubStub({ host: ENTERPRISE });
   const gitlab = await startGitLabStub("gitlab.com");
   const codes = await startGitLabCodes();
@@ -141,8 +146,13 @@ export async function standInCodeHosts(root: string) {
         }
         // The card a request to add a private repository puts up, whose Add waits for a sign-in.
         case "POST code-hosts-private":
-        case "POST code-hosts-limited": {
-          const name = command === "code-hosts-private" ? PRIVATE : LIMITED;
+        case "POST code-hosts-limited":
+        case "POST code-hosts-limited-too": {
+          const names: Record<string, string> = {
+            "code-hosts-private": PRIVATE,
+            "code-hosts-limited": LIMITED,
+          };
+          const name = names[command] ?? LIMITED_TOO;
           const raised = await core.services.projectSetups.propose({
             kind: "clone",
             origin: `https://github.com/${name}.git`,
@@ -151,6 +161,10 @@ export async function standInCodeHosts(root: string) {
           core.services.supervisor.cards.flushBroadcast();
           return { card: raised.cardId };
         }
+        // Signed in to GitHub no more, as a computer that never was.
+        case "POST code-hosts-sign-out":
+          await core.dispatch("inf:forges:sign-out", ["github.com"]);
+          return { ok: true };
         // GitHub no longer takes the sign-in, and the computer learns it from a read of its own.
         case "POST code-hosts-lapse":
           github.rejectSignIn();

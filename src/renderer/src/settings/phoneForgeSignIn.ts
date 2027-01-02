@@ -80,6 +80,8 @@ export type PhoneForge = {
   /** The setup card whose project waits for this sign-in, and the project. */
   setup?: string;
   project?: string;
+  /** The newest refusal of that card's projects when this sign-in was asked for; a later one answers it. */
+  refused?: number;
   /** When each sign-in of the host was made before this one was asked for. */
   before?: Record<string, number>;
   /** How its code starts: GitHub's own, or a registered application's. */
@@ -216,7 +218,7 @@ export function forgePress(
   switch (id) {
     case "cancel": {
       const next = forgeStopped(clear, facts, effects);
-      if (forge.setup) return at(next, { ...kept(next), at: "needed" });
+      if (forge.setup) return at(next, { ...kept(next), at: "needed", ...(host ? { host } : {}) });
       if (forge.key) return at(next, { ...kept(next), at: "manage" });
       if (!forge.card) return at(next, { at: "choose" });
       effects.push({ do: "close" });
@@ -349,7 +351,9 @@ function startCode(
   return ask(
     at(state, {
       ...forge,
+      end: undefined,
       before: madeAt(state, host, facts),
+      refused: refusedAt(state, facts),
       starts: browser ? "browser" : "code",
     }),
     {
@@ -377,7 +381,11 @@ function keyReady(
   if (forge?.at !== "key" || !forge.kind || !forge.host || !facts.canChange) return state;
   if (state.pending || state.working) return state;
   return ask(
-    at(plain(state), { ...forge, before: madeAt(state, forge.host, facts) }),
+    at(plain(state), {
+      ...forge,
+      before: madeAt(state, forge.host, facts),
+      refused: refusedAt(state, facts),
+    }),
     {
       id: fresh,
       reason: reasonIn(state, facts),
@@ -468,10 +476,7 @@ export function forgeSent(
   if (sent.away) return at(rest, { ...forge, unsure: true });
   if (!sent.ok) {
     const problem = forge.starts === "browser" ? undefined : words(sent.error, state, facts);
-    return {
-      ...at(rest, { ...forge, at: "ended", end: "failed" }),
-      ...(problem ? { problem } : {}),
-    };
+    return { ...failed(rest, forge), ...(problem ? { problem } : {}) };
   }
   const value = sent.value as ForgeSignInFlow | { signInId: string };
   return "userCode" in value
@@ -494,12 +499,26 @@ export function forgeSettled(
   const { forge, watch } = state;
   if (state.at === "closed" && watch) {
     if (Date.now() > watch.until) return { ...stillOwed(state), at: "closed" };
-    const waits = facts.forges?.waiting?.find((entry) => entry.card === watch.card);
+    const waits = refusedSince(facts, watch);
     return waits
       ? opened(state, { at: "needed", setup: waits.card, project: waits.project }, undefined)
       : state;
   }
   if (state.at !== "forge" || !forge) return state;
+  if (forge.at === "connected") {
+    // The host took the sign-in, and the card still has a project that waits: for its organization, or another host.
+    const waits =
+      forge.setup &&
+      refusedSince(facts, { card: forge.setup, host: forge.host, after: forge.refused });
+    return waits
+      ? at(plain(state), {
+          at: "needed",
+          setup: waits.card,
+          project: waits.project,
+          host: waits.host,
+        })
+      : state;
+  }
   // Signed in to elsewhere meanwhile, the project waits no more.
   if (forge.at === "needed" && !waitingOf(state, facts) && facts.forges)
     return { ...stillOwed(state), at: "closed" };
@@ -511,6 +530,29 @@ export function forgeSettled(
   return state.deviceId
     ? settledThere(state, forge, facts, event, effects)
     : settledHere(state, forge, facts, event);
+}
+
+/** A start that failed. One with a typed Application ID goes back to its field, to correct it or use a key. */
+function failed(state: PhoneSignInState, forge: PhoneForge): PhoneSignInState {
+  const typed = forge.starts === "browser" && !forge.code;
+  return at(state, { ...forge, at: typed ? "browser" : "ended", end: "failed" });
+}
+
+/** What the sheet, closed on a finished sign-in, still watches: its card's project may yet be refused. */
+export function forgeFollowed({
+  at: on,
+  forge,
+}: PhoneSignInState): Pick<PhoneSignInState, "watch"> {
+  return on === "forge" && forge?.at === "connected" && forge.setup
+    ? {
+        watch: {
+          card: forge.setup,
+          until: Date.now() + WATCH_MS,
+          ...(forge.host ? { host: forge.host } : {}),
+          ...(forge.refused ? { after: forge.refused } : {}),
+        },
+      }
+    : {};
 }
 
 /** A new sign-in to the host since this one was asked for. */
@@ -570,7 +612,7 @@ function settledThere(
     if (flow.phase !== "ended") return next;
     const error = words(flow.ended.error, state, facts);
     return {
-      ...at(next, { ...forge, at: "ended", end: "failed" }),
+      ...failed(next, next.forge ?? forge),
       ...(error ? { problem: error } : {}),
     };
   }
@@ -734,7 +776,28 @@ function waitingOf(
   state: PhoneSignInState,
   facts: PhoneSignInFacts,
 ): ForgeWaitingProject | undefined {
-  return facts.forges?.waiting?.find((entry) => entry.card === state.forge?.setup);
+  const all = waitingFor(facts, state.forge?.setup);
+  return all.find((entry) => entry.host === state.forge?.host) ?? all[0];
+}
+
+function waitingFor(facts: PhoneSignInFacts, card: string | undefined): ForgeWaitingProject[] {
+  return facts.forges?.waiting?.filter((entry) => entry.card === card) ?? [];
+}
+
+function refusedAt(state: PhoneSignInState, facts: PhoneSignInFacts): number {
+  return Math.max(0, ...waitingFor(facts, state.forge?.setup).map((entry) => entry.since));
+}
+
+/** A card's project that waits on another host than `host`, or was refused there `after` then. */
+function refusedSince(
+  facts: PhoneSignInFacts,
+  {
+    card,
+    host,
+    after = 0,
+  }: { card: string; host?: string | undefined; after?: number | undefined },
+): ForgeWaitingProject | undefined {
+  return waitingFor(facts, card).find((entry) => entry.host !== host || entry.since > after);
 }
 
 function kindOf(
@@ -881,7 +944,9 @@ export function forgeStep(state: PhoneSignInState, facts: PhoneSignInFacts): Pho
     }
     case "browser": {
       const registered = heldOf(state, facts)?.applicationId !== undefined;
+      const problem = forge.end && (state.problem ?? startProblem(state, facts));
       return step(title, {
+        ...(problem ? { problem } : {}),
         lines: registration(host, registered),
         field: {
           label: FORGE_BROWSER_WORDS.applicationId,
@@ -918,16 +983,13 @@ export function forgeStep(state: PhoneSignInState, facts: PhoneSignInFacts): Pho
     case "ended": {
       const expired = forge.end === "expired";
       const browser = forge.starts === "browser";
-      const problem = facts.forges?.ended?.host === host ? facts.forges.ended.problem : undefined;
       return step(title, {
         problem: expired
           ? m.settingsForgeCodeExpired()
           : forge.end === "stopped"
             ? m.settingsPhoneConnectStopped({ computer })
             : (state.problem ??
-              (browser
-                ? forgeStartProblemText(state.deviceId ? undefined : problem, host)
-                : m.settingsForgeUnreachable({ host: name }))),
+              (browser ? startProblem(state, facts) : m.settingsForgeUnreachable({ host: name }))),
         buttons: [
           primary("retry", expired ? m.settingsForgeNewCode() : m.settingsForgeTryAgain(), busy),
           cancel,
@@ -947,6 +1009,13 @@ export function forgeStep(state: PhoneSignInState, facts: PhoneSignInFacts): Pho
     case "out":
       return heldStep(state, facts, { step, cancel, close, computer, busy });
   }
+}
+
+/** Why a registered application's sign-in did not start, as the home last said. */
+function startProblem(state: PhoneSignInState, facts: PhoneSignInFacts): string {
+  const host = state.forge?.host ?? "";
+  const problem = facts.forges?.ended?.host === host ? facts.forges.ended.problem : undefined;
+  return forgeStartProblemText(state.deviceId ? undefined : problem, host);
 }
 
 type Parts = {

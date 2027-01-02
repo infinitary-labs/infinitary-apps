@@ -265,10 +265,28 @@ describe("a server's key", () => {
     phone.answered({ ...CODE, host: "gitlab.com" });
     expect(phone.step.code).toBe("WDJB-MJHT");
   });
+
+  const ID = "app-12345678901234567890";
+
+  it("goes back to the Application ID a server does not accept, with why and the way with a key", () => {
+    const phone = open("gitlab.com").press("use-code").type(ID).owner();
+    phone.refused("refused");
+    phone.read({ ended: { host: "gitlab.com", end: "failed", problem: "not-found" } as never });
+    expect(phone.step.field?.value).toBe(ID);
+    expect(phone.step.problem).toContain("did not find this application");
+    expect(phone.buttons()).toContain("use-key");
+    expect(phone.type(ID).step.problem).toBeUndefined();
+    expect(phone.ask).toBeDefined();
+  });
 });
 
 describe("a project waiting for its sign-in", () => {
-  const WAITS = { host: "github.com", project: "acme/app", card: "project-setup:1" };
+  const WAITS = { host: "github.com", project: "acme/app", card: "project-setup:1", since: 1 };
+  const block = {
+    kind: "not-approved" as const,
+    organization: "acme",
+    page: "https://github.com/settings/connections",
+  };
   const added = () =>
     new Phone().happen({ type: "setup", card: WAITS.card } as never).read({ waiting: [WAITS] });
 
@@ -288,11 +306,6 @@ describe("a project waiting for its sign-in", () => {
   });
 
   it("names the organization that must approve, and a terminal only as the last way", () => {
-    const block = {
-      kind: "not-approved" as const,
-      organization: "acme",
-      page: "https://github.com/settings/connections",
-    };
     const phone = added().read({
       signIns: [held("github.com")],
       waiting: [{ ...WAITS, block }],
@@ -302,6 +315,37 @@ describe("a project waiting for its sign-in", () => {
     expect(phone.buttons()).toEqual(["open-organization", "again", "close"]);
     expect(phone.press("open-organization").out.effects).toEqual([{ do: "open", url: block.page }]);
     expect(phone.press("again").ask).toBeDefined();
+  });
+
+  it("opens the organization's step once the new sign-in meets it, each time it does", () => {
+    const signedIn = (since: number) => [held("github.com", { since })];
+    const phone = added().press("go").owner().answered(CODE);
+    phone.read({ signIns: signedIn(5), waiting: [WAITS] });
+    expect(phone.buttons()).toEqual(["done"]);
+    phone.read({ signIns: signedIn(5), waiting: [{ ...WAITS, since: 6, block }] });
+    expect(phone.buttons()).toEqual(["open-organization", "again", "close"]);
+
+    phone.press("again").owner().answered(CODE);
+    phone.read({ signIns: signedIn(7), waiting: [{ ...WAITS, since: 6, block }] });
+    expect(phone.buttons()).toEqual(["done"]);
+    phone.press("done").read({ signIns: signedIn(7), waiting: [{ ...WAITS, since: 6, block }] });
+    expect(phone.out.step).toBeNull();
+    phone.read({ signIns: signedIn(7), waiting: [{ ...WAITS, since: 8, block }] });
+    expect(phone.step.title).toContain("acme");
+  });
+
+  it("goes on to the other host a card's projects wait on", () => {
+    const other = { ...WAITS, host: "gitlab.com", project: "acme/site" };
+    const phone = added();
+    phone
+      .read({ waiting: [WAITS, other] })
+      .press("go")
+      .owner()
+      .answered(CODE);
+    const signIns = [held("github.com", { since: 5 })];
+    phone.read({ signIns, waiting: [WAITS, other] }).read({ signIns, waiting: [other] });
+    expect(phone.step.lines[0]).toContain("acme/site");
+    expect(phone.press("go").step.choices.map(({ id }) => id)).toEqual(["use-key", "use-code"]);
   });
 });
 

@@ -104,7 +104,7 @@ const view = ({ home }: Pick<World, "home">): ForgesView =>
     servers: [{ kind: "github", name: "GitHub Enterprise" }],
     flow: home.flow,
     ended: null,
-    waiting: home.waits ? [{ card: CARD, project: "private", host: ONE }] : [],
+    waiting: home.waits ? [{ card: CARD, project: "private", host: ONE, since: 1 }] : [],
   }) as unknown as ForgesView;
 
 function start(): World {

@@ -49,7 +49,7 @@ import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/voc
 import { resolveTakingWork, resolveWorkComputer } from "@shared/workComputer";
 import type { FolderComputers } from "../computers/folders";
 import type { CoreDispatch } from "../dispatcher";
-import { renderSignInRefusal, SignInRequiredError } from "../forge";
+import { renderSignInRefusal, type SignInRefusal, SignInRequiredError } from "../forge";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { WakeFacts } from "../orchestrator/wakes";
 import { HELD, heldFoldersWords, pathKindWithin } from "./heldReads";
@@ -166,6 +166,10 @@ type WaitingProjectSetup = {
   batchKey?: string;
   /** The setup card whose press it waits for. */
   card: string;
+  /** When its host last refused it. */
+  since: number;
+  /** A retry of it runs, so another sign-in starts no second one. */
+  retrying?: true;
   block?: ForgeWaitingProject["block"];
 };
 
@@ -180,9 +184,11 @@ export class ProjectSetups {
    * Setups that failed only because the host was not signed in (issue #613):
    * kept by spec key with the captain's chosen settings and `work`, retried
    * once when that host's sign-in becomes ready, and cleared on decline or a
-   * superseding setup attempt.
+   * superseding setup attempt. One whose organization stops the new sign-in
+   * waits on for the next.
    */
   private readonly waitingForSignIn = new Map<string, WaitingProjectSetup>();
+  private lastRefusal = 0;
 
   private folderComputers: SetupFolderComputers | undefined;
 
@@ -190,16 +196,29 @@ export class ProjectSetups {
 
   /** The projects waiting for a sign-in, by the host each waits on. */
   waiting(): ForgeWaitingProject[] {
-    return [...this.waitingForSignIn.values()].map(({ host, choice, card, block }) => ({
+    return [...this.waitingForSignIn.values()].map(({ host, choice, card, since, block }) => ({
       host,
       project: choice.name.slice(0, 200),
       card,
+      since,
       ...(block ? { block } : {}),
     }));
   }
 
-  private keepWaiting(entry: WaitingProjectSetup): void {
-    this.waitingForSignIn.set(entry.key, entry);
+  private keepWaiting(entry: Omit<WaitingProjectSetup, "since" | "retrying">): void {
+    const { key, host, choice, work, dropped, batchKey, card, block } = entry;
+    this.lastRefusal = Math.max(Date.now(), this.lastRefusal + 1);
+    this.waitingForSignIn.set(key, {
+      key,
+      host,
+      choice,
+      card,
+      since: this.lastRefusal,
+      ...(work ? { work } : {}),
+      ...(dropped ? { dropped } : {}),
+      ...(batchKey ? { batchKey } : {}),
+      ...(block ? { block } : {}),
+    });
     this.options.onWaiting?.();
   }
 
@@ -655,16 +674,20 @@ export class ProjectSetups {
   /**
    * Retry once every project-setup clone that failed with Not signed in to
    * `host`, preserving the captain's chosen settings and `work`, then wake the
-   * first mate with the usual `project-setup` outcome. Returns how many
-   * waiting setups were resumed.
+   * first mate with the usual `project-setup` outcome. One an organization
+   * stops waits on for the next sign-in, and the same organization stopping it
+   * again is no news. Returns how many waiting setups the first mate heard of.
    */
   async resumeAfterSignIn(host: string): Promise<number> {
-    const matched = [...this.waitingForSignIn.values()].filter((entry) => entry.host === host);
+    const matched = [...this.waitingForSignIn.values()].filter(
+      (entry) => entry.host === host && !entry.retrying,
+    );
     if (matched.length === 0) return 0;
-    for (const entry of matched) this.dropWaiting(entry.key);
+    for (const entry of matched) entry.retrying = true;
     const dispatch = this.dispatch;
     if (!dispatch) {
       for (const entry of matched) {
+        this.dropWaiting(entry.key);
         this.broadcastAddFailure(entry.choice.name, NOT_READY_REASON);
         if (!entry.dropped) {
           this.options.tell({
@@ -685,9 +708,14 @@ export class ProjectSetups {
       // If the captain added this repository another way in the meantime (such as
       // linking its local folder), drop the waiting clone with no retry or wake.
       const checked = await this.options.repos.check(entry.choice.spec).catch(() => undefined);
-      if (checked && "existing" in checked) continue;
-      const outcome = await this.runChoice(dispatch, entry.choice, {});
-      results.push({ entry, outcome });
+      const added = checked && "existing" in checked;
+      const outcome = added
+        ? undefined
+        : await this.runChoice(dispatch, entry.choice, { resumes: entry });
+      const now = this.waitingForSignIn.get(entry.key);
+      if (now === entry) this.dropWaiting(entry.key);
+      if (outcome && !(now !== entry && sameBlock(now?.block, entry.block)))
+        results.push({ entry, outcome });
     }
     const batchGroups = new Map<
       string,
@@ -767,10 +795,8 @@ export class ProjectSetups {
   private async runChoice(
     dispatch: CoreDispatch,
     choice: ResolvedSetupChoice,
-    options: { retainOnSignIn?: RetainedSetup },
+    options: { retainOnSignIn: RetainedSetup } | { resumes: WaitingProjectSetup },
   ): Promise<Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>> {
-    const key = specKey(choice.spec);
-    this.dropWaiting(key);
     let repo: RepoView;
     try {
       const result = await dispatch("inf:repos:setup", [choice.spec]);
@@ -780,18 +806,21 @@ export class ProjectSetups {
       repo = result.repo;
     } catch (error) {
       const refusal = error instanceof SignInRequiredError ? error.refusal : undefined;
-      if (refusal && options.retainOnSignIn) {
-        const { block, organization, page } = refusal;
+      const block = blockOf(refusal);
+      const resumes = "resumes" in options ? options.resumes : undefined;
+      // A retry keeps waiting only for an organization, and only while nobody declined it meanwhile.
+      const kept = resumes ? block && this.waitingForSignIn.get(resumes.key) === resumes : refusal;
+      if (refusal && kept) {
         this.keepWaiting({
+          ...("resumes" in options ? options.resumes : options.retainOnSignIn),
           host: refusal.host,
-          key,
+          key: specKey(choice.spec),
           choice,
-          ...(block && organization && page ? { block: { kind: block, organization, page } } : {}),
-          ...options.retainOnSignIn,
+          block,
         });
       }
       const text = refusal?.text ?? errorText(error);
-      this.broadcastAddFailure(choice.name, text);
+      if (!sameBlock(block, resumes?.block)) this.broadcastAddFailure(choice.name, text);
       return {
         outcome: "failed",
         name: choice.name,
@@ -891,6 +920,19 @@ export class ProjectSetups {
       reason: refusal ? renderSignInRefusal(refusal) : text,
     });
   }
+}
+
+function blockOf(refusal: SignInRefusal | undefined): ForgeWaitingProject["block"] {
+  const { block: kind, organization, page } = refusal ?? {};
+  return kind && organization && page ? { kind, organization, page } : undefined;
+}
+
+/** The same organization stops a project the same way. */
+function sameBlock(
+  one: ForgeWaitingProject["block"],
+  other: ForgeWaitingProject["block"],
+): boolean {
+  return !!one && one.kind === other?.kind && one.organization === other.organization;
 }
 
 type ParsedOffer =

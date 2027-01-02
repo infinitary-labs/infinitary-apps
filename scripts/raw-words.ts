@@ -615,7 +615,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   // Split out of crewSessions.ts with the words it held.
   "src/core/orchestrator/crewStops.ts": 3,
   "src/core/orchestrator/crewSignIn.ts": 8,
-  "src/core/orchestrator/crewSteer.ts": 13,
+  "src/core/orchestrator/crewSteer.ts": 12,
+  // Split out of crewSteer.ts with the words it held.
+  "src/core/orchestrator/crewSteerFiles.ts": 1,
   "src/core/orchestrator/crewSupervisor.ts": 8,
   // Split out of crewSupervisor.ts.
   "src/core/orchestrator/crewSessionPlacement.ts": 1,

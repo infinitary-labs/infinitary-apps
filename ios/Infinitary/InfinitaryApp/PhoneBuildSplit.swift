@@ -69,6 +69,8 @@ struct PhoneBuildMenuRows: PhoneSplitMenu {
     var drawn: AnyHashable { [AnyHashable(label), AnyHashable(picks)] }
     var order: UIContextMenuConfiguration.ElementOrder { .fixed }
 
+    func ask() { reader.ask() }
+
     func built(_ opening: PhoneMenuOpening, _ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu {
         let live = Self(label: label, picks: picks, reader: reader,
                         choose: { (latest() as? Self)?.choose($0) }, askTime: { (latest() as? Self)?.askTime($0) })

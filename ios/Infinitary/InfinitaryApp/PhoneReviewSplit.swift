@@ -52,6 +52,8 @@ struct PhoneReviewMenu: PhoneSplitMenu {
     var drawn: AnyHashable { [label, pick?.level, pick?.model, pick?.name] }
     var order: UIContextMenuConfiguration.ElementOrder { .automatic }
 
+    func ask() { reader.ask() }
+
     func built(_ opening: PhoneMenuOpening, _ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu {
         let live = Self(label: label, actionID: actionID, pick: pick, reader: reader, choose: { (latest() as? Self)?.choose($0) })
         let levels = live.listed(opening.draw(reader)) ?? [opening.waiting(reader) { live.listed($0) ?? [] }]

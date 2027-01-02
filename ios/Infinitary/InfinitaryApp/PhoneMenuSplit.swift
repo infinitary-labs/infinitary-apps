@@ -8,8 +8,8 @@ import UIKit
     var drawn: AnyHashable { get }
     /// How the rows stand when the menu opens above its button: UIKit's automatic order can turn them upside down there.
     var order: UIContextMenuConfiguration.ElementOrder { get }
-    /// How the computer is asked for the rows.
-    var reader: PhoneMenuReader { get }
+    /// The menu opens: rows the computer lists are read again behind the ones it has. Rows the card itself holds need none.
+    func ask()
     /// Builds the menu for one opening. Its rows reach the card through `latest`, the menu as the card last drew it.
     func built(_ opening: PhoneMenuOpening, _ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu
 }
@@ -180,7 +180,7 @@ struct PhoneMenuPress: UIViewRepresentable {
                                              configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
             if let latest {
                 opening = PhoneMenuOpening()
-                latest.reader.ask()
+                latest.ask()
                 build(latest)
             }
             return super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)

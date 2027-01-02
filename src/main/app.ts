@@ -1243,11 +1243,7 @@ export async function startApp(
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
         dataDir,
-        resourcesDir: shippedIn({
-          packaged: app.isPackaged,
-          appDir: app.getAppPath(),
-          resourcesDir: process.resourcesPath,
-        }),
+        resourcesDir: shippedIn(host.app),
         signIn,
         setUp: (emit) => {
           const standIns = readStandIns(app.isPackaged, process.env);

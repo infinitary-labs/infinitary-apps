@@ -21,6 +21,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
+import { withTaskTemp } from "../hostEnv";
 import type { BashOutcome } from "../jobs/jobManager";
 import { requestTimeoutErrorMessage } from "../session/bounds";
 import { digestsFrom, personalPluginSource, personalResources } from "../session/personalResources";
@@ -425,6 +426,7 @@ async function openCoding(
 
   const runBash = deps.runBash;
   const inside = spec.shell?.inside;
+  const taskShell = withTaskTemp(spec.shell, spec.scratch);
   // Pi's own call events start and end each command; the bash runner adds
   // its exit code, or the job it became and that job's end.
   const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
@@ -448,7 +450,7 @@ async function openCoding(
               command: input.command,
               cwd: spec.cwd,
               ...(input.background !== undefined ? { background: input.background } : {}),
-              ...(spec.shell ? { shell: spec.shell } : {}),
+              ...(taskShell ? { shell: taskShell } : {}),
               jobEnded: (end) => shellCalls.jobEnded(callId, end),
             });
             shellCalls.answered(

@@ -4,12 +4,13 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import { describe, expect, it } from "vitest";
@@ -20,6 +21,7 @@ import type { FirstmateAgentOptions } from "../orchestrator/firstmateAgent";
 import { FirstmateSeat } from "../orchestrator/firstmateSeat";
 import { seatSessionSpec } from "../orchestrator/seat";
 import { appPathsFor } from "../paths";
+import { removeTaskTempLink, taskTempLinkPath } from "../tasks/taskTempLink";
 import { AntigravityAuthBackend } from "./antigravityAuth";
 import {
   ANTIGRAVITY_READ_HOME,
@@ -90,6 +92,8 @@ describe("Antigravity per-account folder isolation", () => {
     const recordDir = scratchDir("infinitary-agy-rec-");
     const crewHome = join(recordDir, "antigravity");
     const cutOffs: [string, CutOff][] = [];
+    const temp = scratchDir("infinitary-agy-task-temp-");
+    let launchedEnv: NodeJS.ProcessEnv | undefined;
 
     const spec = codingSpec({
       binding: { backend: "antigravity", accountId: "acct_folder" },
@@ -97,17 +101,29 @@ describe("Antigravity per-account folder isolation", () => {
       instructions: "Test crewmate.",
       tools: [],
       recordDir,
+      scratch: temp,
       model: { provider: ANTIGRAVITY_PROVIDER_ID, id: "gemini-4-neon" },
     });
 
     const session = await AntigravitySession.open(spec, {
       clientVersion: "0.0.0",
-      launch: agy.launch,
+      launch: (env) => {
+        launchedEnv = env;
+        return agy.launch();
+      },
       accountFolder: () => geminiDir,
       onCutOff: (id, cutOff) => cutOffs.push([id, cutOff]),
     });
     session.dispose();
     await session.closed();
+
+    const link = taskTempLinkPath(temp);
+    expect(launchedEnv?.TMPDIR).toBe(link);
+    expect(launchedEnv?.TEMP).toBe(link);
+    expect(launchedEnv?.TMP).toBe(link);
+    expect(link).not.toBe(temp);
+    expect(readlinkSync(link)).toBe(resolve(temp));
+    removeTaskTempLink(temp);
 
     const started = agy.log().find((entry) => entry.started !== undefined);
     expect(started).toMatchObject({

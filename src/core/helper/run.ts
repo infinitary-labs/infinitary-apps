@@ -117,6 +117,7 @@ import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { AwakeHold, answerAwakeOrder } from "../placed/stayAwake";
+import { withSystemTempRoot } from "../placed/watchRoots";
 import { hostPlatform } from "../platform";
 import { gateHomeOrder, gateTerminalUse } from "../policy/localYesOrders";
 import { createManagedPolicy } from "../policy/managedPolicy";
@@ -499,12 +500,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       pauses: diskPausesAt(dataDir),
       discovery: options.diskDiscovery,
       freeBytes: diskFreeBytes,
-      roots: [
+      roots: withSystemTempRoot([
         { path: dirname(dataDir), location: { kind: "app-data" } },
         { path: dataDir, location: { kind: "helper-data" } },
         { path: placedTasks.tasksDir, location: { kind: "task-area" } },
         { path: worktreesDirOf(dataDir), location: { kind: "work-area" } },
-      ],
+      ]),
       tasks: () =>
         placedTasks.open().map((task) => {
           const key = taskKeyOf(task);

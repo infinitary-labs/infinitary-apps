@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
 import { realpath } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import {
@@ -16,8 +16,10 @@ import {
   SHELL_ID_ENV,
   SHELL_STARTED_ENV,
   withTaskShell,
+  withTaskTemp,
 } from "./hostEnv";
 import { plantProgram, writeLoginShellStub } from "./loginShellStub";
+import { removeTaskTempLink, taskTempLinkPath } from "./tasks/taskTempLink";
 import {
   installerDirs,
   parseMarkedPath,
@@ -65,6 +67,43 @@ describe("withTaskShell (a session's own shell over the host's)", () => {
       INFINITARY_AXI_KEY: "/channel/t1.key",
     });
     expect(withTaskShell({ PATH: "/usr/bin" }, undefined)).toEqual({ PATH: "/usr/bin" });
+  });
+});
+
+describe("withTaskTemp (the task's temporary folder for its commands)", () => {
+  it("points TMPDIR, TEMP and TMP at a short link to the folder and keeps the shell's own variables", () => {
+    const dir = scratch();
+    const link = taskTempLinkPath(dir);
+    const shell = {
+      env: { INFINITARY_AXI_KEY: "/channel/t1.key", TMPDIR: "/old" },
+      path: ["/app/axi-bin"],
+    };
+    expect(withTaskTemp(shell, dir)).toEqual({
+      env: {
+        INFINITARY_AXI_KEY: "/channel/t1.key",
+        TMPDIR: link,
+        TEMP: link,
+        TMP: link,
+      },
+      path: ["/app/axi-bin"],
+    });
+    expect(withTaskShell({ PATH: "/usr/bin" }, withTaskTemp(undefined, dir))).toEqual({
+      PATH: "/usr/bin",
+      TMPDIR: link,
+      TEMP: link,
+      TMP: link,
+    });
+    expect(link).not.toBe(dir);
+    expect(basename(link)).toMatch(/^inf-[0-9a-f]{12}$/);
+    expect(readlinkSync(link)).toBe(resolve(dir));
+    writeFileSync(join(link, "probe.txt"), "landed");
+    expect(readFileSync(join(dir, "probe.txt"), "utf8")).toBe("landed");
+    removeTaskTempLink(dir);
+  });
+
+  it("leaves a shell without a task temporary folder as it was", () => {
+    const shell = { env: { INFINITARY_AXI_KEY: "/channel/t1.key" }, path: ["/app/axi-bin"] };
+    expect(withTaskTemp(shell, undefined)).toBe(shell);
   });
 });
 

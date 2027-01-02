@@ -24,7 +24,7 @@ export function lineDiskOf(read: VolumeRead): LineDisk {
   const placed = read.placed ?? [];
   const withCopy = new Set(
     placed.flatMap(({ location }) =>
-      location.kind === "task-root" && location.root === "working-copy" ? [location.taskId] : [],
+      location?.kind === "task-root" && location.root === "working-copy" ? [location.taskId] : [],
     ),
   );
   return {
@@ -32,15 +32,15 @@ export function lineDiskOf(read: VolumeRead): LineDisk {
       const here = placed.filter((entry) => entry.mountIdentity === volume.mountIdentity);
       const tasks = new Set<string>();
       for (const { location } of here) {
-        if (location.kind !== "task-root") continue;
+        if (location?.kind !== "task-root") continue;
         if (location.root === "working-copy") tasks.add(location.taskId);
         else if (location.root === "task" && !withCopy.has(location.taskId))
           tasks.add(location.taskId);
       }
       return {
         freeBytes: volume.freeBytes,
-        work: here.some(({ location }) => location.kind === "work-area"),
-        taskArea: here.some(({ location }) => location.kind === "task-area"),
+        work: here.some(({ location }) => location?.kind === "work-area"),
+        taskArea: here.some(({ location }) => location?.kind === "task-area"),
         tasks: [...tasks],
       };
     }),

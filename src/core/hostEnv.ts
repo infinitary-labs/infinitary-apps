@@ -4,6 +4,7 @@ import { isPublicForgeHost } from "../shared/forge";
 import { addressRefusal, signedOutRefusal } from "../shared/gitRefusals";
 import { hostPlatform } from "./platform";
 import type { TaskShell } from "./session/session";
+import { taskTempLink } from "./tasks/taskTempLink";
 import { DEV_STARTER_SETTING } from "./update/devStarter";
 import { installerDirs, type LoginShellMiss, readLoginShellPath } from "./userBin";
 import { windowsGit } from "./windowsGit";
@@ -690,6 +691,19 @@ export function withTaskShell(
     .split(delimiter)
     .filter((entry) => entry && !shell.path.includes(entry));
   return { ...env, ...shell.env, PATH: [...shell.path, ...rest].join(delimiter) };
+}
+
+export function taskTempEnv(dir: string): Record<string, string> {
+  const link = taskTempLink(dir);
+  return { TMPDIR: link, TEMP: link, TMP: link };
+}
+
+export function withTaskTemp(
+  shell: TaskShell | undefined,
+  dir: string | undefined,
+): TaskShell | undefined {
+  if (dir === undefined) return shell;
+  return { ...shell, env: { ...shell?.env, ...taskTempEnv(dir) }, path: shell?.path ?? [] };
 }
 
 /**

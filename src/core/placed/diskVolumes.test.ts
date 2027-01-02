@@ -20,6 +20,7 @@ import {
   threadDiscovery,
 } from "./diskVolumes";
 import { diskPaths } from "./diskWatch";
+import { lineDiskOf } from "./lineDisk";
 
 // The reader takes its deadlines from node:timers, which Vitest's fake clock does not reach.
 // Forwarding them to the global timers changes nothing while those run on real time, and lets a
@@ -437,5 +438,46 @@ describe("the recheck's kept thread", () => {
     } finally {
       threads.stop();
     }
+  });
+});
+
+describe("a watched root with no folder label", () => {
+  it("is its own volume with no location, and labeled roots keep theirs", async () => {
+    const home = scratchDir("infinitary-disk-unlabeled-");
+    const labeled = join(home, "data");
+    const systemTemp = join(home, "tmp");
+    mkdirSync(labeled, { recursive: true });
+    mkdirSync(systemTemp, { recursive: true });
+    const answer = (device: bigint, mountIdentity: string): PathReading => ({
+      device,
+      mountIdentity,
+      volumeIdentity: mountIdentity,
+      freeBytes: 50 * 1024 ** 3,
+      totalBytes: 100 * 1024 ** 3,
+    });
+    const discover: DiskDiscovery = async (paths) =>
+      new Map(
+        paths.map((path): [string, PathReading] => [
+          path,
+          path === systemTemp ? answer(2n, "temp-mount") : answer(1n, "data-mount"),
+        ]),
+      );
+    const reader = new DiskVolumeReader(discover);
+    const reading = await reader.read([
+      { path: labeled, location: { kind: "app-data" } },
+      { path: systemTemp },
+    ]);
+    expect(reading.volumes).toHaveLength(2);
+    expect(
+      reading.volumes.find((volume) => volume.mountIdentity === "data-mount")?.location,
+    ).toEqual({ kind: "app-data" });
+    const temp = reading.volumes.find((volume) => volume.mountIdentity === "temp-mount");
+    expect(temp).toBeDefined();
+    expect(temp?.location).toBeUndefined();
+    const line = lineDiskOf(reading);
+    const tempLine = line.volumes[reading.volumes.findIndex((volume) => volume === temp)];
+    expect(tempLine?.work).toBe(false);
+    expect(tempLine?.taskArea).toBe(false);
+    expect(tempLine?.tasks).toEqual([]);
   });
 });

@@ -76,6 +76,7 @@ import { ResourceSampler } from "../placed/resourceSampler";
 import { SCHEDULER_FILE, SchedulerSwitches } from "../placed/schedulerSwitches";
 import type { ShellGroups } from "../placed/shellGroups";
 import { stayOn } from "../placed/stays";
+import { withSystemTempRoot } from "../placed/watchRoots";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -420,11 +421,11 @@ export async function startHomeDevices(options: {
       pauses: diskPausesAt(paths.userData),
       discovery: host.diskDiscovery,
       freeBytes: standIns.diskFreeBytes,
-      roots: [
+      roots: withSystemTempRoot([
         { path: paths.userData, location: { kind: "app-data" } },
         { path: paths.crewmatesDir, location: { kind: "task-area" } },
         { path: paths.worktreesDir, location: { kind: "work-area" } },
-      ],
+      ]),
       tasks: () =>
         tasks
           .listActive()

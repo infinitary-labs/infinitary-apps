@@ -171,8 +171,22 @@ A folder named `temp` that already holds files, and has no marker, is not adopte
 The marker is not inside the folder, so emptying the folder does not drop the contract.
 
 The folder is for bulk working material whose destination the crewmate chooses: downloads and unpacked copies, throwaway test environments, and bulk output from test runs.
-The app does not point every process's temporary directory there, and it does not change a project's own test conventions.
-It points only a Claude crewmate's own client scratch there (`CLAUDE_CODE_TMPDIR`, `SessionSpec.scratch`), on the computer that runs the task, so the scratch the client never removes goes with the folder at the close (`docs/claude-client.md`, "A crewmate's shell").
+The app does not change a project's own test conventions.
+On the computer that runs the task,
+its crewmate commands get `TMPDIR`,
+`TEMP` and `TMP` pointing at a short link in the system temporary folder (`SessionSpec.scratch`,
+`withTaskTemp`),
+named `inf-` followed by a short hash of the folder path,
+which points at this folder.
+The short link keeps paths short enough for tools that bind Unix sockets under `TMPDIR`,
+while what a compiler,
+test runner or browser writes through it lands in the task's own folder and goes with it at the close.
+The link is removed with the folder,
+and a dangling link whose folder is gone is removed when a later task link is made.
+A Claude crewmate's own client scratch also stays there (`CLAUDE_CODE_TMPDIR`),
+so the scratch the client never removes goes with the folder at the close (`docs/claude-client.md`,
+"A crewmate's shell").
+SSH control sockets stay in the system temporary folder, since their path must fit a socket's length limit.
 Selected proof still goes in evidence.
 Deliverables go in the project, the chosen output location, the report, or a verified card copy.
 

@@ -218,7 +218,9 @@ export class ResourceSampler {
     if (!start || !this.disk || epoch !== this.epoch) return Promise.resolve(null);
     const key = volumes.toSorted((a, b) => a - b).join();
     if (this.taskSpace?.key === key) return this.taskSpace.result;
-    const workArea = this.options.disk?.roots.find(({ location }) => location.kind === "work-area");
+    const workArea = this.options.disk?.roots.find(
+      ({ location }) => location?.kind === "work-area",
+    );
     const result = readTaskSpace(
       start,
       clearableFolders(this.diskTasks(), workArea?.path),

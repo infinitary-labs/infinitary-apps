@@ -1,9 +1,11 @@
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -14,7 +16,7 @@ import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/da
 import { waitCap } from "../../../tests/helpers/loadClock";
 import { refuseWrites } from "../../../tests/helpers/refusedWrites";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
+import { captureLoginPath, resetLoginPathForTests, withTaskTemp } from "../hostEnv";
 import { plantProgram, writeLoginShellStub } from "../loginShellStub";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir, removeOverflowFiles } from "../overflow";
@@ -24,6 +26,8 @@ import { JobEnds } from "../session/conversationRules";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { JobStore } from "../storage/jobStore";
 import { TASK_OOM_SCORE_ADJ } from "../taskPrograms";
+import { provisionTaskTemp, removeOwnedTempFolder, TEMP_DIR_NAME } from "../tasks/taskTemp";
+import { taskTempLinkPath } from "../tasks/taskTempLink";
 import {
   type JobExit,
   JobManager,
@@ -103,6 +107,33 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "hello" });
     expect(exits).toEqual([]);
     expect(jobs.hasRunningJobs("t1")).toBe(false);
+  });
+
+  it("writes task temp files through the short TMPDIR link and removes both with the task's temporary folder", async () => {
+    const { jobs } = manager();
+    const taskFolder = scratchDir("infinitary-job-task-temp-");
+    provisionTaskTemp(taskFolder);
+    const temp = join(taskFolder, TEMP_DIR_NAME);
+    const link = taskTempLinkPath(temp);
+    const shell = withTaskTemp({ env: {}, path: [] }, temp);
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command: 'printf "%s|%s|%s" "$TMPDIR" "$TEMP" "$TMP" && echo made > "$TMPDIR/made.txt"',
+      cwd: temp,
+      ...(shell ? { shell } : {}),
+    });
+    expect(outcome).toEqual({ kind: "done", exitCode: 0, output: [link, link, link].join("|") });
+    expect(link).not.toBe(temp);
+    expect(existsSync(join(temp, "made.txt"))).toBe(true);
+    const removed = await removeOwnedTempFolder(
+      taskFolder,
+      join(taskFolder, "trash"),
+      "t1",
+      (dir) => rmSync(dir, { recursive: true, force: true }),
+    );
+    expect(removed).toMatchObject({ status: "removed" });
+    expect(existsSync(join(temp, "made.txt"))).toBe(false);
+    expect(lstatSync(link, { throwIfNoEntry: false })).toBeUndefined();
   });
 
   // INF-18981: the client's call of a command that runs inside an environment is a run here, and

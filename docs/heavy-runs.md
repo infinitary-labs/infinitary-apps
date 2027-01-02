@@ -525,9 +525,14 @@ The registered soft hold `load-line` passes only through the existing recorded c
 
 ### A disk filling
 
-When a disk reading is ready, the resource sampler adds free and total space on the distinct volumes that hold the app's data, work and task folders.
+When a disk reading is ready,
+the resource sampler adds free and total space on the distinct volumes that hold the app's data,
+work and task folders,
+and the system temporary folder (`os.tmpdir()`),
+which on many Linux computers is a separate memory-backed volume.
 While the crew and resource views are idle, the home asks for disk facts alone every five seconds, including on paired computers that support the disk-only order.
 The disk watch reads each volume once per reading: the first listed folder on a volume is read on one thread the process keeps between readings, and every other folder its last reading placed on that volume reuses that reading with no process or thread.
+A volume read through the system temporary folder alone carries no folder label in its facts.
 A folder not yet placed on a volume goes to one discovery process per reading, a separate process the watch terminates after two seconds when a folder blocks it.
 That stop returns at once and never waits for the process to exit, so a folder whose read never returns does not hold the app ([Architecture](architecture.md), "Desktop platform facts").
 The folder that blocked waits for the 30-second recheck and goes last in it, and the folders listed after it go to discovery again at the next reading.

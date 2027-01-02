@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readlinkSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import type { HookCallback, HookInput } from "@anthropic-ai/claude-agent-sdk";
 import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { claudeSearchSources, claudeSearchSpec } from "../search/claudeSearch";
 import type { SessionSpec } from "../session/session";
+import { removeTaskTempLink, taskTempLinkPath } from "../tasks/taskTempLink";
 import {
   CLAUDE_KEPT_BUNDLED_SKILLS,
   claudeSkillHooksGate,
@@ -96,6 +97,42 @@ describe("the time a crewmate's command may hold its turn", () => {
 
   it("is never handed to the first mate's seat, which runs no shell", () => {
     expect(handed("2.1.358", true)).toBeUndefined();
+  });
+});
+
+describe("the temporary folder a crewmate's commands receive", () => {
+  const envFor = (scratch?: string) => {
+    const spec = codingSpec({
+      binding: { backend: "claude", accountId: "acct_claude" },
+      cwd: ".",
+    });
+    return claudeSessionOptions({
+      spec: scratch === undefined ? spec : { ...spec, scratch },
+      env: {},
+      executable: undefined,
+      stderr: () => {},
+      attachment: { session: { sessionId: randomUUID() } },
+    }).env;
+  };
+
+  it("points TMPDIR, TEMP and TMP at a short link to the task's temporary folder", () => {
+    const temp = scratchDir("infinitary-claude-command-temp-");
+    const env = envFor(temp);
+    const link = taskTempLinkPath(temp);
+    expect(env?.TMPDIR).toBe(link);
+    expect(env?.TEMP).toBe(link);
+    expect(env?.TMP).toBe(link);
+    expect(link).not.toBe(temp);
+    expect(readlinkSync(link)).toBe(resolve(temp));
+    expect(env?.CLAUDE_CODE_TMPDIR).toBe(temp);
+    removeTaskTempLink(temp);
+  });
+
+  it("leaves them unset when the session has no task temporary folder", () => {
+    const env = envFor();
+    expect(env?.TMPDIR).toBeUndefined();
+    expect(env?.TEMP).toBeUndefined();
+    expect(env?.TMP).toBeUndefined();
   });
 });
 

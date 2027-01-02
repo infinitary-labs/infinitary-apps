@@ -29,6 +29,7 @@ export function codingSpec(input: {
   resume?: SessionResume;
   stamp?: ContractStamp;
   shell?: TaskShell;
+  scratch?: string;
 }): SessionSpec {
   return {
     machine: LOCAL_MACHINE_ID,
@@ -50,5 +51,6 @@ export function codingSpec(input: {
     },
     bounds: { request: { retries: 2 } },
     ...(input.shell ? { shell: input.shell } : {}),
+    ...(input.scratch !== undefined ? { scratch: input.scratch } : {}),
   };
 }

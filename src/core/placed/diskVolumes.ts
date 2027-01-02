@@ -12,7 +12,7 @@ export type VolumeSpace = {
   volumeIdentity: string;
   freeBytes: number;
   totalBytes: number;
-  location: DiskLocation;
+  location?: DiskLocation;
 };
 export type VolumeRead = {
   volumes: VolumeSpace[];
@@ -22,9 +22,9 @@ export type VolumeRead = {
    * reader can find the volume holding one task's working copy (`lineDiskOf`); a volume
    * keeps only its first folder's location.
    */
-  placed?: { location: DiskLocation; mountIdentity: string }[];
+  placed?: { location?: DiskLocation; mountIdentity: string }[];
 };
-export type DiskPath = { path: string; location: DiskLocation };
+export type DiskPath = { path: string; location?: DiskLocation };
 const DISK_READ_BUDGET_MS = 150;
 
 /** A volume, `null` for a path that does not exist, `undefined` for no answer. */
@@ -332,7 +332,9 @@ export class DiskVolumeReader {
       }),
     ]);
     clearTimeout(timer);
-    return result ? { ...result, location: entry.location } : undefined;
+    return result
+      ? { ...result, ...(entry.location ? { location: entry.location } : {}) }
+      : undefined;
   }
 
   /** Readers asking at the same moment for the same folders share one round. */
@@ -465,7 +467,7 @@ export class DiskVolumeReader {
     }
 
     const volumes = new Map<string, VolumeSpace>();
-    const placed: { location: DiskLocation; mountIdentity: string }[] = [];
+    const placed: { location?: DiskLocation; mountIdentity: string }[] = [];
     let incomplete = false;
     for (const { path, location } of ordered) {
       let result = this.completed.get(path)?.result;
@@ -477,9 +479,9 @@ export class DiskVolumeReader {
       }
       if (result === undefined) incomplete = true;
       else if (result) {
-        placed.push({ location, mountIdentity: result.mountIdentity });
+        if (location) placed.push({ location, mountIdentity: result.mountIdentity });
         if (!volumes.has(result.mountIdentity))
-          volumes.set(result.mountIdentity, { ...result, location });
+          volumes.set(result.mountIdentity, { ...result, ...(location ? { location } : {}) });
       }
     }
     for (const { path } of ordered) this.completed.delete(path);

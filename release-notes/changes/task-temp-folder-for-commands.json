@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "task-temp-folder-for-commands",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmate commands keep their temporary files in the task's folder",
+      "body": "Commands a crewmate runs now write their temporary files in the task's own temporary folder, which is removed when the task closes. Before, they wrote in the computer's system temporary folder, where old tasks' files could fill it until new commands failed. Infinitary also watches the system temporary folder as a disk of its own, so it can warn before that folder fills.",
+      "noPicture": "No screen changes: commands simply keep working when the system temporary folder fills.",
+      "noDocsSite": "No docs site page describes where crewmate commands keep temporary files.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

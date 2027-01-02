@@ -7,6 +7,7 @@ import {
 import type { AutoReviewRules } from "@shared/approvalMode";
 import { appCommandForTool } from "../axi/appToolRegistry";
 import { seatCommandWords } from "../axi/seatRegistry";
+import { taskTempEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
@@ -504,7 +505,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...outputCap,
         // The client keeps its scratch in `<CLAUDE_CODE_TMPDIR>/claude-<uid>`,
         // else in /tmp, and never removes it; it ignores TMPDIR.
-        ...(spec.scratch !== undefined ? { CLAUDE_CODE_TMPDIR: spec.scratch } : {}),
+        ...(spec.scratch !== undefined
+          ? { CLAUDE_CODE_TMPDIR: spec.scratch, ...taskTempEnv(spec.scratch) }
+          : {}),
       },
       // The person's own Claude configuration is not the app's: a session
       // imports no settings source on any machine. Of the person's own

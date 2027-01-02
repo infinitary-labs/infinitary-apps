@@ -12,6 +12,7 @@ import { renameUnlocking } from "../removePastRefusals";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
 import { TaskService } from "./taskService";
+import { removeTaskTempLink } from "./taskTempLink";
 
 /**
  * A task's temporary folder (FI3-1701, option A): `crewmates/<taskId>/temp/`,
@@ -160,15 +161,22 @@ export async function removeOwnedTempFolder(
    */
   keepApart?: (temp: string) => Promise<boolean>,
 ): Promise<TempRemoval> {
+  const temp = join(taskFolder, TEMP_DIR_NAME);
   const root = await lstat(taskFolder).catch(() => undefined);
   // A missing folder, or one that is itself a link, is left alone. The app
   // provisions a real directory, so a link is not this contract.
-  if (!root?.isDirectory() || root.isSymbolicLink()) return ABSENT;
+  if (!root?.isDirectory() || root.isSymbolicLink()) {
+    removeTaskTempLink(temp);
+    return ABSENT;
+  }
   const marker = await ownedMarker(taskFolder);
-  if (!marker) return ABSENT;
-  const temp = join(taskFolder, TEMP_DIR_NAME);
+  if (!marker) {
+    removeTaskTempLink(temp);
+    return ABSENT;
+  }
   const stat = await lstat(temp).catch(() => undefined);
   if (!stat) {
+    removeTaskTempLink(temp);
     await rm(marker, { force: true }).catch(() => undefined);
     return ABSENT;
   }
@@ -187,6 +195,7 @@ export async function removeOwnedTempFolder(
           () => false,
         );
   if (!moved) return pending("safe removal is uncertain");
+  removeTaskTempLink(temp);
   await rm(marker, { force: true }).catch(() => undefined);
   if (keepApart) return { status: "kept", bytes };
   deleteInBackground(aside);

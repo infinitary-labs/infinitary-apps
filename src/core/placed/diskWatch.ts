@@ -113,7 +113,7 @@ export class DiskWatch {
     // The first folder on a volume may be app data even when a working copy shares it.
     const work = new Set(
       space.placed?.flatMap(({ location, mountIdentity }) =>
-        location.kind === "task-root" && location.root === "working-copy" ? [mountIdentity] : [],
+        location?.kind === "task-root" && location.root === "working-copy" ? [mountIdentity] : [],
       ),
     );
     const reading = fresh.map((space) => {

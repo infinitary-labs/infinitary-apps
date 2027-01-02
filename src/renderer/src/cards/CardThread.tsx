@@ -429,7 +429,7 @@ export function ReplyRow({
   const attachPaste = useShellStore((s) => s.attachReplyPaste);
   const removePaste = useShellStore((s) => s.removeReplyPaste);
   const removeAttachedFile = useShellStore((s) => s.removeReplyFile);
-  const { draft, images, pastes, attachedFiles, sending, error, notice, lead } = useAsStood({
+  let { draft, images, pastes, attachedFiles, sending, error, notice, lead } = useAsStood({
     draft: useShellStore((s) => s.replyDrafts[cardId] ?? ""),
     images: useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES),
     pastes: useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES),
@@ -445,6 +445,7 @@ export function ReplyRow({
   const dismissReplyNotice = useShellStore((s) => s.dismissReplyNotice);
   const removeReplyImage = useShellStore((s) => s.removeReplyImage);
   const sendReply = useShellStore((s) => s.sendReply);
+  sending = useShellStore((s) => s.sendingReplies[cardId] === true);
   const [focus, setFocus] = useState(false);
   const replyKeys = useCommandKeys("focus.card-reply");
   const maximized = useContext(CardSizeContext)?.maximized === true;

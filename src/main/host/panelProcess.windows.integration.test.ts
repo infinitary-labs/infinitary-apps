@@ -43,6 +43,12 @@ describe.runIf(process.platform === "win32")("what ended a panel's process on Wi
     app = await _electron.launch({
       executablePath: electronPath as unknown as string,
       args: [join(dir, "entries", "main.mjs"), `--user-data-dir=${join(dir, "data")}`],
+      // Playwright deletes NODE_OPTIONS from the env it is given, which defaults to this worker's own.
+      env: Object.fromEntries(
+        Object.entries(process.env).filter(
+          (entry): entry is [string, string] => entry[1] !== undefined,
+        ),
+      ),
     });
     await vi.waitFor(async () =>
       expect(await app?.evaluate(() => globalThis.panelEnds !== undefined)).toBe(true),

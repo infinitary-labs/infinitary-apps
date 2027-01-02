@@ -89,8 +89,7 @@ export class ToolCopy {
   }
 
   private async place(signal: AbortSignal): Promise<string> {
-    const { app, release } = this;
-    const { programs } = this;
+    const { app, release, programs } = this;
     if (await isFolder(app)) {
       const holds = await programs.verify(app, release.signer).then(
         () => true,

@@ -55,13 +55,13 @@ function record(value: unknown): Wire {
 export function factsOf(answer: Wire): Wire {
   const result = record(answer.result);
   const facts = record(result.structuredContent);
-  const error = record(facts.error);
+  const error = record(facts.error ?? facts.refusal);
   const code = String(error.code ?? facts.code ?? "");
   const words = String(
     answer.error ?? error.message ?? facts.message ?? facts.summary ?? textOf(result) ?? code,
   ).trim();
   if (answer.ok === true && result.isError !== true) {
-    if (facts.effect === "refused")
+    if (facts.effect === "refused" || facts.status === "refused")
       throw new ToolRefused(refusalWords(code, words), front(code, facts));
     return facts;
   }

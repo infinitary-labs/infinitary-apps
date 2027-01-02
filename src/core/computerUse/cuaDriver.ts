@@ -45,6 +45,7 @@ export const CUA_RELEASE: ToolRelease = {
 
 /** Everything a daemon may be asked; any other tool of the driver's is refused by the driver. */
 export const CUA_TOOLS = [
+  "check_permissions",
   "list_windows",
   "get_window_state",
   "screen_lock",
@@ -215,17 +216,36 @@ export class CuaDriver implements ComputerUseAdapter {
           throw new ToolRefused(
             "Cua Driver answered as another version than the one Infinitary placed.",
           );
-        if (facts.permissions_pending === true)
-          // i18n-exempt: read by a crewmate's command, in English
-          throw new ToolRefused(
-            "macOS does not let Cua Driver read windows yet: the person turns it on under Accessibility and Screen Recording in System Settings, Privacy & Security.",
-          );
-        return;
+        return this.permitted(socket);
       }
       await pause(100);
     }
     // i18n-exempt: read by a crewmate's command, in English
     throw new ToolGone("Cua Driver did not answer after it started.");
+  }
+
+  /**
+   * macOS's two switches, read without asking the person anything. Without
+   * them the driver still opens apps and lists windows, so this is asked
+   * before the first command, and again at each start.
+   */
+  private async permitted(socket: string): Promise<void> {
+    const facts = factsOf(
+      await askDaemon(
+        socket,
+        { method: "call", name: "check_permissions", args: { prompt: false } },
+        CALL_MS,
+      ),
+    );
+    const off = [
+      ...(facts.accessibility === true ? [] : ["Accessibility"]),
+      ...(facts.screen_recording === true ? [] : ["Screen Recording"]),
+    ];
+    if (off.length)
+      // i18n-exempt: read by a crewmate's command, in English
+      throw new ToolRefused(
+        `macOS does not let Cua Driver work yet: the person turns it on under ${off.join(" and ")} in System Settings, Privacy & Security.`,
+      );
   }
 
   async sweep(): Promise<number> {

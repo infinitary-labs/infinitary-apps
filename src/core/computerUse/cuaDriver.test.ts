@@ -28,7 +28,12 @@ const facts = (structuredContent: Record<string, unknown>) => ({
   result: { structuredContent },
 });
 
-function world(answer: (ask: Ask) => Record<string, unknown> | undefined) {
+const BOTH_ON = { accessibility: true, screen_recording: true };
+
+function world(
+  answer: (ask: Ask) => Record<string, unknown> | undefined,
+  switches: Record<string, boolean> = BOTH_ON,
+) {
   const dir = scratchDir("inf-cua-");
   const started: { file: string; args: string[]; env: NodeJS.ProcessEnv }[] = [];
   const asked: Ask[] = [];
@@ -63,7 +68,9 @@ function world(answer: (ask: Ask) => Record<string, unknown> | undefined) {
           const said =
             ask.method === "metadata"
               ? { ok: true, result: { driver_version: CUA_RELEASE.version } }
-              : answer(ask);
+              : ask.name === "check_permissions"
+                ? facts(switches)
+                : answer(ask);
           if (said) line.write(`${JSON.stringify(said)}\n`);
           else line.destroy();
         });
@@ -112,6 +119,18 @@ it("starts a daemon that can reach the task's one app and leaves Infinitary out"
   await session.ended;
 });
 
+it("names the switch macOS still has off, asks the person nothing, and keeps no daemon", async () => {
+  const { driver, asked, dir } = world(() => facts({}), {
+    accessibility: true,
+    screen_recording: false,
+  });
+  await expect(
+    driver.start(use(join(dir, "evidence")), new AbortController().signal),
+  ).rejects.toThrow("the person turns it on under Screen Recording in System Settings");
+  expect(asked.at(-1)).toMatchObject({ name: "check_permissions", args: { prompt: false } });
+  expect(await driver.sweep()).toBe(0);
+});
+
 it("reads the daemon's answers, and tells a refusal from an unknown outcome", async () => {
   let answer: Record<string, unknown> | undefined = facts({
     windows: [{ window_id: 7, pid: 10, title: "Note", is_on_screen: true }],
@@ -137,6 +156,18 @@ it("reads the daemon's answers, and tells a refusal from an unknown outcome", as
     result: { isError: true, structuredContent: { code: "background_unavailable" } },
   };
   await expect(click()).rejects.toMatchObject({ name: "ToolRefused", needsFront: true });
+  // The driver's own limits refuse in a shape of their own, as 0.91.1 answers.
+  answer = {
+    ok: true,
+    result: {
+      isError: true,
+      structuredContent: {
+        status: "refused",
+        refusal: { code: "security_prompt_protected", message: "a system prompt" },
+      },
+    },
+  };
+  await expect(click()).rejects.toThrow("macOS is asking a permission or password question");
   answer = { ok: false, error: "not in the manifest" };
   await expect(click()).rejects.toThrow(ToolRefused);
   answer = { ok: true, result: { isError: true, structuredContent: { effect: "unknown" } } };

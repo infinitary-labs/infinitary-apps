@@ -61,6 +61,16 @@ const SLOT_VALUES = "('premium', 'high', 'medium', 'low')";
 
 const LATEST_SNAPSHOT = "(SELECT MAX(id) FROM quota_snapshots)";
 
+// Both quota views must use the same panel-safe name and age for a carried reading.
+// i18n-exempt: SQL, never shown to a person
+const QUOTA_ACCOUNT = `SELECT
+  json_extract(p.value, '$.provider') AS provider,
+  json_extract(p.value, '$.panelAccountLabel') AS account_label,
+  json_extract(p.value, '$.plan') AS plan,
+  json_extract(p.value, '$.status') AS status,
+  json_extract(p.value, '$.stale') AS stale,
+  COALESCE(json_extract(p.value, '$.measuredAt'), q.fetched_at) AS measured_at`;
+
 /** What `fm_panel_names` reads: the latest quota reading's `panelSignInNames`. */
 // i18n-exempt: SQL, never shown to a person
 const PANEL_SIGN_IN_NAMES = `(SELECT json_extract(json, '$.panelSignInNames') FROM quota_snapshots WHERE id = ${LATEST_SNAPSHOT})`;
@@ -375,13 +385,7 @@ FROM activity_events a`,
       "pace",
       "resets_at",
     ],
-    select: `SELECT
-  json_extract(p.value, '$.provider') AS provider,
-  json_extract(p.value, '$.panelAccountLabel') AS account_label,
-  json_extract(p.value, '$.plan') AS plan,
-  json_extract(p.value, '$.status') AS status,
-  json_extract(p.value, '$.stale') AS stale,
-  COALESCE(json_extract(p.value, '$.measuredAt'), q.fetched_at) AS measured_at,
+    select: `${QUOTA_ACCOUNT},
   json_extract(w.value, '$.id') AS window_id,
   json_extract(w.value, '$.label') AS label,
   json_extract(w.value, '$.percentRemaining') AS percent_remaining,
@@ -390,6 +394,37 @@ FROM activity_events a`,
 FROM quota_snapshots q
 JOIN json_each(q.json, '$.providers') p
 LEFT JOIN json_each(p.value, '$.windows') w
+WHERE q.id = ${LATEST_SNAPSHOT}`,
+  },
+  {
+    // Credits and saved resets belong to an account, not to each of its windows.
+    name: "v_quota_accounts_v1",
+    columns: [
+      "provider",
+      "account_label",
+      "plan",
+      "status",
+      "stale",
+      "measured_at",
+      "credits_state",
+      "credits_used_percent",
+      "credits_balance",
+      "credits_unlimited",
+      "credits_in_use",
+      "saved_resets_available",
+      "saved_resets_applicable",
+    ],
+    // i18n-exempt: SQL, never shown to a person
+    select: `${QUOTA_ACCOUNT},
+  json_extract(p.value, '$.credits.state') AS credits_state,
+  json_extract(p.value, '$.credits.usedPercent') AS credits_used_percent,
+  json_extract(p.value, '$.credits.balance') AS credits_balance,
+  json_extract(p.value, '$.credits.unlimited') AS credits_unlimited,
+  json_extract(p.value, '$.credits.inUse') AS credits_in_use,
+  json_extract(p.value, '$.savedResets.available') AS saved_resets_available,
+  json_extract(p.value, '$.savedResets.applicable') AS saved_resets_applicable
+FROM quota_snapshots q
+JOIN json_each(q.json, '$.providers') p
 WHERE q.id = ${LATEST_SNAPSHOT}`,
   },
   {

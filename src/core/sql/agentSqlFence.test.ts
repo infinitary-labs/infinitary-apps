@@ -35,6 +35,7 @@ const AGENT_VIEWS = [
   "v_task_events_v1",
   "v_usage_v1",
   "v_quota_windows_v1",
+  "v_quota_accounts_v1",
   "v_routing_v1",
   "v_projects_v1",
   "v_repos_v1",

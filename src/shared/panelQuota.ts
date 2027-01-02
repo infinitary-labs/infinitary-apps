@@ -8,8 +8,8 @@ import type { QuotaProviderView, QuotaSnapshotView, QuotaWindowView } from "./qu
 /**
  * What a panel or a card granted `quota.snapshot` is handed: exactly
  * `PanelQuotaSnapshot`, built field by field. The account's internal id, the
- * identity the provider reports (an email or an organization), credits, saved
- * resets and the sensor's machine reasons stay on the reading Settings draws.
+ * identity the provider reports (an email or an organization) and the
+ * sensor's machine reasons stay on the reading Settings draws.
  * Naming what a panel keeps, rather than what it loses, keeps a field later
  * added to the reading away from panels until the panel contract names it.
  * The account is named by `panelAccountLabel` alone: `accountLabel` is a
@@ -22,7 +22,7 @@ export function panelQuotaSnapshot(view: QuotaSnapshotView | null): PanelQuotaSn
 }
 
 function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
-  return {
+  const provider: PanelQuotaProvider = {
     provider: row.provider,
     label: row.label,
     ...(row.panelAccountLabel === undefined ? {} : { accountLabel: row.panelAccountLabel }),
@@ -33,6 +33,21 @@ function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
     ...(row.detail === undefined ? {} : { detail: row.detail }),
     windows: row.windows.map(panelQuotaWindow),
   };
+  if (row.credits) {
+    const { state, usedPercent, balance, unlimited, inUse } = row.credits;
+    provider.credits = {
+      state,
+      ...(usedPercent === undefined ? {} : { usedPercent }),
+      ...(balance === undefined ? {} : { balance }),
+      ...(unlimited === undefined ? {} : { unlimited }),
+      ...(inUse === undefined ? {} : { inUse }),
+    };
+  }
+  if (row.savedResets) {
+    const { available, applicable } = row.savedResets;
+    provider.savedResets = { available, ...(applicable === undefined ? {} : { applicable }) };
+  }
+  return provider;
 }
 
 function panelQuotaWindow(window: QuotaWindowView): PanelQuotaWindow {

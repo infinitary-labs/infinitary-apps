@@ -502,6 +502,7 @@ const VIEW_MESSAGES: Readonly<Record<string, BareMessage>> = {
   v_usage: "panelViewUsage",
   v_feed: "panelReadsActivity",
   v_quota_windows: "panelReadsAllowance",
+  v_quota_accounts: "panelReadsAllowance",
   v_routing: "panelViewRouting",
   v_projects: "panelViewProjects",
   v_repos: "panelViewProjectSetups",

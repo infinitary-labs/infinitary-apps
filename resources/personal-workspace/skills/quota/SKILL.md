@@ -60,6 +60,11 @@ own money.
 - **Unknown is never zero.** A window with no percentage renders `–`, never
   0%, never an empty bar, never "unlimited". `QuotaMicroMeter` already does
   this; do not "fix" it with `?? 0`.
+- **Credits and saved resets belong to the account, not its windows.** Keep
+  `credits.balance` as the provider wrote it, not a dollar amount. Missing
+  `credits` means unknown, not `off`. `savedResets.available` counts resets
+  held and `applicable` counts those usable now. Keep zero; a missing count
+  is unknown. Neither changes a window's pace.
 - **Stale says its age.** A carried-forward reading is dimmed and says `as of
   3h ago` where a verdict would go. Never present a last-known-good number as
   current.

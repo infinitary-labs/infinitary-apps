@@ -127,6 +127,21 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "pace",
     "resets_at",
   ],
+  v_quota_accounts_v1: [
+    "provider",
+    "account_label",
+    "plan",
+    "status",
+    "stale",
+    "measured_at",
+    "credits_state",
+    "credits_used_percent",
+    "credits_balance",
+    "credits_unlimited",
+    "credits_in_use",
+    "saved_resets_available",
+    "saved_resets_applicable",
+  ],
   v_routing_v1: ["at", "task_id", "key", "provider", "model", "bucket", "served", "rule"],
   v_projects_v1: ["id", "key", "name", "archived"],
   v_repos_v1: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
@@ -260,6 +275,7 @@ function migratedFixture(): AppDatabase {
             // The vault labels a Claude account with its sign-in email.
             accountLabel: "someone@example.com",
             plan: "Max",
+            credits: { state: "available", usedPercent: 12, inUse: false },
             status: "ok",
             stale: false,
             windows: [
@@ -278,6 +294,9 @@ function migratedFixture(): AppDatabase {
             label: "Codex",
             accountId: "acct_9aa",
             accountLabel: "Work",
+            panelAccountLabel: "Work",
+            credits: { state: "available", balance: "32684.7473575000", unlimited: true },
+            savedResets: { available: 1, applicable: 0 },
             status: "not_measured",
             stale: true,
             measuredAt: T0 - 180 * MIN,
@@ -406,6 +425,40 @@ describe("the published views", () => {
     ]);
     expect(JSON.stringify(windows)).not.toContain("acct_");
     expect(JSON.stringify(windows)).not.toContain("someone@example.com");
+
+    // #1518: credits and saved resets belong to the account, whether it has two windows or none.
+    expect(all(db, "SELECT * FROM v_quota_accounts_v1 ORDER BY provider")).toEqual([
+      {
+        provider: "claude",
+        account_label: null,
+        plan: "Max",
+        status: "ok",
+        stale: 0,
+        measured_at: T0 + 7 * MIN,
+        credits_state: "available",
+        credits_used_percent: 12,
+        credits_balance: null,
+        credits_unlimited: null,
+        credits_in_use: 0,
+        saved_resets_available: null,
+        saved_resets_applicable: null,
+      },
+      {
+        provider: "codex",
+        account_label: "Work",
+        plan: null,
+        status: "not_measured",
+        stale: 1,
+        measured_at: T0 - 180 * MIN,
+        credits_state: "available",
+        credits_used_percent: null,
+        credits_balance: "32684.7473575000",
+        credits_unlimited: 1,
+        credits_in_use: null,
+        saved_resets_available: 1,
+        saved_resets_applicable: 0,
+      },
+    ]);
 
     expect(all(db, "SELECT provider, served, rule FROM v_routing_v1 ORDER BY at")).toEqual([
       { provider: "openai-codex", served: "low", rule: "R8" },

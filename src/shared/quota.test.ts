@@ -3,10 +3,9 @@ import { panelQuotaSnapshot } from "./panelQuota";
 import { formatResetDate, type QuotaSnapshotView } from "./quota";
 
 /**
- * A panel granted `quota.snapshot` is handed `PanelQuotaSnapshot` and
- * nothing more. The reading below sets every field the sensor writes,
- * the account's id and the identity the provider reported among them, and
- * labels the Claude account with its sign-in email, as the vault does.
+ * #1518: a panel granted `quota.snapshot` is handed `PanelQuotaSnapshot` and
+ * nothing more. The reading includes the account's id and provider identity,
+ * and labels the Claude account with its sign-in email, as the vault does.
  */
 const reading: QuotaSnapshotView = {
   generatedAt: "2026-11-26T00:00:00.000Z",
@@ -24,7 +23,7 @@ const reading: QuotaSnapshotView = {
       stale: false,
       measuredAt: 1_794_999_000_000,
       keepGoingOnCredits: true,
-      credits: { state: "available", usedPercent: 12, balance: "15.00", inUse: false },
+      credits: { state: "available", usedPercent: 12, inUse: false },
       windows: [
         {
           id: "session",
@@ -50,6 +49,7 @@ const reading: QuotaSnapshotView = {
       retryAfter: "120",
       stale: true,
       measuredAt: 1_794_990_000_000,
+      credits: { state: "available", balance: "32684.7473575000", unlimited: true },
       savedResets: { available: 2, applicable: 1 },
       detail: "Couldn't read this allowance just now.",
       windows: [],
@@ -70,6 +70,7 @@ describe("panelQuotaSnapshot", () => {
           status: "ok",
           stale: false,
           measuredAt: 1_794_999_000_000,
+          credits: { state: "available", usedPercent: 12, inUse: false },
           windows: [
             {
               id: "session",
@@ -89,11 +90,29 @@ describe("panelQuotaSnapshot", () => {
           status: "rate_limited",
           stale: true,
           measuredAt: 1_794_990_000_000,
+          credits: { state: "available", balance: "32684.7473575000", unlimited: true },
+          savedResets: { available: 2, applicable: 1 },
           detail: "Couldn't read this allowance just now.",
           windows: [],
         },
       ],
     });
+  });
+
+  it("keeps zero saved resets, unknown credits and paid requests being off distinct", () => {
+    const row = { status: "ok" as const, stale: false, windows: [] };
+    const credits = { state: "unknown" as const, accountId: "acct-codex-21aa" };
+    const savedResets = { available: 0, accountId: "acct-codex-21aa" };
+    const projected = panelQuotaSnapshot({
+      ...reading,
+      providers: [
+        { ...row, provider: "codex", label: "Codex", credits, savedResets },
+        { ...row, provider: "copilot", label: "Copilot", credits: { state: "off" } },
+      ],
+    });
+    expect(projected?.providers[0]?.credits).toStrictEqual({ state: "unknown" });
+    expect(projected?.providers[0]?.savedResets).toStrictEqual({ available: 0 });
+    expect(projected?.providers[1]?.credits).toStrictEqual({ state: "off" });
   });
 
   it("leaves a field the reading does not set absent rather than undefined", () => {

@@ -113,7 +113,11 @@ The value types a panel sees are the structural `PanelQuotaSnapshot`, `PanelTask
 Assignable is not the same as equal,
 so `quota.snapshot` reaches a panel or a card through `panelQuotaSnapshot` (`src/shared/panelQuota.ts`),
 which the read executor applies in a desktop window and on the phone alike and which builds `PanelQuotaSnapshot` field by field.
-Each account's internal id, the identity the provider reports (an email or an organization), credits, saved resets and the sensor's machine reasons stay on the reading Settings draws, and a field later added to the reading reaches no panel until the panel contract names it.
+Each account's internal id, the identity the provider reports (an email or an organization) and the sensor's machine reasons stay on the reading Settings draws.
+A field later added to the reading reaches no panel until the panel contract names it.
+The account's `credits` and `savedResets` sit beside its windows, never in them (`docs/quota.md`, "Credits past the allowance" and "Saved resets").
+A missing reading is unknown, not credits switched off or zero resets.
+A panel can also read these facts through `v_quota_accounts_v1`, one row per account.
 A panel's `accountLabel` is the reading's `panelAccountLabel`, which the home lays on every reading it keeps (`stampPanelAccountLabels`, `src/core/quota/panelAccountLabels.ts`): the label the captain gave the account, or for a Claude account, whose label is the sign-in email its client reports, its place among the Claude accounts in the order Settings lists them ("Account 2"), paused ones counted.
 A row the home named nothing gives a panel no account name, and `v_quota_windows_v1` and `v_usage_v1` name accounts by the same field (`docs/ui-plugins.md`, "The record, through SQL (plugin data surface, Phase B)").
 A line in `v_feed_v1` or `v_task_events_v1` names a Claude account the same way: the home also lays on each reading it keeps the name of every Claude sign-in email it knows (`panelSignInNames`, `src/core/quota/panelAccountLabels.ts`), this computer's accounts by their places and then the accounts of computers that run work and those no longer listed, and the views write each such email in a line as that name.

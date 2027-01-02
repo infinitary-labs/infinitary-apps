@@ -47,6 +47,7 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 | `v_task_events_v1` | line on a task's timeline | task_id, key, at, kind, text, feed |
 | `v_feed_v1` | line of the activity feed | at, kind, text, task_key |
 | `v_quota_windows_v1` | window of an account's plan | provider, account_label, plan, status, stale, measured_at, window_id, label, percent_remaining, pace, resets_at |
+| `v_quota_accounts_v1` | account in the latest allowance reading | provider, account_label, plan, status, stale, measured_at, credits_state, credits_used_percent, credits_balance, credits_unlimited, credits_in_use, saved_resets_available, saved_resets_applicable |
 | `v_routing_v1` | model the app chose for a task | at, task_id, key, provider, model, bucket, served, rule |
 | `v_projects_v1` | project | id, key, name, archived |
 | `v_repos_v1` | managed project on disk | id, name, kind, delivery, autonomy, rigor |

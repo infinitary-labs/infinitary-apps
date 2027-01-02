@@ -434,6 +434,7 @@ describe("the app read executor's quota reading", () => {
           accountLabel: "Account 1",
           status: "ok",
           stale: false,
+          credits: { state: "available", usedPercent: 12 },
           windows: [{ id: "session", label: "session", percentRemaining: 62 }],
         },
       ],

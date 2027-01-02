@@ -219,6 +219,18 @@ declare module "@infinitary/contracts" {
     measuredAt?: number;
     /** What the sensor said about a read with no window; render it verbatim. */
     detail?: string;
+    /** Paying past the plan, separate from its windows. Absent is unknown, not off. */
+    credits?: {
+      state: "available" | "spent" | "off" | "unknown";
+      /** Share of the monthly spend limit used, 0–100. */
+      usedPercent?: number;
+      /** The provider's own credit balance as text, not a currency amount. */
+      balance?: string;
+      unlimited?: boolean;
+      inUse?: boolean;
+    };
+    /** Whole resets held and usable now, respectively. A missing count is unknown, not zero. */
+    savedResets?: { available: number; applicable?: number };
     windows: PanelQuotaWindow[];
   };
 
@@ -1301,6 +1313,7 @@ declare module "@infinitary/contracts" {
     | "v_usage_v1"
     | "v_feed_v1"
     | "v_quota_windows_v1"
+    | "v_quota_accounts_v1"
     | "v_routing_v1"
     | "v_placements_v1"
     | "v_projects_v1"

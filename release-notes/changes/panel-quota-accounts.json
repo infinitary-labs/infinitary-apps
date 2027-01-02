@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panel-quota-accounts",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Panels can show credits and saved resets alongside your plan limits",
+      "body": "A panel that reads your allowance can show your Codex credit balance, how many resets you have saved and how many you can use now. It can also show Claude extra usage and whether Copilot allows paid premium requests.",
+      "noPicture": "Nothing changes on screen until a panel uses these readings.",
+      "noDocsSite": "The Panels page describes permissions, not individual allowance fields. The panel contract and the quota and usage skills document those fields.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

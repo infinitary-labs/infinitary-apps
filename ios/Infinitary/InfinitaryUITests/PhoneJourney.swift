@@ -1146,6 +1146,11 @@ import XCTest
         let terminalCode = code.label.replacingOccurrences(of: "Code ", with: "")
         XCTAssertNotEqual(terminalCode, shown, "The code covers this offer, not only this phone's key")
         try await appearances("secrets-settings-terminal-code", showing: code)
+        // One press copies the line. The runner reads no pasteboard, since iOS asks before another app reads it, so this
+        // journey's last step pastes what it copied.
+        let command = line.label
+        tapOnPhone(app.buttons["approval-copy"])
+        picture("secrets-settings-terminal-copied")
         let administered = try await home("secrets-terminal-confirm")
         XCTAssertEqual(administered["exit"] as? Int, 0, "\(administered)")
         XCTAssertEqual(administered["code"] as? String, terminalCode, "The terminal shows the code this phone shows")
@@ -1180,6 +1185,16 @@ import XCTest
         let strandedEnd = try XCTUnwrap((state["history"] as? [[String: Any]])?.first { $0["request"] as? String == stranded["request"] as? String })
         XCTAssertEqual(strandedEnd["state"] as? String, "completed", "\(strandedEnd)")
         XCTAssertEqual(strandedEnd["approval"] as? String, "remote")
+
+        let box = keyboardInput("message-box")
+        focusForPhoneTyping(box, in: app)
+        // A second tap where the first put the caret opens the field's menu.
+        tapOnPhone(box)
+        let paste = app.menuItems["Paste"]
+        XCTAssertTrue(paste.waitForPresence(timeout: 10), "Copy left nothing to paste\n\(app.debugDescription)")
+        tapOnPhone(paste)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in box.value as? String == command }, object: nil, timeout: 10), .completed,
+                       "The message box pasted \(String(reflecting: box.value as? String ?? "nothing")), not the whole line")
 
         // INF-4241 removed the damaged-record relaunch and the computer stopping approvals from this journey: the phone's
         // side is PhoneSecretsTests' and ApprovalStorageTests', and the damaged key ApprovalKeyTests', on the same rules.

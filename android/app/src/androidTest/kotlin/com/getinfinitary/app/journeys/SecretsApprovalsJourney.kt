@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.content.ClipboardManager
 import android.os.Build
 import android.provider.Settings
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -321,6 +322,23 @@ class SecretsApprovalsJourney : SecretsJourney() {
         val terminalCode = requireVisible(By.res("approval-code"), "the approval code", 20_000).text
         assertTrue("The code covers this offer, not only this phone's key", terminalCode != shown)
         picture("secrets-settings-terminal-code")
+        // One press copies the whole line, so nobody has to type it.
+        requireVisible(By.res("approval-copy"), "the line's Copy").tapWhenStill()
+        // Copied shows for a moment only, so a slow device may miss it in the picture; the clipboard is the proof.
+        waitFor(By.text("Copied"), 1_500)
+        picture("secrets-settings-terminal-copied")
+        var copied: String? = null
+        eventually("Copy never put the line on the clipboard") {
+            instrumentation.runOnMainSync {
+                copied = instrumentation.targetContext.getSystemService(ClipboardManager::class.java).primaryClip
+                    ?.getItemAt(0)?.text?.toString()
+            }
+            copied == line
+        }
+        // SystemUI's copied-text preview opens over the screen's lower left and leaves on its own (AddressJourney).
+        val preview = By.res("com.android.systemui", "clipboard_ui")
+        waitFor(preview, 5_000)
+        assertTrue("SystemUI's copied-text preview left", waitForGone(preview, 20_000))
         val administered = home("secrets-terminal-confirm")
         assertEquals("$administered", 0, administered.getInt("exit"))
         assertEquals("The terminal shows the code this phone shows", terminalCode, administered.getString("code"))

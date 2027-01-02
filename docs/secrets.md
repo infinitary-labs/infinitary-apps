@@ -2087,7 +2087,11 @@ Pairing, the door's key, a file the home's own user can write and a request from
    Once it opens, `terminal` comes without `store`, whose `empty` says approvals wait for a first secret.
 2. `inf:secrets:approvals` answers `terminal` to that phone: the line to run and, while its offer waits, the nonce.
    Once approved, the phone shows no code here: the one compared in the terminal also covered the nonce, so the key's own code would read as a mismatch.
-   Until then it shows the line and eight digits of SHA-256 over its public key and the nonce (`offerCode`; `ApprovalKey.code` on both phones), which it works out itself.
+   Until then it shows the line,
+   with Copy beside it so nobody has to type it,
+   and eight digits of SHA-256 over its public key and the nonce (`offerCode`;
+   `ApprovalKey.code` on both phones),
+   which it works out itself.
 3. The person runs that line, `infinitary approve-phone` (`src/main/approvePhoneCommand.ts`), as the user the first mate runs as.
    It asks the running app at the phone door for the waiting phones,
    shows each one's name and code,

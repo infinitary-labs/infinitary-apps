@@ -1385,7 +1385,7 @@ While the computer's Secrets are set up and open, This phone's side shows Secret
 It shows too while a Linux computer's keyring needs something ("A keyring's password").
 Where no computer can confirm the person,
 it shows them before Secrets there is set up too,
-with the line to run in that computer's terminal above the code in place of its card (`docs/secrets.md`,
+with the line to run in that computer's terminal and its Copy above the code in place of its card (`docs/secrets.md`,
 "Confirming a phone in the terminal").
 The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer,
 from the connection itself rather than a view's restart,

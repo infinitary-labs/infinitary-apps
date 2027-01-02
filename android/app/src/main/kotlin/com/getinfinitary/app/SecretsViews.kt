@@ -1,5 +1,7 @@
 package com.getinfinitary.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -25,17 +28,22 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +69,7 @@ import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 
@@ -124,9 +133,7 @@ internal fun ApprovalsSection(session: PhoneSession, secrets: PhoneSecrets) {
                     if (terminal == null) Note(PhoneMessages.`phoneSettingsApprovalConfirmOn`(`computer` = computer))
                     else {
                         Note(PhoneMessages.`phoneSettingsApprovalRunThere`(`computer` = computer))
-                        SelectionContainer {
-                            Text(terminal.command, style = PhoneFonts.mono.copy(textDirection = TextDirection.Ltr), color = palette.text, modifier = Modifier.testTag("approval-command"))
-                        }
+                        ApprovalCommand(terminal.command)
                         Note(PhoneMessages.`phoneSettingsApprovalSameCode`())
                     }
                     Text(
@@ -154,6 +161,48 @@ internal fun ApprovalsSection(session: PhoneSession, secrets: PhoneSecrets) {
         problem?.let { Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("approval-problem")) }
     }
 }
+
+/**
+ * The line to run in the computer's terminal, drawn as a card's text to take out is: in a box, wrapping beside a small
+ * Copy in its top corner, which reads Copied for a moment (`docs/card-authoring.md`, "Text to take out").
+ */
+@Composable
+private fun ApprovalCommand(command: String) {
+    val palette = LocalPalette.current
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(PhoneTheme.controlRadius)
+    var copied by remember { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(COPIED_MS)
+            copied = false
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().background(palette.panel, shape).border(1.dp, palette.line, shape).padding(start = PhoneTheme.space3),
+        verticalAlignment = Alignment.Top,
+    ) {
+        SelectionContainer(Modifier.weight(1f).padding(vertical = PhoneTheme.space3)) {
+            Text(command, style = PhoneFonts.mono.copy(textDirection = TextDirection.Ltr), color = palette.text, modifier = Modifier.testTag("approval-command"))
+        }
+        Box(
+            Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(shape).clickable(role = Role.Button) {
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, command))
+                copied = true
+            }.testTag("approval-copy"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (copied) PhoneMessages.`cardNoteCopied`() else PhoneMessages.`cardNoteCopy`(),
+                style = PhoneFonts.caption, color = if (copied) palette.ok else palette.secondary,
+                modifier = Modifier.padding(horizontal = PhoneTheme.space2).background(palette.raised, shape).border(1.dp, palette.line, shape)
+                    .padding(horizontal = PhoneTheme.space2, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+private const val COPIED_MS = 1_500L
 
 @Composable
 private fun Note(words: String, tag: String? = null) {

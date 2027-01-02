@@ -22,11 +22,13 @@ So does one that changes Electron's version:
 on Windows the relay depends on the two bytes Electron writes as it starts (`chromeRelay.ts`),
 and only that run sees them.
 
-On a Mac, both run from a working copy, and run nothing without the program's path:
+On a Mac, both Chrome suites run from a working copy with the program’s path.
+The local Store package check also takes that path to start the worker from the unzipped release upload, with no Store account or native connection required:
 
 ```sh
 pnpm exec playwright install --no-shell chromium
 INFINITARY_TEST_OWN_CHROME="<the path chromium.executablePath() gives>" pnpm exec vitest run src/main/host/ownChrome/ownChrome.integration.test.ts
+INFINITARY_TEST_OWN_CHROME="<the same path>" pnpm exec vitest run tests/chrome-store-package.integration.test.ts
 pnpm build
 INFINITARY_TEST_OWN_CHROME="<the same path>" pnpm exec playwright test tests/e2e/own-chrome-joined.spec.ts --no-deps
 ```

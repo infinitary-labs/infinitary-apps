@@ -186,7 +186,8 @@ Một liên kết đến trang đã liệt kê trong thẻ hoặc trong chuỗi 
 
 Các tác vụ có thể mở trang web trong Google Chrome bạn vẫn dùng, với đăng nhập của bạn, thay cho một trình duyệt của riêng chúng.
 Mỗi máy tính có công tắc riêng, tắt cho đến khi bạn bật, nằm dưới **Chrome của riêng bạn** trong Cài đặt → **Tích hợp**.
-Công tắc dùng được khi tiện ích Infinitary có trên Cửa hàng Chrome trực tuyến; cho đến lúc đó, ô này báo là chưa dùng được.
+Trong các bản ổn định, công tắc dùng được khi tiện ích Infinitary có trên Cửa hàng Chrome trực tuyến.
+Trong các bản alpha, bạn có thể bật công tắc sớm hơn, nhưng trang cửa hàng có thể chưa cho cài đặt tiện ích.
 
 1. Bật **Dùng Chrome của riêng tôi cho tác vụ**, và đọc xem nó truy cập được gì và Infinitary không thể bảo đảm điều gì.
 2. Nhấn **Thêm vào Chrome**, rồi thêm tiện ích trên trang mở ra trong Chrome của bạn.

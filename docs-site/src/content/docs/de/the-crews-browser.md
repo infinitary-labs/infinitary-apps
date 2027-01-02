@@ -186,7 +186,8 @@ Ein Link zu einer eingetragenen Website in einer Karte oder ihrem Verlauf öffne
 
 Aufgaben können Websites in dem Google Chrome öffnen, das du ohnehin nutzt, angemeldet als du, statt in einem eigenen Browser.
 Jeder Computer hat seinen eigenen Schalter, der aus ist, bis du ihn einschaltest: unter **Dein eigenes Chrome** in den Einstellungen → **Integrationen**.
-Der Schalter lässt sich nutzen, sobald die Infinitary-Erweiterung im Chrome Web Store ist; bis dahin sagt das Feld, dass sie noch nicht verfügbar ist.
+In stabilen Versionen kannst du den Schalter nutzen, sobald die Infinitary-Erweiterung im Chrome Web Store verfügbar ist.
+In Alpha-Versionen kannst du ihn schon vorher einschalten, aber die Store-Seite bietet die Installation möglicherweise noch nicht an.
 
 1. Schalte **Mein eigenes Chrome für Aufgaben nutzen** ein und lies, was das erreicht und was Infinitary nicht zusichern kann.
 2. Drück **Zu Chrome hinzufügen** und füge die Erweiterung auf der Seite hinzu, die sich in deinem Chrome öffnet.

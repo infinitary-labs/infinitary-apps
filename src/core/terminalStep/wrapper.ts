@@ -216,7 +216,8 @@ export function powershellWrapper(input: WrapperInput): string {
     "  function Too-Late { Drop-Typed; Write-Host ''; Write-Host $wLate; [void][Console]::ReadLine() }",
     "  $pidFile = Join-Path $dir 'pid'",
     "  try {",
-    "    $claim = [IO.File]::Open($pidFile, [IO.FileMode]::CreateNew)",
+    // The app may read it at this moment, so it is never held for this window alone.
+    "    $claim = [IO.File]::Open($pidFile, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read)",
     `    $mine = [Text.Encoding]::ASCII.GetBytes("$PID")`,
     "    $claim.Write($mine, 0, $mine.Length)",
     "    $claim.Close()",

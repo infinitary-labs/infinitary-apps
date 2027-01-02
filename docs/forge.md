@@ -855,6 +855,13 @@ A Bitbucket project added before the app opened pull requests there delivers thi
   A failure before the request left sent nothing (`ForgeError.beforeSend`), so the merge path treats it as a hiccup before sending, never as a merge whose outcome is unknown.
   GitHub and GitLab hold their merge to the version, so their check runs just before the call, as before.
   Once the request went out, nothing read after it counts as a refusal: a 202 (Bitbucket still merging in the background), a read that fails and an answer that names no merged version are each an outcome the app does not know.
+  A clear refusal the host answered after the request went out is not such an outcome:
+  where the refusal's own reading names no stop (`ChangeMerges.refusalStop`),
+  a kept approval waits on it as refused,
+  with the host's words,
+  for the task's own pull request and one named by its number alike;
+  only a hiccup after the request went out waits on the outcome (`unnamedFailureStop`,
+  `mergeOutcome.ts`).
   Such a merge is never sent again: a kept merge approval keeps its attempt and waits on the outcome, and every later reconcile (`keptMerge`'s `reconcileAttempt`, on the tick and after a restart) only reads the pull request, since an open pull request on a host whose merge names no version (`ForgePull.mergeNamesNoVersion`) cannot show that nothing went in; a read showing it merged closes the task once, and one showing it closed ends the approval.
   A 202 names Bitbucket's own reference to the merge it took in its Location (`.../pullrequests/<N>/merge/task-status/<task>`), kept as `<N>/<task>` only when it names this repository and pull request; the error carries it (`MergeAnswer.unconfirmed.mergeTask`), the approval's attempt keeps it (`attempt.task`), for the task's own pull request and one named by its number alike, and while the pull request stays open the reconcile asks Bitbucket how that merge ended (`Forge.mergeTaskRefused`).
   Bitbucket answers that read 400 for a merge that failed or left its queue unmerged, and also for a task that is not this pull request's, and a Location naming this pull request does not prove the task is its own, so a 400 is a refusal, never a confirmed failure.

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "lighter-at-rest",
+      "kind": "fix",
+      "area": "other",
+      "title": "Less memory at rest",
+      "body": "Infinitary now holds less memory while you are not using it. The helper that runs your crew's commands loads only what those commands need, so it takes up less than half as much while it waits for the next one. Nothing looks or works differently.",
+      "noPicture": "Nothing on screen looks different; the app just holds less memory while it waits.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -60,8 +60,7 @@ after every answer at which its app stops,
 and reads `status` after each.
 It does the same with a container a person took all that out of while it was stopped.
 It also edits, commits, stages and stashes in the folder that stayed,
-beside a container that a removal asked, one that no try could read yet, one that stayed when its task closed
-and one of those as an earlier version left it, each running again.
+beside a container that a removal asked, one that no try could read yet, one that stayed when its task closed and one of those as an earlier version left it, each running again.
 It then removes the computer, also with an app that answers only at the second try,
 starts the app, looks at the task's work,
 and finds the folder untouched and the container stopped with all it held.

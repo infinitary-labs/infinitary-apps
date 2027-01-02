@@ -586,10 +586,11 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/cardNavigation.ts": 1,
   // Split out of cardActions.ts.
   "src/core/orchestrator/cardReplies.ts": 3,
+  "src/core/orchestrator/cardReplyDisposition.ts": 11,
   "src/core/orchestrator/cardResolutions.ts": 5,
   "src/core/orchestrator/cardService.ts": 3,
   "src/core/orchestrator/cardSignOff.ts": 9,
-  "src/core/orchestrator/cardThreads.ts": 40,
+  "src/core/orchestrator/cardThreads.ts": 29,
   "src/core/orchestrator/cardWriteAsks.ts": 1,
   "src/core/orchestrator/changeChecks.ts": 22,
   "src/core/orchestrator/changeContext.ts": 13,

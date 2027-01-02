@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-card-thread-reply-disposition",
+      "reason": "The card thread's sign-off, settle and put-off reply paths move to their own file without changing what people see or can do."
+    }
+  ]
+}

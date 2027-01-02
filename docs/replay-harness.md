@@ -294,7 +294,7 @@ It runs as a step of the `mac` lane in `.github/workflows/verify.yml` - inside e
   `cardEvidence.ts`,
   `cardStageView.ts`,
   `cardThreadLines.ts`,
-  `cardThreads.ts`,
+  `cardThreads.ts` and its `cardReplyDisposition.ts` owner,
   `hostCards.ts` and `settleCardFacts.ts` with its owners (`docs/testing/settle-facts-owners.md`),
   the owners that brief,
   shape,

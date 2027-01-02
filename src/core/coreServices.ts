@@ -29,6 +29,7 @@ import type {
 import type { UsageWrapped, UsageWrappedRefusal } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { BackgroundWork } from "./background";
+import type { PanelsBackup } from "./backup/service";
 import type { Batches } from "./batches/batches";
 import type { BatchNames } from "./batches/batchNames";
 import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
@@ -291,6 +292,8 @@ export type CoreServices = {
   recordReader: import("./recordReads/recordReader").RecordReader;
   /** Personal extensions (talk-to-personalize Step 2): the seeded workspace, compiled and served. */
   personal: PersonalExtensions;
+  /** The backup of the panels workspace, idle until the captain attaches a repository. */
+  backup: PanelsBackup;
   /** Removes one of the captain's own or added panels, as the first mate's remove does (`inf:plugins:remove`). */
   removePanel: (id: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
   /** Removes an added runbook through the installer's queue, as the first mate's remove does (`inf:settings:runbooks:remove`). */

@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "panels-backup-engine",
+      "reason": "The first part of the panels backup adds the requests that attach a repository, push the panels and restore them, and nothing a person can see or press yet; Settings, the first mate's catalog lines and the welcome line follow in a later change that carries the release note."
+    }
+  ]
+}

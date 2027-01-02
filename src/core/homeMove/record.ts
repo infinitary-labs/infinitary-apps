@@ -66,6 +66,7 @@ export const RECORD_ROOTS = [
   "crewmates",
   "integrations",
   "private-sites.json",
+  "panels-backup.json",
   "plugins",
   "hooks",
   "fleet/personal",

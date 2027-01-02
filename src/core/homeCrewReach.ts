@@ -55,6 +55,7 @@ export async function openHomeCrewReach({
   settings,
   runbooks,
   forges,
+  homeName,
   forgeSignIns,
   ticker,
   tasks,
@@ -90,7 +91,8 @@ export async function openHomeCrewReach({
   db: AppDatabase;
   late: HomeLate;
   ledger: DecisionStore;
-  forges: Pick<HomeForges, "attachIntegrations">;
+  forges: Pick<HomeForges, "attachIntegrations" | "signIns" | "accountForge">;
+  homeName: () => string;
   personalPanelsEnabled: boolean;
   org: { telemetry: NonNullable<Browsers["audit"]> };
   crewApproval: (machineId: string) => Pick<CrewApproval, "mode">;
@@ -223,10 +225,11 @@ export async function openHomeCrewReach({
     runbooks,
     projectPanels,
     projectRunbooks,
+    backup: { computerName: homeName, forges },
     clock: ticker,
     emit,
   });
-  const { personal, panelMounts } = homePersonal;
+  const { personal, panelMounts, backup } = homePersonal;
   startTimings.mark("personal-workspace");
   const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
     mergeUseOff: () => ledger.endMergeDecisions(ticker.now()),
@@ -308,6 +311,7 @@ export async function openHomeCrewReach({
       integrationDiscord,
       personal,
       panelMounts,
+      backup,
       decisions,
       ...(browserData ? { browserData } : {}),
       browserDisabled,

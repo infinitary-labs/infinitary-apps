@@ -144,6 +144,7 @@ export async function startGitHubStub(
       html_url: `https://${webHost}/${project.fullName}`,
       updated_at: project.updatedAt ?? null,
       private: project.private === true,
+      permissions: { push: true },
     }));
   let headOf: ((branch: string) => string) | null = null;
   let onMergeRequest: () => void = () => {};

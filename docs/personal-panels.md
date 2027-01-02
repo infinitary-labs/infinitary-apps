@@ -1005,6 +1005,74 @@ An update never widens what an item reaches without a card naming the new reach:
 A withdrawal only pauses, never changing a file, and a paused item serves nothing until turned back on: every run of three among nine events.
 `tests/e2e/listed-updates.spec.ts` drives the whole path, across a restart and from another computer's window.
 
+## Backing up your panels
+
+The backup copies the panels workspace to a repository the captain chooses, through the requests `inf:backup:attach`, `inf:backup:restore` and their companions (`src/shared/channels/backup.ts`).
+Nothing leaves the computer, and nothing in the workspace changes, before an attach request.
+It takes an existing repository (`owner/name` or an address git can push to) or creates a private one with the app's GitHub sign-in.
+The push sends the workspace's whole `main`: the panels, and also the person's own runbooks and records such as `lessons/` and notes, and the history, which still holds panels the person removed.
+A repository that is public asks first, and so does an address that is not on GitHub, since only GitHub says whether a repository is private; both questions name what is sent.
+A folder on this computer asks nothing.
+
+**The branch.**
+Each install pushes to its own `refs/heads/installs/<machine>/<install>`.
+The machine segment is the computer's name as a slug plus four hex characters of the SHA-256 of its hardware id and the repository's id, so another computer starts a new branch.
+It is kept from the first push and reused while the hardware gives the same tag, so renaming the computer or one failed hardware read keeps the branch.
+The record follows a home move, and the new computer's hardware gives it a branch of its own.
+A web address that carries a sign-in, a token alone included, is refused, and what the backup logs has any sign-in taken out of its addresses.
+An address with a password in any other form is refused too, and a GitHub repository given in any of its address forms takes the same lookup and public question as `owner/name`.
+The install segment is `live` or `dev` plus four hex characters of a random id kept in the data folder (`panels-backup.json`), so the backup commits no file of its own.
+A workspace reseeded to a different root commit starts a new install id, since its history could not fast-forward the old branch.
+
+**One way to push.**
+About ten minutes after a commit, and once on attach, the app pushes main's commit id to the branch by address through the git endpoint with a one-operation key.
+It writes no remote and no local ref and never forces.
+Before each push the app reads GitHub's answer for the repository again;
+if it has become public without the person agreeing,
+or is another repository under the same name,
+nothing is sent and the view asks.
+A refusal (the branch moved,
+no rights,
+no repository,
+a question) stops the backup and the view says why;
+`inf:backup:retry` runs it once more and says "Backed up." only when main is in the repository.
+A lost connection, a time-out or a failure git does not explain keeps its reason in the view and the backup tries again about ten minutes later without a press, across a restart too.
+Attaching another repository keeps the same install id,
+and `inf:backup:stop` forgets the attached repository and its timer;
+a push already running is ended through git's signal, as it is when another repository is attached,
+and what the repository holds stays there.
+Stopping leaves the app's own files untracked in the workspace.
+The push runs outside `PersonalExtensions.serialWrite`, one at a time, so a stalled push never holds a commit.
+
+**Untracking.**
+On attach, one app commit removes the managed files, the managed skill folders and the retired files from the index and lists them in `.git/info/exclude`.
+The commit is built in a scratch index from `HEAD`, so anything else someone has staged, a half-built panel included, stays staged and out of it.
+Older commits still hold them.
+`commitHeal` stages only paths git does not ignore, so a heal after untracking never fails on an excluded path.
+
+**One way to restore.**
+Restore lists the `installs/*` branches with each head's date and its panel folders, leaving out this install's own branch and installs with no panels.
+Restore reads only the attached repository or a GitHub repository the sign-in can push to,
+since the copied panels run with the permissions their manifests name,
+as the person's own panels do;
+it refuses any other repository and says why.
+A restore answers with a question first,
+naming each picked panel's permissions in the words the add card uses and whether it runs background work (`server.ts`),
+since a restored panel is served what its manifest asks for as soon as it lands;
+the question carries a token for the commit it read and the panels it asked about, at most 100 panels are picked at once,
+and the request goes through with `confirmed` set to that token.
+A branch that moved since, or a different pick, asks again with a new token.
+The picked panels are copied into the workspace in one commit that takes only their paths,
+so other staged work stays out;
+a panel folder already there,
+and an id that a panel added from elsewhere holds,
+stay as they are and are said to be kept.
+A restored panel starts a new history in this workspace, while its old one stays on the branch it came from.
+
+**A remote added by hand.**
+Run `git remote add backup <address>` in the workspace and push any branch you like; the app neither reads nor changes that remote.
+Keep it apart from the `installs/` branches, which the app owns.
+
 ## Notes moved from AGENTS.md
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.

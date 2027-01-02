@@ -4,7 +4,14 @@ import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { PERSONAL_AGENTS_MD } from "./seed/agentsMd";
 import { INFINITARY_ENV_DTS } from "./seed/infinitaryEnv.generated";
 import { PERSONAL_TSCONFIG_JSON } from "./seed/tsconfigJson";
-import { seedWorkspaceSkills } from "./workspaceSkills";
+import { excludePaths, ignoredAmong } from "./workspaceExclude";
+import {
+  AUTHORING_SKILL_IDS,
+  DESIGN_SKILL_ID,
+  RETIRED_SKILL_IDS,
+  seedWorkspaceSkills,
+  WORKSPACE_SKILLS_DIR,
+} from "./workspaceSkills";
 
 /**
  * The personal workspace seeder (talk-to-personalize Step 2, report
@@ -43,6 +50,21 @@ export const MANAGED_FILES: readonly ManagedFile[] = [
  */
 export const RETIRED_MANAGED_FILES: readonly string[] = ["firstmate-env.d.ts"];
 
+/**
+ * Everything the app writes into the workspace for itself, workspace-relative
+ * with forward slashes: the managed files, the retired ones and the managed
+ * and retired skill folders. A backup leaves these untracked.
+ */
+export function appManagedPaths(): string[] {
+  return [
+    ...MANAGED_FILES.map((file) => file.path),
+    ...RETIRED_MANAGED_FILES,
+    ...[DESIGN_SKILL_ID, ...AUTHORING_SKILL_IDS, ...RETIRED_SKILL_IDS].map(
+      (id) => `${WORKSPACE_SKILLS_DIR.split("\\").join("/")}/${id}`,
+    ),
+  ];
+}
+
 export type SeedResult = {
   /** The directory (or its git repo) did not exist before this boot. */
   created: boolean;
@@ -67,6 +89,12 @@ export type SeedOptions = {
    * every seed without it: its first commit is what later writes build on.
    */
   commitLater?: (commit: () => Promise<void>) => void;
+  /**
+   * Keeps the app's own files out of git's reach (`appManagedPaths`), as a
+   * backed-up workspace does: a workspace made anew after a wipe is excluded
+   * before its first heal, so the seed does not track what a backup leaves out.
+   */
+  excludeManaged?: boolean;
 };
 
 export async function seedPersonalWorkspace(options: SeedOptions): Promise<SeedResult> {
@@ -79,6 +107,7 @@ export async function seedPersonalWorkspace(options: SeedOptions): Promise<SeedR
     await git(dir, ["init", "-b", "main"]);
     created = true;
   }
+  if (options.excludeManaged) await excludePaths(dir, appManagedPaths());
   const healed: string[] = [];
   for (const file of managed) {
     const target = join(dir, file.path);
@@ -141,11 +170,17 @@ async function commitHeal(
   },
 ): Promise<void> {
   try {
-    await git(dir, ["add", "-A", "--", ...written]);
+    // A path a backup keeps out of git cannot be staged by name, and one
+    // such path fails the whole `git add`, so only the others are committed.
+    const slashed = (path: string) => path.split("\\").join("/");
+    const ignored = await ignoredAmong(dir, written.map(slashed));
+    const staged = written.filter((path) => !ignored.has(slashed(path)));
     heal.log(`personal workspace: ${heal.created ? "seeded" : "refreshed"} ${written.join(", ")}`);
+    if (staged.length === 0) return;
+    await git(dir, ["add", "-A", "--", ...staged]);
     // A heal that restores exactly what HEAD holds stages no change and
     // needs no commit; a new app version's contract does.
-    if (await stagedMatchesHead(dir, written)) return;
+    if (await stagedMatchesHead(dir, staged)) return;
     await git(dir, [
       ...APP_GIT_IDENTITY,
       "commit",
@@ -157,7 +192,7 @@ async function commitHeal(
           : "seed the sequences skill",
       "--only",
       "--",
-      ...written,
+      ...staged,
     ]);
   } catch (error) {
     heal.log(`personal workspace: could not commit managed files: ${String(error)}`);

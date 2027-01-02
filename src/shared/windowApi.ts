@@ -12,6 +12,14 @@ import type {
   AutomationWatchPreview,
   AutomationWatchPreviewOptions,
 } from "./automation";
+import type {
+  BackupAnswer,
+  BackupAttach,
+  BackupInstalls,
+  BackupRepositories,
+  BackupRestore,
+  BackupView,
+} from "./backup";
 import type { BatchAnswer } from "./batches";
 import type { BatchNameFiles } from "./batchNames";
 import type { BuildMenu } from "./buildMenu";
@@ -1529,6 +1537,16 @@ export type FirstmateApi = SignInsApi & {
     shareCall: (call: SharedCall | null) => Promise<{ ok: true }>;
     askCall: (ask: CallAsk) => Promise<{ ok: true }>;
     onCallAsked: (listener: (ask: CallAsk) => void) => () => void;
+  };
+  /** The backup of the panels workspace (docs/personal-panels.md, "Backing up your panels"). */
+  backup: {
+    view: () => Promise<BackupView>;
+    repositories: () => Promise<BackupRepositories>;
+    installs: (repository?: string) => Promise<BackupInstalls>;
+    attach: (ask: BackupAttach) => Promise<BackupAnswer>;
+    retry: () => Promise<BackupAnswer>;
+    stop: () => Promise<BackupAnswer>;
+    restore: (ask: BackupRestore) => Promise<BackupAnswer>;
   };
   observe: {
     enabled: () => Promise<{ enabled: boolean }>;

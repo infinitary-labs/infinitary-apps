@@ -885,6 +885,7 @@
         "!src/core/personal/personalExtensions.recompile.test.ts",
         "!src/core/personal/sequencesSkill.test.ts",
         "!src/core/personal/workspace.test.ts",
+        "!src/core/backup/service.test.ts",
         "!src/core/pi/personalizeTool.test.ts",
         "!src/core/plugins/pluginInstaller.test.ts",
         "!src/core/plugins/installSources.installer.test.ts",

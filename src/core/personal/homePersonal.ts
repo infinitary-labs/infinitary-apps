@@ -4,8 +4,12 @@ import { join } from "node:path";
 import { knownPanels } from "@shared/panelArrangement";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import { isProjectPanelSliceOf } from "@shared/projectPanels";
+import { backupGitHub } from "../backup/githubFor";
+import { BackupRecordFile } from "../backup/record";
+import { PanelsBackup } from "../backup/service";
 import type { CoreEventSink } from "../events";
 import { protectedPlaces } from "../files/fileReach";
+import type { HomeForges } from "../forge/homeForges";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { IntegrationsService, OfferingPanels, PanelAsks } from "../integrations";
@@ -18,6 +22,7 @@ import { PanelLog } from "../panels/panelLog";
 import { PanelRuntimes } from "../panels/panelRuntimes";
 import { PanelStops } from "../panels/panelStops";
 import type { AppPaths } from "../paths";
+import { physicalComputerId } from "../placed/placementFacts";
 import type { PluginRecords } from "../plugins/pluginRecords";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
 import type { ProjectPanels } from "../projectFiles/projectPanels";
@@ -48,6 +53,8 @@ import type { PersonalStore } from "./personalStore";
  */
 export type HomePersonal = {
   personal: PersonalExtensions;
+  /** The panels backup, idle until the captain attaches a repository. */
+  backup: PanelsBackup;
   /** What the window did with each panel, as it last said. */
   panelMounts: PanelMountsHolder;
   /** The live build loop's seam (Step 4), the supervisor's delegate. */
@@ -77,10 +84,11 @@ export function homePanelFiles(
 }
 
 export async function startHomePersonal(options: {
-  host: Pick<HostCapabilities, "capture" | "panelProcess">;
+  host: Pick<HostCapabilities, "app" | "capture" | "panelProcess">;
   paths: Pick<
     AppPaths,
     | "personalWorkspaceDir"
+    | "panelsBackupFile"
     | "personalCacheDir"
     | "panelLogPath"
     | "crewmatesDir"
@@ -118,6 +126,8 @@ export async function startHomePersonal(options: {
   /** The panels a project's own folder brings, alone or listed by its runbooks (docs/project-files.md, "Panels"). */
   projectPanels?: Pick<ProjectPanels, "serving" | "subscribe" | "bindHome">;
   projectRunbooks?: Pick<ProjectRunbooks, "panelEntries" | "subscribe" | "bindPlace">;
+  /** What the panels backup reads of this computer and its GitHub sign-in (docs/personal-panels.md, "Backing up your panels"). */
+  backup: { computerName: () => string; forges: Pick<HomeForges, "signIns" | "accountForge"> };
   /** The app's clock and tick period, which sets how long a panel's reads fail before they show. */
   clock: Pick<Ticker, "now" | "periodMs">;
   emit: CoreEventSink;
@@ -146,7 +156,13 @@ export async function startHomePersonal(options: {
     now: options.clock.now,
     periodMs: options.clock.periodMs,
   });
+  // Read before the panels start: a workspace a backup is attached to keeps
+  // the app's own files out of git from its first seed.
+  const backupRecord = await BackupRecordFile.open(paths.panelsBackupFile);
+  let backup: PanelsBackup | undefined;
   const personal = await PersonalExtensions.start({
+    excludeManaged: () => backupRecord.attached(),
+    afterWrite: () => backup?.noteWrite(),
     workspaceDir: paths.personalWorkspaceDir,
     // The app's own design skill and the authoring skills are seeded from
     // the same tree the Firstmate reads itself from (Step 3).
@@ -275,6 +291,23 @@ export async function startHomePersonal(options: {
       ],
     },
   });
+  backup = new PanelsBackup({
+    workspaceDir: paths.personalWorkspaceDir,
+    record: backupRecord,
+    kind: (host.app.flavor ?? (host.app.packaged ? "release" : "dev")) === "dev" ? "dev" : "live",
+    computerName: options.backup.computerName,
+    hardwareId: physicalComputerId,
+    write: (write) => personal.exclusiveWrite(write),
+    github: backupGitHub(options.backup.forges),
+    added: () => [
+      ...pluginRecords.servedPanels().map((panel) => panel.id),
+      ...pluginRecords.blockedPanels().map((panel) => panel.id),
+    ],
+    now: options.clock.now,
+    log,
+  });
+  // Commits made before this start, or before a quit, still go.
+  if (backupRecord.attached()) backup.noteWrite();
   options.offerPanels(personal.offering);
   // A switch, a copy, an add or a removal can change which runbook panels show.
   runbooks.subscribe(() => void personal.refresh());
@@ -337,6 +370,7 @@ export async function startHomePersonal(options: {
   };
   return {
     personal,
+    backup,
     panelMounts,
     live,
     attachFirstmate: (tell) => {

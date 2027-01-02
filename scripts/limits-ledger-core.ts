@@ -3,6 +3,13 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A push of the panels backup that never answers would hold the one push
+  // slot for good, so it ends and the backup tries again with the reason in view.
+  "src/core/backup/push.ts": {
+    PUSH_LIMIT_MS: physical(
+      "a push that has not answered in ten minutes ends and the backup tries again about ten minutes later, with its reason in the view; the retry request pushes at once",
+    ),
+  },
   // A computer use tool may hang, and its command must still answer within
   // its minute (docs/computer-use.md, "One owner").
   "src/core/computerUse/owner.ts": {

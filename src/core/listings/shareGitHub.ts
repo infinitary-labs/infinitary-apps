@@ -1,5 +1,7 @@
 import { SHARE_AGREEMENT_SENTENCE } from "@shared/listingShare";
+import { answerFailureOf } from "../forge";
 import type { ApiReadMethod, ApiWriteMethod, ForgeApiResponse } from "../forge/api";
+import { ForgeAllowanceSpent, type ForgeFailure } from "../forge/forge";
 
 /**
  * GitHub as a share reads and writes it, through the app's own github.com
@@ -18,6 +20,10 @@ export class ShareGitHubError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** How the forge reads the answer (`answerFailureOf`); absent for a failure that is no answer. */
+    readonly failure?: ForgeFailure,
+    /** True when GitHub refused for its rate limit, a wait that passes by itself. */
+    readonly limited = false,
   ) {
     super(message);
     this.name = "ShareGitHubError";
@@ -33,6 +39,8 @@ export type Repository = {
   owner: Account;
   private: boolean;
   defaultBranch: string;
+  /** Whether the signed-in account can push; GitHub answers it with the repository itself. */
+  canPush?: boolean;
 };
 
 export type ListingPull = {
@@ -95,6 +103,20 @@ export class ShareGitHub {
       if (rows.length < PAGE) return all;
     }
     throw new ShareGitHubError("GitHub's list is longer than the app reads.", 0);
+  }
+
+  /** The repositories this sign-in can push to, the 100 pushed to most recently first. */
+  async writableRepositories(): Promise<{ fullName: string; private: boolean }[]> {
+    const rows =
+      (await this.read<Json[]>(
+        `/user/repos?sort=pushed&affiliation=owner,collaborator,organization_member&per_page=${PAGE}`,
+      )) ?? [];
+    return rows.flatMap((row) => {
+      const permissions = row.permissions as { push?: unknown } | undefined;
+      return typeof row.full_name === "string" && permissions?.push === true
+        ? [{ fullName: row.full_name, private: row.private === true }]
+        : [];
+    });
   }
 
   async account(): Promise<Account> {
@@ -177,12 +199,16 @@ export class ShareGitHub {
     return (rows ?? []).map((row) => String(row.filename));
   }
 
-  async createRepository(name: string, description: string): Promise<Repository> {
+  async createRepository(
+    name: string,
+    description: string,
+    options: { private?: boolean } = {},
+  ): Promise<Repository> {
     const path = "/user/repos";
     const answer = await this.ask("POST", path, {
       name,
       description,
-      private: false,
+      private: options.private ?? false,
       has_wiki: false,
       has_projects: false,
       auto_init: false,
@@ -302,9 +328,12 @@ function parsed<T = Json>(answer: ForgeApiResponse, method: string, path: string
       // The status alone says what happened.
     }
     const where = path.split("?")[0];
+    const read = answerFailureOf(answer, method, path, "GitHub");
     throw new ShareGitHubError(
       `GitHub answered ${answer.status} to ${method} ${where}${said ? `: ${said}` : ""}`,
       answer.status,
+      read.failure,
+      read instanceof ForgeAllowanceSpent,
     );
   }
   return JSON.parse(answer.body) as T;
@@ -336,6 +365,7 @@ function repositoryOf(row: Json): Repository {
     owner: accountOf(row.owner),
     private: row.private === true,
     defaultBranch: String(row.default_branch ?? "main"),
+    canPush: (row.permissions as { push?: unknown } | undefined)?.push === true,
   };
 }
 

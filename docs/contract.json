@@ -205132,6 +205132,447 @@
         "type": "boolean"
       }
     },
+    "inf:backup:view": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "private": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "private"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastBackup": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "branch": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "at",
+                  "branch"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "working": {
+            "type": "boolean"
+          },
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "repository",
+          "lastBackup",
+          "failure",
+          "working",
+          "signedIn"
+        ]
+      }
+    },
+    "inf:backup:repositories": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "repositories": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fullName": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "private": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "fullName",
+                "private"
+              ]
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "text",
+          "repositories"
+        ]
+      }
+    },
+    "inf:backup:installs": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "repository": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "installs": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "branch": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "commit": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "computer": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "development": {
+                  "type": "boolean"
+                },
+                "at": {
+                  "type": "number"
+                },
+                "panels": {
+                  "maxItems": 2000,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              },
+              "required": [
+                "branch",
+                "commit",
+                "computer",
+                "development",
+                "at",
+                "panels"
+              ]
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "text",
+          "installs"
+        ]
+      }
+    },
+    "inf:backup:attach": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "how": {
+                    "type": "string",
+                    "const": "repository"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "allowPublic": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "how",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "how": {
+                    "type": "string",
+                    "const": "create"
+                  }
+                },
+                "required": [
+                  "how"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "asks": {
+            "type": "string",
+            "enum": [
+              "public",
+              "grants"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ok",
+          "text"
+        ]
+      }
+    },
+    "inf:backup:retry": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "asks": {
+            "type": "string",
+            "enum": [
+              "public",
+              "grants"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ok",
+          "text"
+        ]
+      }
+    },
+    "inf:backup:stop": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "asks": {
+            "type": "string",
+            "enum": [
+              "public",
+              "grants"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ok",
+          "text"
+        ]
+      }
+    },
+    "inf:backup:restore": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "repository": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "branch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "panels": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "confirmed": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "branch",
+              "panels"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "asks": {
+            "type": "string",
+            "enum": [
+              "public",
+              "grants"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ok",
+          "text"
+        ]
+      }
+    },
     "inf:own-window:here": {
       "effect": "change",
       "reach": "home",

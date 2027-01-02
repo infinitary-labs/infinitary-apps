@@ -435,6 +435,7 @@ async function buildServices(
     ...start,
     ...record,
     ...work,
+    homeName,
     personalPanelsEnabled,
     knowledge,
     quota,

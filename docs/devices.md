@@ -1245,6 +1245,9 @@ Move now stays off while that computer is out of reach, on another version or be
 Every controlling window with the switches follows `inf:home-move:progress` and `inf:standby:views`, and can cancel a move until the first mate starts stopping for the last copy.
 The old home runs the move (`OutgoingHomeMove`, `src/core/homeMove/outgoing.ts`) and the computer it moves to answers its orders (`IncomingHomeMove`, `src/core/homeMove/arriving.ts`), over the connection that computer already keeps with it, under the contract change `home-move` (`src/shared/contract-changes/home-move.md`).
 Pairing and its key checks are left as they are: the new home shows the same key, so every device that trusted the old one trusts it.
+The record the move carries includes `panels-backup.json`,
+so an attached panels backup follows the first mate and the new computer's hardware gives it its own branch (`docs/personal-panels.md`,
+"Backing up your panels").
 
 ### The Ready list
 

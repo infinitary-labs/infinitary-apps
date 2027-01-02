@@ -1444,6 +1444,15 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       forgetClient: (kind) => invoke("inf:integrations:forget-client", kind),
       onChange: (listener) => subscribe("inf:integrations", listener),
     },
+    backup: {
+      view: () => invoke("inf:backup:view"),
+      repositories: () => invoke("inf:backup:repositories"),
+      installs: (repository) => invoke("inf:backup:installs", { repository }),
+      attach: (ask) => invoke("inf:backup:attach", ask),
+      retry: () => invoke("inf:backup:retry"),
+      stop: () => invoke("inf:backup:stop"),
+      restore: (ask) => invoke("inf:backup:restore", ask),
+    },
     observe: {
       enabled: () => invoke("inf:observe:enabled"),
       sessions: () => invoke("inf:observe:sessions"),

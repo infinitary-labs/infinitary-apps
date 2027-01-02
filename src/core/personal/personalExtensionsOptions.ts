@@ -28,6 +28,10 @@ export type PersonalExtensionsOptions = {
   tasks: PersonalTasksSource;
   emit: CoreEventSink;
   log?: (message: string) => void;
+  /** True while a backup keeps the app's own files out of git (`seedPersonalWorkspace`). */
+  excludeManaged?: () => boolean;
+  /** Hears each write on the workspace's queue finish, a commit among them (the backup's clock). */
+  afterWrite?: () => void;
   /** Off in tests that drive `refresh()` by hand. */
   watch?: boolean;
   /**

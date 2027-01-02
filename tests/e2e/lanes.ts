@@ -212,6 +212,7 @@ export const APPLICATION_SUITES = [
   "knowledge-references.spec.ts",
   "local-orchestrator.spec.ts",
   "main-process-errors.spec.ts",
+  "panels-backup.spec.ts",
   "personal-panels.spec.ts",
   "personal-resources.spec.ts",
   "phase4-cards.spec.ts",

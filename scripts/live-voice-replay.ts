@@ -371,7 +371,7 @@ function geminiKeys(key: string): LiveVoiceKeys {
   return keysWith({
     secrets: {
       shown: () => true,
-      keepHidden: async () => undefined,
+      keepTyped: async () => undefined,
       forgetHidden: async () => false,
       registerBroker: (registered) => {
         broker = registered;

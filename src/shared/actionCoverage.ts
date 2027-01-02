@@ -824,6 +824,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     ],
     "kind=save-rules": ["consent", "Which tasks may use which secret is the captain's consent"],
     "kind=forget": ["destructive", "Forgetting a secret deletes it"],
+    "kind=forget-unused": [
+      "destructive",
+      "Deleting a removed connection's key is the captain's own tick, and it deletes the secret",
+    ],
     "kind=end-allowance": [
       "consent",
       "Which task's program may use a secret is the captain's consent",

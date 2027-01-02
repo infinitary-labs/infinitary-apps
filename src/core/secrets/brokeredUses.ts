@@ -124,8 +124,8 @@ export class BrokeredUses {
         const entry = await ready.vault.entry(ref);
         // A registered app service may use hidden credentials; registration alone is not approval.
         // A hand-over copies only a secret the crew's catalog lists.
-        if (!entry || (adapter.handsOver && !entry.discoverable)) return "gone";
-        if (await behindSource(ready.vault, entry)) return "behind";
+        if (!entry || (adapter.handsOver && !entry.discoverable)) return "gone" as const;
+        if (await behindSource(ready.vault, entry)) return "behind" as const;
         entries.push(entry);
       }
       return { written, entries };

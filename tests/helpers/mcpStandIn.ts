@@ -436,8 +436,14 @@ async function serveNotesStdio(era: StandInEra, file: string): Promise<void> {
     for (const server of servers)
       void server.sendResourceUpdated({ uri: NOTES_URI }).catch(() => undefined);
   };
+  // On Linux a check during the rename can see the replaced file's new ctime, and the next one the
+  // new file: one edit then fires twice, so each book is told once.
+  let told = JSON.stringify(book.notes);
   watchFile(file, { interval: 50 }, () => {
     book.notes = read();
+    const now = JSON.stringify(book.notes);
+    if (now === told) return;
+    told = now;
     tell();
   });
   process.stdin.on("end", () => unwatchFile(file));

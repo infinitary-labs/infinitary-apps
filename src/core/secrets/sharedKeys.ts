@@ -332,7 +332,7 @@ async function holding(
 async function opened(
   vault: SecretVault,
   ref: string,
-  work: (value: Buffer) => Promise<void>,
+  work: (value: Buffer) => Promise<unknown>,
 ): Promise<void> {
   const kept = await vault.open(ref);
   // i18n-exempt: never shown; the entry stays as it is for the next opening

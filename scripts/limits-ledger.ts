@@ -787,6 +787,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "never met: one model request takes four pictures (`oneRequestOfRows`); the rest go in the next",
     ),
   },
+  "src/shared/phoneDictation.ts": {
+    PIECE_CHARS_MAX: physical("none needed: a phone cuts speech into pieces far shorter than the longest clip"),
+  },
   "src/shared/voice.ts": {
     VOICE_CLIP_MAX_SAMPLES: physical("never met: capture stops at 120 s; past it, refused as too long"),
   },

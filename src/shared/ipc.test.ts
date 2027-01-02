@@ -841,6 +841,10 @@ describe("ipc contract", () => {
       "inf:models:slots:set",
       "inf:models:speed:set",
       // INF-7521's approved plan: a paired window reads back a picture the captain sent.
+      "inf:phone-dictation:end",
+      "inf:phone-dictation:get",
+      "inf:phone-dictation:piece",
+      "inf:phone-dictation:start",
       "inf:pictures:sent",
       // INF-6295: a phone draws the app's own panels the computer shows.
       "inf:plugins:allow",

@@ -24,30 +24,45 @@ export function isDictationChannel(channel: CoreInvokeChannel): channel is Local
   return channels.some((local) => local === channel);
 }
 
+type Voice = HostCapabilities["voice"];
+
+export async function voiceModelReady(
+  voice: Voice,
+  app: Pick<HostAppInfo, "packaged">,
+): Promise<boolean> {
+  return (
+    (!app.packaged && settingFrom(process.env, "VOICE_MODEL_READY") === "1") ||
+    (await voice?.modelReady()) === true
+  );
+}
+
+/** Downloads the missing speech model, with its progress on every window. */
+export async function downloadVoiceModel(voice: Voice, emit: CoreEventSink): Promise<void> {
+  if (!voice) throw new Error("Voice download is unavailable on this host.");
+  // The last byte can arrive before the final rename. A window that did not
+  // start this download learns it can dictate from the completion push.
+  let complete: VoiceDownloadProgress | undefined;
+  await voice.ensureModel((progress) => {
+    if (progress.fraction === 1) complete = progress;
+    else emit("inf:voice:progress", progress);
+  });
+  if (complete) emit("inf:voice:progress", complete);
+}
+
 /** The same local operations with or without a first mate running on this computer. */
 export function dictationHandlers(
   local: ComputerDictation,
-  voice: HostCapabilities["voice"],
+  voice: Voice,
   app: Pick<HostAppInfo, "packaged">,
   emit: CoreEventSink,
 ): LocalHandlers {
   return {
     "inf:voice:status": async () => ({
-      modelReady:
-        (!app.packaged && settingFrom(process.env, "VOICE_MODEL_READY") === "1") ||
-        (await voice?.modelReady()) === true,
+      modelReady: await voiceModelReady(voice, app),
       firstUse: !(await local.read()).primed,
     }),
     "inf:voice:ensure-model": async () => {
-      if (!voice) throw new Error("Voice download is unavailable on this host.");
-      // The last byte can arrive before the final rename. A window that did not
-      // start this download learns it can dictate from the completion push.
-      let complete: VoiceDownloadProgress | undefined;
-      await voice.ensureModel((progress) => {
-        if (progress.fraction === 1) complete = progress;
-        else emit("inf:voice:progress", progress);
-      });
-      if (complete) emit("inf:voice:progress", complete);
+      await downloadVoiceModel(voice, emit);
       return { ok: true as const };
     },
     "inf:voice:primed": async () => {

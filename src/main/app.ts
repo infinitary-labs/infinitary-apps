@@ -968,13 +968,14 @@ export async function startApp(
         log: (line: string) => voiceLog.write(line),
       };
       const voiceHelper = createVoiceHelper(voiceHelperOptions);
+      const loggedVoiceHelper = withFailuresLogged(voiceHelper, voiceHelperOptions.log);
       app.once("will-quit", () => voiceHelper.release());
       const voiceOnDictation = endsOnDictationOff(voiceHelper);
       // Where this computer transcribes, asked now so the answer is ready
       // when the window first asks (docs/architecture.md section 8, "Where
       // speech runs").
       const voicePlace = speechPlace(voiceHelperOptions, (cardEnv) => voiceHelper.startOn(cardEnv));
-      // A run has nobody to speak to it.
+      // A run has nobody at it to speak; a phone's first question asks this then.
       if (!windowless) void voicePlace();
       const voiceHost = {
         ...host,
@@ -986,6 +987,7 @@ export async function startApp(
           modelReady: () => voiceModel.modelReady(),
           ensureModel: (progress: Parameters<VoiceModelService["ensureModel"]>[0]) =>
             voiceModel.ensureModel(progress),
+          helper: { place: voicePlace, ...loggedVoiceHelper },
         },
       };
       // This Mac's own name, which a device says it joined from and a paired

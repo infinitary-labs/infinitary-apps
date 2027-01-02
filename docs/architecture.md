@@ -803,6 +803,12 @@ Persistence:
   So the model's graphics work never runs on the GPU process's main thread, which composites and presents every window frame, and its memory stays out of the window and the GPU process.
   The window hands each prepared recording to the main process (`inf:voice:transcribe`), which passes it to the helper in a message; audio is only ever in memory (D-13), and the helper reads the weights from `userData/models/`, refuses the network, and writes nothing.
   Where the helper cannot run, the recognizer stays in a network-isolated renderer Web Worker on onnxruntime-web, single-threaded (WebGPU does the work); `inf:voice:recognizer` tells the window which.
+  The same helper writes the words of speech a paired phone sends to the computer where the first mate lives,
+  asked by the core through `HostCapabilities.voice.helper`,
+  with no window needed:
+  the phone's sound crosses the encrypted connection,
+  is only ever in memory and goes no further (`docs/composer.md`,
+  "Words spoken on a phone").
 - **A call's speech detector** runs on the CPU in the main process, beside the core that holds the call (`src/core/call/speechDetector.ts`): Silero VAD is a 2 MB model that reads a 32 ms window in under a millisecond, uses no graphics card and loads no other weights, so it needs no process of its own.
   Where `onnxruntime-node` cannot load, as on an Intel Mac, a call keeps its session open.
 - **Where speech runs** (Linux plan piece 4, FI3-1432): the main process decides once per run, at startup, from what the computer can do, never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
@@ -1156,7 +1162,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | D-16 | Dark + light themes both ship in v1 |
 | D-17 | Presence: dock on, tray off, start-at-login off |
 | D-18 | Dormant: Claude billed-per-token flag was for subscription extra-usage; Anthropic is not offered (rev-6) |
-| rev-2 | Runtime = embedded Pi (not vendor CLIs) · Voice = local Whisper on WebGPU · Release machinery = Homebrew cask distribution. **Amended 2026-12 (the captain's approval of the voice call plan, with the answer "Hosted: a live voice model on my own provider account")**: dictation stays local Whisper; a call with the first mate talks through a hosted live voice model on the person's own provider account (a Grok subscription, a Gemini or OpenAI key, Amazon Bedrock or OpenRouter), off until they pick one and accept its approval screen (`docs/live-voice.md`) |
+| rev-2 | Runtime = embedded Pi (not vendor CLIs) · Voice = local Whisper on WebGPU · Release machinery = Homebrew cask distribution. **Amended 2026-12 (the captain's approval of the voice call plan, with the answer "Hosted: a live voice model on my own provider account")**: dictation stays local Whisper, on the computer where the first mate lives for a phone (outside request #3449); a call with the first mate talks through a hosted live voice model on the person's own provider account (a Grok subscription, a Gemini or OpenAI key, Amazon Bedrock or OpenRouter), off until they pick one and accept its approval screen (`docs/live-voice.md`) |
 | rev-3 | Signing = **properly signed + notarized** (supersedes ad-hoc signing) |
 | rev-4 | The orchestrator loop (2026-08-14, from the captain-reviewed `firstmate-3000-orchestrator-loop-s1` report): a persistent first mate agent decides answer/ask/steer/spawn; cards are captain-action-only with FYI in the feed; `emit_card` is the only card channel; Q1 jailed read-only tools, Q2 fixed firstmate model with subscription-derived default, Q3 crewmate cards stay direct, Q4 one rolling compacted session, Q5 forge-agnostic local land action; no workspace picker - repo inferred from intent |
 | rev-5 | Architecture-review KEEP calls (2026-08-14): crewmate isolation stays social (prompt + git worktree, stock Pi tools including bash) - not a filesystem jail; the first mate's turns stay steer-only (no `inf:firstmate:abort`), which the captain replaced on 2026-12-27 with an interrupt of their own (§4) |

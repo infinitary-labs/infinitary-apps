@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-dictation-computer",
+      "reason": "The first mate's computer can write words spoken on a phone, but no phone app asks it to yet, so nothing changes for people until the phones gain their microphone."
+    }
+  ]
+}

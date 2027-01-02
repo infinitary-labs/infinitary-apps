@@ -114877,6 +114877,207 @@
         ]
       }
     },
+    "inf:phone-dictation:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "offered": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "off",
+              "unable"
+            ]
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "fraction": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "ready"
+            ]
+          }
+        },
+        "required": [
+          "offered",
+          "model"
+        ]
+      }
+    },
+    "inf:phone-dictation:start": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "offered": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "off",
+              "unable"
+            ]
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "fraction": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "ready"
+            ]
+          }
+        },
+        "required": [
+          "offered",
+          "model"
+        ]
+      }
+    },
+    "inf:phone-dictation:piece": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "recording": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "piece": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pcm": {
+                "type": "string",
+                "maxLength": 5546668
+              }
+            },
+            "required": [
+              "recording",
+              "piece",
+              "from",
+              "pcm"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "words"
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "words"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "failed"
+              },
+              "why": {
+                "type": "string",
+                "enum": [
+                  "graphics-memory",
+                  "graphics-f16",
+                  "off",
+                  "unable",
+                  "download",
+                  "full",
+                  "ended",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "why"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:phone-dictation:end": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:knowledge:enabled": {
       "effect": "read",
       "reach": "views",
@@ -250301,6 +250502,41 @@
           "fileIndex",
           "fileCount",
           "fraction"
+        ]
+      }
+    },
+    "inf:phone-dictation": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "offered": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "off",
+              "unable"
+            ]
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "fraction": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "ready"
+            ]
+          }
+        },
+        "required": [
+          "offered",
+          "model"
         ]
       }
     },

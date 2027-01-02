@@ -742,6 +742,15 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "other-computer",
     "A computer's administrator policy, told to its home; no one changes it in the app",
   ],
+  "inf:phone-dictation:start": [
+    "window",
+    "A phone's own microphone opened; the computer's Dictation switch is the setting",
+  ],
+  "inf:phone-dictation:piece": [
+    "window",
+    "The person's speech into a field of the phone they hold, written as words",
+  ],
+  "inf:phone-dictation:end": ["window", "The phone has the words of what it heard, or wants none"],
   "inf:call:start": [
     "window",
     "A call through this window's own microphone and speakers, which only the person at it starts",

@@ -269,6 +269,11 @@ export const CHANGE_PRESSES: { [C in ViewChangeChannel]: PressClass<C> } = {
     why: "A link still open must never read as ended, so only the share service's answer ends it",
   },
 
+  // Words spoken on a phone
+  "inf:phone-dictation:start": { shows: "nothing", why: "Only a phone app sends it" },
+  "inf:phone-dictation:piece": { shows: "nothing", why: "Only a phone app sends it" },
+  "inf:phone-dictation:end": { shows: "nothing", why: "Only a phone app sends it" },
+
   // Calls
   "inf:call:start": {
     shows: "working",

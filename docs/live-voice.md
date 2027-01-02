@@ -5,7 +5,12 @@ What is new goes in a file of its own in `docs/live-voice/`, never in a new line
 A call is a spoken conversation with the first mate, like a phone call.
 A hosted live voice model the person picked hears them and speaks, and the first mate's own turn does anything the app or the crew must do.
 To the person the voice is the first mate, and there is one of it: it speaks in the first person and never names a hand-off, not even to itself.
-Dictation (`docs/architecture.md` §8) is unchanged and stays on this computer; a call is the one place speech leaves it, and only on the person's own provider account.
+Dictation (`docs/architecture.md` §8) stays on the person's own computers:
+a window's on the computer it is on,
+a phone's on the computer where the first mate lives (`docs/composer.md`,
+"Words spoken on a phone");
+a call is the one place speech leaves them,
+and only on the person's own provider account.
 
 The window keeps a call in `useCallStore` (`src/renderer/src/call/callController.ts`), which starts it, ends it and is the one thing every control reads, so a call never runs without something on screen saying so.
 

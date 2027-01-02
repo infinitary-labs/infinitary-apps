@@ -5,7 +5,7 @@ import type { SecretsDesktop } from "@shared/secrets";
 import type { SecretsUnlock } from "@shared/secretsUnlock";
 import type { TaskBrowserField, TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
-import type { VoiceDownloadProgress } from "@shared/voice";
+import type { RecognizerPlace, VoiceDownloadProgress } from "@shared/voice";
 import type { BrowserKey, HostTyped } from "./browser/keys";
 import type { BrowserNode } from "./browser/outline";
 import type { LinkPreviewDrawer } from "./cardLinks/linkPreview";
@@ -1029,6 +1029,12 @@ export type HostCapabilities = {
   readonly voice?: {
     modelReady: () => Promise<boolean>;
     ensureModel: (progress: (value: VoiceDownloadProgress) => void) => Promise<void>;
+    /** The speech helper, which writes a phone's words with no window open (docs/composer.md, "Words spoken on a phone"). */
+    helper?: {
+      place: () => Promise<RecognizerPlace>;
+      warmUp: () => Promise<void>;
+      transcribe: (sound: Float32Array) => Promise<string>;
+    };
   };
   /**
    * Generic-password Keychain access in the host's own session. Darwin

@@ -52,7 +52,6 @@ import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
 import { deviceReachHandlers } from "./dispatcher/deviceReachHandlers";
 import { deviceSignInHandlers } from "./dispatcher/deviceSignInHandlers";
 import { deviceSwitchHandlers } from "./dispatcher/deviceSwitchHandlers";
-import { dictationHandlers } from "./dispatcher/dictationHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
@@ -62,6 +61,7 @@ import {
   answerBrowserPush,
   pairedBrowserHandlers,
 } from "./dispatcher/pairedBrowserHandlers";
+import { homeDictation, isPhoneDictationChannel } from "./dispatcher/phoneDictationHandlers";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
 import { createStartAtLogin, presenceHandlers } from "./dispatcher/presenceHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
@@ -242,6 +242,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   const drawn = (card: Card): Card =>
     withPlaceQuestion(withoutDisabledBrowser(card), services.tasks);
   const browserViews = new BrowserViews(() => services.browsers);
+  const dictation = homeDictation(host, services.dictation, emit);
   const customApiFile = () => {
     if (!options.customApiFile) throw new Error("This computer reads no connection file.");
     return options.customApiFile;
@@ -644,7 +645,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:app:first-run": () => services.firstRun.view(),
     "inf:app:first-run:crew-word": (word) => services.firstRun.noteCrewWord(word),
 
-    ...dictationHandlers(services.dictation, host.voice, host.app, emit),
+    ...dictation.handlers,
     ...presenceHandlers(services, host, startAtLogin, emit),
 
     // Answered below, where the window that answers is known.
@@ -1110,6 +1111,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // A paired phone's own word, handed only by that phone (`./phoneAsks.ts`).
     if (isPhoneAsk(channel))
       return answerPhoneAsk(services, channel, rawArgs, actor) as Promise<InvokeResponse<C>>;
+    if (isPhoneDictationChannel(channel))
+      return dictation.answer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
     if (channel === "inf:devices:fold")
       return services.computers.foldAsked(rawArgs, actor) as Promise<InvokeResponse<C>>;
     if (channel === "inf:devices:app-follow")

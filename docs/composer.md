@@ -452,7 +452,11 @@ A home lists `sent-files` before a view gets `files` and `words` on a thread lin
 
 Settings → General and settings search offer **Dictation** in every desktop window: the key button, then the switch.
 The computer at the microphone downloads, warms and runs its own speech model, even when the window controls a first mate running elsewhere with no window.
-No dictation audio crosses that connection; a field takes the words as it takes typing.
+A window sends no dictation audio over that connection,
+and a field takes the words as it takes typing;
+only a phone,
+which has no speech model,
+has the first mate's computer write for it ("Words spoken on a phone" below).
 Dictation defaults on with right ⌥ on a Mac and right Ctrl on Linux and Windows, where right Alt types accented letters.
 Click the key and press right ⌥, right ⌘ or right ⌃ (right Alt, right Super or right Ctrl on Linux and Windows); Esc cancels.
 The hint follows the saved key.
@@ -547,6 +551,33 @@ Each field keeps its own limit: dictated words are never cut, and a field past i
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).
 A right ⌘ press there stays the app's, as every ⌘ shortcut does, and records into the main message.
+
+### Words spoken on a phone
+
+The computer where the first mate lives writes the words of speech a paired phone heard,
+with the speech model,
+helper and Dictation switch its own windows use (`PhoneDictation`,
+`src/core/call/phoneDictation.ts`).
+It can whenever its speech helper runs,
+so a first mate started by a command with no window writes too;
+a computer that transcribes in its window,
+or not at all,
+cannot (`docs/architecture.md` section 8,
+"Where speech runs").
+`inf:phone-dictation:get` and the push `inf:phone-dictation` tell the phone whether it can, or that the switch is off or the helper cannot run there, and how far the model's download is.
+Only a paired phone that may change things is answered; a window, a computer and the crew are refused (`phoneDictationHandlers.ts`).
+
+The phone cuts a recording into numbered pieces and keeps each piece's sound until it has its words.
+`inf:phone-dictation:piece` stays unanswered until the words are written, through the model's first download too, and no piece is dropped for being late, unlike a call's sound.
+Pieces are written in their order, each only after every one before it has its words, whatever order they arrive in.
+A piece sent again after a lost connection joins the one already here and is answered with the same words, so its words come once.
+Each piece also names the lowest one the phone has no words for, and the words before that are forgotten.
+A piece that fails takes those waiting behind it along with a reason, and none is kept, so the phone sends them again; it passes over one that cannot be written by naming a later lowest piece.
+A silent piece, or one where the model wrote only a stock phrase it makes from noise, has empty words, as in a window.
+
+The sound and the words stay in memory and reach no file and no log.
+`inf:phone-dictation:end`, the Dictation switch going off, and ten minutes with nothing asked of a recording each forget it.
+One phone has at most twenty minutes of unwritten sound here; a piece past that is answered as `full` and the phone sends it again later, while the piece the others wait for is always taken.
 
 ## Recall and a failed send
 

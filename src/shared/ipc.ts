@@ -16,6 +16,7 @@ import { knowledgeChannels } from "./channels/knowledge";
 import { modelChannels } from "./channels/models";
 import { ownWindowChannels, ownWindowPushes } from "./channels/ownWindow";
 import { panelChannels } from "./channels/panels";
+import { phoneDictationChannels } from "./channels/phoneDictation";
 import { secretsChannels } from "./channels/secrets";
 import { settingsChannels } from "./channels/settings";
 import {
@@ -60,6 +61,7 @@ import { nearbyMacsViewSchema } from "./nearbyMacs";
 import { lendAskSchema, lentDraftSchema } from "./overlayDraft";
 import { appPanelsSchema } from "./personal/appPanels";
 import { personalSnapshotSchema, personalStoreChangeSchema } from "./personal/manifest";
+import { phoneDictationViewSchema } from "./phoneDictation";
 import { shellPreferencesSchema } from "./preferences";
 import { privateSitesViewSchema } from "./privateSites";
 import { authNoticeSchema, authPromptSchema } from "./providers";
@@ -153,6 +155,7 @@ type InvokeContract = typeof healthcheckChannels &
   typeof modelChannels &
   typeof upkeepChannels &
   typeof callChannels &
+  typeof phoneDictationChannels &
   typeof knowledgeChannels &
   typeof taskChannels &
   typeof terminalChannels &
@@ -173,6 +176,7 @@ export const invokeContract: InvokeContract = {
   ...modelChannels,
   ...upkeepChannels,
   ...callChannels,
+  ...phoneDictationChannels,
   ...knowledgeChannels,
   ...taskChannels,
   ...terminalChannels,
@@ -435,6 +439,9 @@ export const pushContract = {
   "inf:integrations": { payload: integrationsViewSchema, surface: "core" },
   // The whisper model download the renderer drives; the shell serves it.
   "inf:voice:progress": { payload: voiceDownloadProgressSchema, surface: "core" },
+  // Whether the first mate's computer writes words spoken on a phone, and its speech model, whole, after either changes
+  // (docs/composer.md, "Words spoken on a phone").
+  "inf:phone-dictation": { payload: phoneDictationViewSchema, surface: "core" },
   // Your devices, whole, after any change to the list or to what the home
   // reads of a computer that runs work (docs/devices.md, "Your devices").
   "inf:computers:presence": { payload: z.array(computerPresenceSchema), surface: "core" },

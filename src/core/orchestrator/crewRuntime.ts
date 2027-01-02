@@ -61,11 +61,11 @@ export type SteerDelivery =
  * there is answered with the hold that keeps it: the task's account
  * taking no turn (a cut-off, a pause or a used-up allowance), its computer out
  * of reach, an update, a move to another computer or its cancel not yet
- * confirmed, a hand-over of files still crossing, or a cost limit, named with
- * the task it stands on and the card whose answer releases it.
+ * confirmed, a hand-over of files still crossing, or a cost limit,
+ * named with the task it stands on and its card when open.
  */
 export type LaneHold =
-  | { kind: "cost-limit"; holder: string; holderKey: string; limitUsd: number; cardId: string }
+  | { kind: "cost-limit"; holder: string; holderKey: string; limitUsd: number; cardId?: string }
   | { kind: "move" }
   | { kind: "move-cancel" }
   | { kind: "hand-over" }

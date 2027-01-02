@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "cost-stop-keeps-hold",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Stop here keeps a task stopped at its cost limit",
+      "body": "Replies and Got it no longer start more work after you choose Stop here. Start the task from the backlog to see the cost limit card again before any work resumes.",
+      "picture": {
+        "dark": "cost-stop-keeps-hold-dark.webp",
+        "light": "cost-stop-keeps-hold-light.webp",
+        "alt": "A saved reply and a line below it saying to start the stopped task from the backlog to see its cost limit card again."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

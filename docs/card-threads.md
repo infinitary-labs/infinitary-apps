@@ -392,7 +392,7 @@ A merge card with no captain reply, a merge card of a pull request the task revi
 ## A plan card away for its critique
 
 INF-16580, the captain's words: "dismiss the plan card and let it come back when critique is done".
-The captain's Critique press on a plan card sends the card into its close-out wait at once,
+A Critique press that starts a critique on a plan card sends the card into its close-out wait at once,
 held for its critique (`CardService.sendAwayForCritique`,
 `StageHold.forCritique`),
 so it leaves the stack on every window and phone and the next card comes up;
@@ -410,7 +410,7 @@ Every return to the stage, early or not, ends the send-away for good (`endCritiq
 
 ## A finding card away for its advice
 
-The captain's Advise press on a reviewer's Review finding card sends it away and brings it back by the same rules as a critiqued plan (`secondReadHolds`),
+An Advise press that starts advice on a reviewer's Review finding card sends it away and brings it back by the same rules as a critiqued plan (`secondReadHolds`),
 read from the builder's record (`docs/delivery-rigor.md`,
 "Advising on review findings").
 The builder's task view names the card as away,
@@ -422,7 +422,13 @@ and a tap on a phone finds it through whichever task names it.
 ## The waiting line
 
 FI3-592, grounded on FI3-643 (the captain folded a waiting line for every reason into FI3-592).
-While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running, the thread's message list ends with one quiet sentence in the app's voice where `working` would be: that the reply is saved, what holds it, who goes next and the way on - for a held account the way back, otherwise "Put the card aside to go on; it comes back when the answer lands."
+While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running,
+the thread's message list ends with one quiet sentence in the app's voice where `working` would be:
+that the reply is saved,
+what holds it,
+who goes next and the way on - for a held account or cost limit the way back,
+otherwise "Put the card aside to go on;
+it comes back when the answer lands."
 (INF-770).
 It is derived, never a message, and the card keeps showing what it showed.
 A reworked merge card the core holds after its author answered (`awaiting: "close-out"` with its reply stamp,
@@ -460,6 +466,8 @@ Nothing reads anyone's words.
   asking the first mate to move the work to another model.
   For a task on a computer that runs work the hold also says where that computer's own sign-in is (`where`, "on Mac mini"), and the line names it: "Claude needs you to sign in again on Mac mini."
   It never offers a Retry that cannot clear the hold.
+- `costWait`: the reply is kept until more spending is allowed.
+  If Stop here closed the cost card, the line says to start the stopped task from the backlog to bring the card back.
 - `checks`: the author waits for the checks and answers when they finish (the check watch's wake).
 - `job`: the author waits for its own background work.
 - `settlement`: the task is being merged or discarded.

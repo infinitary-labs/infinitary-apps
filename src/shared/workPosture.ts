@@ -55,6 +55,7 @@ export const workPostureSchema = z.object({
    * it is paused or used up (docs/quota.md, "An account that takes no turn").
    */
   hold: accountHoldSchema.optional(),
+  costWait: z.enum(["start", "answer"]).optional(),
   /**
    * A crewmate failing at its provider (docs/inbox.md): `retrying` on the
    * guidance posture while the app retries on its own, `stuck` once the same

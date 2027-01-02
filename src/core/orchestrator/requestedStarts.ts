@@ -9,6 +9,7 @@ import { isBuildRowShape } from "./buildRows";
 import type { CrewCore } from "./crewCore";
 import { handToFirstmate } from "./firstmateHandoff";
 import { servedTaskTitle, withReaderDataReminder } from "./readerData";
+import { recordAskedGo } from "./readyGo";
 import type { StartSettle } from "./startSettle";
 import type { CrewStarts } from "./starts";
 import { withDeliverable, workShape } from "./workShape";
@@ -92,6 +93,26 @@ export class RequestedStarts {
         handle,
         audience === "captain" ? undefined : options.basis,
       );
+    }
+    if (this.core.costLimits.reask(record.id)) {
+      const pending = this.core.hostOps.pendingStarts.get(record.id);
+      this.core.hostOps.forgetPendingStart(record.id);
+      const asCaptain = audience === "captain" || (pending !== undefined && !pending.ready);
+      const hasGo = audience === "tool" || options.direct === true || pending !== undefined;
+      if (hasGo) {
+        if (asCaptain || options.captainAsked) this.captainStarts.add(record.id);
+        recordAskedGo(this.core, record.id, asCaptain ? "captain" : "firstmate");
+      }
+      this.core.options.tasks.starts.queueForStart(record.id);
+      if (liveGate(record))
+        this.core.options.tasks.placement.setGate(
+          record.id,
+          null,
+          said("recordStatusStartedOnRequest"),
+        );
+      if (audience === "captain") return "";
+      // i18n-exempt: this response is only read by the first mate's start tools
+      return `${handle} stays queued under its cost limit. The cost card is open for a spending decision.`;
     }
     if (this.core.hostOps.startsUnsaved(record))
       return this.core.hostOps.startUnsaved(record, handle);
@@ -187,6 +208,7 @@ export class RequestedStarts {
     record: TaskRecord,
     from: { from?: typeof TASK_CARD_VIA; panel?: string },
   ): Promise<string> {
+    if (this.core.costLimits.reask(record.id)) return "";
     if (!this.core.options.tasks.starts.startAttemptOf(record.id))
       this.core.options.tasks.starts.beginStartAttempt(record.id);
     try {

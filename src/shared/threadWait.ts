@@ -21,6 +21,7 @@ export type ThreadWait =
    * reply is kept, not sent.
    */
   | { on: "account"; hold?: AccountHold }
+  | { on: "cost-limit"; next: NonNullable<WorkPosture["costWait"]> }
   /** The author waits for the checks on its change; their end wakes it. */
   | { on: "checks" }
   /** The author waits for its own background work. */
@@ -74,6 +75,7 @@ export function threadWait(
     return actions && ownMerge({ ...card, actions }) ? { on: "rework-decision" } : undefined;
   }
   if (card.awaiting !== "answer") return undefined;
+  if (posture.costWait) return { on: "cost-limit", next: posture.costWait };
   switch (posture.reason) {
     case "access":
       return posture.hold ? { on: "account", hold: posture.hold } : { on: "account" };
@@ -122,6 +124,8 @@ export function threadWaitWords(
       return `Saved. ${Who} has not answered yet. ${PUT_ASIDE_WAY_ON}`;
     case "account":
       return heldWords(wait.hold, who, now);
+    case "cost-limit":
+      return wait.next === "start" ? m.cardThreadWaitCostStart() : m.cardThreadWaitCostAnswer();
     case "rework":
       return wait.checks
         ? m.cardThreadWaitReworkChecks()

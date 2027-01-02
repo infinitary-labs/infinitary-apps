@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import { type SaidPart, said, saidPart } from "@shared/i18n/said";
 import {
   adviceCounts,
@@ -251,7 +252,11 @@ export class ReviewAdvices {
     return this.core.options.tasks;
   }
 
-  /** The press (`pressSecondRead`) on a finding card its builder's record names. */
+  /**
+   * The press (`pressSecondRead`) on a finding card its builder's record names.
+   * Under a standing cost hold, the press is refused instead so the finding
+   * card stays up with any typed words and the cost card comes up.
+   */
   press(
     card: Card,
     words: string | undefined,
@@ -261,6 +266,7 @@ export class ReviewAdvices {
     const builderId = reviewedTaskOf(card, this.tasks);
     const kept = builderId ? reviewAdviceOf(this.tasks.get(builderId), card.id) : undefined;
     if (!builderId || !card.taskId || !kept || kept.run?.state === "running") return {};
+    if (this.core.costLimits.reask(card.taskId)) throw new Error(m.cardReviewAdviceCostLimit());
     const trimmed = words?.trim() || undefined;
     const now = this.core.now();
     const asked = askedQuestions(card);

@@ -1020,8 +1020,8 @@ export class HostOps {
 
   /**
    * Start on a started task in the backlog (INF-2062): it leaves the
-   * backlog, and its crewmate hears everything that waited on its lane,
-   * with one line that it left, in the same conversation. A first mate's
+   * backlog. Its crewmate hears what waited on its lane in the same conversation
+   * once any standing hold clears. A first mate's
    * start names what it rested on (`basis`), on the record and in that line.
    */
   startFromBacklog(
@@ -1058,6 +1058,9 @@ export class HostOps {
       backlogLeftLine(actor, basis, saved, parked),
     );
     this.core.facts.admit(record.id, line);
+    // Re-ask after the backlog-left line is queued and admitted so a release
+    // sweeps it together with any pending turn-resumed row in one turn.
+    const costHeld = this.core.costLimits.reask(record.id);
     const task = this.core.tasks.get(record.id);
     if (task?.session && !task.turn.closing) {
       this.core.turns.deliverPendingToTask(task);
@@ -1073,6 +1076,9 @@ export class HostOps {
     }
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
+    if (costHeld)
+      // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+      return `${handle} left the backlog but remains held at its cost limit until the captain allows more spending.`;
     if (crashHeld)
       // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
       return `${handle} left the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
@@ -1290,8 +1296,9 @@ export class HostOps {
   }
 
   /**
-   * Ends the captain's pending Start on a task without starting it: start_plan
-   * filed its plan's chain in its place, so the turn's end starts nothing.
+   * Ends the captain's pending Start on a task without starting it: either
+   * start_plan filed its plan's chain in its place, or a standing cost hold
+   * kept the Start queued until spending is approved.
    */
   forgetPendingStart(taskId: string): boolean {
     if (!this.pendingStarts.delete(taskId)) return false;

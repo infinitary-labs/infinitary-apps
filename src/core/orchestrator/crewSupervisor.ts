@@ -1026,6 +1026,7 @@ export class CrewSupervisor {
       now: this.now,
       witnesses: (taskId, at) => this.ladder.witnesses(taskId, at),
       heldBy: (record) => this.ladder.heldBy(record),
+      costWait: (taskId) => this.costLimits.costWait(taskId),
       runtime: (taskId) => this.tasks.get(taskId),
       putOffWait: (taskId) => this.cards.putOffs.postureOf(taskId),
       outsideOwner: (record) => this.ladder.rungs.declaredOutside(record),

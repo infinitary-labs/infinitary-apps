@@ -79,7 +79,23 @@ The task record's facts row names a priority other than normal, Urgent, High or 
 ## A queued task's go
 
 A task's first start reaches placement only on a go, so the captain's standing directions reach work the ready sweep starts as they reach the captain's Start (`awaitsGo` and `heldForGo`, `src/core/orchestrator/readyGo.ts`).
-The go is on the task's timeline under ref `start-go`, so a start that later waits for room, a sign-in or a quota reset, or a quit, never asks again (`TaskStarts.hadGo`): a claim's starting line, since a claim follows only a go; a folded line naming who asked, when a start someone asked for ends short of its claim, waiting for its computer, a sign-in, setup or an update (`keepAskedGo`); the captain's drag to Queued, a folded line whose go waits for the task's waits to end (`TaskStarts.recordGo`); and the start as is's Activity note.
+The go is on the task's timeline under ref `start-go`,
+so a start that later waits for room,
+a sign-in,
+a quota reset or a cost limit,
+or a quit,
+never asks again (`TaskStarts.hadGo`):
+a claim's starting line,
+since a claim follows only a go;
+a folded line naming who asked,
+when a start someone asked for ends short of its claim,
+waiting for its computer,
+a sign-in,
+setup,
+an update or a cost limit (`recordAskedGo`);
+the captain's drag to Queued,
+a folded line whose go waits for the task's waits to end (`TaskStarts.recordGo`);
+and the start as is's Activity note.
 A start someone asked for is its go: the captain's Start, the captain's drag to Queued, and the first mate's `start_now` or spawn.
 The ready sweep's first start is not: when-ready filings, the first mate's own among them, `start_plan` parts, work a merge or an approval unblocked and a set start time all wait for the first mate (`HostOps.askFirstmateForGo`).
 The `create_task` answer for when-ready work nothing waits on says it shows Starting until the first mate gives it the go on the `ready-start` wake that follows (`HostOps.readyStartAsks`).

@@ -95,6 +95,25 @@ export class CostLimits {
   }
 
   /**
+   * Whether a task's family currently passes its effective cost limit (taking
+   * task, project, app limits and active captain overrides into account).
+   */
+  private limitState(record: TaskRecord): {
+    limit: number | null;
+    spent: { usd: number; unpriced: number };
+    exceeded: boolean;
+  } {
+    const facts = this.options.costLimits;
+    const spent = facts?.store.familySpend(record.id) ?? { usd: 0, unpriced: 0 };
+    const limit = limitUsd(this.limitFor(record)?.limit ?? { none: true });
+    const exceeded =
+      limit !== null &&
+      !overridePasses(record.delivery, "cost-limit", record.delivery?.headSha) &&
+      spent.usd >= limit;
+    return { limit, spent, exceeded };
+  }
+
+  /**
    * A response was recorded for this task: the outermost task above it, or
    * itself, whose family reached its limit is held, unless a hold already
    * stands over it. A turn running in a held family stops at a safe point.
@@ -110,13 +129,9 @@ export class CostLimits {
     }
     for (const record of [...chain].reverse()) {
       if (TaskService.isClosed(record)) continue;
-      const limit = this.limitFor(record);
-      const usd = limit ? limitUsd(limit.limit) : null;
-      if (usd === null) continue;
-      if (overridePasses(record.delivery, "cost-limit", record.delivery?.headSha)) continue;
-      const spent = facts.store.familySpend(record.id);
-      if (spent.usd < usd) continue;
-      this.hold(record, usd, spent.usd, spent.unpriced);
+      const state = this.limitState(record);
+      if (!state.exceeded || state.limit === null) continue;
+      this.hold(record, state.limit, state.spent.usd, state.spent.unpriced);
       return;
     }
   }
@@ -132,6 +147,46 @@ export class CostLimits {
       { news: true, feed: true, data: { costHold: { limitUsd: limit, spentUsd: spent } } },
     );
     this.stopFamily(record.id);
+    this.raise(record, limit, spent, unpriced, now);
+  }
+
+  cardOpen(taskId: string): boolean {
+    const id = costCardId(taskId);
+    for (const card of this.host.openCards()) if (card.id === id) return true;
+    return false;
+  }
+
+  costWait(taskId: string): "answer" | "start" | undefined {
+    const hold = this.heldBy(taskId);
+    if (hold) return this.cardOpen(hold.taskId) ? "answer" : "start";
+  }
+
+  reask(taskId: string): boolean {
+    const hold = this.heldBy(taskId);
+    const record = hold && this.options.tasks.get(hold.taskId);
+    const store = this.options.costLimits?.store;
+    if (!hold || !record || !store) return false;
+    const state = this.limitState(record);
+    if (!state.exceeded || state.limit === null) {
+      this.release(record.id);
+      return false;
+    }
+    const changed = hold.limitUsd !== state.limit;
+    if (changed) {
+      store.placeHold({
+        taskId: record.id,
+        limitUsd: state.limit,
+        spentUsd: state.spent.usd,
+        at: hold.at,
+      });
+    }
+    if (changed || !this.cardOpen(record.id)) {
+      this.raise(record, state.limit, state.spent.usd, state.spent.unpriced, this.host.now());
+    }
+    return true;
+  }
+
+  private raise(record: TaskRecord, limit: number, spent: number, unpriced: number, now: number) {
     const card = this.card(record, limit, spent, unpriced, now);
     this.host.raiseCard(card);
     this.options.tasks.capture.recordCardRaised(record.id, {
@@ -236,16 +291,16 @@ export class CostLimits {
    * The captain's click on a hold's card. Allow more raises this task's own
    * limit by one step past what it spent; No limit sets none on it; Stop
    * here moves every started task of its family to the backlog with its
-   * work kept. Each lifts the hold, and the family's lanes carry on.
+   * work kept. It leaves the hold standing so replies cannot resume a stopped turn.
    */
   answer(taskId: string, answer: CostAnswer): void {
     const facts = this.options.costLimits;
     const record = this.options.tasks.get(taskId);
     if (!facts || !record) return;
-    const hold = facts.store.hold(taskId);
-    const now = this.host.now();
     if (answer === "allow") {
-      const limit = hold?.limitUsd ?? limitUsd(this.limitFor(record)?.limit ?? { none: true });
+      const limit =
+        facts.store.hold(taskId)?.limitUsd ??
+        limitUsd(this.limitFor(record)?.limit ?? { none: true });
       if (limit === null) {
         this.release(record.id);
         return;
@@ -259,7 +314,6 @@ export class CostLimits {
       this.setTaskLimit(taskId, { none: true });
       return;
     }
-    facts.store.clearHold(taskId);
     this.options.tasks.note(taskId, said("recordNoteCrewCostLimitBacklogged"), {
       news: true,
       actor: "captain",
@@ -274,7 +328,6 @@ export class CostLimits {
       });
       if (!moved.ok) console.warn("[crew] a task at its cost limit stayed:", moved.text);
     }
-    void this.host.sweepGates(now);
   }
 
   /**
@@ -298,11 +351,8 @@ export class CostLimits {
     this.options.tasks.note(taskId, words, { news: true });
     // An answer above a part also changes the limit beneath an already raised card.
     for (const member of this.family(taskId)) {
-      const hold = facts.store.hold(member.id);
-      if (!hold) continue;
-      const effective = limitUsd(this.limitFor(member)?.limit ?? { none: true });
-      if (effective === null || facts.store.familySpend(member.id).usd < effective)
-        this.release(member.id);
+      if (!facts.store.hold(member.id)) continue;
+      if (!this.limitState(member).exceeded) this.release(member.id);
     }
   }
 

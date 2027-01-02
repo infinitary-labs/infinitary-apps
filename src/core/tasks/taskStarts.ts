@@ -698,11 +698,12 @@ export class TaskStarts {
   }
 
   /**
-   * A start begun behind the first mate's answer on a backlog task queues it
-   * (INF-3060): a quit before the start finishes leaves it for the next
-   * launch's sweep, as it leaves a spawn. A failure puts it back in the
-   * backlog (`returnStart`), and a start puts it back
-   * on request (`keepOnRequest`).
+   * Queues an on-request task for the ready sweep: for a start begun behind
+   * the first mate's answer (INF-3060) or kept under a standing cost hold,
+   * so a quit before the start finishes or a cost-hold release leaves it for
+   * the sweep. A failure puts it back in the backlog (`returnStart`), and a
+   * start begun behind the first mate's answer puts it back on request
+   * (`keepOnRequest`).
    */
   queueForStart(id: string): void {
     const run = this.writer.write(() => {

@@ -556,7 +556,8 @@ words sent to that task are,
 until a turn takes them.
 A decision card does not cool a worker while evidenced work continues.
 Host jobs remain active past their two-hour inspection bound; that bound remains a supervision rule, not proof of exit.
-An account cut-off or quota gate pauses queued delivery.
+An account cut-off, quota gate, or cost hold pauses queued delivery.
+A cost hold takes precedence over deliverable guidance such as a captured captain reply.
 A question with no continuing work and a dependency with no continuation are idle.
 So is a task only someone outside can move - a contribution once its checks finished, a put-off until an event from something connected, an owner its crewmate declared outside - and a put-off until the captain's word; a put-off until a time is an idle timed wait, and one until another task's close or an event the app tells of a task is a dependency.
 A wait for a time alone, the first mate's hold or a crewmate's check-back, is the exception among the active ones:

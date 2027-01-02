@@ -231,6 +231,7 @@ export class QueuedStarts {
     if (this.core.hostOps.pendingStarts.has(taskId)) return;
     let record = this.core.options.tasks.get(taskId);
     if (record?.status !== "open" || record.kind !== "work") return;
+    if (this.core.costLimits.heldBy(taskId)) return;
     // Tag-moment work, a program's included, starts only once a matching tag
     // holds its merged work; it is checked again just before the crewmate
     // starts, since a start can wait while the record changes.
@@ -445,8 +446,8 @@ export class QueuedStarts {
               mayWait: true,
             })
           : undefined);
-      // From here to the claim nothing waits; a quit that came meanwhile starts nothing.
-      if (this.core.disposed()) return;
+      // Routing waits; a quit or cost hold that came meanwhile stops the claim.
+      if (this.core.disposed() || this.core.costLimits.heldBy(taskId)) return;
       if (moved()) return this.dispatchOnce(taskId, options);
       if (!routed?.choice && signInWait()) return;
       // A named model runs only where served, never silently as another; the first mate hears once.

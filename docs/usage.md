@@ -485,7 +485,14 @@ An open record refreshes after model responses (including a part's), project con
   The two raises draw as one Allow button with a menu ([`primitives/cards-and-consent.md`](../primitives/cards-and-consent.md),
   "One Allow button with a menu"),
   and the title names the task and the limit it passed.
-  The first two resume each stopped turn with a `turn-resumed` row.
+  Stop here closes the answered card but keeps the cost hold, so replies and Got it on that family's notes wait without starting a turn.
+  Start on stopped work or a queued part under its hold compares the family's spend with the limit in force now:
+  when that limit is no longer passed,
+  it releases the hold and goes on;
+  otherwise it brings back the cost card naming the current limit without starting a turn.
+  A queued part's Start is kept, so it starts once when the hold is released.
+  An automatic start leaves a queued part waiting without reopening the card.
+  Allow more or No limit for this task then releases the hold and delivers the waiting messages with the `turn-resumed` row.
 - The captain's words move it too: `update_task`'s `cost_limit` sets the task's own limit, `none` lifts it and `follow` returns it to the nearest answer above it, then its project's or the app's, and the `override` passes the hold for the task's current version.
 - Responses the ledger could not price add nothing to the spend, and the card counts them.
 - The card comes down with its task's close, as every card of a closed task does (`CardService.retireTaskCards`), a program's own close included (`CrewPrograms.finishProgram`): once its task is closed, none of its choices can be taken (`CardActions.act`).

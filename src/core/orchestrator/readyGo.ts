@@ -46,6 +46,21 @@ export function heldForGo(
 }
 
 /**
+ * Records the asker's go on an unstarted queued task whose first start takes a
+ * go (`keepAskedGo`, and a requested Start kept under a standing cost hold), so
+ * the ready sweep that later takes it never asks the first mate again.
+ */
+export function recordAskedGo(
+  core: CrewCore,
+  taskId: string,
+  asker: "captain" | "firstmate",
+): void {
+  const record = core.options.tasks.get(taskId);
+  if (record?.status !== "open" || !firstStartTakesGo(record)) return;
+  core.options.tasks.starts.recordGo(taskId, asker, REQUESTED_GO_LINES[asker], false);
+}
+
+/**
  * A requested first start that ends short of its claim - waiting for its
  * computer, a sign-in, setup or an update, or failed - keeps its asker's
  * go, so the ready sweep that later takes it never asks the first mate
@@ -60,9 +75,5 @@ export function keepAskedGo<T>(
 ): Promise<T> {
   const asker = options.requested?.by;
   if (!asker) return dispatch;
-  return dispatch.finally(() => {
-    const record = core.options.tasks.get(taskId);
-    if (record?.status !== "open" || !firstStartTakesGo(record)) return;
-    core.options.tasks.starts.recordGo(taskId, asker, REQUESTED_GO_LINES[asker], false);
-  });
+  return dispatch.finally(() => recordAskedGo(core, taskId, asker));
 }

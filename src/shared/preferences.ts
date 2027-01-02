@@ -208,6 +208,14 @@ export const appearanceSchema = z.strictObject({
    */
   showCrewModelNames: z.boolean().optional(),
   /**
+   * Whether the window draws the crew animation: the ring, its crew and its
+   * motion (docs/crew-orbits.md, "Showing and hiding the crew"). Missing
+   * means shown, on a fresh install and on an older one. The core keeps it in
+   * its own `crew-animation` row while it is off, so an older build never
+   * meets it and the `appearance` row stays one it parses.
+   */
+  showCrew: z.boolean().optional(),
+  /**
    * What crew labels show (`crewLabelsOf`). Missing means Model, as every
    * older build and view reads it. The core keeps Task key and Short title in
    * a row of its own and Off and Model as `showCrewModelNames`, so an older

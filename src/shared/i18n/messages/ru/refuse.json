@@ -57,6 +57,7 @@
   "refuseTabIsOnComputer": "Раздел «{tab}» есть только на компьютере {computer}",
   "refuseThatTabIsAlreadyShown": "Эта вкладка уже показана",
   "refuseTheCardDoesNotShowSection": "Карточка сейчас не показывает этот раздел",
+  "refuseTheCrewAnimationIsOff": "Анимация команды выключена",
   "refuseThereIsNoOtherTabToGo": "Нет другой вкладки для перехода",
   "refuseThereIsOnlyOneProject": "Есть только один проект",
   "refuseTheseAreTheFirstComputers": "Это первые компьютеры",

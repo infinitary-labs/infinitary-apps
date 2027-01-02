@@ -688,6 +688,8 @@
   "phoneSettingsCapabilityRead": "Liest Karten, Aktivität und Aufgaben. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "Die Unterhaltung bleibt auf {computer}.",
+  "phoneSettingsCrewAnimation": "Crew-Animation",
+  "phoneSettingsCrewAnimationScope": "Zeichnet den Ring der Crew auf diesem Telefon. Aus bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter.",
   "phoneSettingsCrewGrouping": "Crew-Animation gruppieren",
   "phoneSettingsCrewGroupingScope": "Nur auf diesem {device} eingestellt. Dein Computer und deine anderen Geräte behalten ihre eigene Wahl.",
   "phoneSettingsFoldSplit": "An der Falz teilen",

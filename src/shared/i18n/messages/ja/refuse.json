@@ -54,6 +54,7 @@
   "refuseTabIsOnComputer": "{tab} は {computer} にあります",
   "refuseThatTabIsAlreadyShown": "そのタブはすでに表示されています",
   "refuseTheCardDoesNotShowSection": "カードは今このセクションを表示していません",
+  "refuseTheCrewAnimationIsOff": "クルーのアニメーションはオフです",
   "refuseThereIsNoOtherTabToGo": "移動できる他のタブがありません",
   "refuseThereIsOnlyOneProject": "プロジェクトは1つだけです",
   "refuseTheseAreTheFirstComputers": "最初のコンピューターを表示しています",

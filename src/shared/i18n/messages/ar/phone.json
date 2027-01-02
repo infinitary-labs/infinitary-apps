@@ -760,6 +760,8 @@
   "phoneSettingsCapabilityRead": "يقرأ البطاقات والنشاط والمهام. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "تبقى المحادثة على {computer}.",
+  "phoneSettingsCrewAnimation": "الرسوم المتحركة للطاقم",
+  "phoneSettingsCrewAnimationScope": "يرسم حلقة الطاقم على هذا الهاتف. عند الإيقاف يبقى الوسط ساكنًا، وتواصل لوحتا المهام والنشاط عدّ الطاقم.",
   "phoneSettingsCrewGrouping": "تجميع رسوم الطاقم المتحركة",
   "phoneSettingsCrewGroupingScope": "مضبوط على جهاز {device} هذا فقط. يحتفظ حاسوبك وأجهزتك الأخرى باختيارها الخاص.",
   "phoneSettingsFoldSplit": "التقسيم عند الطيّة",

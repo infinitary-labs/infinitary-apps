@@ -82,6 +82,8 @@
   "settingsAppearanceCardWide": "Rộng",
   "settingsAppearanceCardsList": "Hiển thị thẻ dưới dạng danh sách",
   "settingsAppearanceCardsStack": "Hiển thị thẻ dạng xếp chồng",
+  "settingsAppearanceCrewAnimation": "Hoạt ảnh thủy thủ đoàn",
+  "settingsAppearanceCrewAnimationDescription": "Vẽ vòng tròn của thủy thủ đoàn và chuyển động của nó ở giữa cửa sổ. Khi tắt, phần giữa đứng yên, còn bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn.",
   "settingsAppearanceCrewGroupedByComputer": "Hình động thủy thủ đoàn nhóm theo máy tính",
   "settingsAppearanceCrewGroupedByProject": "Hình động thủy thủ đoàn nhóm theo dự án",
   "settingsAppearanceCrewGrouping": "Nhóm hình động thủy thủ đoàn",

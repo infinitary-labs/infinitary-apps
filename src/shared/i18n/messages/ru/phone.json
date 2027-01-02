@@ -724,6 +724,8 @@
   "phoneSettingsCapabilityRead": "Читает карточки, Активность и задачи. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "Разговор остаётся на компьютере {computer}.",
+  "phoneSettingsCrewAnimation": "Анимация команды",
+  "phoneSettingsCrewAnimationScope": "Рисует кольцо команды на этом телефоне. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.",
   "phoneSettingsCrewGrouping": "Группировать анимацию экипажа",
   "phoneSettingsCrewGroupingScope": "Действует только на этом {device}. Ваш компьютер и другие устройства сохраняют свой выбор.",
   "phoneSettingsFoldSplit": "Разделять по сгибу",

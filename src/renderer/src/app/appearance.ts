@@ -61,6 +61,8 @@ export type AppearanceSlice = {
   size: UiSize;
   setSize: (size: UiSize) => void;
   washStrength: number;
+  /** Whether the middle draws the crew animation (docs/crew-orbits.md, "Showing and hiding the crew"). */
+  showCrew: boolean;
   /** What each crewmate's label shows (docs/crew-orbits.md, "Crew labels"). */
   crewLabels: CrewLabels;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
@@ -124,6 +126,7 @@ export type AppearanceSlice = {
   refreshAppearance: () => void;
   setTheme: (theme: Theme) => void;
   setWashStrength: (strength: number) => void;
+  setShowCrew: (shown: boolean) => void;
   setCrewLabels: (labels: CrewLabels) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
@@ -153,6 +156,7 @@ function lookOf(s: ShellState, appearance: Appearance, stackOnly: boolean): Part
     cardsMaximized: appearance.cardsMaximized ?? false,
     size: appearance.size ?? 100,
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
+    showCrew: appearance.showCrew ?? true,
     crewLabels: crewLabelsOf(appearance),
     crewGrouping: appearance.crewGrouping ?? "computer",
     // The card overlay always shows the stack, one card alone, whatever view
@@ -282,6 +286,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         cardsMaximized: s.cardsMaximized,
         size: s.size,
         washStrength: s.washStrength,
+        showCrew: s.showCrew,
         showCrewModelNames: s.crewLabels !== "off",
         crewLabels: s.crewLabels,
         crewGrouping: s.crewGrouping,
@@ -314,6 +319,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     cardsMaximized: false,
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
+    showCrew: DEFAULT_APPEARANCE.showCrew ?? true,
     crewLabels: DEFAULT_CREW_LABELS,
     crewGrouping: "computer",
     cardView: "stack",
@@ -390,6 +396,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setCrewLabels: (crewLabels) => {
       set({ crewLabels });
       saveAppearance("crewLabels", { crewLabels, showCrewModelNames: crewLabels !== "off" });
+    },
+    setShowCrew: (showCrew) => {
+      set({ showCrew });
+      saveAppearance("showCrew", { showCrew });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

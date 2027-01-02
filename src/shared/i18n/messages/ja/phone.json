@@ -670,6 +670,8 @@
   "phoneSettingsCapabilityRead": "カード、アクティビティ、タスクを読み込みます。{update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "会話は {computer} に残ります。",
+  "phoneSettingsCrewAnimation": "クルーのアニメーション",
+  "phoneSettingsCrewAnimationScope": "このスマートフォンにクルーのリングを描きます。オフにすると中央は静止したままになり、タスクとアクティビティのパネルは引き続きクルーを数えます。",
   "phoneSettingsCrewGrouping": "乗組員のアニメーションのまとめ方",
   "phoneSettingsCrewGroupingScope": "この {device} でのみ設定されます。コンピューターやほかのデバイスはそれぞれの選択を保ちます。",
   "phoneSettingsFoldSplit": "折り目で分ける",

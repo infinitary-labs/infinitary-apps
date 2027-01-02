@@ -39,6 +39,8 @@ export const AMBIENT_PAUSE = contractChange("ambient-pause");
 export const AMBIENT_STYLE = contractChange("ambient-style");
 export const AMBIENT_AWAY = contractChange("ambient-away");
 export const CREW_GROUPING = contractChange("crew-grouping");
+/** The crew animation's switch in the look (`crew-animation.md`). */
+export const CREW_ANIMATION = contractChange("crew-animation");
 /** No grouping in the look's crew grouping (`crew-grouping-none.md`). */
 export const CREW_GROUPING_NONE = contractChange("crew-grouping-none");
 /**

@@ -1347,7 +1347,19 @@ On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets 
 Each row has its name, one current-state line and a chevron, with no icon save the computer's glyph on its own row, and opens its page inside the same sheet on iPhone and iPad alike.
 The computer's row says its reach and, while the phone keeps other computers, how many (`phoneSettingsMoreComputers`); Notifications says On or Off, and Secrets approvals On, Off, Confirm on the computer or Set up approvals again.
 The computer's page holds, under its computers, what this phone can do there and that the conversation stays on the computer, then Infinitary on the computer with its update, then Tailscale in this app.
-Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation and, on a device that folds, Split at the fold, each this device's own; Integrations holds Google on the computer it controls (below); Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
+Appearance holds Theme,
+Text size,
+Language,
+Swipe to decide and Group crew animation,
+each this device's own,
+Crew animation while the computer lists it (`inf:settings:crew-animation:get`,
+`docs/crew-orbits.md`,
+"Showing and hiding the crew"),
+and,
+on a device that folds,
+Split at the fold;
+Integrations holds Google on the computer it controls (below);
+Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
 Projects,
 Intelligence,
 Runbooks,
@@ -1515,6 +1527,11 @@ The first mate still sits in the middle of the stage, so it moves up with the ke
 A pinch zooms at the fingers between stage fit and full size, and a drag pans without scroll bars.
 On Home the reach line has no band of its own, the message box's glass blurs the crew that pass behind it, and the captain's bubble in the last turn is solid in the colour it always showed, so the crew behind it are hidden.
 With a card up the stage leaves Home, and nothing is drawn.
+While the computer's Appearance has the crew animation switched off,
+Home draws no crew scene and the first mate stands alone in the middle;
+the phone reads the switch on reach and from every preferences push,
+from a home that lists `crew-animation`.
+
 ### Reading a card nearly full screen
 
 On an iPhone,

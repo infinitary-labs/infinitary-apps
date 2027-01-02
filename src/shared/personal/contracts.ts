@@ -1114,6 +1114,7 @@ export type PanelChangeSetting =
   | "card-view"
   | "copy-stop"
   | "cost-limit"
+  | "crew-animation"
   | "crew-grouping"
   | "crew-labels"
   | "crew-model-names"

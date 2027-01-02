@@ -86,6 +86,8 @@
   "settingsAppearanceCardWide": "Ancha",
   "settingsAppearanceCardsList": "Tarjetas en lista",
   "settingsAppearanceCardsStack": "Tarjetas en pila",
+  "settingsAppearanceCrewAnimation": "Animación del equipo",
+  "settingsAppearanceCrewAnimationDescription": "Dibuja el anillo del equipo y su movimiento en el centro de la ventana. Desactivada, el centro queda quieto y los paneles Tareas y Actividad siguen contando al equipo.",
   "settingsAppearanceCrewGroupedByComputer": "Animación de la tripulación agrupada por computadora",
   "settingsAppearanceCrewGroupedByProject": "Animación de la tripulación agrupada por proyecto",
   "settingsAppearanceCrewGrouping": "Agrupar la animación de la tripulación",

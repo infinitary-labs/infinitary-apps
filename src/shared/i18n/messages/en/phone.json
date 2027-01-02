@@ -688,6 +688,8 @@
   "phoneSettingsCapabilityRead": "Reads cards, Activity and tasks. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "Conversation stays on {computer}.",
+  "phoneSettingsCrewAnimation": "Crew animation",
+  "phoneSettingsCrewAnimationScope": "Draw the crew's ring on this phone. Off leaves the middle still, and the Tasks and Activity panels still count the crew.",
   "phoneSettingsCrewGrouping": "Group crew animation",
   "phoneSettingsCrewGroupingScope": "Set on this {device} only. Your computer and your other devices keep their own choice.",
   "phoneSettingsFoldSplit": "Split at the fold",

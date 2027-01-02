@@ -82,6 +82,8 @@
   "settingsAppearanceCardWide": "寬",
   "settingsAppearanceCardsList": "卡片以清單顯示",
   "settingsAppearanceCardsStack": "卡片以卡片堆顯示",
+  "settingsAppearanceCrewAnimation": "船員動畫",
+  "settingsAppearanceCrewAnimationDescription": "在視窗中央畫船員的圓環及其運動。關閉後中央靜止，任務和活動面板仍會統計船員。",
   "settingsAppearanceCrewGroupedByComputer": "船員動畫已按電腦分組",
   "settingsAppearanceCrewGroupedByProject": "船員動畫已按專案分組",
   "settingsAppearanceCrewGrouping": "分組船員動畫",

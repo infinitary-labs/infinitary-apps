@@ -1,6 +1,14 @@
 import { crewMoveWords } from "@shared/crewMoveWords";
 import { HERE } from "@shared/deviceNames";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import {
+  memo,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { useAnyCallOn } from "../call/callController";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
@@ -9,7 +17,7 @@ import { crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
 import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
 import { requestStageClearedFidget } from "../character/emoteSignal";
-import { Firstmate } from "../character/Firstmate";
+import { FirstmateStill } from "../character/FirstmateStill";
 import { motionToken } from "../design/motion";
 import { useStageCovered } from "../phone/phoneStore";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
@@ -108,6 +116,11 @@ export const HomeMate = memo(function HomeMate() {
   const viewedHome = thisMac?.role === "view" ? thisMac.name : null;
   const homeName = viewedHome ?? HERE.This;
   useSyncExternalStore(orbit.subscribe, () => orbit.version);
+  // The switch that hides the crew (docs/crew-orbits.md, "Showing and hiding
+  // the crew"): off, no ring is mounted; on, the ring is drawn and the first
+  // mate still holds one settled frame, because the captain asked that only
+  // the ring's own crew move.
+  const showCrew = useShellStore((s) => s.showCrew);
   useEffect(() => {
     let heard = false;
     const off = window.infinitary.devices.onDevices((devices) => {
@@ -223,6 +236,42 @@ export const HomeMate = memo(function HomeMate() {
     const timer = window.setTimeout(() => setCharacterBehindCards(true), duration);
     return () => window.clearTimeout(timer);
   }, [showCards]);
+  const mate = (
+    <FirstmateStill
+      listening={listening}
+      busy={firstmateBusy}
+      folding={firstmateFolding}
+      foldStarts={firstmateFoldStarts}
+      hidden={showCards}
+      size={300}
+      kick={readKick}
+      submitSignal={submitted}
+      theme={theme}
+    />
+  );
+  // The ring draws around the same still frame; with the crew animation off the
+  // frame stands alone.
+  const ring = (still: ReactNode) =>
+    showCrew ? (
+      <CrewOrbit
+        model={orbit}
+        names={names}
+        labelsInMono={crewLabels === "key"}
+        facts={facts}
+        moveWords={(id) => facts[id] && crewMoveWords(facts[id].task, viewedHome)}
+        onOpen={openRecord}
+        summaryRoom={crewSummaryRoom}
+        observeSummaryRoom={observeCrewSummaryRoom}
+        interactive={!showCards}
+        theme={theme}
+        teach={teach}
+        focus={crewFocus}
+      >
+        {still}
+      </CrewOrbit>
+    ) : (
+      still
+    );
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       <div
@@ -239,32 +288,10 @@ export const HomeMate = memo(function HomeMate() {
           transition: `opacity var(--dur-slow) var(--ease-out), visibility 0s ${showCards ? "var(--dur-slow)" : "0s"},${STAGE_LIFT_EASE}`,
         }}
       >
-        <CrewOrbit
-          model={orbit}
-          names={names}
-          labelsInMono={crewLabels === "key"}
-          facts={facts}
-          moveWords={(id) => facts[id] && crewMoveWords(facts[id].task, viewedHome)}
-          onOpen={openRecord}
-          summaryRoom={crewSummaryRoom}
-          observeSummaryRoom={observeCrewSummaryRoom}
-          interactive={!showCards}
-          theme={theme}
-          teach={teach}
-          focus={crewFocus}
-        >
-          <Firstmate
-            listening={listening}
-            busy={firstmateBusy}
-            folding={firstmateFolding}
-            foldStarts={firstmateFoldStarts}
-            hidden={showCards}
-            size={300}
-            kick={readKick}
-            submitSignal={submitted}
-            theme={theme}
-          />
-        </CrewOrbit>
+        {/* One element either way, so a prop can never reach the ring's middle
+            and not the bare stage (docs/crew-orbits.md, "Showing and hiding
+            the crew"). */}
+        {ring(mate)}
       </div>
     </div>
   );

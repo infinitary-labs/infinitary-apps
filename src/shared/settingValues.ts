@@ -56,7 +56,9 @@ export const sizeValue = (c: unknown) => ({ size: look(c).size ?? DEFAULT_SIZE }
 export const crewModelNamesValue = (c: unknown) => ({
   visible: crewLabelsOf(look(c)) !== "off",
 });
+export const showCrewValue = (c: unknown) => ({ visible: look(c).showCrew ?? true });
 export const crewLabelsValue = (c: unknown) => ({ label: crewLabelsOf(look(c)) });
+
 export const crewGroupingValue = (c: unknown) => ({
   grouping: look(c).crewGrouping ?? ("computer" as const),
 });

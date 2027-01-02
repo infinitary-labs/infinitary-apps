@@ -197,6 +197,9 @@ try {
   // The phone lists it, so its home sends no grouping as none for the phone's one first choice.
   const crewGroupingNoneChange = "crew-grouping-none";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewGroupingNoneChange}.md`))) throw new Error(`No contract change ${crewGroupingNoneChange}`);
+  // The phone waits for it before it offers the crew animation's switch, and reads the switch from every look push (docs/crew-orbits.md).
+  const crewAnimationChange = "crew-animation";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewAnimationChange}.md`))) throw new Error(`No contract change ${crewAnimationChange}`);
   const automationSeveralTimesChange = "automation-several-times";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationSeveralTimesChange}.md`))) throw new Error(`No contract change ${automationSeveralTimesChange}`);
   // The phone names each sign-in it starts, and hears and answers only that one, once its home lists this change.
@@ -443,6 +446,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let themeLooks = ${JSON.stringify(themeLooksChange)}
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
+    public static let crewAnimation = ${JSON.stringify(crewAnimationChange)}
     /// The cloud sandbox providers a task's row may name, in the order Settings lists them.
     public static let cloudProviders: [(id: String, name: String)] = [${CLOUD_PROVIDERS.map((id) => `(id: ${JSON.stringify(id)}, name: ${JSON.stringify(CLOUD_NAMES[id])})`).join(", ")}]
     public static let automationSeveralTimes = ${JSON.stringify(automationSeveralTimesChange)}
@@ -739,7 +743,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
       callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, cardsDelta: cardsDeltaChange, changedCards: CARDS_DELTA_CHANNEL, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
-      takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
+      takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange, crewAnimation: crewAnimationChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange, namedSignIns: namedSignInsChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,
       communityItemPages: communityItemPagesChange, listedPictures: listedPicturesChange,

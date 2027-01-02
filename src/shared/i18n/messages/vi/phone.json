@@ -670,6 +670,8 @@
   "phoneSettingsCapabilityRead": "Đọc thẻ, Hoạt động và tác vụ. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "Cuộc trò chuyện vẫn nằm trên {computer}.",
+  "phoneSettingsCrewAnimation": "Hoạt ảnh thủy thủ đoàn",
+  "phoneSettingsCrewAnimationScope": "Vẽ vòng tròn của thủy thủ đoàn trên điện thoại này. Khi tắt, phần giữa đứng yên, còn bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn.",
   "phoneSettingsCrewGrouping": "Nhóm hoạt ảnh thủy thủ đoàn",
   "phoneSettingsCrewGroupingScope": "Chỉ áp dụng trên {device} này. Máy tính và các thiết bị khác của bạn giữ lựa chọn riêng.",
   "phoneSettingsFoldSplit": "Chia đôi tại nếp gấp",

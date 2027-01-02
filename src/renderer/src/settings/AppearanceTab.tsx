@@ -163,6 +163,8 @@ export function AppearanceTab() {
   const setWashStrength = useShellStore((s) => s.setWashStrength);
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
+  const showCrew = useShellStore((s) => s.showCrew);
+  const setShowCrew = useShellStore((s) => s.setShowCrew);
   const crewLabels = useShellStore((s) => s.crewLabels);
   const setCrewLabels = useShellStore((s) => s.setCrewLabels);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
@@ -265,28 +267,43 @@ export function AppearanceTab() {
           }
         />
         <SettingRow
-          id="crew-labels"
-          error={errorFor("crewLabels")}
-          title={m.settingsAppearanceCrewLabels()}
-          description={m.settingsAppearanceCrewLabelsDescription({
-            count: formatNumber(CREW_NAMES_UP_TO),
-          })}
+          id="crew-animation"
+          error={errorFor("showCrew")}
+          title={m.settingsAppearanceCrewAnimation()}
+          description={m.settingsAppearanceCrewAnimationDescription()}
           control={
-            <GroupedPills
-              name={m.settingsAppearanceCrewLabels()}
-              htmlName="crew-labels"
-              value={crewLabels}
-              options={[
-                { value: "model", label: m.settingsAppearanceCrewLabelsModel() },
-                { value: "key", label: m.settingsAppearanceCrewLabelsKey() },
-                { value: "short", label: m.settingsAppearanceCrewLabelsShort() },
-                { value: "off", label: m.settingsAppearanceCrewLabelsOff() },
-              ]}
-              onChange={setCrewLabels}
+            <Switch
+              checked={showCrew}
+              aria-label={m.settingsAppearanceCrewAnimation()}
+              onChange={setShowCrew}
             />
           }
         />
-        {groupingShown && (
+        {showCrew && (
+          <SettingRow
+            id="crew-labels"
+            error={errorFor("crewLabels")}
+            title={m.settingsAppearanceCrewLabels()}
+            description={m.settingsAppearanceCrewLabelsDescription({
+              count: formatNumber(CREW_NAMES_UP_TO),
+            })}
+            control={
+              <GroupedPills
+                name={m.settingsAppearanceCrewLabels()}
+                htmlName="crew-labels"
+                value={crewLabels}
+                options={[
+                  { value: "model", label: m.settingsAppearanceCrewLabelsModel() },
+                  { value: "key", label: m.settingsAppearanceCrewLabelsKey() },
+                  { value: "short", label: m.settingsAppearanceCrewLabelsShort() },
+                  { value: "off", label: m.settingsAppearanceCrewLabelsOff() },
+                ]}
+                onChange={setCrewLabels}
+              />
+            }
+          />
+        )}
+        {showCrew && groupingShown && (
           <SettingRow
             id="crew-grouping"
             error={errorFor("crewGrouping")}

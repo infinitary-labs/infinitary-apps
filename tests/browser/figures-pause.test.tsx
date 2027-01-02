@@ -8,15 +8,16 @@ import { answerStack, shownEntry, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * The first mate and the crew draw 60 frames a second while they can be
- * seen and do no frame work while they cannot (docs/renderer.md, "When the
- * figures can be seen"). The captain: "keep 60fps but when window is not
- * visible then we should pause the work". Chromium marks the page hidden
- * for a minimized, hidden or covered window or one on another Space; the
- * main process reports a locked screen, a sleeping display or a screen
- * saver as nobody present; and the figures stop once they have faded
- * behind the card stack, where their state name still follows the first
- * mate. While the page is hidden or the figures are behind the stack each
+ * The crew draws 60 frames a second while it can be seen and does no frame
+ * work while it cannot (docs/renderer.md, "When the figures can be seen").
+ * The captain: "keep 60fps but when window is not visible then we should
+ * pause the work". Chromium marks the page hidden for a minimized, hidden or
+ * covered window or one on another Space; the main process reports a locked
+ * screen, a sleeping display or a screen saver as nobody present; and the
+ * figures stop once they have faded behind the card stack, where the first
+ * mate's state name still follows its turn. The first mate itself is one
+ * still frame, so only the crew has frames to pause (the captain: with the
+ * crew ring on, the first mate keeps one still frame). While the page is hidden or the figures are behind the stack each
  * canvas gives back its pixels and draws again in the first frame it is seen
  * (INF-15579's approved plan, part hidden-figures); while nobody is present
  * alone the pictures stay, as the page is still drawn on screen. A window
@@ -65,18 +66,17 @@ function pageFrames(count: number): Promise<void> {
 }
 
 /**
- * Both figures drew on most of the 60 frames a second they are due, over a
- * window that holds 30 of them at any display rate: at least 30 page frames,
- * since a loaded machine runs fewer than 60 a second and a figure draws on
- * each, and at least half a second, since a faster display runs frames
- * between the due ones.
+ * The crew drew on most of the 60 frames a second it is due, over a window
+ * that holds 30 of them at any display rate: at least 30 page frames, since a
+ * loaded machine runs fewer than 60 a second and the crew draws on each, and
+ * at least half a second, since a faster display runs frames between the due
+ * ones.
  */
-async function bothDraw(when: string): Promise<void> {
+async function crewDraws(when: string): Promise<void> {
   const from = { ...frames };
   const start = performance.now();
   await pageFrames(30);
   while (performance.now() - start < 500) await pageFrames(1);
-  expect(frames.firstmate - from.firstmate, `first mate's frames ${when}`).toBeGreaterThan(15);
   expect(frames.crew - from.crew, `crew's frames ${when}`).toBeGreaterThan(15);
 }
 
@@ -161,7 +161,7 @@ test("the figures draw while they can be seen and run no frames while the page i
   nearCrew();
 
   // Section: shown, both loops draw.
-  await bothDraw("while shown");
+  await crewDraws("while shown");
 
   // Section: the page hidden, as Chromium reads a minimized, hidden or covered window.
   picturesDrawn("while shown");
@@ -173,7 +173,7 @@ test("the figures draw while they can be seen and run no frames while the page i
   pageHidden(false);
   await pageFrames(1);
   picturesDrawn("in the first frame the page shows");
-  await bothDraw("once the page shows again");
+  await crewDraws("once the page shows again");
 
   // Section: the window parked past the display's edge, as main reports it.
   // Chromium still calls the page visible, and the window can be back on the
@@ -183,7 +183,7 @@ test("the figures draw while they can be seen and run no frames while the page i
   expect(document.hidden, "the page while the window is parked").toBe(false);
   picturesDrawn("while the window is parked");
   bridge.push("inf:window:parked", { parked: false });
-  await bothDraw("once the window is back on the display");
+  await crewDraws("once the window is back on the display");
 
   // Section: nobody present, as main reports a locked screen or a sleeping display.
   bridge.push("inf:window:presence", { away: true, watched: true });
@@ -205,7 +205,7 @@ test("the figures draw while they can be seen and run no frames while the page i
   picturesDrawn("once the page shows while nobody is present");
   await noFrames("once the page shows while nobody is present");
   bridge.push("inf:window:presence", { away: false, watched: true });
-  await bothDraw("once someone is back");
+  await crewDraws("once someone is back");
 
   // Section: a card on the stack; once the figures have faded behind it, no frames.
   bridge.push("inf:cards", saved);
@@ -252,7 +252,7 @@ test("the figures draw while they can be seen and run no frames while the page i
     .poll(backings, { message: "the figures size their canvases again" })
     .not.toContain("0x0");
   picturesDrawn("once the card leaves");
-  await bothDraw("once the card leaves");
+  await crewDraws("once the card leaves");
 
   // Section: a card answered elsewhere, such as from a phone, while nobody is
   // present at this computer. The figures were given back behind the stack,
@@ -274,6 +274,6 @@ test("the figures draw while they can be seen and run no frames while the page i
   await fadedIn();
   await noFrames("once the card leaves while nobody is present");
   bridge.push("inf:window:presence", { away: false, watched: true });
-  await bothDraw("once someone is back after the card left");
+  await crewDraws("once someone is back after the card left");
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 }, 60_000);

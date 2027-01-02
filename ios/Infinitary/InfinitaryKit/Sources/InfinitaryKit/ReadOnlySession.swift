@@ -208,12 +208,16 @@ import Observation
     /// heard at the welcome or in a look push; nil until heard. A device that has not chosen its own starts from it,
     /// once (`PhoneCrewGrouping`); this device's choice is never sent to the computer.
     public private(set) var crewGrouping: String?
+    /// Whether the middle draws the crew animation (docs/crew-orbits.md, "Showing and hiding the crew").
+    public private(set) var showCrew = true
     /// The captain's Private sites list (`inf:browser:private-sites`), read at each welcome and kept by its push: a card's
     /// body and its thread open plain http to a name it covers (`PhoneLinkedWords.opens`). Empty before it is heard and
     /// against a computer that does not answer it, so plain http opens only to loopback names.
     public internal(set) var privateSites: [String] = []
     /// Whether the computer answers its grouping, so the phone's Appearance offers its own choice.
     public private(set) var homeGroupsCrew = false
+    /// Whether this home lists the crew animation switch, the name the sheet waits for before it offers it.
+    public private(set) var homeShowsCrewSwitch = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
@@ -795,6 +799,21 @@ import Observation
         settleHome()
     }
 
+    /// Reads whether the middle draws the crew at each welcome; a look push carries each later change.
+    private func readShowCrew() {
+        guard homeShowsCrewSwitch, contact == "in-reach" else { return }
+        Task { [weak self] in
+            guard let value = try? await self?.request(.crewAnimation, as: PhoneJSON.self), let self else { return }
+            self.showCrew = value["visible"]?.bool ?? true
+        }
+    }
+
+    /// The phone's Appearance switch: the computer's own look changes, and every screen of it follows.
+    public func setShowCrew(_ visible: Bool) async throws {
+        let value = try await request(.crewAnimationSet, args: [["visible": visible]], as: PhoneJSON.self)
+        showCrew = value["visible"]?.bool ?? visible
+    }
+
     /// Reads the computer's crew grouping at each welcome; a look push carries each later change. This device keeps
     /// only the first it hears, while it has no choice of its own (`PhoneCrewGrouping.seed`).
     private func readCrewGrouping() {
@@ -1110,7 +1129,7 @@ import Observation
                         PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks, PhoneContract.reviewModelMenu, PhoneContract.buildMenu, PhoneContract.allowMenu, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
-                        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
+                        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.crewAnimation, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
                         PhoneContract.integrationUseOn, PhoneContract.automationEventFact,
                         PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
@@ -1315,6 +1334,7 @@ import Observation
             homeSaysCallNow = homeChanges.contains(PhoneContract.callElsewhere)
             if !homeSaysCallNow { call.heardNow(nil) }
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
+            homeShowsCrewSwitch = homeChanges.contains(PhoneContract.crewAnimation)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             homeNamesSignIns = homeChanges.contains(PhoneContract.namedSignIns)
             homeFindsShared = homeChanges.contains(PhoneContract.communityFind)
@@ -1478,9 +1498,10 @@ import Observation
             }
             if frame["channel"] as? String == "inf:secrets:changed" { onSecretsChanged?() }
             // The look, pushed whole whenever a screen changes it; a computer that lists the change always names its grouping's absence.
-            if homeGroupsCrew, frame["channel"] as? String == "inf:shell:preferences",
+            if frame["channel"] as? String == "inf:shell:preferences",
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
-                crewGrouping = look["crewGrouping"] as? String ?? "computer"
+                if homeGroupsCrew { crewGrouping = look["crewGrouping"] as? String ?? "computer" }
+                if homeShowsCrewSwitch { showCrew = look["showCrew"] as? Bool ?? true }
             }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
@@ -1628,7 +1649,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readPrivateSites()
+        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readShowCrew(); readPrivateSites()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }

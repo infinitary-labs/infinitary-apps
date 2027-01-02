@@ -706,6 +706,8 @@
   "phoneSettingsCapabilityRead": "Lê cartões, Atividade e tarefas. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "A conversa fica em {computer}.",
+  "phoneSettingsCrewAnimation": "Animação da equipe",
+  "phoneSettingsCrewAnimationScope": "Desenha o anel da equipe neste telefone. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.",
   "phoneSettingsCrewGrouping": "Agrupar a animação da tripulação",
   "phoneSettingsCrewGroupingScope": "Definido só neste {device}. Seu computador e seus outros dispositivos mantêm a própria escolha.",
   "phoneSettingsFoldSplit": "Dividir na dobra",

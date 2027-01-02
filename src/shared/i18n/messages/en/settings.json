@@ -84,6 +84,8 @@
   "settingsAppearanceCardWide": "Wide",
   "settingsAppearanceCardsList": "Cards shown as a list",
   "settingsAppearanceCardsStack": "Cards shown as a stack",
+  "settingsAppearanceCrewAnimation": "Crew animation",
+  "settingsAppearanceCrewAnimationDescription": "Draw the crew's ring and its motion in the middle of the window. Off leaves the middle still, and the Tasks and Activity panels still count the crew.",
   "settingsAppearanceCrewGroupedByComputer": "Crew animation grouped by computer",
   "settingsAppearanceCrewGroupedByProject": "Crew animation grouped by project",
   "settingsAppearanceCrewGrouping": "Group crew animation",

@@ -5,6 +5,7 @@
  * shared. Choose a lane when adding a spec (docs/testing.md).
  */
 export const RENDERER_SUITES = [
+  "crew-animation-switch.spec.ts",
   "crew-orbit.spec.ts",
   "activity-updates.spec.ts",
   "last-turn.spec.ts",

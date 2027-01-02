@@ -670,6 +670,8 @@
   "phoneSettingsCapabilityRead": "讀取卡片、動態和任務。{update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "對話會留在 {computer} 上。",
+  "phoneSettingsCrewAnimation": "船員動畫",
+  "phoneSettingsCrewAnimationScope": "在這台手機上畫船員的圓環。關閉後中央靜止，任務和活動面板仍會統計船員。",
   "phoneSettingsCrewGrouping": "分組船員動畫",
   "phoneSettingsCrewGroupingScope": "只套用在這台 {device} 上。你的電腦和你的其他裝置會保留各自的選擇。",
   "phoneSettingsFoldSplit": "在摺痕處分開",

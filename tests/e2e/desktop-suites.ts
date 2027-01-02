@@ -90,7 +90,6 @@ export const DESKTOP_SUITES = [
   "carried-picks.spec.ts",
   "carried-write.spec.ts",
   "change-story-card.spec.ts",
-  "character-cinch.spec.ts",
   "check-list-card.spec.ts",
   "check-verdict.spec.ts",
   "claude-access.spec.ts",

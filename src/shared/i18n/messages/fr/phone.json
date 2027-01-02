@@ -706,6 +706,8 @@
   "phoneSettingsCapabilityRead": "Lit les cartes, l’Activité et les tâches. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "La conversation reste sur {computer}.",
+  "phoneSettingsCrewAnimation": "Animation de l'équipage",
+  "phoneSettingsCrewAnimationScope": "Dessine l'anneau de l'équipage sur ce téléphone. Désactivée, le centre reste immobile et les panneaux Tâches et Activité comptent toujours l'équipage.",
   "phoneSettingsCrewGrouping": "Grouper l’animation de l’équipage",
   "phoneSettingsCrewGroupingScope": "Réglé sur cet {device} uniquement. Votre ordinateur et vos autres appareils gardent leur propre choix.",
   "phoneSettingsFoldSplit": "Séparer au pli",

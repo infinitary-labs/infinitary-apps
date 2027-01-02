@@ -63,6 +63,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "window-wash": "window",
   "window-size": "window",
   "crew-model-names": "window",
+  "crew-animation": "window",
   "crew-labels": "window",
   "crew-grouping": "window",
   "side-by-side-views": "window",

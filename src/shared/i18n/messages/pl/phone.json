@@ -724,6 +724,8 @@
   "phoneSettingsCapabilityRead": "Odczytuje karty, Aktywność i zadania. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "Rozmowa zostaje na komputerze {computer}.",
+  "phoneSettingsCrewAnimation": "Animacja załogi",
+  "phoneSettingsCrewAnimationScope": "Rysuje pierścień załogi na tym telefonie. Po wyłączeniu środek pozostaje nieruchomy, a panele Zadania i Aktywność nadal liczą załogę.",
   "phoneSettingsCrewGrouping": "Grupuj animację załogi",
   "phoneSettingsCrewGroupingScope": "Ustawione tylko na tym urządzeniu ({device}). Twój komputer i inne urządzenia zachowują własny wybór.",
   "phoneSettingsFoldSplit": "Dziel na zgięciu",

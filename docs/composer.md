@@ -188,12 +188,16 @@ A round is one thing the captain did and what came back: a message and the reply
   While the voice says an older turn's answer, that round stands at full strength, after it dissolved too.
   Its mark spins while a request of the turn is open, on the older round too.
 - **Working.**
-  While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and spins one steady turn every 2 seconds; no dots show.
-  Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark spinning beside it.
-  A message with no reply yet shows the spinning mark and "Working…" in `--fg-3` where its reply will go.
-  When the busy signal falls, the mark eases on to its next resting sixth of a turn over `--dur-med` as it fades back to `--accent`; the older round's mark never spins.
-  A card round has no reply line, so while it is the newest round its row starts with the same spinning mark, at least 8 px before the card's glyph, with no words, and stays 22 px.
-  The mark leaves when the busy signal falls (INF-6365's review, the captain's choice: "Spin the first mate's mark beside your card answer").
+  While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and stands still; no dots show.
+  It never turns:
+  the captain asked that the first mate keep one still frame and that the mark beside Working never spin while the crew ring is drawn,
+  and the ring's own crew still move (`docs/crew-orbits.md`,
+  "Showing and hiding the crew").
+  Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark in ember beside it.
+  A message with no reply yet shows the ember mark and "Working…" in `--fg-3` where its reply will go.
+  When the busy signal falls, the mark fades back to `--accent`.
+  A card round has no reply line, so while it is the newest round its row starts with the same ember mark, at least 8 px before the card's glyph, with no words, and stays 22 px.
+  The mark leaves when the busy signal falls.
   The phone draws the same spinning mark (`MessageComposer.swift`); card threads keep their own working words.
   Before its turn has started, and after a turn that closed with no words where nothing took effect, the first mate's line is absent and the captain's words stand alone.
 - **The reply line.**

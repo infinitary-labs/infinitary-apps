@@ -248,6 +248,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   ),
   "inf:settings:own-list:join": APP_ITSELF,
   "inf:settings:crew-grouping:set": CREW,
+  "inf:settings:crew-animation:set": CREW,
   "inf:admin-step:home": APP_ITSELF,
   "inf:star:opened": NOTED,
   "inf:app:first-run:crew-word": NOTED,

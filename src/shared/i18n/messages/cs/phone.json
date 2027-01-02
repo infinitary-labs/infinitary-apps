@@ -724,6 +724,8 @@
   "phoneSettingsCapabilityRead": "Čte karty, Aktivitu a úkoly. {update}",
   "phoneSettingsComputerSummary": "{computer}\u2003{reach}",
   "phoneSettingsConversationStays": "Konverzace zůstává na počítači {computer}.",
+  "phoneSettingsCrewAnimation": "Animace posádky",
+  "phoneSettingsCrewAnimationScope": "Kreslí kruh posádky na tomto telefonu. Po vypnutí zůstane střed nehybný a panely Úkoly a Aktivita posádku dál počítají.",
   "phoneSettingsCrewGrouping": "Seskupit animaci posádky",
   "phoneSettingsCrewGroupingScope": "Platí jen pro toto zařízení {device}. Váš počítač a vaše další zařízení si ponechávají vlastní volbu.",
   "phoneSettingsFoldSplit": "Rozdělit v ohybu",

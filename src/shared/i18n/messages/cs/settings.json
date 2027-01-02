@@ -88,6 +88,8 @@
   "settingsAppearanceCardWide": "Široká",
   "settingsAppearanceCardsList": "Karty zobrazené jako seznam",
   "settingsAppearanceCardsStack": "Karty zobrazené jako stoh",
+  "settingsAppearanceCrewAnimation": "Animace posádky",
+  "settingsAppearanceCrewAnimationDescription": "Kreslí kruh posádky a jeho pohyb uprostřed okna. Po vypnutí zůstane střed nehybný a panely Úkoly a Aktivita posádku dál počítají.",
   "settingsAppearanceCrewGroupedByComputer": "Animace posádky seskupená podle počítače",
   "settingsAppearanceCrewGroupedByProject": "Animace posádky seskupená podle projektu",
   "settingsAppearanceCrewGrouping": "Seskupit animaci posádky",

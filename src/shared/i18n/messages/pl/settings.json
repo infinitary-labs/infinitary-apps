@@ -88,6 +88,8 @@
   "settingsAppearanceCardWide": "Szeroka",
   "settingsAppearanceCardsList": "Karty wyświetlane jako lista",
   "settingsAppearanceCardsStack": "Karty wyświetlane jako stos",
+  "settingsAppearanceCrewAnimation": "Animacja załogi",
+  "settingsAppearanceCrewAnimationDescription": "Rysuje pierścień załogi i jego ruch w środku okna. Po wyłączeniu środek pozostaje nieruchomy, a panele Zadania i Aktywność nadal liczą załogę.",
   "settingsAppearanceCrewGroupedByComputer": "Animacja załogi pogrupowana według komputerów",
   "settingsAppearanceCrewGroupedByProject": "Animacja załogi pogrupowana według projektów",
   "settingsAppearanceCrewGrouping": "Grupuj animację załogi",

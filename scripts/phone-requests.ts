@@ -83,6 +83,8 @@ export const requests = {
   callNow: "inf:call:now",
   // A phone that has not chosen its own crew grouping starts from the computer's, once (docs/ios.md, "Grouping the crew").
   crewGrouping: "inf:settings:crew-grouping:get",
+  // The crew animation switch, shared by the window and the phone (docs/crew-orbits.md, "Showing and hiding the crew").
+  crewAnimation: "inf:settings:crew-animation:get", crewAnimationSet: "inf:settings:crew-animation:set",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
   ownThemes: "inf:settings:own-themes:get",
   // INF-7521's plan, part 3: each picture the captain sent, read by its record and number (docs/composer.md, "Pictures you sent").

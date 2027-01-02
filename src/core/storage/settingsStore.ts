@@ -778,6 +778,7 @@ export class SettingsStore {
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...crewGroupingRow(this.get("crew-grouping")),
       ...labels,
+      ...(this.get("crew-animation") === false ? { showCrew: false } : {}),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(this.get("private-details-shown") === true ? { privateDetailsShown: true } : {}),
@@ -815,7 +816,8 @@ export class SettingsStore {
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`), as the list view is
    * `card-view`, side-by-side views are `side-by-side-views`, kept only
-   * while off, and personal details drawn in the open are
+   * while off, and the crew animation switched off is `crew-animation`, kept
+   * only while off; personal details drawn in the open are
    * `private-details-shown`, kept only while on. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
@@ -851,6 +853,7 @@ export class SettingsStore {
       colorTheme,
       ownColorThemes: _ownThemes,
       crewGrouping,
+      showCrew,
       crewLabels: _crewLabels,
       cardView,
       sideBySideViews,
@@ -885,6 +888,9 @@ export class SettingsStore {
     if (crewGrouping === "project" || crewGrouping === "none")
       this.set("crew-grouping", crewGrouping);
     else this.remove("crew-grouping");
+    // Off is the only state worth a row: a look without it draws the crew.
+    if (showCrew === false) this.set("crew-animation", false);
+    else this.remove("crew-animation");
     if (labels === "key" || labels === "short") this.set("crew-labels", labels);
     else this.remove("crew-labels");
     if (cardView === "list") this.set("card-view", "list");

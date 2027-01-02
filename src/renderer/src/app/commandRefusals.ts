@@ -77,6 +77,7 @@ export type RefusalState = Pick<
   | "callsShown"
   | "pendingCardActions"
   | "lastTurn"
+  | "showCrew"
   | "waitingPress"
 > & { browserDisabled?: boolean } & Partial<
     Pick<
@@ -374,33 +375,39 @@ const REFUSALS: Readonly<
   "crew.browse": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
-      : shownEntry(s)
-        ? m.refuseACardCoversTheComputers()
-        : null,
+      : !s.showCrew
+        ? m.refuseTheCrewAnimationIsOff()
+        : shownEntry(s)
+          ? m.refuseACardCoversTheComputers()
+          : null,
   "computers.previous": (s, facts) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
-      : shownEntry(s)
-        ? facts.computers?.byProject
-          ? m.refuseACardCoversTheProjects()
-          : m.refuseACardCoversTheComputers()
-        : !facts.computers || facts.computers.page === 0
+      : !s.showCrew
+        ? m.refuseTheCrewAnimationIsOff()
+        : shownEntry(s)
           ? facts.computers?.byProject
-            ? m.refuseTheseAreTheFirstProjects()
-            : m.refuseTheseAreTheFirstComputers()
-          : null,
+            ? m.refuseACardCoversTheProjects()
+            : m.refuseACardCoversTheComputers()
+          : !facts.computers || facts.computers.page === 0
+            ? facts.computers?.byProject
+              ? m.refuseTheseAreTheFirstProjects()
+              : m.refuseTheseAreTheFirstComputers()
+            : null,
   "computers.next": (s, facts) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
-      : shownEntry(s)
-        ? facts.computers?.byProject
-          ? m.refuseACardCoversTheProjects()
-          : m.refuseACardCoversTheComputers()
-        : !facts.computers || facts.computers.page + 1 >= facts.computers.pages
+      : !s.showCrew
+        ? m.refuseTheCrewAnimationIsOff()
+        : shownEntry(s)
           ? facts.computers?.byProject
-            ? m.refuseTheseAreTheLastProjects()
-            : m.refuseTheseAreTheLastComputers()
-          : null,
+            ? m.refuseACardCoversTheProjects()
+            : m.refuseACardCoversTheComputers()
+          : !facts.computers || facts.computers.page + 1 >= facts.computers.pages
+            ? facts.computers?.byProject
+              ? m.refuseTheseAreTheLastProjects()
+              : m.refuseTheseAreTheLastComputers()
+            : null,
   "first-mates.open": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
@@ -669,9 +676,9 @@ const REFUSALS: Readonly<
   "ambient.toggle": () => null,
   "private.toggle": () => null,
   "ambient.style": () => null,
-  "crew-grouping.computer": () => null,
-  "crew-grouping.project": () => null,
-  "crew-grouping.none": () => null,
+  "crew-grouping.computer": (s) => (s.showCrew ? null : m.refuseTheCrewAnimationIsOff()),
+  "crew-grouping.project": (s) => (s.showCrew ? null : m.refuseTheCrewAnimationIsOff()),
+  "crew-grouping.none": (s) => (s.showCrew ? null : m.refuseTheCrewAnimationIsOff()),
   "usage.unit": refusedUntilUpdate,
   // Wrapped reads the first mate's record, which an older first mate cannot answer.
   "usage.wrapped": refusedUntilUpdate,

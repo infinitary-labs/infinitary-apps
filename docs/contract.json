@@ -22704,6 +22704,88 @@
                                 "busyFraction"
                               ]
                             },
+                            "network": {
+                              "type": "object",
+                              "properties": {
+                                "receivedBytesPerSecond": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "sentBytesPerSecond": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "link": {
+                                  "type": "object",
+                                  "properties": {
+                                    "bytesPerSecond": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "receivedShare": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "bytesPerSecond",
+                                    "receivedShare"
+                                  ]
+                                },
+                                "filledBy": {
+                                  "type": "object",
+                                  "properties": {
+                                    "taskId": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "receivedBytesPerSecond": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "part": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    },
+                                    "lateMs": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "overMs": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "download": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "paced": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "taskId",
+                                    "receivedBytesPerSecond",
+                                    "part",
+                                    "lateMs",
+                                    "overMs",
+                                    "download"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "receivedBytesPerSecond",
+                                "sentBytesPerSecond"
+                              ]
+                            },
                             "processes": {
                               "oneOf": [
                                 {
@@ -29697,6 +29779,9 @@
                         "disableBrowserHttpOverride": {
                           "type": "boolean"
                         },
+                        "disableOwnChrome": {
+                          "type": "boolean"
+                        },
                         "allowedApprovalModes": {
                           "maxItems": 256,
                           "type": "array",
@@ -30014,6 +30099,9 @@
                           "type": "boolean"
                         },
                         "disableBrowserHttpOverride": {
+                          "type": "boolean"
+                        },
+                        "disableOwnChrome": {
                           "type": "boolean"
                         },
                         "allowedApprovalModes": {
@@ -30338,6 +30426,10 @@
                     "type": "boolean"
                   },
                   "disableBrowserHttpOverride": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableOwnChrome": {
                     "default": false,
                     "type": "boolean"
                   },
@@ -39035,6 +39127,9 @@
                               "appFound": {
                                 "type": "boolean"
                               },
+                              "command": {
+                                "type": "string"
+                              },
                               "comingSoon": {
                                 "type": "boolean",
                                 "const": true
@@ -47219,6 +47314,14 @@
                             "minLength": 1,
                             "maxLength": 260
                           },
+                          "ownChrome": {
+                            "type": "string",
+                            "enum": [
+                              "use",
+                              "open",
+                              "open-and-use"
+                            ]
+                          },
                           "signIn": {
                             "type": "string",
                             "minLength": 1,
@@ -50036,6 +50139,14 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 260
+                            },
+                            "ownChrome": {
+                              "type": "string",
+                              "enum": [
+                                "use",
+                                "open",
+                                "open-and-use"
+                              ]
                             },
                             "signIn": {
                               "type": "string",
@@ -59906,6 +60017,14 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 260
+                              },
+                              "ownChrome": {
+                                "type": "string",
+                                "enum": [
+                                  "use",
+                                  "open",
+                                  "open-and-use"
+                                ]
                               },
                               "signIn": {
                                 "type": "string",
@@ -71563,6 +71682,9 @@
                 "appFound": {
                   "type": "boolean"
                 },
+                "command": {
+                  "type": "string"
+                },
                 "comingSoon": {
                   "type": "boolean",
                   "const": true
@@ -71667,6 +71789,205 @@
         },
         "required": [
           "ok"
+        ]
+      }
+    },
+    "inf:auth:flow": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "signInId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "step": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "deviceId": {
+                "type": "string"
+              },
+              "providerId": {
+                "type": "string"
+              },
+              "accountId": {
+                "type": "string"
+              },
+              "notice": {
+                "type": "object",
+                "properties": {
+                  "providerId": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "info",
+                      "auth_url",
+                      "device_code",
+                      "progress"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "userCode": {
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "type": "number"
+                  },
+                  "openFailed": {
+                    "type": "boolean"
+                  },
+                  "deviceCodeOption": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "providerId",
+                  "kind",
+                  "message"
+                ]
+              },
+              "link": {
+                "type": "string"
+              },
+              "code": {
+                "type": "object",
+                "properties": {
+                  "userCode": {
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "userCode"
+                ]
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "promptId": {
+                    "type": "string"
+                  },
+                  "providerId": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "secret",
+                      "select",
+                      "manual_code"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "placeholder": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "promptId",
+                  "providerId",
+                  "kind",
+                  "message"
+                ]
+              },
+              "ended": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "signed-in",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "error": {
+                    "type": "string"
+                  },
+                  "stop": {
+                    "type": "string",
+                    "enum": [
+                      "no-login-session",
+                      "code-expired"
+                    ]
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              }
+            },
+            "required": [
+              "signInId",
+              "step",
+              "providerId"
+            ]
+          },
+          {
+            "type": "null"
+          }
         ]
       }
     },
@@ -77955,6 +78276,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "signInId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
               }
             },
             "additionalProperties": false
@@ -78240,6 +78565,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "signInId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
               }
             },
             "additionalProperties": false
@@ -131139,6 +131468,88 @@
                                     "busyFraction"
                                   ]
                                 },
+                                "network": {
+                                  "type": "object",
+                                  "properties": {
+                                    "receivedBytesPerSecond": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "sentBytesPerSecond": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "link": {
+                                      "type": "object",
+                                      "properties": {
+                                        "bytesPerSecond": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "receivedShare": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        }
+                                      },
+                                      "required": [
+                                        "bytesPerSecond",
+                                        "receivedShare"
+                                      ]
+                                    },
+                                    "filledBy": {
+                                      "type": "object",
+                                      "properties": {
+                                        "taskId": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "receivedBytesPerSecond": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "part": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "lateMs": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "overMs": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "download": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 64
+                                        },
+                                        "paced": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      },
+                                      "required": [
+                                        "taskId",
+                                        "receivedBytesPerSecond",
+                                        "part",
+                                        "lateMs",
+                                        "overMs",
+                                        "download"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "receivedBytesPerSecond",
+                                    "sentBytesPerSecond"
+                                  ]
+                                },
                                 "processes": {
                                   "oneOf": [
                                     {
@@ -135018,6 +135429,60 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "chrome": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "out",
+                          "asks",
+                          "stopped",
+                          "closed",
+                          "away"
+                        ]
+                      },
+                      "offer": {
+                        "type": "object",
+                        "properties": {
+                          "site": {
+                            "type": "string"
+                          },
+                          "act": {
+                            "type": "string",
+                            "enum": [
+                              "use",
+                              "open",
+                              "open-and-use"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "site",
+                          "act"
+                        ]
+                      },
+                      "rule": {
+                        "type": "object",
+                        "properties": {
+                          "site": {
+                            "type": "string"
+                          },
+                          "asks": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "site",
+                          "asks"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
                   "session": {
                     "type": "string"
                   },
@@ -135061,6 +135526,10 @@
                     "type": "number"
                   },
                   "quit": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "chrome": {
                     "type": "boolean",
                     "const": true
                   },
@@ -151694,6 +152163,508 @@
         ]
       }
     },
+    "inf:browser:own-chrome": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "view": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "useOn": {
+                      "anyOf": [
+                        {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tabs": {
+                      "type": "string",
+                      "enum": [
+                        "group",
+                        "window"
+                      ]
+                    },
+                    "asksFirst": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 253
+                      }
+                    },
+                    "link": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "connected",
+                        "closed",
+                        "no-extension",
+                        "other-version",
+                        "not-trusted",
+                        "other-profile",
+                        "no-profile",
+                        "no-key"
+                      ]
+                    },
+                    "profiles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "name": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "on": {
+                            "type": "boolean"
+                          },
+                          "open": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "on",
+                          "open"
+                        ]
+                      }
+                    },
+                    "adding": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "organization": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "cannot": {
+                      "type": "string",
+                      "enum": [
+                        "no-chrome",
+                        "not-listed"
+                      ]
+                    },
+                    "keyOpen": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "left": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "useOn",
+                    "tabs",
+                    "asksFirst"
+                  ]
+                },
+                "unread": {
+                  "type": "string",
+                  "enum": [
+                    "unreachable",
+                    "older"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      }
+    },
+    "inf:browser:own-chrome:change": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "on"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "off"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "add-profile"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "use-profile"
+                  },
+                  "id": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "on"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "name-profile"
+                  },
+                  "id": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "remove-profile"
+                  },
+                  "id": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "use-on"
+                  },
+                  "projects": {
+                    "anyOf": [
+                      {
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "projects"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "tabs"
+                  },
+                  "tabs": {
+                    "type": "string",
+                    "enum": [
+                      "group",
+                      "window"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tabs"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "ask-first"
+                  },
+                  "site": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "ask": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "site",
+                  "ask"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "taskId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 2
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "useOn": {
+                    "anyOf": [
+                      {
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tabs": {
+                    "type": "string",
+                    "enum": [
+                      "group",
+                      "window"
+                    ]
+                  },
+                  "asksFirst": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 253
+                    }
+                  },
+                  "link": {
+                    "type": "string",
+                    "enum": [
+                      "waiting",
+                      "connected",
+                      "closed",
+                      "no-extension",
+                      "other-version",
+                      "not-trusted",
+                      "other-profile",
+                      "no-profile",
+                      "no-key"
+                    ]
+                  },
+                  "profiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 60
+                        },
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "open": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "on",
+                        "open"
+                      ]
+                    }
+                  },
+                  "adding": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "version": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "organization": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "cannot": {
+                    "type": "string",
+                    "enum": [
+                      "no-chrome",
+                      "not-listed"
+                    ]
+                  },
+                  "keyOpen": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "left": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "on",
+                  "useOn",
+                  "tabs",
+                  "asksFirst"
+                ]
+              }
+            },
+            "required": [
+              "ok",
+              "view"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          }
+        ]
+      }
+    },
     "inf:browser:private-sites": {
       "effect": "read",
       "reach": "views",
@@ -152636,6 +153607,9 @@
                     "disableBrowserHttpOverride": {
                       "type": "boolean"
                     },
+                    "disableOwnChrome": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -152954,6 +153928,9 @@
                       "type": "boolean"
                     },
                     "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
+                    "disableOwnChrome": {
                       "type": "boolean"
                     },
                     "allowedApprovalModes": {
@@ -153282,6 +154259,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableOwnChrome": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -153543,6 +154524,7 @@
               "disableBuiltInBrowserEngine",
               "disableBrowserDownloads",
               "disableBrowserHttpOverride",
+              "disableOwnChrome",
               "allowedApprovalModes",
               "allowRemoteAccess",
               "browserAllowedUrls",
@@ -204550,6 +205532,14 @@
                                   "minLength": 1,
                                   "maxLength": 260
                                 },
+                                "ownChrome": {
+                                  "type": "string",
+                                  "enum": [
+                                    "use",
+                                    "open",
+                                    "open-and-use"
+                                  ]
+                                },
                                 "signIn": {
                                   "type": "string",
                                   "minLength": 1,
@@ -223036,6 +224026,60 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "chrome": {
+                            "type": "object",
+                            "properties": {
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "in",
+                                  "out",
+                                  "asks",
+                                  "stopped",
+                                  "closed",
+                                  "away"
+                                ]
+                              },
+                              "offer": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "act": {
+                                    "type": "string",
+                                    "enum": [
+                                      "use",
+                                      "open",
+                                      "open-and-use"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "act"
+                                ]
+                              },
+                              "rule": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "asks": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "asks"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "state"
+                            ]
+                          },
                           "session": {
                             "type": "string"
                           },
@@ -223079,6 +224123,10 @@
                             "type": "number"
                           },
                           "quit": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "chrome": {
                             "type": "boolean",
                             "const": true
                           },
@@ -223953,6 +225001,10 @@
                               "refusal": {
                                 "type": "string",
                                 "maxLength": 64
+                              },
+                              "ownChrome": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -224048,6 +225100,10 @@
                                   "interrupted",
                                   "not-saved"
                                 ]
+                              },
+                              "ownChrome": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -224717,6 +225773,9 @@
                         },
                         "appFound": {
                           "type": "boolean"
+                        },
+                        "command": {
+                          "type": "string"
                         },
                         "comingSoon": {
                           "type": "boolean",
@@ -231024,6 +232083,14 @@
                             "minLength": 1,
                             "maxLength": 260
                           },
+                          "ownChrome": {
+                            "type": "string",
+                            "enum": [
+                              "use",
+                              "open",
+                              "open-and-use"
+                            ]
+                          },
                           "signIn": {
                             "type": "string",
                             "minLength": 1,
@@ -234566,6 +235633,184 @@
           "providerId",
           "kind",
           "message"
+        ]
+      }
+    },
+    "inf:auth:flow": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "signInId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "step": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "object",
+            "properties": {
+              "providerId": {
+                "type": "string"
+              },
+              "accountId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "info",
+                  "auth_url",
+                  "device_code",
+                  "progress"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "userCode": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "number"
+              },
+              "openFailed": {
+                "type": "boolean"
+              },
+              "deviceCodeOption": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "providerId",
+              "kind",
+              "message"
+            ]
+          },
+          "link": {
+            "type": "string"
+          },
+          "code": {
+            "type": "object",
+            "properties": {
+              "userCode": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "userCode"
+            ]
+          },
+          "prompt": {
+            "type": "object",
+            "properties": {
+              "promptId": {
+                "type": "string"
+              },
+              "providerId": {
+                "type": "string"
+              },
+              "accountId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "secret",
+                  "select",
+                  "manual_code"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "placeholder": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "promptId",
+              "providerId",
+              "kind",
+              "message"
+            ]
+          },
+          "ended": {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "signed-in",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "accountId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "stop": {
+                "type": "string",
+                "enum": [
+                  "no-login-session",
+                  "code-expired"
+                ]
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "signInId",
+          "step",
+          "providerId"
         ]
       }
     },
@@ -248119,6 +249364,88 @@
                                 "busyFraction"
                               ]
                             },
+                            "network": {
+                              "type": "object",
+                              "properties": {
+                                "receivedBytesPerSecond": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "sentBytesPerSecond": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "link": {
+                                  "type": "object",
+                                  "properties": {
+                                    "bytesPerSecond": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "receivedShare": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "bytesPerSecond",
+                                    "receivedShare"
+                                  ]
+                                },
+                                "filledBy": {
+                                  "type": "object",
+                                  "properties": {
+                                    "taskId": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "receivedBytesPerSecond": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "part": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    },
+                                    "lateMs": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "overMs": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "download": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "paced": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "taskId",
+                                    "receivedBytesPerSecond",
+                                    "part",
+                                    "lateMs",
+                                    "overMs",
+                                    "download"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "receivedBytesPerSecond",
+                                "sentBytesPerSecond"
+                              ]
+                            },
                             "processes": {
                               "oneOf": [
                                 {
@@ -249602,6 +250929,9 @@
                     "disableBrowserHttpOverride": {
                       "type": "boolean"
                     },
+                    "disableOwnChrome": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -249920,6 +251250,9 @@
                       "type": "boolean"
                     },
                     "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
+                    "disableOwnChrome": {
                       "type": "boolean"
                     },
                     "allowedApprovalModes": {
@@ -250248,6 +251581,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableOwnChrome": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -250509,6 +251846,7 @@
               "disableBuiltInBrowserEngine",
               "disableBrowserDownloads",
               "disableBrowserHttpOverride",
+              "disableOwnChrome",
               "allowedApprovalModes",
               "allowRemoteAccess",
               "browserAllowedUrls",
@@ -251109,6 +252447,9 @@
                               },
                               "appFound": {
                                 "type": "boolean"
+                              },
+                              "command": {
+                                "type": "string"
                               },
                               "comingSoon": {
                                 "type": "boolean",
@@ -254361,6 +255702,9 @@
                               "appFound": {
                                 "type": "boolean"
                               },
+                              "command": {
+                                "type": "string"
+                              },
                               "comingSoon": {
                                 "type": "boolean",
                                 "const": true
@@ -256821,6 +258165,11 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64
+                    },
+                    "taskName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
                     },
                     "providerSearch": {
                       "anyOf": [
@@ -261270,6 +262619,9 @@
                       },
                       "appFound": {
                         "type": "boolean"
+                      },
+                      "command": {
+                        "type": "string"
                       },
                       "comingSoon": {
                         "type": "boolean",
@@ -268037,6 +269389,10 @@
               "properties": {
                 "disabled": {
                   "type": "boolean"
+                },
+                "ownChromeOff": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -268379,6 +269735,60 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "chrome": {
+                            "type": "object",
+                            "properties": {
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "in",
+                                  "out",
+                                  "asks",
+                                  "stopped",
+                                  "closed",
+                                  "away"
+                                ]
+                              },
+                              "offer": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "act": {
+                                    "type": "string",
+                                    "enum": [
+                                      "use",
+                                      "open",
+                                      "open-and-use"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "act"
+                                ]
+                              },
+                              "rule": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "asks": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "asks"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "state"
+                            ]
+                          },
                           "session": {
                             "type": "string"
                           },
@@ -268422,6 +269832,10 @@
                             "type": "number"
                           },
                           "quit": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "chrome": {
                             "type": "boolean",
                             "const": true
                           },
@@ -270279,6 +271693,555 @@
           "type": "array",
           "items": false,
           "maxItems": 0
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "warning": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "text"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:task-browser:own-chrome": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            },
+            "useOn": {
+              "anyOf": [
+                {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tabs": {
+              "type": "string",
+              "enum": [
+                "group",
+                "window"
+              ]
+            },
+            "asksFirst": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              }
+            },
+            "link": {
+              "type": "string",
+              "enum": [
+                "waiting",
+                "connected",
+                "closed",
+                "no-extension",
+                "other-version",
+                "not-trusted",
+                "other-profile",
+                "no-profile",
+                "no-key"
+              ]
+            },
+            "profiles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "open": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "on",
+                  "open"
+                ]
+              }
+            },
+            "adding": {
+              "type": "boolean",
+              "const": true
+            },
+            "version": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "organization": {
+              "type": "boolean",
+              "const": true
+            },
+            "cannot": {
+              "type": "string",
+              "enum": [
+                "no-chrome",
+                "not-listed"
+              ]
+            },
+            "keyOpen": {
+              "type": "boolean",
+              "const": true
+            },
+            "left": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "on",
+            "useOn",
+            "tabs",
+            "asksFirst"
+          ]
+        }
+      },
+      "inf:task-browser:own-chrome-set": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "on"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "off"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "add-profile"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "use-profile"
+                    },
+                    "id": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "on": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "on"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "name-profile"
+                    },
+                    "id": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 60
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "name"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "remove-profile"
+                    },
+                    "id": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "use-on"
+                    },
+                    "projects": {
+                      "anyOf": [
+                        {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "projects"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "tabs"
+                    },
+                    "tabs": {
+                      "type": "string",
+                      "enum": [
+                        "group",
+                        "window"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "tabs"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "ask-first"
+                    },
+                    "site": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    "ask": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "site",
+                    "ask"
+                  ]
+                }
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "view": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "useOn": {
+                      "anyOf": [
+                        {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tabs": {
+                      "type": "string",
+                      "enum": [
+                        "group",
+                        "window"
+                      ]
+                    },
+                    "asksFirst": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 253
+                      }
+                    },
+                    "link": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "connected",
+                        "closed",
+                        "no-extension",
+                        "other-version",
+                        "not-trusted",
+                        "other-profile",
+                        "no-profile",
+                        "no-key"
+                      ]
+                    },
+                    "profiles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "name": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "on": {
+                            "type": "boolean"
+                          },
+                          "open": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "on",
+                          "open"
+                        ]
+                      }
+                    },
+                    "adding": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "organization": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "cannot": {
+                      "type": "string",
+                      "enum": [
+                        "no-chrome",
+                        "not-listed"
+                      ]
+                    },
+                    "keyOpen": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "left": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "useOn",
+                    "tabs",
+                    "asksFirst"
+                  ]
+                }
+              },
+              "required": [
+                "ok",
+                "view"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "text"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:task-browser:use-own-chrome": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "handle": {
+                  "type": "object",
+                  "properties": {
+                    "session": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "generation": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "session",
+                    "generation"
+                  ]
+                },
+                "site": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                },
+                "act": {
+                  "type": "string",
+                  "enum": [
+                    "use",
+                    "open",
+                    "open-and-use"
+                  ]
+                }
+              },
+              "required": [
+                "task",
+                "handle",
+                "site",
+                "act"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
         },
         "response": {
           "anyOf": [
@@ -276804,6 +278767,88 @@
                   },
                   "required": [
                     "busyFraction"
+                  ]
+                },
+                "network": {
+                  "type": "object",
+                  "properties": {
+                    "receivedBytesPerSecond": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "sentBytesPerSecond": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "link": {
+                      "type": "object",
+                      "properties": {
+                        "bytesPerSecond": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "receivedShare": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "bytesPerSecond",
+                        "receivedShare"
+                      ]
+                    },
+                    "filledBy": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "receivedBytesPerSecond": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "part": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "lateMs": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "overMs": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "download": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "paced": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "receivedBytesPerSecond",
+                        "part",
+                        "lateMs",
+                        "overMs",
+                        "download"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "receivedBytesPerSecond",
+                    "sentBytesPerSecond"
                   ]
                 },
                 "processes": {

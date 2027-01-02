@@ -5,6 +5,7 @@ import { folderLinkType, hostPlatform } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import {
   digestsFrom,
+  hiddenPersonalSkills,
   PERSONAL_RESOURCE_RULES,
   type PersonalResourceDigests,
   personalInstructionsText,
@@ -239,6 +240,7 @@ export async function claudeProjectResources(
     | "cwd"
     | "personalResources"
     | "personalRoot"
+    | "personalSkillsHidden"
     | "runbookSkills"
     | "runbookSkillsUnstaged"
     | "noClaudePluginSkills"
@@ -266,7 +268,7 @@ export async function claudeProjectResources(
   }
   const names = new Set(skills.map((skill) => skill.name));
   const personal = spec.personalResources
-    ? personalResources(home, names, await personalPluginSource(spec))
+    ? personalResources(home, names, await personalPluginSource(spec), hiddenPersonalSkills(spec))
     : undefined;
   if (personal) {
     project.personalInstructions = personal.instructions

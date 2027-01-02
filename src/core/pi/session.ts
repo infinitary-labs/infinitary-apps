@@ -23,7 +23,12 @@ import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { BashOutcome } from "../jobs/jobManager";
 import { requestTimeoutErrorMessage } from "../session/bounds";
-import { digestsFrom, personalPluginSource, personalResources } from "../session/personalResources";
+import {
+  digestsFrom,
+  hiddenPersonalSkills,
+  personalPluginSource,
+  personalResources,
+} from "../session/personalResources";
 import { projectSkillNames } from "../session/projectResources";
 import {
   admits,
@@ -394,7 +399,12 @@ async function openCoding(
   // root alone (FI3-789).
   const projectNames = spec.personalResources ? await projectSkillNames(spec) : undefined;
   const read = projectNames
-    ? personalResources(spec.personalRoot, projectNames.names, await personalPluginSource(spec))
+    ? personalResources(
+        spec.personalRoot,
+        projectNames.names,
+        await personalPluginSource(spec),
+        hiddenPersonalSkills(spec),
+      )
     : undefined;
   // A plugin is served from its own files alone, staged beside the record;
   // with nowhere to stage them, or a stage that fails, no plugin is served.

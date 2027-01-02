@@ -837,6 +837,11 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:settings:crew-actions:set", () =>
           invoke("inf:settings:crew-actions:set", pick),
         ),
+      getPersonalSkills: () => invoke("inf:settings:personal-skills:get"),
+      setPersonalSkill: (change) =>
+        readableRequest("inf:settings:personal-skills:set", () =>
+          invoke("inf:settings:personal-skills:set", change),
+        ),
       getHooks: () => invoke("inf:settings:hooks:get"),
       changeHooks: (change) =>
         readableRequest("inf:settings:hooks:change", () =>

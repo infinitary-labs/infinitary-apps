@@ -219,6 +219,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:live-voice:sample": HOME_ASKS,
   "inf:settings:cost-limit:set": SAVED_VIEW,
   "inf:settings:personal-resources:set": SAVED_VIEW,
+  "inf:settings:personal-skills:set": SAVED_VIEW,
   "inf:settings:summary-point:set": SAVED_VIEW,
   "inf:settings:usage-connection:remove": SAVED_VIEW,
   "inf:settings:usage-connection:save": CHECKED_FIRST,

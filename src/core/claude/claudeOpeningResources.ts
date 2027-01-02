@@ -1,5 +1,6 @@
 import {
   digestsFrom,
+  hiddenPersonalSkills,
   type PersonalResourceDigests,
   personalPluginSource,
   personalResources,
@@ -104,6 +105,7 @@ export class ClaudeOpeningResources {
       claudePersonalHome(this.spec, this.env),
       names,
       await personalPluginSource(this.spec),
+      hiddenPersonalSkills(this.spec),
     );
     return digestsFrom(digests, partial);
   }

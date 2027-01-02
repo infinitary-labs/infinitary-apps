@@ -32,6 +32,8 @@ export class HomePersonalSet {
   constructor(
     private readonly options: {
       enabled: () => boolean;
+      /** The skills the person turned off (`personalSkillKey`); the set leaves them out. */
+      hidden?: () => readonly string[];
       saved: {
         get: () => { version: string; since: number } | undefined;
         set: (seen: { version: string; since: number }) => void;
@@ -65,7 +67,7 @@ export class HomePersonalSet {
     extra: readonly PersonalFile[],
   ): { version: string; files: number; left: string[] } {
     if (this.options.enabled())
-      return personalSetVersion(this.home(), this.digests, enabled, extra);
+      return personalSetVersion(this.home(), this.digests, enabled, extra, this.hidden());
     const fit = extraWithinBudget(extra);
     return { version: personalFingerprint(fit.files), files: fit.files.length, left: fit.left };
   }
@@ -74,7 +76,7 @@ export class HomePersonalSet {
     enabled: EnabledClaudePlugins | undefined,
     extra: readonly PersonalFile[],
   ): { files: PersonalFile[]; left: string[] } {
-    if (this.options.enabled()) return personalSetFiles(this.home(), enabled, extra);
+    if (this.options.enabled()) return personalSetFiles(this.home(), enabled, extra, this.hidden());
     const fit = extraWithinBudget(extra);
     return { files: fit.files, left: fit.left };
   }
@@ -125,6 +127,10 @@ export class HomePersonalSet {
     return this.pluginSetting;
   }
 
+  private hidden(): ReadonlySet<string> {
+    return new Set(this.options.hidden?.());
+  }
+
   private home(): string {
     return this.options.home ?? homedir();
   }
@@ -148,6 +154,7 @@ export class HomePersonalSet {
 export function homePersonalSetOver(
   settings: {
     getPersonalResourcesEnabled(): boolean;
+    getPersonalSkillsHidden(): string[];
     getPersonalVersion(): { version: string; since: number } | undefined;
     setPersonalVersion(seen: { version: string; since: number }): void;
   },
@@ -162,6 +169,7 @@ export function homePersonalSetOver(
   return new HomePersonalSet({
     plugins: () => readEnabledClaudePlugins(),
     enabled: () => settings.getPersonalResourcesEnabled(),
+    hidden: () => settings.getPersonalSkillsHidden(),
     saved: {
       get: () => settings.getPersonalVersion(),
       set: (seen) => settings.setPersonalVersion(seen),

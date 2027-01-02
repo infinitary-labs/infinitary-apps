@@ -719,6 +719,7 @@
   "recordNoteHostBrowserStoppedUnused": "jeho prohlížeč se zastavil po {minutes} min nečinnosti",
   "recordNoteHostBrowserTakeOverAsked": "požádal vás o převzetí svého prohlížeče na webu {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "stáhl svou žádost o převzetí svého prohlížeče na webu {site}",
+  "recordNoteHostBrowserWindowClosed": "okno jeho prohlížeče bylo zavřeno",
   "recordNoteHostCopyBranchSaved": "z větve úkolu uloženo: {saved}",
   "recordNoteHostCopyInUse": "pracovní kopie zachována – používá ji nějaký program, takže z ní nebylo nic smazáno; aplikace to zkusí znovu při každém otevření",
   "recordNoteHostCopyKept": "pracovní kopie zachována – jeho práci se nepodařilo nejdřív uložit; zahozením ji odstraníte",

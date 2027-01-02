@@ -222,6 +222,7 @@
     "plural": "count",
     "other": "运行此任务的电脑上已经打开了 {number} 个任务浏览器。请先停止一个，再按一次按钮。"
   },
+  "cardBrowserGoneToldAlready": "「{title}」的卡片浏览器早已结束，负责的船员也已被告知重新打开该网站，所以这次它只会听到你的选择。",
   "cardBrowserGoogleRefused": "Google 拒绝在内置于应用的浏览器中登录。浏览器所在电脑装有 Google Chrome 时，任务浏览器会使用它。",
   "cardBrowserGoogleRefusedHeld": "Google 拒绝在内置于应用的浏览器中登录。请在浏览器所在电脑上安装 Google Chrome，然后交还控制。",
   "cardBrowserHandFailed": "{place} 暂时无法交出浏览器。",

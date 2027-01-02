@@ -650,6 +650,7 @@
   "recordNoteHostBrowserStoppedUnused": "trình duyệt của nó đã dừng sau {minutes} phút không được dùng",
   "recordNoteHostBrowserTakeOverAsked": "đã nhờ bạn tiếp quản trình duyệt của nó tại {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "đã rút lại yêu cầu nhờ bạn tiếp quản trình duyệt của nó tại {site}",
+  "recordNoteHostBrowserWindowClosed": "cửa sổ trình duyệt của nó đã bị đóng",
   "recordNoteHostCopyBranchSaved": "đã lưu từ nhánh của tác vụ: {saved}",
   "recordNoteHostCopyInUse": "bản sao làm việc được giữ lại - một chương trình đang dùng bản sao này nên không có gì trong đó bị xóa; ứng dụng thử lại mỗi lần được mở",
   "recordNoteHostCopyKept": "bản sao làm việc được giữ lại - không thể lưu công việc của nó trước; hãy hủy bỏ để gỡ bản sao này",

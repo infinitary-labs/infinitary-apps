@@ -114,6 +114,8 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
       if (tasks.get(taskId)?.deviceId) return;
       cardStack()?.cardActions.browserSlotFree(taskId, free);
     },
+    // A browser behind a waiting hand-off card went: its crewmate's one wake.
+    onWaitingGone: (taskId, gone) => cardStack()?.cardActions.browserGoneWhileWaiting(taskId, gone),
     // A stopped page is kept in its task's folder, so a restart can open it again.
     kept: keptPagesIn((taskId) => join(paths.crewmatesDir, taskId)),
     // A page's saved start, beside it, run when nothing answers there.
@@ -162,6 +164,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     onUnanswered: (taskId, unanswered) =>
       cardStack()?.cardActions.pageUnanswered(taskId, unanswered),
     onSlotFree: (taskId, free) => cardStack()?.cardActions.browserSlotFree(taskId, free),
+    onWaitingGone: (taskId, gone) => cardStack()?.cardActions.browserGoneWhileWaiting(taskId, gone),
     ...(options.audit
       ? {
           onAudit: (crossed: AuditCrossed) =>

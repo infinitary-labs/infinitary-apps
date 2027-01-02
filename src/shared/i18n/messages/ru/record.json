@@ -719,6 +719,7 @@
   "recordNoteHostBrowserStoppedUnused": "его браузер остановлен: он не использовался {minutes} мин",
   "recordNoteHostBrowserTakeOverAsked": "попросил вас взять на себя управление его браузером на сайте {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "отозвал просьбу взять на себя управление его браузером на сайте {site}",
+  "recordNoteHostBrowserWindowClosed": "окно его браузера было закрыто",
   "recordNoteHostCopyBranchSaved": "из ветки задачи сохранено: {saved}",
   "recordNoteHostCopyInUse": "рабочая копия оставлена — её использует программа, поэтому в ней ничего не удалено; приложение пробует снова при каждом запуске",
   "recordNoteHostCopyKept": "рабочая копия оставлена — её работу не удалось сначала сохранить; чтобы удалить копию, отбросьте задачу",

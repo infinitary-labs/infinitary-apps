@@ -13,6 +13,7 @@ import {
   type PageUnanswered,
   TaskBrowsers,
   type TaskBrowsersOptions,
+  type WaitingBrowserGone,
 } from "../../src/core/browser/taskBrowsers";
 import type { WebSignIns } from "../../src/core/browser/webSignIns";
 import type {
@@ -467,6 +468,7 @@ export function harness(
   const returned: { taskId: string; returned: BrowserReturned }[] = [];
   const unanswered: { taskId: string; unanswered: PageUnanswered }[] = [];
   const slotFree: { taskId: string; free: BrowserSlotFree }[] = [];
+  const waitingGone: { taskId: string; gone: WaitingBrowserGone }[] = [];
   const pending: { ms: number; fn: () => void; cancelled: boolean }[] = [];
   const evidence = scratchDir("infinitary-browser-");
   /** Each browser's connection guard, as the stand-in for the real one on loopback. */
@@ -530,6 +532,7 @@ export function harness(
     onReturned: (taskId, wake) => returned.push({ taskId, returned: wake }),
     onUnanswered: (taskId, wake) => unanswered.push({ taskId, unanswered: wake }),
     onSlotFree: (taskId, wake) => slotFree.push({ taskId, free: wake }),
+    onWaitingGone: (taskId, gone) => waitingGone.push({ taskId, gone }),
     // A unit test never reaches a real port: unknown changes nothing.
     probe: options.probe ?? (async () => "unknown"),
     ...(options.inside ? { inside: options.inside } : {}),
@@ -606,6 +609,7 @@ export function harness(
     returned,
     unanswered,
     slotFree,
+    waitingGone,
     guards,
     unsignedAtOpen,
     kept,

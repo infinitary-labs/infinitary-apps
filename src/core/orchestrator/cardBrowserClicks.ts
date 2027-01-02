@@ -1,12 +1,19 @@
 import { CARD_REPLY_MAX_CHARS, type Card, type ShellEffect } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import { said, saidLine } from "@shared/i18n/said";
 import {
   attachmentStanding,
   type TaskBrowserCommandResult,
   type TaskBrowserHandle,
 } from "@shared/taskBrowser";
-import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import { browserGoneOnce } from "../browser/taskBrowserOptions";
+import type {
+  BrowserReturned,
+  BrowserSlotFree,
+  PageUnanswered,
+  WaitingBrowserGone,
+} from "../browser/taskBrowsers";
 import type { WakeChoice } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
@@ -23,6 +30,7 @@ export type CardBrowserClicksHost = {
     source: "chrome",
     choice: WakeChoice,
     browserGone: "stopped" | "quit",
+    recoveryTold?: true,
   ): void;
 };
 
@@ -83,13 +91,21 @@ export class CardBrowserClicks {
     taskId: string,
     told: WakeChoice,
     gone: "stopped" | "quit",
+    handle: TaskBrowserHandle,
   ): void {
+    // The recorded `browser-gone` wake already gave the one instruction to open the page again.
+    const toldAlready = this.core.options.inbox.woken(taskId, browserGoneOnce(taskId, handle));
+    // A recorded wake means the browser ended on its own and its crewmate already has the instruction.
     this.core.options.broadcastEvent({
       type: "firstmate_note",
-      text: `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
+      ...(toldAlready
+        ? saidLine(said("cardBrowserGoneToldAlready", { title: this.host.taskTitle(taskId) }))
+        : {
+            text: `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
+          }),
       taskId,
     });
-    this.host.steerChoice(taskId, card, "chrome", told, gone);
+    this.host.steerChoice(taskId, card, "chrome", told, gone, toldAlready || undefined);
   }
 
   /**
@@ -115,7 +131,7 @@ export class CardBrowserClicks {
       .then((result) => {
         if (result?.ok || !told) return;
         const gone = this.cardBrowserGone(taskId, handle);
-        if (gone) this.cardBrowserWasGone(card, taskId, told, gone);
+        if (gone) this.cardBrowserWasGone(card, taskId, told, gone, handle);
       });
     return {
       effect: {
@@ -149,7 +165,7 @@ export class CardBrowserClicks {
         const gone = this.cardBrowserGone(taskId, handle);
         if (!gone || !this.core.cards.get(card.id)) return;
         this.core.cards.takeDown(card.id, "browser-gone");
-        this.cardBrowserWasGone(card, taskId, told, gone);
+        this.cardBrowserWasGone(card, taskId, told, gone, handle);
       });
     return {
       effect: {
@@ -182,7 +198,7 @@ export class CardBrowserClicks {
     const refused = (text: string) => {
       const gone = this.cardBrowserGone(taskId, handle);
       if (gone) {
-        if (told) this.cardBrowserWasGone(card, taskId, told, gone);
+        if (told) this.cardBrowserWasGone(card, taskId, told, gone, handle);
         return;
       }
       this.core.options.broadcastEvent({
@@ -303,6 +319,44 @@ export class CardBrowserClicks {
     void this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
       // No conversation to resume: the ladder reads the task on its own clock.
       console.warn("[crew] browser-slot-free steer not delivered:", caught);
+    });
+  }
+
+  /** Whether a hand-off card for exactly this browser is still up, unanswered. */
+  private handoffCardWaits(taskId: string, gone: WaitingBrowserGone): boolean {
+    for (const open of this.core.cards.values()) {
+      const attachment = this.core.cards.shown(open.id)?.attachment;
+      if (
+        this.core.cards.shown(open.id)?.taskId === taskId &&
+        attachment?.kind === "browser" &&
+        attachment.handoff &&
+        attachment.session === gone.session &&
+        attachment.generation === gone.generation
+      )
+        return true;
+    }
+    return false;
+  }
+
+  /**
+   * A task's browser went while its hand-off card still waited
+   * (docs/task-browser.md, "Asking for help"): its crewmate's one steer for
+   * that, through the task's durable lane.
+   */
+  browserGoneWhileWaiting(taskId: string, gone: WaitingBrowserGone): void {
+    const tasks = this.core.options.tasks;
+    const record = tasks.get(taskId);
+    if (!record || record.status === "done" || record.status === "dropped") return;
+    if (!this.handoffCardWaits(taskId, gone)) return;
+    if (this.core.options.inbox.woken(taskId, gone.once)) return;
+    tasks.turns.endIdle(taskId);
+    const wake: TypedWake = {
+      facts: { kind: "browser-gone", closed: gone.closed },
+      once: gone.once,
+    };
+    void this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+      // No conversation to resume: the ladder reads the task on its own clock.
+      console.warn("[crew] browser-gone steer not delivered:", caught);
     });
   }
 

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AuditEvent } from "@shared/auditEvents";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import { type Said, wordSaid } from "@shared/i18n/said";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { type BrowserRuleValues, browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import type {
@@ -41,6 +42,7 @@ import type {
   PageUnanswered,
   ProjectPage,
   TaskBrowsers,
+  WaitingBrowserGone,
 } from "../browser/taskBrowsers";
 import { signInSite } from "../browser/webSignIns";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -130,7 +132,7 @@ export type PlacedBrowsersOptions = {
   /** This Mac's administrator's browser keys, which a browser there also follows. */
   browserRules?: () => BrowserRuleValues;
   /** One line on the task's own timeline. */
-  note: (taskId: string, text: string) => void;
+  note: (taskId: string, line: string | Said) => void;
   /** A task's browser changed for the captain: its record and view read it again. */
   onChange: (taskId: string) => void;
   /** The captain returned a task's browser there: its crewmate's one wake. */
@@ -139,6 +141,8 @@ export type PlacedBrowsersOptions = {
   onUnanswered?: (taskId: string, unanswered: PageUnanswered) => void;
   /** Room came free there while a task waited for it: its crewmate's one wake for that. */
   onSlotFree?: (taskId: string, free: BrowserSlotFree) => void;
+  /** A task's browser there went while its hand-off card waited: its crewmate's one wake. */
+  onWaitingGone?: (taskId: string, gone: WaitingBrowserGone) => void;
   /** An audit event a task's browser or session there heard, for this Mac's own managed setup (docs/audit-stream.md). */
   onAudit?: (crossed: AuditCrossed) => void;
   now?: () => number;
@@ -685,7 +689,11 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   ): void {
     switch (event.kind) {
       case "note":
-        this.options.note(task, event.text);
+        // A fact this catalog cannot word (a newer computer's message) stands as the English beside it.
+        this.options.note(
+          task,
+          event.said && wordSaid(event.said) !== undefined ? event.said : event.text,
+        );
         return;
       case "returned":
         this.options.onReturned(task, {
@@ -709,6 +717,16 @@ export class PlacedBrowsers implements PlacedBrowserSink {
         // Room there helps only a task that still runs there.
         if (this.options.deviceOf(task) !== deviceId) return;
         this.options.onSlotFree?.(task, { once: event.once });
+        return;
+      case "gone-waiting":
+        // Only a task that still runs there: its crewmate and card wait on that browser.
+        if (this.options.deviceOf(task) !== deviceId) return;
+        this.options.onWaitingGone?.(task, {
+          once: event.once,
+          closed: event.closed,
+          session: event.session,
+          generation: event.generation,
+        });
         return;
       case "sign-in":
         // A retired copy from an older computer: nothing on this Mac keeps one.

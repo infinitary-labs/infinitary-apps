@@ -673,6 +673,7 @@
   "recordNoteHostBrowserStoppedUnused": "ihr Browser wurde nach {minutes} Minuten ohne Nutzung gestoppt",
   "recordNoteHostBrowserTakeOverAsked": "hat dich gebeten, ihren Browser auf {site} zu übernehmen",
   "recordNoteHostBrowserTakeOverWithdrawn": "hat die Bitte zurückgezogen, dass du ihren Browser auf {site} übernimmst",
+  "recordNoteHostBrowserWindowClosed": "das Fenster ihres Browsers wurde geschlossen",
   "recordNoteHostCopyBranchSaved": "vom Branch der Aufgabe gesichert: {saved}",
   "recordNoteHostCopyInUse": "Arbeitskopie behalten – ein Programm verwendet sie, daher wurde darin nichts gelöscht; die App versucht es bei jedem Öffnen erneut",
   "recordNoteHostCopyKept": "Arbeitskopie behalten – ihre Arbeit ließ sich vorher nicht sichern; Verwerfen entfernt sie",

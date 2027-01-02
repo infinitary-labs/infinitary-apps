@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import type { Said } from "@shared/i18n/said";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { browserRuleValues, type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
@@ -10,7 +11,7 @@ import { MAC_8GB, MAC_16GB } from "../../../tests/helpers/computerSizes";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { FakePage, flush } from "../../../tests/helpers/taskBrowserStandIn";
 import { keptPagesIn } from "../browser/keptPages";
-import type { BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import type { BrowserSlotFree, PageUnanswered, WaitingBrowserGone } from "../browser/taskBrowsers";
 import { PlacedBrowsers } from "../placed/placedBrowsers";
 import { ComputerBrowsers } from "./browsers";
 
@@ -303,6 +304,136 @@ describe('a work computer\'s browser stop, heard at the home (docs/task-browser.
     await computer.browsers.forTask("t1").close();
     for (let i = 0; i < 20 && !sent.includes("slot-free"); i += 1) await flush();
     expect(sent).toContain("slot-free");
+    expect(woken).toEqual([]);
+  });
+});
+
+// Outside issue #2837: a crewmate whose hand-off card waits on a work computer's browser
+// hears from the home once that browser goes, since only the home reaches its lane.
+const CLOSED = "recordNoteHostBrowserWindowClosed";
+
+describe('a work computer\'s browser that goes while its card waits (docs/task-browser.md, "The request beside the page")', () => {
+  async function waitingThere(homeChanges: string[], taskNowOn = "work") {
+    const folders = scratchDir("infinitary-work-gone-");
+    const dir = scratchDir("infinitary-work-gone-run-");
+    const pages: FakePage[] = [];
+    const woken: { task: string; gone: WaitingBrowserGone }[] = [];
+    const sent: string[] = [];
+    const notes: (string | Said)[] = [];
+    const home = new PlacedBrowsers({
+      devices: {
+        ask: async () => undefined,
+        onWorkDevice: () => () => {},
+        version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes: homeChanges }),
+      },
+      deviceOf: () => taskNowOn,
+      nameOf: () => "Work computer",
+      note: (_task, line) => notes.push(line),
+      onChange: () => {},
+      onReturned: () => {},
+      onWaitingGone: (task, gone) => woken.push({ task, gone }),
+      log: () => {},
+    });
+    const computer = await ComputerBrowsers.open({
+      host: {
+        open: async (input) => {
+          const page = new FakePage(input);
+          pages.push(page);
+          return page;
+        },
+      },
+      spawner: {
+        spawn: () => {
+          throw new Error("No command runs on this computer here.");
+        },
+      },
+      binDir: join(dir, "bin"),
+      version: "9.9.9-test",
+      keysDir: join(dir, "task-channel"),
+      evidenceDir: (task) => join(folders, task, "evidence"),
+      taskFolder: (task) => join(folders, task),
+      heldTasks: () => ["t1"],
+      tell: async () => undefined,
+      ask: async (channel, args) => {
+        if (channel !== "inf:work:browser-event") return;
+        const [{ task, event }] = workRequests["inf:work:browser-event"].request.parse(args);
+        sent.push(event.kind);
+        home.heardEvent("work", task, event);
+      },
+      homeChanges: () => homeChanges,
+      size: MAC_16GB,
+      log: () => {},
+    });
+    opened.push(computer);
+    await computer.browsers.forTask("t1").navigate({ url: "https://example.com/" });
+    const asked = await computer.browsers.requestHelp("t1", {
+      site: "example.com",
+      reason: "The account page needs your sign-in",
+      after: "read the account page",
+    });
+    expect(asked.ok).toBe(true);
+    return { pages, woken, sent, notes, home };
+  }
+
+  it("words the closed-window note in the home's language from a home that takes the fact", async () => {
+    const { pages, notes } = await waitingThere(["browser-gone", "browser-note-said"]);
+    pages[0]?.opened.onGone("closed");
+    for (let i = 0; i < 20 && !notes.some((n) => typeof n !== "string" && n.m === CLOSED); i += 1)
+      await flush();
+    expect(notes).toContainEqual({ m: CLOSED });
+    // The captain chose to word only this line: the open and hand-off lines stay English.
+    expect(notes.filter((n) => typeof n !== "string")).toEqual([{ m: CLOSED }]);
+  });
+
+  it("reads the English beside a fact this catalog cannot word", async () => {
+    const { home, notes } = await waitingThere(["browser-gone", "browser-note-said"]);
+    home.heardEvent("work", "t1", {
+      kind: "note",
+      text: "a newer computer's line",
+      said: { m: "aMessageOnlyANewerCatalogHas" },
+    });
+    expect(notes.at(-1)).toBe("a newer computer's line");
+  });
+
+  it("gives an older home the English line alone", async () => {
+    const { pages, notes } = await waitingThere(["browser-gone"]);
+    pages[0]?.opened.onGone("closed");
+    for (let i = 0; i < 20 && !notes.includes("its browser's window was closed"); i += 1)
+      await flush();
+    expect(notes).toContain("its browser's window was closed");
+    expect(notes.every((n) => typeof n === "string")).toBe(true);
+  });
+
+  it("wakes the waiting crewmate once, from a home that hears it", async () => {
+    const { pages, woken } = await waitingThere(["browser-gone"]);
+    pages[0]?.opened.onGone("closed");
+    for (let i = 0; i < 20 && woken.length === 0; i += 1) await flush();
+    expect(woken).toEqual([
+      {
+        task: "t1",
+        gone: {
+          once: expect.stringMatching(/^browser-gone:.+:t1:1$/),
+          closed: true,
+          session: expect.any(String),
+          generation: 1,
+        },
+      },
+    ]);
+  });
+
+  it("tells an older home nothing, as before", async () => {
+    const { pages, woken, sent } = await waitingThere([]);
+    pages[0]?.opened.onGone("closed");
+    for (let i = 0; i < 20; i += 1) await flush();
+    expect(sent).not.toContain("gone-waiting");
+    expect(woken).toEqual([]);
+  });
+
+  it("wakes nobody for a task that has since moved to another computer", async () => {
+    const { pages, woken, sent } = await waitingThere(["browser-gone"], "other");
+    pages[0]?.opened.onGone("crashed");
+    for (let i = 0; i < 20 && !sent.includes("gone-waiting"); i += 1) await flush();
+    expect(sent).toContain("gone-waiting");
     expect(woken).toEqual([]);
   });
 });

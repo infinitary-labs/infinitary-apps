@@ -696,6 +696,7 @@
   "recordNoteHostBrowserStoppedUnused": "o navegador dela parou depois de {minutes} minutos sem uso",
   "recordNoteHostBrowserTakeOverAsked": "pediu para você assumir o navegador dela em {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "retirou o pedido para você assumir o navegador dela em {site}",
+  "recordNoteHostBrowserWindowClosed": "a janela do navegador dela foi fechada",
   "recordNoteHostCopyBranchSaved": "salvo do branch da tarefa: {saved}",
   "recordNoteHostCopyInUse": "cópia de trabalho mantida - um programa está usando a cópia, então nada nela foi excluído; o app tenta de novo sempre que é aberto",
   "recordNoteHostCopyKept": "cópia de trabalho mantida - não foi possível salvar o trabalho dela antes; descarte a tarefa para removê-la",

@@ -765,6 +765,7 @@
   "recordNoteHostBrowserStoppedUnused": "توقف متصفحها بعد {minutes} دقيقة دون استخدام",
   "recordNoteHostBrowserTakeOverAsked": "طلبت منك تولّي متصفحها على {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "سحبت طلبها أن تتولى متصفحها على {site}",
+  "recordNoteHostBrowserWindowClosed": "أُغلقت نافذة متصفحها",
   "recordNoteHostCopyBranchSaved": "حُفظ من فرع المهمة: {saved}",
   "recordNoteHostCopyInUse": "أُبقيت نسخة العمل - يستخدمها برنامج، لذلك لم يُحذف منها شيء؛ يحاول التطبيق مجددًا في كل مرة يُفتح فيها",
   "recordNoteHostCopyKept": "أُبقيت نسخة العمل - تعذّر حفظ عملها أولًا؛ اختر «تجاهل» لإزالتها",

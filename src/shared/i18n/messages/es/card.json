@@ -240,6 +240,7 @@
     "many": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.",
     "other": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón."
   },
+  "cardBrowserGoneToldAlready": "El navegador de la tarjeta de \"{title}\" ya había terminado y su tripulante ya recibió la indicación de abrir el sitio de nuevo, así que ahora solo oye tu elección.",
   "cardBrowserGoogleRefused": "Google rechaza el inicio de sesión en navegadores integrados en apps. Con Google Chrome en la computadora del navegador, los navegadores de tareas lo usan.",
   "cardBrowserGoogleRefusedHeld": "Google rechaza el inicio de sesión en navegadores integrados en apps. Instala Google Chrome en la computadora del navegador y devuelve el control.",
   "cardBrowserHandFailed": "{place} no pudo ceder el navegador en este momento.",

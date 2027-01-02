@@ -14,6 +14,7 @@ import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./ev
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
 import { unremovedMountsSchema } from "./folderMounts";
 import { HOOKS_MAX, hookRunSchema } from "./hooks";
+import { saidSchema } from "./i18n/said";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
@@ -994,7 +995,11 @@ export const workRequests = {
     effect: "change",
     request: asked({
       event: z.discriminatedUnion("kind", [
-        z.object({ kind: z.literal("note"), text: z.string().min(1).max(2_000) }),
+        z.object({
+          kind: z.literal("note"),
+          text: z.string().min(1).max(2_000),
+          said: saidSchema.optional(),
+        }),
         z.object({
           kind: z.literal("returned"),
           cancelled: taskBrowserHandleSchema.optional(),
@@ -1023,6 +1028,14 @@ export const workRequests = {
         }),
         // Room came free there while a task waited for it (`browser-slot-free.md`).
         z.object({ kind: z.literal("slot-free"), once: z.string().min(1).max(512) }),
+        // A task's browser there went while its hand-off card waited (`browser-gone.md`).
+        z.object({
+          kind: z.literal("gone-waiting"),
+          once: z.string().min(1).max(512),
+          closed: z.boolean(),
+          session: z.string().min(1),
+          generation: z.number().int().min(0),
+        }),
         z.object({
           kind: z.literal("sign-in"),
           site: z.string().min(1),

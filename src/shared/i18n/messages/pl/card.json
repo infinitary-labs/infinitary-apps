@@ -249,6 +249,7 @@
     "many": "{number} przeglądarek zadań jest już otwartych na tym komputerze. Zatrzymaj jedną z nich, a potem naciśnij przycisk ponownie.",
     "other": "{number} przeglądarek zadań jest już otwartych na tym komputerze. Zatrzymaj jedną z nich, a potem naciśnij przycisk ponownie."
   },
+  "cardBrowserGoneToldAlready": "Przeglądarka karty dla \"{title}\" już się zakończyła, a jego członek załogi dostał już polecenie ponownego otwarcia strony, więc teraz usłyszy tylko twój wybór.",
   "cardBrowserGoogleRefused": "Google odmawia logowania w przeglądarkach wbudowanych w aplikacje. Gdy na komputerze przeglądarki jest Google Chrome, przeglądarki zadań go używają.",
   "cardBrowserGoogleRefusedHeld": "Google odmawia logowania w przeglądarkach wbudowanych w aplikacje. Zainstaluj Google Chrome na komputerze przeglądarki, a potem oddaj sterowanie.",
   "cardBrowserHandFailed": "{place} nie może teraz przekazać przeglądarki.",

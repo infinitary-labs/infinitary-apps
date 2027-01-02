@@ -249,6 +249,7 @@
     "many": "{number} prohlížeče úkolů už je na tomto počítači otevřeno. Jeden zastavte a pak tlačítko stiskněte znovu.",
     "other": "{number} prohlížečů úkolů už je na tomto počítači otevřeno. Jeden zastavte a pak tlačítko stiskněte znovu."
   },
+  "cardBrowserGoneToldAlready": "Prohlížeč karty pro \"{title}\" už skončil a jeho člen posádky už dostal pokyn otevřít web znovu, takže nyní slyší jen tvou volbu.",
   "cardBrowserGoogleRefused": "Google nepovoluje přihlášení v prohlížečích zabudovaných do aplikací. Jakmile bude na počítači s prohlížečem Google Chrome, prohlížeče úkolů ho budou používat.",
   "cardBrowserGoogleRefusedHeld": "Google nepovoluje přihlášení v prohlížečích zabudovaných do aplikací. Nainstalujte Google Chrome na počítač s prohlížečem a pak vraťte ovládání.",
   "cardBrowserHandFailed": "{place} teď nemohl předat prohlížeč.",

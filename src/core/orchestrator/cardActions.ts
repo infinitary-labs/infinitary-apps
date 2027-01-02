@@ -35,7 +35,12 @@ import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { throughNow } from "../askedFromTheCommand";
 import { browserPolicyResult, isOpenBrowser } from "../browser/browserPolicy";
-import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import type {
+  BrowserReturned,
+  BrowserSlotFree,
+  PageUnanswered,
+  WaitingBrowserGone,
+} from "../browser/taskBrowsers";
 import { CARD_DRAFTS_CHANGE } from "../connection/cardCompatibility";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { MOVE_FROM_A_VIEW, SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
@@ -187,8 +192,18 @@ export class CardActions {
     );
     this.browsers = new CardBrowserClicks(core, {
       taskTitle: (taskId) => this.taskTitle(taskId),
-      steerChoice: (taskId, card, source, choice, browserGone) =>
-        this.steerChoice(taskId, card, source, choice, browserGone),
+      steerChoice: (taskId, card, source, choice, browserGone, recoveryTold) =>
+        this.steerChoice(
+          taskId,
+          card,
+          source,
+          choice,
+          browserGone,
+          undefined,
+          undefined,
+          undefined,
+          recoveryTold,
+        ),
     });
     this.forgeSignIns = new CardForgeSignIns(core);
     this.writeAsks = new CardWriteAsks(core);
@@ -1434,6 +1449,7 @@ export class CardActions {
     kept?: KeptCarried,
     carriedOut?: true,
     stillAsks?: StillAsking,
+    recoveryTold?: true,
   ): void {
     void this.core.steer
       .steerCrewmate(
@@ -1448,6 +1464,7 @@ export class CardActions {
             choice: forCrewmate(choice),
             ...(source === "chrome" ? this.captainFrom() : {}),
             ...(browserGone ? { browserGone } : {}),
+            ...(recoveryTold ? { recoveryTold } : {}),
             ...(carriedOut ? { carriedOut } : {}),
             ...(stillAsks ? { stillAsks } : {}),
           },
@@ -1595,6 +1612,10 @@ export class CardActions {
 
   browserSlotFree(taskId: string, free: BrowserSlotFree): void {
     this.browsers.browserSlotFree(taskId, free);
+  }
+
+  browserGoneWhileWaiting(taskId: string, gone: WaitingBrowserGone): void {
+    this.browsers.browserGoneWhileWaiting(taskId, gone);
   }
 
   holdReturnWords(taskId: string, words: string | null): void {

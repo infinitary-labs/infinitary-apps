@@ -18,6 +18,7 @@ import { browserCommand } from "./commandWords";
 import { decideRequest } from "./destinations";
 import { PageDiagnostics } from "./diagnostics";
 import { isPageNoise } from "./reading";
+import { browserGoneOnce } from "./taskBrowserOptions";
 
 /** The page's place as the crewmate names it, from 1. */
 const PAGE_WORDS = ["", "first", "second"];
@@ -147,9 +148,32 @@ export class PageEvents {
       onGone: (reason) => {
         if (!live()) return;
         if (entry === browser.pages[0]) {
+          // Chrome's `closed` says the window was closed, not who closed it; `crashed` and a lost process are faults.
+          const closed = reason === "closed";
+          // A request still waits while the captain's take has not yet passed the page to them.
+          const waiting = browser.control === "waiting" || browser.control === "taking";
           this.core.stop(taskId, "gone");
-          this.core.stopped.set(taskId, `stopped working (${reason})`);
-          this.core.options.note?.(taskId, said("recordNoteHostBrowserGone"));
+          // i18n-exempt: read by the crewmate in its next command's answer, never shown to a person
+          this.core.stopped.set(
+            taskId,
+            closed ? "had its window closed" : `stopped working (${reason})`,
+          );
+          this.core.options.note?.(
+            taskId,
+            said(closed ? "recordNoteHostBrowserWindowClosed" : "recordNoteHostBrowserGone"),
+          );
+          // Otherwise its crewmate hears only at its next command.
+          if (waiting) {
+            this.core.options.onWaitingGone?.(taskId, {
+              once: browserGoneOnce(taskId, {
+                session: this.core.session,
+                generation: browser.generation,
+              }),
+              closed,
+              session: this.core.session,
+              generation: browser.generation,
+            });
+          }
           return;
         }
         this.leave(taskId, browser, entry, "stopped working and was closed");

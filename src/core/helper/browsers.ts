@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AuditBody, AuditEvent } from "@shared/auditEvents";
 import { browserRulesOf } from "@shared/browserRules";
-import { englishOf } from "@shared/i18n/said";
+import { englishOf, type Said } from "@shared/i18n/said";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import {
   type BrowserRuleValues,
@@ -162,6 +162,10 @@ type Watching = { sink: BrowserFrameSink; unwatch: () => void };
 const PAGE_UNANSWERED = contractChange("page-unanswered");
 /** A home that hears a browser stop leave room for a refused task (`browser-slot-free.md`). */
 const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
+/** A home that hears a browser go while its hand-off card waits (`browser-gone.md`). */
+const BROWSER_GONE = contractChange("browser-gone");
+const BROWSER_NOTE_SAID = contractChange("browser-note-said");
+const CLOSED_WINDOW_NOTE = "recordNoteHostBrowserWindowClosed";
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
 const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
@@ -223,8 +227,23 @@ export class ComputerBrowsers {
       ...(options.localDialProcess ? { localDialProcess: options.localDialProcess } : {}),
       // What happens to a task's browser is news on its record at the home,
       // which hears its English: the event carries words alone.
+      // Only the closed-window line carries its fact to a home that lists the
+      // change, which words it in its own language; an older home and every
+      // other line read the English.
       note: (task, line) =>
-        this.event(task, { kind: "note", text: typeof line === "string" ? line : englishOf(line) }),
+        this.event(
+          task,
+          typeof line === "string"
+            ? { kind: "note", text: line }
+            : {
+                kind: "note",
+                text: englishOf(line),
+                ...(line.m === CLOSED_WINDOW_NOTE &&
+                listsChange(options.homeChanges?.() ?? null, BROWSER_NOTE_SAID)
+                  ? { said: line }
+                  : {}),
+              },
+        ),
       // Sent to this computer's own managed setup, and to the home's from
       // a home that takes it; an older one hears nothing.
       ...(options.audit
@@ -270,6 +289,18 @@ export class ComputerBrowsers {
       onSlotFree: (task, free) => {
         if (!listsChange(options.homeChanges?.() ?? null, BROWSER_SLOT_FREE)) return;
         this.event(task, { kind: "slot-free", once: free.once });
+      },
+      // A browser went here while its hand-off card waited: its crewmate's one
+      // wake, from a home that hears it; an older one hears nothing.
+      onWaitingGone: (task, gone) => {
+        if (!listsChange(options.homeChanges?.() ?? null, BROWSER_GONE)) return;
+        this.event(task, {
+          kind: "gone-waiting",
+          once: gone.once,
+          closed: gone.closed,
+          session: gone.session,
+          generation: gone.generation,
+        });
       },
       // A stopped page is kept in its task's folder here, beside its stops.
       // A page's saved start beside it, run here when nothing answers there.
@@ -782,7 +813,7 @@ export class ComputerBrowsers {
 }
 
 type BrowserOrderEvent =
-  | { kind: "note"; text: string }
+  | { kind: "note"; text: string; said?: Said }
   | { kind: "returned"; site: string; after?: string; saved?: true; kept?: string; once: string }
   | {
       kind: "unanswered";
@@ -792,6 +823,7 @@ type BrowserOrderEvent =
       start?: { command: string; exit?: number | null; ranOut?: true; log: string };
     }
   | { kind: "slot-free"; once: string }
+  | { kind: "gone-waiting"; once: string; closed: boolean; session: string; generation: number }
   | {
       kind: "audit";
       event: AuditEvent;

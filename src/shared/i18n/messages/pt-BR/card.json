@@ -240,6 +240,7 @@
     "many": "Já há {number} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.",
     "other": "Já há {number} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo."
   },
+  "cardBrowserGoneToldAlready": "O navegador do cartão de \"{title}\" já tinha terminado, e o tripulante dele já foi instruído a abrir o site de novo; agora ele só ouve a sua escolha.",
   "cardBrowserGoogleRefused": "O Google recusa o login em navegadores embutidos em apps. Com o Google Chrome no computador do navegador, os navegadores de tarefa usam ele.",
   "cardBrowserGoogleRefusedHeld": "O Google recusa o login em navegadores embutidos em apps. Instale o Google Chrome no computador do navegador e devolva o controle.",
   "cardBrowserHandFailed": "{place} não conseguiu passar o navegador agora.",

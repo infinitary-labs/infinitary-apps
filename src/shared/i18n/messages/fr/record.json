@@ -696,6 +696,7 @@
   "recordNoteHostBrowserStoppedUnused": "son navigateur s’est arrêté après {minutes} minutes sans utilisation",
   "recordNoteHostBrowserTakeOverAsked": "vous a demandé de prendre la main sur son navigateur, sur {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "a retiré sa demande de prise en main de son navigateur, sur {site}",
+  "recordNoteHostBrowserWindowClosed": "la fenêtre de son navigateur a été fermée",
   "recordNoteHostCopyBranchSaved": "enregistré depuis la branche de la tâche : {saved}",
   "recordNoteHostCopyInUse": "copie de travail conservée – un programme l’utilise, donc rien n’y a été supprimé ; l’app réessaie à chaque ouverture",
   "recordNoteHostCopyKept": "copie de travail conservée – son travail n’a pas pu être enregistré d’abord ; abandonnez la tâche pour la supprimer",

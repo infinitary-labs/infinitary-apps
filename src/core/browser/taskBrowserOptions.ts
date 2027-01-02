@@ -141,6 +141,13 @@ export type TaskBrowsersOptions = {
    */
   onSlotFree?: (taskId: string, free: BrowserSlotFree) => void;
   /**
+   * A task's browser went while its crewmate's hand-off request still
+   * waited for the captain (docs/task-browser.md, "Asking for help"): that
+   * crewmate's one wake, named by `once`, so it can open the page again and
+   * raise a fresh card before the captain presses the old one.
+   */
+  onWaitingGone?: (taskId: string, gone: WaitingBrowserGone) => void;
+  /**
    * The start commands crewmates saved with their pages, which the host
    * runs when nothing answers there (docs/task-browser.md, "Starting a page
    * again"); with none, `--start` is refused and only the crewmate is woken.
@@ -167,6 +174,28 @@ export type PageUnanswered = {
 export type BrowserSlotFree = {
   /** What freed the room: a stopped browser's run, task and generation, or a failed start's own name; each recipient's inbox keys it apart. */
   once: string;
+};
+
+/**
+ * The inbox name of the one `browser-gone` wake for a browser, derived from its handle so the
+ * wake that sends it and a later click on the card's old button read the same record.
+ */
+export function browserGoneOnce(
+  taskId: string,
+  handle: { session: string; generation: number },
+): string {
+  return `browser-gone:${handle.session}:${taskId}:${handle.generation}`;
+}
+
+/** The browser behind a waiting hand-off request went: what its crewmate's one wake says. */
+export type WaitingBrowserGone = {
+  /** The browser's run, task and generation, so a restart never repeats a wake. */
+  once: string;
+  /** Its window was closed in Chrome, as against the page crashing or the process ending. */
+  closed: boolean;
+  /** The browser a hand-off card names (`attachment.session` and `generation`), so only that card's crewmate is woken. */
+  session: string;
+  generation: number;
 };
 
 /**

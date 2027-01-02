@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CrewMemoryEvent } from "@shared/load";
+import { type CrewMemoryEvent, reachesSlowedWake } from "@shared/load";
 import {
   type CrewGroups,
   type CrewProgram,
@@ -36,8 +36,9 @@ import { hostEnv } from "../hostEnv";
  *   crew at 90% of its ceiling, or new `max` events, the kernel freeing its
  *   memory at the ceiling, and a task's programs stalled on memory for at
  *   least `HELD_STALL_US` of the look's interval (`memory.pressure`). A task
- *   is told once per stretch of holding, and again only after `HELD_QUIET_MS`
- *   without it.
+ *   is reported once per stretch of holding, and again only after
+ *   `HELD_QUIET_MS` without it. A stretch reported below the wake
+ *   limit (`reachesSlowedWake`) is reported once more when the task reaches it.
  * - Stopped by systemd-oomd: where it watches the person's systemd for memory
  *   pressure (Ubuntu's default), it stops a whole scope without the kernel
  *   counting an `oom_kill` anywhere (#759). Its one trace is a line in the
@@ -80,7 +81,7 @@ export const CREW_EVENT_KEEP_MS = 10 * 60_000;
 export const RESERVE_REFRESH_MS = 60_000;
 /** systemd's message id for "systemd-oomd killed some process(es) in this unit". */
 export const OOMD_KILL_MESSAGE = "d989611b15e44c9dbf31e3c81256e4ed";
-/** The most events one reading carries, newest kept (`crewMemoryEventSchema`). */
+/** The most events one reading carries (`crewMemoryEventSchema`, `carried`). */
 export const CREW_EVENTS_MAX = 200;
 
 export type CrewFiles = {
@@ -146,6 +147,11 @@ const wholeNumber = (text: string | undefined): number => {
 type TaskLook = { kills: number; stalled: number; memory: number };
 type Kept = CrewMemoryEvent & { at: number };
 
+/** A task's memory and the crew's ceiling at a look that found it held, and when that was. */
+type HeldLook = { memoryBytes: number; ceilingBytes: number; now: number };
+
+type NewEvent = Omit<CrewMemoryEvent, "id" | "agoMs"> & { id?: string };
+
 export class CrewMemory {
   /** Each task slice's last look, by its folder name, whether or not its task is known yet. */
   private readonly slices = new Map<string, TaskLook>();
@@ -164,7 +170,8 @@ export class CrewMemory {
   private easing = false;
   /** A requested cap is not an orphan if it lands late during the same failed slowing. */
   private pendingLift: { name: string; max: number } | undefined;
-  private readonly heldUntil = new Map<string, number>();
+  /** Each held task's last held look, its stretch's report, and whether that reached the wake limit. */
+  private readonly held = new Map<string, { at: number; large: boolean; id: string }>();
   /** Each slice's task, by the word in its name, kept after its programs end. */
   private readonly owners = new Map<string, string>();
   private kept: Kept[] = [];
@@ -215,9 +222,10 @@ export class CrewMemory {
     this.kept = this.kept.filter((event) => now - event.at <= CREW_EVENT_KEEP_MS);
     return {
       ceilingBytes: groups.ceilingBytes,
-      events: this.kept
-        .slice(-CREW_EVENTS_MAX)
-        .map(({ at, ...event }) => ({ ...event, agoMs: Math.max(0, now - at) })),
+      events: carried(this.kept).map(({ at, ...event }) => ({
+        ...event,
+        agoMs: Math.max(0, now - at),
+      })),
     };
   }
 
@@ -298,22 +306,21 @@ export class CrewMemory {
         });
       }
       const stall = before ? look.stalled - before.stalled : 0;
-      if (crewHeld && stall >= HELD_STALL_US) {
-        const quietSince = this.heldUntil.get(owner);
-        if (quietSince === undefined || now - quietSince > HELD_QUIET_MS) {
-          const named = largest(
-            own.filter((program) => scopes.has(program.unit)),
-            (program) => scopes.get(program.unit)?.memory ?? 0,
-          );
-          this.keep({
-            taskId: owner,
-            kind: "held",
-            ...(named ? { program: named.program } : {}),
-            memoryBytes: look.memory,
-            ceilingBytes: groups.ceilingBytes,
-          });
-        }
-        this.heldUntil.set(owner, now);
+      const held = { memoryBytes: look.memory, ceilingBytes: groups.ceilingBytes };
+      const report =
+        crewHeld && stall >= HELD_STALL_US ? this.heldReport(owner, { ...held, now }) : undefined;
+      if (report) {
+        const named = largest(
+          own.filter((program) => scopes.has(program.unit)),
+          (program) => scopes.get(program.unit)?.memory ?? 0,
+        );
+        this.keep({
+          id: report,
+          taskId: owner,
+          kind: "held",
+          ...(named ? { program: named.program } : {}),
+          ...held,
+        });
       }
     }
     this.looked = true;
@@ -477,12 +484,39 @@ export class CrewMemory {
     void change.then(done, done);
   }
 
-  private keep(event: Omit<CrewMemoryEvent, "id" | "agoMs">): void {
+  /**
+   * Notes that a task is held now and answers the id to report it under: a new
+   * one as a stretch starts, the stretch's own again as it first reaches the
+   * wake limit, none when neither is so.
+   */
+  private heldReport(owner: string, { now, ...held }: HeldLook): string | undefined {
+    const last = this.held.get(owner);
+    const stretch = last && now - last.at <= HELD_QUIET_MS ? last : undefined;
+    const large = reachesSlowedWake(held);
+    const id = stretch?.id ?? this.nextId();
+    this.held.set(owner, { at: now, large: large || stretch?.large === true, id });
+    return !stretch || (large && !stretch.large) ? id : undefined;
+  }
+
+  private nextId(): string {
     this.sequence += 1;
-    const id = `${this.options.run ?? RUN}-${this.sequence}`;
+    return `${this.options.run ?? RUN}-${this.sequence}`;
+  }
+
+  /** Keeps an event under a new id, or under the one it names, in place of its earlier report. */
+  private keep({ id = this.nextId(), ...event }: NewEvent): void {
+    this.kept = this.kept.filter((earlier) => earlier.id !== id);
     this.kept.push({ ...event, id, agoMs: 0, at: this.now() });
     this.options.onEvent?.({ ...event, id, agoMs: 0 });
   }
+}
+
+/** The newest events a reading has room for, a stopped program's before any slowing (#2950). */
+function carried(kept: readonly Kept[]): Kept[] {
+  const stopped = kept.filter((event) => event.kind === "stopped");
+  const slowed = kept.filter((event) => event.kind !== "stopped");
+  const room = new Set([...slowed, ...stopped].slice(-CREW_EVENTS_MAX));
+  return kept.filter((event) => room.has(event));
 }
 
 /**

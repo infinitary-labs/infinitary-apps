@@ -507,11 +507,14 @@ On Linux it limits one task:
 the kernel slows task programs held at the crew's memory ceiling,
 and when the watch detects failed slowing over a 30-second window it limits the task that holds the most ([When slowing the crew fails](helper/when-slowing-fails.md)).
 The kernel there may stop a program if it cannot free enough memory;
-on Windows the system refuses them memory past it,
-and the crewmate hears each ([helper.md](helper.md),
+on Windows the system refuses them memory past it ([helper.md](helper.md),
 "Task programs in groups of their own";
 [windows.md](windows.md),
 "Task programs under one memory ceiling").
+The crewmate hears a stop or a refusal at once,
+and slowing only when its task's programs hold 1 GiB or a quarter of the crew's memory ceiling,
+whichever is smaller,
+at most once an hour ([helper/slowed-notices.md](helper/slowed-notices.md)).
 The disk floor below is independent of memory pressure.
 With Computer cleanup enabled, on a memory warning or a finished-task line blockage, the first mate offers a read-only cleanup look on the reporting computer before spending the captain’s plan’s allowance, and starts it only on yes.
 The runbook owns that procedure, not the pressure wake: disabling it withdraws the offer guidance and the skill for new looks, without cancelling running conversations or suppressing the pressure facts.

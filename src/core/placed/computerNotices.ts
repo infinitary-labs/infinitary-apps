@@ -243,7 +243,7 @@ export function attachComputerNotices(
   const crewMemory = steerProgram
     ? new CrewMemoryNotices({
         open,
-        recordOnce: (taskId, once) => inbox.recordOnce(taskId, once),
+        lane: inbox,
         activity: (taskId, facts) => crewMemoryActivity(tasks, taskId, facts),
         steer: steerProgram,
       })

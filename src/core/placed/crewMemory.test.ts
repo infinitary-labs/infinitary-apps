@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { type CrewGroups, type CrewProgram, resetCrewGroups, startCrewGroups } from "../crewGroups";
+import { type CrewProgram, resetCrewGroups, startCrewGroups } from "../crewGroups";
 import { CrewMemory, HELD_QUIET_MS, oomdStoppedUnits } from "./crewMemory";
+import { CREW, events, groups, pressure, watchCrewFiles as watch } from "./crewMemoryTestKit";
 import { startCrewWatch } from "./crewWatch";
 import slowing from "./fixtures/crewSlowing.json";
 
@@ -8,58 +9,6 @@ import slowing from "./fixtures/crewSlowing.json";
 // a program, or the crew is held at its ceiling, the app tells that task's
 // crewmate. Every file below was read from a disposable Ubuntu 24.04 VM
 // (systemd 255) while a task program ran into the crew's ceiling.
-const CREW =
-  "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/infinitary.slice/infinitary-crew.slice";
-const groups: CrewGroups = {
-  kind: "on",
-  crewFolder: CREW,
-  systemdRun: "/usr/bin/systemd-run",
-  runtimeDir: "/run/user/1000",
-  oomPolicy: true,
-  expandOption: true,
-  totalBytes: 3_031_814_144,
-  reserveBytes: 1_610_612_736,
-  ceilingBytes: 1_421_201_408,
-  highBytes: 1_279_081_267,
-  swapMaxBytes: 177_650_176,
-};
-const events = (high: number, kills = 0, max = 0) =>
-  `low 0\nhigh ${high}\nmax ${max}\noom ${kills}\noom_kill ${kills}\noom_group_kill 0\nsock_throttled 0\n`;
-const pressure = (avg10: string, total: number) =>
-  `some avg10=${avg10} avg60=10.30 avg300=2.25 total=${total}\nfull avg10=${avg10} avg60=10.30 avg300=2.25 total=${total}\n`;
-
-function watch(programs: CrewProgram[], oomd: string[] = []) {
-  const files = new Map<string, string>();
-  const clock = { now: 1_000_000 };
-  const kept: unknown[] = [];
-  const asked: string[][] = [];
-  const memory = new CrewMemory({
-    files: {
-      read: (path) => files.get(path),
-      folders: (path) =>
-        path === CREW
-          ? [
-              ...new Set(
-                [...files.keys()].map((file) => file.slice(CREW.length + 1).split("/")[0]),
-              ),
-            ].filter((name): name is string => name?.endsWith(".slice") === true)
-          : [],
-    },
-    now: () => clock.now,
-    run: "lab",
-    programs: () => programs,
-    forget: () => {},
-    groups: () => groups,
-    refresh: () => {},
-    oomdStopped: async (units) => {
-      asked.push(units);
-      return units.filter((unit) => oomd.includes(unit));
-    },
-    onEvent: (event) => kept.push(event),
-  });
-  return { memory, files, clock, kept, asked };
-}
-
 describe("the crew's memory watch", () => {
   it("tells a task held at the ceiling once for the stretch it is held", async () => {
     const hog: CrewProgram = {
@@ -148,8 +97,8 @@ describe("the crew's memory watch", () => {
     clock.now += 5_000;
     files.delete(`${held}/memory.events`);
     files.delete(`${held}/memory.current`);
-    files.set(`${CREW}/memory.events`, events(10054, 2, 37));
-    files.set(`${task}/memory.events`, events(10054, 2, 37));
+    files.set(`${CREW}/memory.events`, events(10054, { kills: 2, max: 37 }));
+    files.set(`${task}/memory.events`, events(10054, { kills: 2, max: 37 }));
     files.set(`${task}/memory.current`, "172032\n");
     await memory.look();
     expect(kept).toEqual([
@@ -175,10 +124,9 @@ describe("the crew's memory watch", () => {
       started: 0,
     };
     const ended: CrewProgram = { ...hog, unit: "infinitary-task-fxheld-0b1c2d3e", program: "make" };
-    const { memory, files, clock, kept } = watch(
-      [hog, ended],
-      ["infinitary-task-fxheld-a1b2c3d4.scope"],
-    );
+    const { memory, files, clock, kept } = watch([hog, ended], {
+      oomd: ["infinitary-task-fxheld-a1b2c3d4.scope"],
+    });
     const task = `${CREW}/infinitary-crew-fxheld.slice`;
     const relief = `${task}/infinitary-crew-fxheld-relief.slice`;
     files.set(`${CREW}/memory.events`, events(1484));
@@ -219,7 +167,7 @@ describe("the crew's memory watch", () => {
     const task = `${CREW}/infinitary-crew-fxagain.slice`;
     // The app's first look after a restart: the slice is empty and counts one earlier stop.
     files.set(`${CREW}/memory.events`, events(0));
-    files.set(`${task}/memory.events`, events(0, 1));
+    files.set(`${task}/memory.events`, events(0, { kills: 1 }));
     files.set(`${task}/memory.pressure`, pressure("0.00", 0));
     files.set(`${task}/memory.current`, "0\n");
     await memory.look();
@@ -239,8 +187,8 @@ describe("the crew's memory watch", () => {
     await memory.look();
     expect(kept).toEqual([]);
     // A stop in this run is still news.
-    files.set(`${task}/memory.events`, events(0, 2));
-    files.set(`${scope}/memory.events`, events(0, 1));
+    files.set(`${task}/memory.events`, events(0, { kills: 2 }));
+    files.set(`${scope}/memory.events`, events(0, { kills: 1 }));
     clock.now += 5_000;
     await memory.look();
     expect(kept).toEqual([
@@ -260,7 +208,7 @@ describe("the crew's memory watch", () => {
     const scope = `${task}/infinitary-crew-fxfirst-relief.slice/infinitary-task-fxfirst-4b5c6d7e.scope`;
     // The slice counts one stop from before the restart; the client is new.
     files.set(`${CREW}/memory.events`, events(0));
-    files.set(`${task}/memory.events`, events(0, 1));
+    files.set(`${task}/memory.events`, events(0, { kills: 1 }));
     files.set(`${task}/memory.pressure`, pressure("0.00", 0));
     files.set(`${task}/memory.current`, "312475648\n");
     files.set(`${scope}/memory.events`, events(0));
@@ -369,10 +317,10 @@ describe("a crew the kernel only slows", () => {
     });
     for (const reading of readings) {
       seconds = reading.seconds;
-      files.set(`${CREW}/memory.events`, events(reading.high, 0, reading.max));
+      files.set(`${CREW}/memory.events`, events(reading.high, { max: reading.max }));
       files.set(
         `${CREW}/memory.events.local`,
-        local ? events(reading.high, 0, reading.max) : events(0),
+        local ? events(reading.high, { max: reading.max }) : events(0),
       );
       files.set(`${CREW}/memory.max`, "268435456");
       files.set(`${CREW}/memory.high`, lifted ? "268435456" : "241590272");

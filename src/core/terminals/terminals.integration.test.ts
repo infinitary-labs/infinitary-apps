@@ -94,6 +94,39 @@ it.skipIf(process.platform === "win32")(
   },
 );
 
+// A hangup ends most shells by itself, so only one that outlasts it shows the forced end.
+it.skipIf(windows)(
+  "ends a shell that carries on through the hangup",
+  async () => {
+    const folder = scratchDir("infinitary-terminal-");
+    const noted = join(folder, "pid");
+    const terminals = new Terminals();
+    const person = new PersonTerminals(terminals, {
+      off: () => false,
+      env: () => hostEnv({ SHELL: "/bin/sh" }),
+    });
+    expect(await person.open({ run: "stays", folder, cols: 80, rows: 4 })).toMatchObject({
+      opened: true,
+    });
+    terminals.type("stays", "trap : HUP; echo $$ > pid; while :; do sleep 0.2; done\r");
+    const shell = await vi.waitFor(() => {
+      const pid = Number(readFileSync(noted, "utf8"));
+      expect(pid).toBeGreaterThan(0);
+      return pid;
+    }, 10_000);
+    try {
+      await person.end("stays", true);
+      await new Promise((passed) => setTimeout(passed, 1_000));
+      expect(alive(shell)).toBe(true);
+      await vi.waitFor(() => expect(alive(shell)).toBe(false), 15_000);
+      expect(await person.closed("stays")).toEqual({ how: "closed" });
+    } finally {
+      if (alive(shell)) process.kill(shell, "SIGKILL");
+    }
+  },
+  30_000,
+);
+
 describe("a step's command in a terminal of the app's own", () => {
   it("answers a hidden prompt, and returns the exit status and output without what was typed", async () => {
     const folder = scratchDir("infinitary-terminal-");

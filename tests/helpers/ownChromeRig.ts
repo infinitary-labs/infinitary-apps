@@ -18,6 +18,7 @@ import {
   register,
 } from "../../src/main/host/ownChrome/registration";
 import { type Identity, identityOf, newIdentityKeys } from "../../src/shared/ownChrome/channel";
+import { EXTENSION_ID } from "../../src/shared/ownChrome/wire";
 import { chromiumTempEnv } from "./browserChromiumTemp";
 import { NO_CLIPBOARD, opening } from "./chromeEngineSite";
 import { scratchDir } from "./scratchDirs";
@@ -332,29 +333,26 @@ function sidesOf(child: ChildProcess): PersonsChrome {
       const { targetInfos } = await send<{
         targetInfos: { targetId: string; url: string; title: string; type: string }[];
       }>("Target.getTargets");
-      const [worker, extra] = targetInfos.filter(
+      const worker = targetInfos.find(
         ({ type, url }) =>
-          type === "service_worker" && /^chrome-extension:\/\/[a-p]{32}\/worker\.js$/.test(url),
+          type === "service_worker" && url.startsWith(`chrome-extension://${EXTENSION_ID}/`),
       );
-      if (!worker || extra) throw new Error("expected one Infinitary extension worker");
+      if (!worker) throw new Error("the extension runs no worker");
       const { sessionId } = await send<{ sessionId: string }>("Target.attachToTarget", {
         targetId: worker.targetId,
         flatten: true,
       });
-      try {
-        const { result, exceptionDetails } = await send<{
-          result: { value: T };
-          exceptionDetails?: { exception?: { description?: string } };
-        }>(
-          "Runtime.evaluate",
-          { expression: script, awaitPromise: true, returnByValue: true },
-          sessionId,
-        );
-        if (exceptionDetails) throw new Error(exceptionDetails.exception?.description);
-        return result.value;
-      } finally {
-        await send("Target.detachFromTarget", { sessionId });
-      }
+      const { result, exceptionDetails } = await send<{
+        result: { value: T };
+        exceptionDetails?: { exception?: { description?: string } };
+      }>(
+        "Runtime.evaluate",
+        { expression: script, awaitPromise: true, returnByValue: true },
+        sessionId,
+      );
+      await send("Target.detachFromTarget", { sessionId });
+      if (exceptionDetails) throw new Error(exceptionDetails.exception?.description);
+      return result.value;
     },
   };
 }

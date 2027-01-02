@@ -1531,6 +1531,10 @@ export class CrewSupervisor {
     this.placedSessions.reportReplayed(taskId, heard);
   }
 
+  reportLeftOpen(taskId: string): boolean {
+    return this.placedSessions.reportLeftOpen(taskId);
+  }
+
   toolsNow(taskId: string): readonly string[] | undefined {
     return this.placedSessions.toolsNow(taskId);
   }

@@ -809,6 +809,7 @@ export function startPlacedHome(options: {
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
     reportHeard: (taskId) => supervisor.reportHeard(taskId),
     reportReplayed: (taskId, heard) => supervisor.reportReplayed(taskId, heard),
+    reportLeftOpen: (taskId) => supervisor.reportLeftOpen(taskId),
     reopenModel: (taskId, machine, attach) => supervisor.reopenModel(taskId, machine, attach),
     modelKept: (taskId, machine) => supervisor.moves.keepsModel(taskId, machine),
     letGo: (taskId, now) =>

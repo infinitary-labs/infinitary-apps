@@ -45,6 +45,12 @@ export type CallingTask = {
   readonly ledger: PlacedLedger;
   /** Its conversation, open on this Mac: opened by the supervisor when nothing holds it. */
   live(): Promise<PlacedSession>;
+  /**
+   * A late report's turn ended at once as its report callback returned
+   * (`PlacedHost.reportLeftOpen` false): the answer is kept only after the
+   * callback returns, so `PlacedRequests` spends it once kept.
+   */
+  reportEnded?: boolean;
 };
 
 export async function answerCall(
@@ -271,8 +277,26 @@ export async function answerCall(
   }
   // Every other tool's request, answered by the callback its declaration names.
   if (!isToolChannel(channel)) throw new Error(`${channel} is not a request ${HERE.this} answers.`);
-  const answer = await (slotOf(callbacks, channel) ?? missing())(...argumentsOf(channel, request));
-  return answersInWords(channel) ? { text: answer } : answer;
+  const callback = slotOf(callbacks, channel) ?? missing();
+  // A report between turns opens one (`recordReportFromSession`), which main
+  // ends at once for most backends and leaves open for Claude's with client
+  // background work. Follow only a turn left open, and only once the call
+  // has decided: following first makes the session stream, which stops the
+  // immediate end and leaves the turn open until an interrupt or the quiet
+  // check (docs/inbox.md, "A report that comes after its turn").
+  const leftOpen = () => {
+    if (channel !== "inf:work:report") return;
+    if (reach.host()?.reportLeftOpen?.(placed.task) === true) session.followLateReport();
+    else placed.reportEnded = true;
+  };
+  try {
+    const answer = await callback(...argumentsOf(channel, request));
+    leftOpen();
+    return answersInWords(channel) ? { text: answer } : answer;
+  } catch (caught) {
+    leftOpen();
+    throw caught;
+  }
 }
 
 /** A report a turn gave before this Mac restarted, given to the turn this Mac follows now. */
@@ -283,6 +307,10 @@ export async function replayReport(
   host: Pick<PlacedHost, "reportReplayed"> | undefined,
 ): Promise<void> {
   if (!line.report) return;
+  // Follow first, as `main` does: a kept report whose turn the home has not yet
+  // heard the end of belongs to that turn. Following after the callback lets the
+  // replayed report open a turn that ends at once, and the real end that comes
+  // next then opens a second one whose closing words replace the report.
   session.followReport();
   const { text, summary, declared, heard } = line.report;
   try {

@@ -172,6 +172,13 @@ export type PlacedHost = {
    */
   reportReplayed?(taskId: string, heard: number | undefined): void;
   /**
+   * The turn a late report opened is still open after the report was taken
+   * (`CrewTurns.recordReportFromSession`): one its client's background work
+   * keeps open. The home's stand-in for that computer's session follows only
+   * such a turn; one the record ended at once stays ended.
+   */
+  reportLeftOpen?(taskId: string): boolean;
+  /**
    * The model a conversation that opens on `machine` again - after that
    * computer restarted, or a turn ended that an open found running there -
    * asks for, when the one it had left every level (docs/routing.md, "A
@@ -280,6 +287,13 @@ export type CrewMachines = {
   keepsTaskCommands?(machine: string): boolean;
   /** The task's computer is in reach and caught up, so its lane may go on. */
   ready(machine: string, taskId: string): boolean;
+  /**
+   * The turn a late report opened ended at once here (`CrewTurns.recordReportFromSession`):
+   * the stand-in for that computer's session stops following a report still
+   * open, and the reports kept since the place ended are spent so no restart
+   * gives them to a later turn.
+   */
+  reportEnded?(taskId: string): void;
   /**
    * The save that computer does itself before its home updates it, while it
    * is in reach and lists `work-update-saving` (`saveThereFor`); undefined

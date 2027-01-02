@@ -51,6 +51,9 @@ export const PLACED_SESSION_MEMBERS = {
   // Its own order (`background-commands.md`); an older computer is never asked.
   backgroundCommands: "serves",
   letGoIdle: "serves",
+  // A session that streams only by following a report boundary, as on a computer that runs work (`PlacedSession.followingOnlyReport`): the record's immediate end of a late report's turn may stop that at once.
+  followingOnlyReport: "serves",
+  stopFollowingReport: "serves",
   cutSummary: {
     stays: "one-record",
     why: "only the watched time bounds' watcher calls it (`BoundsWatcher`), and only the first mate's seat, which the home alone holds, opens with watched bounds; a crewmate's conversation there carries none (`bounds` carries only `retries`)",

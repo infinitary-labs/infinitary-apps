@@ -36,10 +36,10 @@ export class CrewTurnReports {
    * the host before the SDK exposes the message that reveals the turn the client
    * began by itself: that turn opens here, so the prior turn's buffers cannot
    * consume or later erase the report, and the client's `continuation_ended`
-   * ends it. No other backend begins a turn by itself: there the report's
-   * command outlived the turn that ran it, so no event would ever end the turn
-   * opened here, the report would never count and the lane would wait behind it.
-   * That turn is the report alone, and ends once the report is recorded or refused.
+   * ends it. While the client runs background work (`task.clientJobs` above 0)
+   * the turn waits for that end; with none it ends here at once, as for every
+   * other backend, where no event would ever end the turn opened here. That
+   * turn is the report alone, and ends once the report is recorded or refused.
    */
   recordReportFromSession(
     task: TaskRuntime,
@@ -53,8 +53,18 @@ export class CrewTurnReports {
     this.turn.startAutonomousTurn(task);
     const endLate = () => {
       const { session } = task;
-      if (session && session.resume()?.backend !== "claude" && !session.isStreaming())
-        this.turn.endAutonomousTurn(task);
+      if (!session) return;
+      // A session that streams only by following the report boundary is still
+      // the turn this end closes: stop following, so neither the session nor
+      // the record leaves the turn open after the end.
+      const followingReport = session.followingOnlyReport?.() === true;
+      if (session.isStreaming() && !followingReport) return;
+      // Claude's client begins a turn by itself only while it runs background
+      // work, which the client's `continuation_ended` ends here.
+      if (session.resume()?.backend === "claude" && (task.clientJobs ?? 0) > 0) return;
+      if (followingReport) session.stopFollowingReport?.();
+      this.turn.endAutonomousTurn(task);
+      this.core.options.machines?.reportEnded?.(task.id);
     };
     let receipt: string | Promise<string>;
     try {

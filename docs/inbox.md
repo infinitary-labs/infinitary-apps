@@ -560,9 +560,15 @@ A crewmate reports through a shell command, and a command that outlasts its shel
 `CrewTurns.recordReportFromSession` opens a turn for it, and who ends that turn depends on the backend.
 
 - **Claude's client begins turns by itself**, so the report belongs to one the host has not heard of yet, and the client's `continuation_ended` ends it.
+  While the client runs background work (`task.clientJobs` above 0), the turn stays open until that end.
+  With no background task left (`task.clientJobs` 0 or unset), the turn ends at once, and the report counts once.
 - **No other backend does**, here or on another computer, so that turn is the report alone: it ends once the report is recorded, and the report counts.
   A refused report ends it too and leaves the task's outcome as it was.
   The job's exit, and anything else on the lane, then goes as the next turn.
+  On a computer that runs work,
+  the home's stand-in follows only a turn left open (`PlacedSession.followLateReport`);
+  one ended at once stops following,
+  and the immediate end spends the report's words (`PlacedLedger.spendReports`) so a home restart gives them to no later turn (`docs/helper/late-report-turns.md`).
 
 ## Routine reports ride along
 

@@ -1350,7 +1350,9 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The twenty-minute pass asks first and alerts after: its "may be stuck" note and the first mate's quiet wake wait for the computer's answer, and go unless that answer ended the turn here; an answer that the turn still works, one that ends nothing yet because the home is still behind its events, and no answer at all each raise them.
   When the home has exactly that many events and the answer is not working, it ends what its session still follows as begun there: a carried-on turn ends as `continuation_ended` with `unheard`, and a prompt turn it saw start ends as `interrupted` with its rows going again.
   An answer behind the events the home already has is dropped, and one ahead of them waits for them; a prompt not yet seen starting there is never ended this way, unless that answer found the place an earlier conversation's ("A place of one conversation") and was asked after the prompt's answer came, since its turn's events were let go and never arrive.
-  A report replayed after the home restarts also restores a followed boundary in `PlacedSession`, even when the saved model-message checkpoint passed its prompt's start and the computer has already quit.
+  A report replayed after the home restarts is followed by `PlacedSession` before it is given again (`replayReport`),
+  even when the saved model-message checkpoint passed its prompt's start and the computer has already quit,
+  since an ended late report is spent and a kept one still belongs to a turn whose end the home has not heard.
   The `joined-crew-prompt` contract change lets a numbered Claude prompt join a client continuation and includes the order, unread disposition and any typed failure in its numbered end, independently of the model-message checkpoint and ordinary steers.
   An interruption keeps the known order and typed failure on disk even before welcome.
   Older homes ignore the added fields, and a queued event keeps them when the home updates before accepting it.
@@ -2806,7 +2808,7 @@ A slice that stands names one of the seven reasons for a difference between comp
   nor one that opened before this Mac quit while its move waited to commit,
   and an order whose reopened conversation's check could not finish goes back with no attempt spent.
 - `src/core/placed/placedCallbacks.test.ts` and `placedCallbacks.keptAnswers.test.ts`,
-  `placedReach.test.ts`,
+  `placedReach.test.ts` and `placedReach.lateReport.test.ts`,
   `placedJobs.test.ts`,
   `placedWorkingCopies.test.ts` and `placedSignIns.test.ts`,
   over `tests/helpers/placedWorld.ts`:

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "held-batch-keeps-fix-lost-push",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A held batch keeps its fix when the connection drops during a push",
+      "body": "When a batch was held and its repair's fix was being checked with it, a connection that dropped while the app pushed that version could make the app forget it. The batch then stopped reading as held and ran all its checks again without the fix, on a failure it already knew, so your approved changes waited longer. The app now keeps the version it pushed, reads it back from where the project lives, and goes on checking the batch with its fix.",
+      "noPicture": "Only what the app does after a push whose answer is lost changes; the Batches panel looks the same.",
+      "noDocsSite": "No docs site page describes how a held batch's fix is checked before it is approved.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1516,7 +1516,7 @@ which GitHub refuses a hundred at a time,
 are read in shorter pages ([a rerun's job list](testing/rerun-job-lists.md)).
 When a failed file is a browser test file,
 under `tests/browser/`,
-or a journey that opens a browser of its own (the browser door's and `card-undo.spec.ts`),
+or a journey that opens a browser of its own (the browser door's, `card-undo.spec.ts` and `change-reader-browser.spec.ts`),
 the confirm first installs the headless Chromium the Browser tests job installs (`.github/actions/browser-chromium`;
 "The browser layer"),
 so the file's rounds run its tests;

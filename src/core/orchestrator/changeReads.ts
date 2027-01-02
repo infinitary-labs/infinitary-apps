@@ -109,8 +109,9 @@ export class ChangeReads {
 
   /**
    * Brings a counted version's branch here from the computer it runs on, so
-   * it still opens with that computer gone. Runs in the count's own turn
-   * (`LineReadings`), which bounds how many happen at once. A version found
+   * it still opens with that computer gone. Asked for after each count, in
+   * turns of its own (`SettleFacts.bringing`), which bound how many happen at
+   * once and run one per task. A version found
    * here is never asked for again; one whose fetch failed is, by a later
    * recount, at most `MOST_BRINGS` times.
    */

@@ -22,7 +22,10 @@ vi.mock("../utilityQos", async (importOriginal) =>
 );
 vi.setConfig({ testTimeout: 20_000 });
 
-type Machines = { bringBranchHome: (taskId: string) => Promise<string | undefined> };
+type Machines = {
+  bringBranchHome: (taskId: string) => Promise<string | undefined>;
+  revision?: (computer: string, taskId: string, head?: string) => Promise<unknown>;
+};
 
 /** A project with two tasks' changes, each offered on its own card. */
 async function twoChanges(options: { deviceId?: string; machines?: Machines } = {}) {
@@ -209,6 +212,39 @@ it("brings another computer's version home once, past a failed try, so it opens 
     state: "unavailable",
     computer: "the studio computer",
   });
+});
+
+it("counts a newer version while the last one is still on its way here, then brings that one too", async () => {
+  const fetches: (() => void)[] = [];
+  const base = "b".repeat(40);
+  const { seed, tasks, facts } = await twoChanges({
+    machines: {
+      bringBranchHome: () => new Promise((resolve) => fetches.push(() => resolve(undefined))),
+      revision: async (_computer, _task, headSha) => ({
+        headSha,
+        changedFiles: ["totals.csv"],
+        changeLines: { base, added: headSha === "2".repeat(40) ? 2 : 1, deleted: 0 },
+      }),
+    },
+  });
+  seed("totals", "inf/totals", "0".repeat(40), 9, "studio");
+  const counted = () => tasks.get("totals")?.delivery?.changeLines;
+  const first = "1".repeat(40);
+  seedDelivery(tasks, "totals", { headSha: first });
+  facts.strip("totals");
+  await expect.poll(() => fetches.length).toBe(1);
+  expect(counted()).toMatchObject({ head: first, added: 1 });
+
+  const second = "2".repeat(40);
+  seedDelivery(tasks, "totals", { headSha: second });
+  // Drawn once: no later draw asks for the count again.
+  facts.strip("totals");
+  await expect.poll(counted).toMatchObject({ head: second, added: 2 });
+  expect(fetches).toHaveLength(1);
+
+  fetches[0]?.();
+  await expect.poll(() => fetches.length).toBe(2);
+  fetches[1]?.();
 });
 
 it("fetches a pushed version this home lacks from where the project lives", async () => {

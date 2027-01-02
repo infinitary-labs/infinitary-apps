@@ -494,8 +494,20 @@ export type SettleFactsHost = {
 export class SettleFacts {
   private readonly lineReadings = new LineReadings(async (taskId, sharing) => {
     const again = await this.takeChangeLines(taskId, sharing);
-    if (!again) await this.changes.bringHomeOnce(taskId);
+    const counted = this.options.tasks.get(taskId);
+    if (!again && counted?.deviceId)
+      this.bringing.ask(taskId, { computer: counted.deviceId, first: true });
     return again;
+  });
+  /** Counted versions on their way here, a few per computer. Apart from the counts, so a slow one holds none up. */
+  private readonly bringing = new LineReadings(async (taskId) => {
+    const head = this.options.tasks.get(taskId)?.delivery?.changeLines?.head;
+    await this.changes.bringHomeOnce(taskId);
+    const now = this.options.tasks.get(taskId);
+    // A version counted meanwhile comes home next.
+    return now?.deviceId && now.delivery?.changeLines?.head !== head
+      ? { computer: now.deviceId, first: true }
+      : undefined;
   });
   /** What a press on the strip's lines reads (docs/card-authoring.md, "Reading a change's lines"). */
   readonly changes: ChangeReads;

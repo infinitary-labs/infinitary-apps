@@ -12,9 +12,9 @@ export function routeGitHubThroughEndpoint(): void {
     helper: "/helper",
     resetHosts: () => ["github.com"],
     hosts: () => ["github.com"],
-    taskKey: (taskId) => `/keys/${taskId}.key`,
+    taskKey: async (taskId) => `/keys/${taskId}.key`,
     fetchKey: () => "/keys/fetch.key",
-    operationKey: () => ({ file: "/keys/operation.key", done: () => {} }),
+    operationKey: async () => ({ file: "/keys/operation.key", done: () => {} }),
   });
   onTestFinished(() => configureGitRoute(undefined));
 }

@@ -149,6 +149,8 @@ async function recorder(): Promise<{
 let host: GitHttpHost;
 let gitSide: Awaited<ReturnType<typeof recorder>>;
 let route: GitRouteHandle;
+/** The task's key file, written before each case, since a case may revoke it. */
+let taskKeyFile: string;
 let work: string;
 let template: string;
 const logs: string[] = [];
@@ -233,7 +235,7 @@ function prepare(name: string, through: "direct" | "endpoint", using = PATH_GIT)
     ...baseEnv(home),
     ...(using.dir ? { PATH: `${using.dir}${delimiter}${process.env.PATH ?? ""}` } : {}),
     ...(through === "endpoint"
-      ? { INFINITARY_GIT_KEY: route.endpoint.taskKey(TASK), GIT_CONFIG_PARAMETERS: crewRoute() }
+      ? { INFINITARY_GIT_KEY: taskKeyFile, GIT_CONFIG_PARAMETERS: crewRoute() }
       : {}),
   };
   host.setRoot(join(dir, "host"));
@@ -476,9 +478,10 @@ afterAll(async () => {
   await new Promise<void>((resolve) => gitSide?.server.close(() => resolve()));
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   logs.length = 0;
   owned = [OWNED];
+  taskKeyFile = await route.endpoint.taskKey(TASK);
 });
 
 /** Points the template clone's origin at the run's remote. */
@@ -597,7 +600,7 @@ describe("crew pushes of its own branches through the endpoint", () => {
       run.client,
       {
         ...run.env,
-        INFINITARY_GIT_KEY: route.endpoint.taskKey("task-2"),
+        INFINITARY_GIT_KEY: await route.endpoint.taskKey("task-2"),
       },
     );
     expect(other.stderr).toContain(
@@ -636,7 +639,7 @@ describe("a task that moved to another computer", () => {
     });
     try {
       gitSide.setTarget(landed.address);
-      const env = { ...run.env, INFINITARY_GIT_KEY: landed.taskKey(TASK) };
+      const env = { ...run.env, INFINITARY_GIT_KEY: await landed.taskKey(TASK) };
       const remoteRefs = () =>
         gitSync(["for-each-ref", "--format=%(refname)"], join(run.dir, "host", "o", "r.git"));
       // As the defect stood: the endpoint where it lands knows nothing of the branch.
@@ -662,7 +665,7 @@ describe("a task that moved to another computer", () => {
       expect(remoteRefs()).toContain("refs/heads/tmp/made-before-move");
       const other = await git(["push", "origin", "--delete", "tmp/made-before-move"], run.client, {
         ...env,
-        INFINITARY_GIT_KEY: landed.taskKey("task-2"),
+        INFINITARY_GIT_KEY: await landed.taskKey("task-2"),
       });
       expect(other.stderr).toContain("refused: this task did not create or declare");
       const deleted = await git(
@@ -765,7 +768,7 @@ describe("the app's own git through the endpoint", () => {
   it("pushes the default branch with a key for that one push, which opens nothing after it", async () => {
     const run = prepare("app push", "endpoint");
     const args = ["push", "origin", "HEAD:main"];
-    const key = gitOperationKey(operationRefs(args), "batch merge");
+    const key = await gitOperationKey(operationRefs(args), "batch merge");
     expect(key).toBeDefined();
     const env = { ...run.env, ...key?.env };
     const keyText = readFileSync(String(key?.env.INFINITARY_GIT_KEY), "utf8").trim();
@@ -813,7 +816,7 @@ describe("any other child's git through the endpoint", () => {
 describe("a project whose account is signed out", () => {
   it("is refused with a sign-in git reads as one, and the host never hears of it", async () => {
     prepare("held", "endpoint");
-    const key = readFileSync(route.endpoint.taskKey(TASK), "utf8").trim();
+    const key = readFileSync(await route.endpoint.taskKey(TASK), "utf8").trim();
     const answer = await fetch(
       `${route.endpoint.address}/forge/${HOST}/o/held.git/info/refs?service=git-upload-pack`,
       {
@@ -830,7 +833,7 @@ describe("a project whose account is signed out", () => {
 describe("other paths on the host", () => {
   it("refuses an API path such as GitLab's, and the host never hears of it", async () => {
     prepare("api", "endpoint");
-    const key = readFileSync(route.endpoint.taskKey(TASK), "utf8").trim();
+    const key = readFileSync(await route.endpoint.taskKey(TASK), "utf8").trim();
     const answer = await fetch(`${route.endpoint.address}/forge/${HOST}/api/v4/user`, {
       headers: { authorization: `Basic ${Buffer.from(`infinitary:${key}`).toString("base64")}` },
     });
@@ -1073,11 +1076,11 @@ describe("what a crew process can read", () => {
       );
       child.stdin?.end(`url=${route.endpoint.address}/forge/${HOST}/o/r.git\n\n`);
     });
-    const key = readFileSync(route.endpoint.taskKey(TASK), "utf8").trim();
+    const key = readFileSync(await route.endpoint.taskKey(TASK), "utf8").trim();
     expect(fill).toContain(`password=${key}`);
     expect(fill).not.toContain(SIGN_IN);
-    expect(existsSync(route.endpoint.taskKey(TASK))).toBe(true);
-    expect(readFileSync(route.endpoint.taskKey(TASK), "utf8")).not.toContain(SIGN_IN);
+    expect(existsSync(await route.endpoint.taskKey(TASK))).toBe(true);
+    expect(readFileSync(await route.endpoint.taskKey(TASK), "utf8")).not.toContain(SIGN_IN);
   });
 });
 

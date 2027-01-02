@@ -1090,6 +1090,8 @@ export type CrewSupervisorOptions = {
       appTools: readonly import("../session/tools").BoundTool[],
       appHome?: (command: string) => Record<string, unknown> | Promise<Record<string, unknown>>,
     ) => TaskShell;
+    /** Resolves once the task's key file is written (`AxiChannel.written`), and rejects when it could not be. */
+    written?: (taskId: string) => Promise<void>;
   };
   /**
    * A /feedback report's command (docs/feedback.md): every crewmate on this

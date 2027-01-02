@@ -156,9 +156,9 @@ describe.skipIf(!HERE)("a cloud sandbox from a Windows PC", () => {
       helper: "/unused",
       hosts: () => ["github.com"],
       resetHosts: () => ["github.com"],
-      taskKey: () => join(root, "key"),
+      taskKey: async () => join(root, "key"),
       fetchKey: () => join(root, "key"),
-      operationKey: () => ({ file: "", done: () => {} }),
+      operationKey: async () => ({ file: "", done: () => {} }),
     });
     db = openInMemoryDatabase();
     new CloudConnectionStore(db).add({ id: "e2b", provider: "e2b", ref: "e2b" });

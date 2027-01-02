@@ -609,9 +609,11 @@ export class CrewToolHooks {
           this.appCommandHome(taskId, command),
         );
     }
+    // The key file its commands read is on the disk before its session opens.
+    await taskCommands?.written?.(taskId);
     // Its git reaches a code host only through the app's endpoint, with this
     // task's own key (docs/forge.md, "Crew git through the app").
-    shell = withTaskGitKey(shell, taskId);
+    shell = await withTaskGitKey(shell, taskId);
     const folderRemotes = this.core.options.folderRemotes;
     if (folderRemotes) shell = await folderRemotes(shell, spec.cwd);
     return commitName ? withCommitName(shell, await commitName(spec.cwd, taskId)) : shell;

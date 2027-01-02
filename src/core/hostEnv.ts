@@ -289,21 +289,21 @@ export type GitRoute = {
   resetHosts: () => readonly string[];
   /** The logins of the accounts signed in on a host, which its clone addresses can carry. */
   logins?: (host: string) => readonly string[];
-  /** A task's key file, kept while the task runs here. */
-  taskKey: (taskId: string) => string;
+  /** A task's key file, kept while the task runs here, once it is written. */
+  taskKey: (taskId: string) => Promise<string>;
   /** The key file every other child carries: it fetches and pushes nothing. */
   fetchKey: () => string;
   /** A key for one operation of the app's own git that may push `refs` (`workspace/git.ts`). */
   operationKey: (
     refs: ReadonlySet<string> | "any",
     operation: string,
-  ) => { file: string; done: () => void };
+  ) => Promise<{ file: string; done: () => void }>;
   /** A key for one stop a closed task left, which may only delete `branches` (`GitEndpoint.cleanupKey`). */
   cleanupKey?: (
     taskId: string,
     branches: Readonly<Record<string, readonly string[]>>,
     lifetimeMs: number,
-  ) => { file: string; done: () => string[] };
+  ) => Promise<{ file: string; done: () => string[] }>;
   /** The branches a closed task created through the endpoint, forgotten as they are answered. */
   takeCreated?: (taskId: string) => Readonly<Record<string, readonly string[]>>;
 };
@@ -420,14 +420,16 @@ function inheritedParameters(): string[] {
  * the task's key file, which stays outside, and git's settings with no helper
  * and no key (docs/worker-environments.md, "Git").
  */
-export function environmentGitRoute(
+export async function environmentGitRoute(
   taskId: string,
-): { port: number; keyFile: string; parameters: string[] } | undefined {
+): Promise<{ port: number; keyFile: string; parameters: string[] } | undefined> {
   if (!gitRoute) return undefined;
-  const { endpoint } = gitRoute;
+  const route = gitRoute;
+  const keyFile = await route.taskKey(taskId);
+  const { endpoint } = route;
   return {
     port: Number(new URL(endpoint).port),
-    keyFile: gitRoute.taskKey(taskId),
+    keyFile,
     parameters: [
       ...routeEntries(endpoint, gitRoute.hosts(gitRoute.resetHosts())),
       configEntry(`http.${endpoint}/.proxy`, ""),
@@ -444,13 +446,13 @@ export function environmentGitRoute(
  * `withTaskShell`, so the key reaches each command the task runs. Unchanged
  * before the endpoint opens.
  */
-export function withTaskGitKey(
+export async function withTaskGitKey(
   shell: TaskShell | undefined,
   taskId: string,
-): TaskShell | undefined {
+): Promise<TaskShell | undefined> {
   // Its container's git reaches the endpoint through a relay that holds the key outside.
   if (!gitRoute || shell?.enter) return shell;
-  const file = gitRoute.taskKey(taskId);
+  const file = await gitRoute.taskKey(taskId);
   return { env: { ...shell?.env, [GIT_KEY_ENV]: file }, path: shell?.path ?? [] };
 }
 
@@ -460,12 +462,12 @@ export function withTaskGitKey(
  * fetches with the key `gitRouteEnv` gives every child, or before the
  * endpoint opens.
  */
-export function gitOperationKey(
+export async function gitOperationKey(
   refs: ReadonlySet<string> | "any" | undefined,
   operation: string,
-): { env: NodeJS.ProcessEnv; done: () => void } | undefined {
+): Promise<{ env: NodeJS.ProcessEnv; done: () => void } | undefined> {
   if (!gitRoute || refs === undefined) return undefined;
-  const key = gitRoute.operationKey(refs, operation);
+  const key = await gitRoute.operationKey(refs, operation);
   return { env: { [GIT_KEY_ENV]: key.file }, done: key.done };
 }
 
@@ -476,12 +478,12 @@ export function gitOperationKey(
  * refs the endpoint refused under it, so a stop whose command hid a refusal
  * still counts as failed. Nothing before the endpoint opens.
  */
-export function gitCleanupKey(
+export async function gitCleanupKey(
   taskId: string,
   branches: Readonly<Record<string, readonly string[]>>,
   lifetimeMs: number,
-): { env: NodeJS.ProcessEnv; done: () => string[] } | undefined {
-  const key = gitRoute?.cleanupKey?.(taskId, branches, lifetimeMs);
+): Promise<{ env: NodeJS.ProcessEnv; done: () => string[] } | undefined> {
+  const key = await gitRoute?.cleanupKey?.(taskId, branches, lifetimeMs);
   return key ? { env: { [GIT_KEY_ENV]: key.file }, done: key.done } : undefined;
 }
 

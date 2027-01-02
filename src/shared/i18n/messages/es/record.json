@@ -1001,6 +1001,7 @@
   "recordNoteTaskValidationRequest": "solicitud",
   "recordNoteTaskValidationReview": "revisión",
   "recordNoteTaskValidationRun": "ejecución",
+  "recordNoteTaskValidationWithdraw": "retirada",
   "recordNoteTaskWorkingCopyRemoved": "copia de trabajo vaciada",
   "recordNoteTaskYesGiven": "Diste tu permiso: «{words}». Cubre: «{covers}»",
   "recordNoteTaskYesTakenBack": "Retiraste tu permiso: «{words}»",

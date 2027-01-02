@@ -1301,6 +1301,8 @@
   "cardUpdateTitle": "Update {name}?",
   "cardUseSavedReset": "Use a saved reset",
   "cardUseSavedResets": "Use saved resets on their own",
+  "cardValidationWithdrawnBody": "The crewmate withdrew this request, so I removed this question's buttons. What it asked about will not happen unless the crewmate asks again.",
+  "cardValidationWithdrawnTitle": "This request was withdrawn before you answered",
   "cardWhyOnlyYou": "Why only you: {reason}",
   "cardWithdrawnChoices": "Remove deletes its files and saved data. Turn back on uses the copy you added, unchanged.",
   "cardWithdrawnPanel": "{title}, a panel by {author}, was withdrawn from Community because a review found it harmful. Your copy is stopped: it draws nothing and reads nothing.",

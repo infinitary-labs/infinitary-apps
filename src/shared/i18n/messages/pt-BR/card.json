@@ -1363,6 +1363,8 @@
   "cardUpdateTitle": "Atualizar {name}?",
   "cardUseSavedReset": "Usar uma redefinição salva",
   "cardUseSavedResets": "Usar redefinições salvas por conta própria",
+  "cardValidationWithdrawnBody": "O tripulante retirou este pedido, então removi os botões desta pergunta. O que ele pedia não vai acontecer, a menos que o tripulante pergunte de novo.",
+  "cardValidationWithdrawnTitle": "Este pedido foi retirado antes da sua resposta",
   "cardWhyOnlyYou": "Por que só você: {reason}",
   "cardWithdrawnChoices": "Remover apaga os arquivos e os dados salvos. Ativar de novo usa a cópia que você adicionou, sem alterações.",
   "cardWithdrawnPanel": "{title}, um painel de {author}, foi retirado de Comunidade porque uma revisão o considerou nocivo. Sua cópia está parada: não mostra nem lê nada.",

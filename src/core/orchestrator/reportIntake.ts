@@ -69,7 +69,7 @@ import { besidesPermissions, isCaptainWord } from "./reviewHistory";
 import { planOpen, savedPlanText } from "./savedPlan";
 import { carryTakenOverReview } from "./takeoverCarry";
 import { stackAsks } from "./validationQuestion";
-import { retireCheckQuestions } from "./validationQuestionRetire";
+import { retireCheckQuestions, retireWithdrawnQuestion } from "./validationQuestionRetire";
 
 /** Why a page a reader waited to open retired when its report declared its work finished. */
 // i18n-exempt: the why the crewmate's model hears
@@ -555,12 +555,18 @@ export class ReportIntake {
     const retired =
       input.kind === "plan" && recorded
         ? retireCheckQuestions(retiredCheckAsks(before, recorded), owner.id, this.host.cards)
-        : "";
+        : input.kind === "withdraw"
+          ? retireWithdrawnQuestion(
+              before?.permissions.find((item) => item.request.id === input.request),
+              owner.id,
+              this.host.cards,
+            )
+          : "";
     // i18n-exempt: served only to agents as the report tool's receipt
     const recordedAt =
       input.kind === "plan"
         ? `scenario revision ${scenarioRevision} (evidence revision ${revision})${retired}`
-        : `evidence revision ${revision}`;
+        : `evidence revision ${revision}${retired}`;
     if (!reports)
       return `Validation ${input.kind} recorded at ${recordedAt}.${approvedFrom || " This records facts, not a finished-work report or permission."} Continue the task; report when the first mate must act.`;
     // INF-11899 part F: a run no read could judge past inconclusive says so

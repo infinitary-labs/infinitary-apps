@@ -1032,6 +1032,7 @@
   "recordNoteTaskValidationRequest": "žádost",
   "recordNoteTaskValidationReview": "posouzení",
   "recordNoteTaskValidationRun": "běh",
+  "recordNoteTaskValidationWithdraw": "stažení",
   "recordNoteTaskWorkingCopyRemoved": "pracovní kopie vyčištěna",
   "recordNoteTaskYesGiven": "Váš souhlas: „{words}“. Pokrývá: „{covers}“",
   "recordNoteTaskYesTakenBack": "Váš souhlas byl vzat zpět: „{words}“",

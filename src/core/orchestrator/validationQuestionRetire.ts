@@ -1,5 +1,6 @@
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import type { ValidationPermission } from "@shared/liveValidation";
 import { appTool } from "../axi/appToolWords";
 import type { RetiredCheckAsk } from "../tasks/liveValidation";
 import { escapeCardText } from "./cardText";
@@ -67,4 +68,32 @@ export function retireCheckQuestions(
     : "";
   // i18n-exempt: served only to the crewmate in the report tool's receipt
   return `. ${lines.join(" ")} To run a check that still needs approval, record a new check request with a new id${revise}${others}; a change to a field a card did not show keeps its question`;
+}
+
+/**
+ * Outside request #4105: a request its builder withdrew while a card still
+ * asked it takes that card's buttons away, as a plan that retires a check's
+ * ask does, so the captain cannot press a yes that would approve nothing.
+ * Returns the words the report's receipt adds.
+ */
+export function retireWithdrawnQuestion(
+  before: ValidationPermission | undefined,
+  taskId: string,
+  cards: { get(id: string): Card | undefined; put(card: Card): void },
+): string {
+  if (!before) return "";
+  const card = before.decision && cards.get(before.decision.card);
+  const removed =
+    before.state === "requested" && card?.taskId === taskId && card.actions.length > 0;
+  if (card && removed)
+    cards.put({
+      ...card,
+      actions: [],
+      title: m.cardValidationWithdrawnTitle(),
+      body: `<p>${escapeCardText(m.cardValidationWithdrawnBody())}</p>${card.body}`,
+    });
+  // i18n-exempt: served only to the crewmate in the report tool's receipt
+  const where = removed ? `; the app removed the buttons of card ${card?.id}, which asked it` : "";
+  // i18n-exempt: served only to the crewmate in the report tool's receipt
+  return `. Request ${before.request.id} is withdrawn: it never starts, no review clears it and no click approves it${where}. If the action is needed again, record a new request with a new id`;
 }

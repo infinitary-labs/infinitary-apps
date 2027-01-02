@@ -939,6 +939,7 @@
   "recordNoteTaskValidationRequest": "请求",
   "recordNoteTaskValidationReview": "审查",
   "recordNoteTaskValidationRun": "运行",
+  "recordNoteTaskValidationWithdraw": "撤回",
   "recordNoteTaskWorkingCopyRemoved": "工作副本已清空",
   "recordNoteTaskYesGiven": "你给出了许可：“{words}”。它涵盖：“{covers}”",
   "recordNoteTaskYesTakenBack": "你收回了许可：“{words}”",

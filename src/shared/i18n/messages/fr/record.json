@@ -1001,6 +1001,7 @@
   "recordNoteTaskValidationRequest": "demande",
   "recordNoteTaskValidationReview": "revue",
   "recordNoteTaskValidationRun": "exécution",
+  "recordNoteTaskValidationWithdraw": "retrait",
   "recordNoteTaskWorkingCopyRemoved": "copie de travail vidée",
   "recordNoteTaskYesGiven": "Vous avez donné votre accord : « {words} ». Il couvre : « {covers} »",
   "recordNoteTaskYesTakenBack": "Vous avez retiré votre accord : « {words} »",

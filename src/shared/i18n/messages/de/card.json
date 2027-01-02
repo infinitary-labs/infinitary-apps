@@ -1301,6 +1301,8 @@
   "cardUpdateTitle": "{name} aktualisieren?",
   "cardUseSavedReset": "Gespeicherten Reset einlösen",
   "cardUseSavedResets": "Gespeicherte Resets selbst einlösen",
+  "cardValidationWithdrawnBody": "Das Crewmitglied hat diese Anfrage zurückgezogen, deshalb habe ich die Schaltflächen dieser Frage entfernt. Worum sie bat, geschieht nur, wenn es erneut fragt.",
+  "cardValidationWithdrawnTitle": "Diese Anfrage wurde vor deiner Antwort zurückgezogen",
   "cardWhyOnlyYou": "Warum nur du: {reason}",
   "cardWithdrawnChoices": "Entfernen löscht die Dateien und gespeicherten Daten. Wieder einschalten nutzt die Kopie, die du hinzugefügt hast, unverändert.",
   "cardWithdrawnPanel": "{title}, ein Panel von {author}, wurde aus Community zurückgezogen, weil ein Review es als schädlich eingestuft hat. Deine Kopie ist gestoppt: Sie zeigt nichts an und liest nichts.",

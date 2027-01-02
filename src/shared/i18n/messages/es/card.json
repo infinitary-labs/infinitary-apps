@@ -1363,6 +1363,8 @@
   "cardUpdateTitle": "¿Actualizar {name}?",
   "cardUseSavedReset": "Usar un restablecimiento guardado",
   "cardUseSavedResets": "Usar restablecimientos guardados por sí solo",
+  "cardValidationWithdrawnBody": "El tripulante retiró esta solicitud, así que quité los botones de esta pregunta. Lo que pedía no ocurrirá a menos que el tripulante vuelva a preguntar.",
+  "cardValidationWithdrawnTitle": "Esta solicitud se retiró antes de que respondieras",
   "cardWhyOnlyYou": "Por qué solo tú: {reason}",
   "cardWithdrawnChoices": "Quitar borra sus archivos y datos guardados. Volver a activar usa la copia que agregaste, sin cambios.",
   "cardWithdrawnPanel": "{title}, un panel de {author}, se retiró de Comunidad porque una revisión lo consideró dañino. Tu copia está detenida: no muestra ni lee nada.",

@@ -717,24 +717,49 @@ export class CaptainOverrides {
     const record = this.options.tasks.get(taskId);
     if (!record) throw new Error(`Unknown task "${taskId}".`);
     const handle = `${record.key || record.id} "${record.title}"`;
-    const holder = allowedLineage(this.options.tasks, record).find((task) =>
-      task.delivery?.captainAllowances?.some((entry) => entry.card === card.trim()),
+    const from = card.trim();
+    const lineage = allowedLineage(this.options.tasks, record);
+    const holder = lineage.find((task) =>
+      task.delivery?.captainAllowances?.some((entry) => entry.card === from),
     );
     const taken = holder
-      ? this.options.tasks.delivery.withdrawAllowance(holder.id, card.trim())
+      ? this.options.tasks.delivery.withdrawAllowance(holder.id, from)
       : undefined;
-    if (!holder || !taken)
+    // Outside request #4105: a yes on a validation effect's own card is kept
+    // on its request, so the same words withdraw it while it has not started.
+    const effects = lineage.flatMap((task) =>
+      this.options.tasks.delivery
+        .takeBackValidationApprovals(task.id, from)
+        .map((permission) => ({ task: task.id, permission })),
+    );
+    if (holder && taken) this.allowedNoticed(holder.id, taken);
+    const first = effects[0];
+    if (!taken && first) {
+      // Its crewmates hear it as any yes taken back, so they ask again before sending it.
+      const answered = first.permission.answer;
+      this.allowedNoticed(first.task, {
+        words: effects
+          .map(({ permission }) => permission.answer?.label ?? permission.request.id)
+          .join("; "),
+        covers: effects.map(({ permission }) => permission.request.action).join("; "),
+        card: from,
+        at: answered?.at ?? this.host.now(),
+      });
+    }
+    if (!taken && !first)
       return {
         ok: false,
-        text: `${handle} has no yes recorded from card "${card.trim()}". Its crew facts list each yes with the card it was given on.`,
+        text: `${handle} has no yes recorded from card "${from}", and no validation effect approved there that has not started. Its crew facts list each yes with the card it was given on.`,
       };
-    this.allowedNoticed(holder.id, taken);
-    return {
-      ok: true,
-      text: withReaderDataReminder(
-        `Took back the captain's yes on ${handle}: "${servedAllowance(taken, holder.id, this.options.tasks, "line").words}". Its crewmate asks again before anything it covered.`,
-      ),
-    };
+    const yes =
+      taken && holder
+        ? `Took back the captain's yes on ${handle}: "${servedAllowance(taken, holder.id, this.options.tasks, "line").words}". Its crewmate asks again before anything it covered.`
+        : "";
+    // i18n-exempt: served only to the first mate as its tool's answer
+    const withdrawn = effects.length
+      ? `Withdrew the captain's approval of validation effect ${effects.map(({ permission }) => permission.request.id).join(", ")} on ${handle}: it never starts, and its crewmate records a new request and asks again if the action is still needed.`
+      : "";
+    return { ok: true, text: withReaderDataReminder([yes, withdrawn].filter(Boolean).join(" ")) };
   }
 
   /**

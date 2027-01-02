@@ -1425,6 +1425,8 @@
   "cardUpdateTitle": "Zaktualizować {name}?",
   "cardUseSavedReset": "Użyj zapisanego resetu",
   "cardUseSavedResets": "Używaj zapisanych resetów samodzielnie",
+  "cardValidationWithdrawnBody": "Członek załogi wycofał tę prośbę, więc przyciski tego pytania zostały przeze mnie usunięte. To, o co prosiła, nie nastąpi, dopóki członek załogi nie zapyta ponownie.",
+  "cardValidationWithdrawnTitle": "Ta prośba została wycofana, zanim padła twoja odpowiedź",
   "cardWhyOnlyYou": "Dlaczego tylko ty: {reason}",
   "cardWithdrawnChoices": "Usunięcie kasuje pliki i zapisane dane. Ponowne włączenie używa dodanej przez ciebie kopii bez zmian.",
   "cardWithdrawnPanel": "{title}, panel od {author}, wycofano z sekcji Społeczność, bo recenzja uznała go za szkodliwy. Twoja kopia jest zatrzymana: niczego nie rysuje i nie odczytuje.",

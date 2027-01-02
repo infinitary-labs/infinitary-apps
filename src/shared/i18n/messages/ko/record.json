@@ -939,6 +939,7 @@
   "recordNoteTaskValidationRequest": "요청",
   "recordNoteTaskValidationReview": "검토",
   "recordNoteTaskValidationRun": "실행",
+  "recordNoteTaskValidationWithdraw": "거둬들임",
   "recordNoteTaskWorkingCopyRemoved": "작업 사본을 비웠어요",
   "recordNoteTaskYesGiven": "선장님이 허용했어요: \"{words}\". 적용 범위: \"{covers}\"",
   "recordNoteTaskYesTakenBack": "선장님이 허용을 거둬들였어요: \"{words}\"",

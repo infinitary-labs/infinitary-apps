@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "validation-request-withdrawn",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Taking back your yes on a crewmate's check step now stops that step",
+      "body": "When a crewmate asked on a card before doing something others can see to check its work, and you said yes, telling the first mate you take that yes back did not stop the step, and a later review could still let it go ahead. Taking it back now stops it for good, and the crewmate asks again on a new card if the step is still needed. A crewmate can also withdraw a step it no longer needs: a card still asking about it loses its buttons and says so.",
+      "picture": {
+        "dark": "validation-request-withdrawn-dark.webp",
+        "light": "validation-request-withdrawn-light.webp",
+        "alt": "A card titled This request was withdrawn before you answered, saying the crewmate withdrew the request so its buttons were removed, above the validation action it asked about, with only Got it left"
+      },
+      "noDocsSite": "No page describes how a crewmate's validation steps are approved or taken back.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1239,6 +1239,8 @@
   "cardUpdateTitle": "更新 {name}？",
   "cardUseSavedReset": "使用已儲存的重設",
   "cardUseSavedResets": "自動使用已儲存的重設",
+  "cardValidationWithdrawnBody": "船員撤回了這個請求，所以我移除了這個問題的按鈕。除非船員重新詢問，否則它所問的事不會發生。",
+  "cardValidationWithdrawnTitle": "這個請求在你回答前已撤回",
   "cardWhyOnlyYou": "為什麼只能由你完成：{reason}",
   "cardWithdrawnChoices": "「移除」會刪除它的檔案和儲存的資料。「重新開啟」會原樣使用你加入的副本。",
   "cardWithdrawnPanel": "{author} 的面板 {title} 已從社群撤下，因為審查認定它有害。你的副本已停止：不顯示也不讀取任何內容。",

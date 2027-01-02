@@ -11,7 +11,8 @@
  * no, put off, a marked yes pressed by the card's own script, taken off its card, closed by
  * its crewmate or by the app, put off and back again by a button or in words
  * and then left, answered yes or no, or taken off its card,
- * and a marked yes or a check's taken back; an effect answered yes before its
+ * and a marked yes, a validation effect's or a check's taken back (outside
+ * request #4105); an effect answered yes before its
  * version moved or its scenario was reworded, and a request put off and then
  * dropped from the plan or answered yes on another card; then every pair of
  * those ends on two effects, but for a moved version, which moves both, and an
@@ -73,7 +74,7 @@ type Consent = { kind: Kind; end: End };
 /** The ends a kind can reach: a marked yes is its card, so it never waits unasked and a closed or emptied card ends it. The app refuses a script's press of a validation card's yes, and any press on one that came back after a put-off in words. */
 const endsOf = (kind: Kind): End[] =>
   (Object.keys(ENDS) as End[]).filter((end) => {
-    if (end === "taken back") return kind === "marked" || kind === "check";
+    if (end === "taken back") return kind !== "gap";
     if (end === "script" || end.startsWith("back in words, then")) return kind === "marked";
     if (end === "yes, then moved" || end === "yes, then reworded") return kind === "effect";
     if (end === "later, then dropped") return kind !== "marked";
@@ -361,7 +362,7 @@ async function holds(consents: readonly Consent[]) {
 
 describe("each consent a task asks for, over every way it can stand", () => {
   it("covers each kind's ends and every pair of two effects' ends", () => {
-    expect([EACH.length, PAIRS.flat().length]).toEqual([65, 256]);
+    expect([EACH.length, PAIRS.flat().length]).toEqual([66, 289]);
   });
 
   it.each(EACH.map((consents) => [consents[0]?.kind, consents[0]?.end, consents] as const))(

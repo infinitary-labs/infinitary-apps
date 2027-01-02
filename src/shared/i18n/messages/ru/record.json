@@ -1032,6 +1032,7 @@
   "recordNoteTaskValidationRequest": "запрос",
   "recordNoteTaskValidationReview": "ревью",
   "recordNoteTaskValidationRun": "запуск",
+  "recordNoteTaskValidationWithdraw": "отзыв",
   "recordNoteTaskWorkingCopyRemoved": "рабочая копия очищена",
   "recordNoteTaskYesGiven": "Вы дали согласие: «{words}». Оно распространяется на: «{covers}»",
   "recordNoteTaskYesTakenBack": "Вы отозвали согласие: «{words}»",

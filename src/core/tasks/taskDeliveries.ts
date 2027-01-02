@@ -72,7 +72,12 @@ import type {
 } from "../storage/taskRecords";
 import { completionAllowed, TerminalComputerList } from "../terminalStep/terminalComputers";
 import { AfterMergeSteps } from "./afterMergeSteps";
-import { decideValidation, recordValidation } from "./liveValidation";
+import {
+  decideValidation,
+  type EffectPermission,
+  recordValidation,
+  takeBackEffectApprovals,
+} from "./liveValidation";
 import { captainMergeCard, clickedShownRevision } from "./mergeClick";
 import { moveOwnBranch, type OwnBranchMove } from "./ownBranchMove";
 import { ownRunsWith } from "./ownRuns";
@@ -94,6 +99,7 @@ const VALIDATION_KIND: Record<KeptValidationInput["kind"], SaidPart> = {
   request: saidPart("recordNoteTaskValidationRequest"),
   decision: saidPart("recordNoteTaskValidationDecision"),
   "effect-state": saidPart("recordNoteTaskValidationEffectState"),
+  withdraw: saidPart("recordNoteTaskValidationWithdraw"),
 };
 
 /** What a required-action correction did (`TaskService.delivery.reviseRequiredAction`). */
@@ -894,6 +900,52 @@ export class TaskDeliveries {
       );
     })();
     return taken;
+  }
+
+  /**
+   * Outside request #4105: the captain's words take back the yes they gave
+   * on this card to validation effects that have not started
+   * (`takeBackEffectApprovals`), with a row quoting each, as a kept yes's
+   * take-back has. Returns the effects withdrawn.
+   */
+  takeBackValidationApprovals(id: string, card: string): EffectPermission[] {
+    let withdrawn: EffectPermission[] = [];
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      const before = record.delivery?.liveValidation;
+      if (!before) return;
+      const taken = takeBackEffectApprovals(before, card, this.writer.now());
+      withdrawn = taken.withdrawn;
+      if (!withdrawn.length) return;
+      // The captain's button and what it approved, as a kept yes's row quotes its words.
+      const words = withdrawn
+        .map(({ answer, request }) =>
+          answer ? `${answer.label}: ${request.action}` : request.action,
+        )
+        .join("; ");
+      const line = saidLine(said("recordNoteTaskYesTakenBack", { words }));
+      this.writer.writeDeliveryRecords(
+        id,
+        { liveValidation: taken.state },
+        {
+          kind: "note",
+          actor: "firstmate",
+          feed: true,
+          text: line.text,
+          data: {
+            news: true,
+            said: line.said,
+            validation: {
+              kind: "withdraw",
+              stateRevision: taken.state.stateRevision ?? 0,
+              requests: withdrawn.map(({ request }) => request.id),
+            },
+            ...wordsCardFact(card),
+          },
+        },
+      );
+    })();
+    return withdrawn;
   }
 
   /** The task's allowances while it is open; a closed or unknown task has none. */

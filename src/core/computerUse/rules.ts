@@ -20,6 +20,9 @@ const SYSTEM_QUESTIONS = [
   "com.apple.accessibility.universalAccessAuthWarn",
   "com.apple.authorizationhost",
   "com.apple.LocalAuthentication.UIAgent",
+  "com.apple.LocalAuthentication.UIHost",
+  "com.apple.coreauthui",
+  "com.apple.security.authorizationhost",
   "com.apple.CoreLocationAgent",
 ];
 const LOCK_SCREEN = ["com.apple.loginwindow", "com.apple.ScreenSaver.Engine"];
@@ -33,7 +36,8 @@ const PASSWORD_MANAGERS = [
   ...["com.markmcguill.strongbox", "in.sinew.Enpass", "in.sinew.Enpass-Desktop"],
   ...["com.keepersecurity.passwordmanager", "com.callpod.keepermac", "com.sibersystems.roboform"],
   ...["com.sibersystems.RoboFormMac", "pw.buttercup.desktop", "app.elpass.macos"],
-  ...["app.authpass.authpass", "org.pwsafe.pwsafe"],
+  ...["app.authpass.authpass", "org.pwsafe.pwsafe", "com.outercorner.secrets"],
+  ...["com.outercorner.secrets4"],
 ];
 
 function isOneOf(ids: readonly string[], bundleId: string): boolean {

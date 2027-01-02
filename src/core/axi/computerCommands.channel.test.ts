@@ -10,8 +10,7 @@ import { AxiChannel } from "./channel";
 
 const fixture = channelFixture(bundleAxiProcess);
 
-/** A command that outlasted its minute, whose answer then came with no one left to read it. */
-async function putBy(args: string[], answer: ComputerAnswer) {
+async function openChannel() {
   let off = false;
   const channel = await AxiChannel.open({
     spawner: forkChildProcess(fixture.entry),
@@ -21,6 +20,15 @@ async function putBy(args: string[], answer: ComputerAnswer) {
     computerUseDisabled: () => off,
   });
   fixture.channels.push(channel);
+  const policy = (on: boolean) => {
+    off = on;
+  };
+  return { channel, policy };
+}
+
+/** A command that outlasted its minute, whose answer then came with no one left to read it. */
+async function putBy(args: string[], answer: ComputerAnswer) {
+  const { channel, policy } = await openChannel();
   const [asked, held] = [deferred<void>(), deferred<ComputerAnswer>()];
   const ran: string[] = [];
   const granted = channel.grant("task-a", {
@@ -41,9 +49,6 @@ async function putBy(args: string[], answer: ComputerAnswer) {
   expect((await slow).stdout).toContain("running");
   vi.useRealTimers();
   held.resolve(answer);
-  const policy = (on: boolean) => {
-    off = on;
-  };
   return { run, ran, policy };
 }
 
@@ -55,7 +60,18 @@ it("reads back an action that finished before a stop, so its unknown outcome is 
   expect((await run("stop")).stdout).toContain("ran computer.stop");
 });
 
-it("names the policy to every task, and hands out nothing read before it", async () => {
+it("names the policy to a task without the command, which otherwise hears it has none", async () => {
+  const { channel, policy } = await openChannel();
+  const granted = channel.grant("task-b", {});
+  const run = () => shell(granted, ["apps"], {}, "infinitary-computer-axi");
+  expect((await run()).stdout).toContain("code: NO_TOOL");
+  policy(true);
+  const refused = await run();
+  expect(refused.stdout).toContain("code: POLICY_LOCKED");
+  expect(refused.stdout).toContain("disableComputerUse");
+});
+
+it("names the policy to a task with the command, and hands out nothing read before it", async () => {
   const read = { outline: "the words in the window" };
   const { run, ran, policy } = await putBy(["snapshot"], read);
   policy(true);

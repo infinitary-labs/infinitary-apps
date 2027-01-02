@@ -93,6 +93,8 @@ export function manifestFor(use: ToolUse): Record<string, unknown> {
 export function exclusionsFor(use: ToolUse): Record<string, unknown> {
   return {
     excluded_apps: {
+      // The driver's own list beside ours: it also knows them by their program's name.
+      password_managers: true,
       exclude_bundle_ids: [...use.excludedApps],
       exclude_pids: [...use.excludedPids],
     },

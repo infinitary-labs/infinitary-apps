@@ -338,6 +338,32 @@ it.each(["download", "start"])(
   },
 );
 
+it.each(["stop", "policy"])(
+  "begins no download when the %s comes as open writes its record",
+  async (what) => {
+    let downloads = 0;
+    tool.placing = () => {
+      downloads += 1;
+    };
+    let came: Promise<unknown> | undefined;
+    const app = () => {
+      // Asked in the same step as the record is set, so this runs while it is being written.
+      if (!came)
+        came = Promise.resolve().then(() => {
+          if (what === "policy") off = true;
+          else return task().run("computer.stop", {});
+        });
+      return true;
+    };
+    owner = start({ permission: { available: () => true, app, pointer: () => false } });
+    expect((await open()).refused).toBe(what === "policy" ? "locked" : "refused");
+    await came;
+    expect(downloads).toBe(0);
+    off = false;
+    expect((await task().run("computer.status", {})).data).toEqual({ app: "none open" });
+  },
+);
+
 it("ends a tool that starts after it was given up", async () => {
   owner = start({ limits: { startMs: 5 } });
   let signal: AbortSignal | undefined;

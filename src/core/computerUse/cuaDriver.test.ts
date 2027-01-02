@@ -112,6 +112,7 @@ it("starts a daemon that can reach the task's one app and leaves Infinitary out"
   );
   const policy = JSON.parse(readFileSync(env.CUA_DRIVER_POLICY_FILE as string, "utf8"));
   expect(policy.excluded_apps).toMatchObject({
+    password_managers: true,
     exclude_bundle_ids: ["com.getinfinitary.infinitary"],
     exclude_pids: [77],
   });

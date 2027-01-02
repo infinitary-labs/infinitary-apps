@@ -95,7 +95,8 @@ A copy the person installed themselves is never read, used, stopped or removed.
 
 Cua Driver (`github.com/trycua/cua`, MIT) is the first tool (`src/core/computerUse/cuaDriver.ts`).
 Each task gets a program of its own, which the driver's capability manifest bounds to the task's app, the calls Infinitary makes and pictures in the task's evidence folder.
-Its policy file leaves Infinitary's apps and programs out of every reading.
+Its policy file leaves the apps refused by name and Infinitary's programs out of every reading.
+The driver's own guard for password managers is on beside that list, since it also knows them by their program's name.
 Its usage reports are off, and it is never asked to update itself.
 Infinitary speaks to its socket (`cuaWire.ts`) and never starts its MCP server.
 It asks macOS for Accessibility and Screen Recording under its own name, not Infinitary's.
@@ -111,5 +112,6 @@ An error of an action counts as a refusal only when the driver says that nothing
 `startComputerUse` (`src/core/computerUse/homeComputerUse.ts`) looks every five seconds, and at once when the policy changes.
 It ends computer use for a task that closed, lost its yes or came under the policy, and ends any running program of Infinitary's copy that the owner did not start.
 An unknown outcome it finds on the way is still told to the task.
-`stop` and the policy end a download or a start under way at once.
+`stop` ends a start under way at once, and the wait for a download.
+The download itself goes on, so the next `open` finds the copy in place; the policy ends it.
 Quitting Infinitary ends every tool it started, one still starting too, and waits up to five seconds for them.

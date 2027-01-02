@@ -416,6 +416,8 @@ export class ComputerUse {
     const stopped = new Promise<"stopped">((done) => {
       signal.addEventListener("abort", () => done("stopped"), { once: true });
     });
+    // `open` wrote its record first, a moment in which a stop or the policy may have come.
+    this.held(ask);
     const installed = adapter.install();
     installed.catch(() => undefined);
     const placed = await Promise.race([installed, stopped, seconds(this.limits.installMs)]);

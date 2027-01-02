@@ -8,9 +8,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 /**
- * Hands one panel's page what the computer pushed, in the order it came, with each push written as JSON off the UI thread
- * (docs/ios.md, "Panels"). The iPhone's `PhonePanelHandover` keeps the same rule. [scope] runs on the UI thread, where
- * [hand] takes a JSON list of pushes, each its `channel` and `payload`.
+ * Hands one page that reads live, a panel's or a card's, what the computer pushed, in the order it came, with each push
+ * written as JSON off the UI thread (docs/ios.md, "Panels"). The iPhone's `PhonePanelHandover` keeps the same rule.
+ * [scope] runs on the UI thread, where [hand] takes a JSON list of pushes, each its `channel` and `payload`.
  */
 class PhonePanelHandover(
     private val scope: CoroutineScope,

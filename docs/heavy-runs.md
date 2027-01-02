@@ -668,6 +668,8 @@ it changes nothing else about the run,
 and the line never works it out for itself.
 A nested run goes by its outer run's hold,
 so the outermost run is the one that says it.
+A run that is really stuck brings no notice then either,
+so the words that offer the option say to use it only for such work and to check on the run.
 A crewmate on a computer whose app does not list the `heavy-run-work-elsewhere` change is not told of the option,
 since the load command there refuses it.
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.

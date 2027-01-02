@@ -205,7 +205,7 @@ invalid() {
 usage() {
   printf 'infinitary-load-axi run --processors <number> --memory-mib <number> [--work-elsewhere] -- <program> [arguments]\n'
   printf 'Declare the whole run’s needs, including a simulator, virtual machine or container it starts. It waits in this computer’s line, then runs unchanged.\n'
-  printf 'Add --work-elsewhere when its work happens outside its own programs, such as in a container or a simulator, so you are not told it looks idle.\n'
+  printf 'Add --work-elsewhere only when its work happens outside its own programs, such as in a container or a simulator, since no notice then comes if it gets stuck: check on it yourself.\n'
   printf 'infinitary-load-axi run --download [--processors <number> --memory-mib <number>] -- <program> [arguments]\n'
   printf 'For a download of a few gigabytes: alone it starts at once, and it gives way while someone uses this computer.\n'
   # What Windows counts against its memory ceiling, which refuses a run that passes it.

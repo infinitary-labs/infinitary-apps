@@ -321,6 +321,11 @@ describe("the isolated task AXI runtime", () => {
       "`infinitary-load-axi --help` says how a run waits and what stays reserved.",
     );
     expect(CREWMATE_LOAD_LINE).not.toContain("measured processor load");
+    // #1905: a stuck run given --work-elsewhere brings no notice, so the words that offer it say so.
+    expect(CREWMATE_LOAD_LINE).toContain(
+      "no notice then comes if the run gets stuck, so check on it yourself.",
+    );
+    expect(run).toContain("not even when it is stuck, so check on it yourself.");
     // A large download gives way while someone uses the computer; Antigravity's words stay as they were
     // (docs/paced-downloads.md).
     expect(run).toContain(

@@ -134,7 +134,7 @@ const windowsHelp = (): string[] => (hostPlatform() === "win32" ? [WINDOWS_MEMOR
 /** What `--work-elsewhere` is for (docs/heavy-runs.md, "A quiet run"). */
 // i18n-exempt: command help served to a model in English
 const WORK_ELSEWHERE_HELP =
-  "Add --work-elsewhere when the run's work happens outside its own programs, such as in a container, a simulator or Xcode's build service: the line reads only its own programs' processor time, and with it you are never told that the run uses almost no processor. Give it on the outermost run; one nested inside another goes by the outer run's declaration.";
+  "Add --work-elsewhere only when the run's work happens outside its own programs, such as in a container, a simulator or Xcode's build service: the line reads only its own programs' processor time, and with it you are never told that the run uses almost no processor, not even when it is stuck, so check on it yourself. Give it on the outermost run; one nested inside another goes by the outer run's declaration.";
 
 const MIB = 1024 ** 2;
 

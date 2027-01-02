@@ -6,15 +6,15 @@ The maintainers welcomed an option by which a run says so itself.
 
 What a crewmate is now told:
 
-- `CREWMATE_LOAD_LINE` and its Windows form (`src/core/pi/piResources.ts`) name `--work-elsewhere` and when to add it, as does `ANTIGRAVITY_LOAD_LINE`.
+- `CREWMATE_LOAD_LINE` and its Windows form (`src/core/pi/piResources.ts`) name `--work-elsewhere`, when to add it and that a stuck run then brings no notice, as does `ANTIGRAVITY_LOAD_LINE`.
 - A crewmate on a computer whose app predates the option (`noWorkElsewhere`, the `heavy-run-work-elsewhere` contract change) reads the line without that sentence, since the load command there refuses the option.
 - The load command's own help says the same, that such a run is never told it uses almost no processor, and that the outermost of nested runs is the one to give it.
 
-This adds about 45 tokens by the app's characters-per-four estimate on a load-enabled crewmate; the first mate's fixed prompt is unchanged.
+This adds about 60 tokens by the app's characters-per-four estimate on a load-enabled crewmate; the first mate's fixed prompt is unchanged.
 The `heavy-run-quiet` wake keeps its words, and a run without the option is told as before.
 
 ## Served sentence ledger
 
-- Added: Add `--work-elsewhere` before `--` when its work happens outside its own programs, such as in a container, a simulator or Xcode's build service, which the line cannot see.
+- Added: Add `--work-elsewhere` before `--` only when its work happens outside its own programs, such as in a container, a simulator or Xcode's build service, which the line cannot see: no notice then comes if the run gets stuck, so check on it yourself.
 
 No served sentence is removed or altered.

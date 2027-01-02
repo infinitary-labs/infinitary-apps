@@ -738,7 +738,7 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
 /** Left out on a computer whose app refuses the option (`heavy-run-work-elsewhere.md`). */
 const WORK_ELSEWHERE =
   // i18n-exempt: served to a crewmate model, never shown to a person
-  " Add `--work-elsewhere` before `--` when its work happens outside its own programs, such as in a container, a simulator or Xcode's build service, which the line cannot see.";
+  " Add `--work-elsewhere` before `--` only when its work happens outside its own programs, such as in a container, a simulator or Xcode's build service, which the line cannot see: no notice then comes if the run gets stuck, so check on it yourself.";
 
 /**
  * The caller judges demand; the host only keeps the declared line and live

@@ -198,16 +198,19 @@ struct PhonePanelHoldTests {
         #expect(handed.filter { $0.channel == "inf:cards" }.allSatisfy { $0.payload == .array([.string("list 5")]) })
     }
 
-    /// A card's page is handed what its own script's reads, or the directions its body names, read again on, and nothing
-    /// else: a card that counts the quota is not handed a whole card list. Every kind of push, through each grant.
-    @Test(arguments: [
-        (["tasks.board"], [String](), false, ["inf:cards", "inf:tasks", "inf:tasks:delta"]),
+    /// Typed here, since the compiler gives up on working out these tuples' types inside `@Test`.
+    private static let cardGrants: [([String], [String], Bool, [String])] = [
+        (["tasks.board"], [], false, ["inf:cards", "inf:tasks", "inf:tasks:delta"]),
         ([], ["v_tasks_v1"], false, ["inf:event", "inf:quota"]),
         (["quota.snapshot", "computers.resources"], [], false, ["inf:computers:resources", "inf:quota"]),
         ([], [], true, ["inf:event"]),
         (["tasks.board"], [], true, ["inf:cards", "inf:event", "inf:tasks", "inf:tasks:delta"]),
         ([], [], false, []),
-    ]) func aCardsPageIsHandedOnlyWhatItsReadsAndDirectionsHear(reads: [String], sql: [String], directions: Bool, heard: [String]) {
+    ]
+
+    /// A card's page is handed what its own script's reads, or the directions its body names, read again on, and nothing
+    /// else: a card that counts the quota is not handed a whole card list. Every kind of push, through each grant.
+    @Test(arguments: cardGrants) func aCardsPageIsHandedOnlyWhatItsReadsAndDirectionsHear(reads: [String], sql: [String], directions: Bool, heard: [String]) {
         var grant: [String: PhoneJSON] = [:]
         if !reads.isEmpty { grant["reads"] = .array(reads.map { .string($0) }) }
         if !sql.isEmpty { grant["sql"] = .array(sql.map { .string($0) }) }

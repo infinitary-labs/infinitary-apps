@@ -68,13 +68,13 @@ export const talkChannels = {
           visibleCardId: z.string().min(1).max(128).optional(),
           /**
            * The task the open record card points at (task-system P1/P4): the
-           * same kind of hint as the card, filled by the renderer the way
-           * visibleCardId is. Never the topic by itself.
+           * person opened it, so the message is about it, where a card only
+           * in view (visibleCardId) is a maybe. Filled by the renderer.
            */
           taskId: z.string().min(1).max(64).optional(),
           /**
            * The past card shown on the stage (FI3-579): a closed card read
-           * as history. A hint like the card, never the topic by itself.
+           * as history. The person opened it, so the message is about its task.
            */
           pastCardId: z.string().min(1).max(128).optional(),
           /**

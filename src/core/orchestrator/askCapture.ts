@@ -50,7 +50,7 @@ export type OpenTurnAsk = {
   attachments?: AttachmentRef[] | undefined;
   messageFiles?: MessageFile[] | undefined;
   hintTaskId?: string | undefined;
-  /** The captain opened that task, rather than only having its card in view. */
+  /** The captain opened that task or replied under its card, rather than only having the card in view. */
   hintOpened?: boolean | undefined;
   /** The message this one sends again (Ask again on the answer-delivery notice). */
   retryOf?: string | undefined;

@@ -6,7 +6,7 @@ The app now tells the two apart, and words that name no merge are asked about.
 What the first mate is now told:
 
 - The turn's `about` line names a task only when the captain opened it, by its record or a past card of it, or when they replied on a card. A card only on screen is served in `visible_card_hint` alone, which is unchanged.
-- `open_work` gives a message's `pointed_at` only for a task the captain opened. A message saved before this has none.
+- `open_work` gives a message's `pointed_at` only for a task the captain opened or whose card they replied under. A message saved before this has none.
 - The captain's words pass a merge only when they name it, or answer a card or Crewmate tab message about it; words that name no merge are asked about on a card, whatever card is on screen.
 
 Homes: the last rule is one sentence (`MERGE_WORDS_RULE`, `src/shared/holds.ts`), served by the refusal of a merge that asks first and, through `QUOTE_RULE`, by the `delivery` guide and the refusals of a quote.

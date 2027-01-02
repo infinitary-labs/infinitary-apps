@@ -468,7 +468,7 @@ function threadSummary(host: OpenWorkHost, thread: AskThread, words: number) {
   };
 }
 
-/** The task the captain had opened as they wrote; a card only in view points at nothing. */
+/** The task the captain had opened or replied about as they wrote; a card only in view points at nothing. */
 function pointedAt(ask: AskRecord) {
   return ask.hintTaskId && ask.deliveryFacts.hintOpened ? { pointed_at: ask.hintTaskId } : {};
 }

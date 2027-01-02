@@ -121,7 +121,7 @@ type TurnPayload =
       messageFiles?: MessageFile[];
       images?: Array<{ mimeType: string; data: string; name?: string }>;
       visibleCardId?: string;
-      /** The task the open record card points at (P4); a hint like the card. */
+      /** The task whose record the captain opened (P4): what the message is about, unlike a card only in view. */
       taskId?: string;
       /**
        * A captain reply on the Firstmate's own card (cards-as-threads
@@ -132,7 +132,7 @@ type TurnPayload =
       aboutLine?: number;
       /**
        * A past card shown on the stage (FI3-579): a closed card the captain is
-       * reading as history. Context like the visible card, never the topic.
+       * reading as history. They opened it, so its task is what the message is about.
        */
       pastCardId?: string;
       /** The message this one sends again: Ask again on the answer-delivery notice. */
@@ -608,7 +608,7 @@ export class FirstmateAgent {
     // The ask row exists before anything runs (capture, P1): the open card
     // or the record card is the hint the fallback prefers.
     const hint = messageHint(this.options, turn, visibleCardId, pastCardId);
-    // Only a task the captain opened is what the turn is about; a card merely in view stays a maybe.
+    // Only a task the captain opened or replied about is the topic; a card merely in view stays a maybe.
     const openedTaskId = hint?.opened ? hint.taskId : undefined;
     const correctionOf = this.takeBacks.replaces(turn);
     // Read before this message opens, so the newest message is the one before it.
@@ -1288,14 +1288,14 @@ export class FirstmateAgent {
    */
   buildContextBlock(
     visibleCardId?: string,
-    hintTaskId?: string,
+    openedTaskId?: string,
     aboutCardId?: string,
     pastCardId?: string,
     filter?: ProjectFilter,
   ): string {
     return this.context.buildContextBlock(
       visibleCardId,
-      hintTaskId,
+      openedTaskId,
       aboutCardId ? { cardId: aboutCardId } : undefined,
       pastCardId,
       filter,

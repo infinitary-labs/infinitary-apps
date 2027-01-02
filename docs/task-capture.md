@@ -22,9 +22,14 @@ An answer given while the first mate handles a crewmate's report saves that repo
    The hint is the task the open card points at: an explicit `taskId` on the turn (the P4 record card), else the visible card's `taskId`, else the decision row a visible first mate decision card carries.
    The hint only files a message nothing else claims.
    The first mate is told the message is about that task only when the captain opened it,
-   by its record or a past card of it (`deliveryFacts.hintOpened`):
+   by its record or a past card of it,
+   or wrote the message in the thread of its card (`deliveryFacts.hintOpened`):
    then the turn carries its `about` line and `open_work` gives `pointed_at`.
-   A card only in view gives neither, just the `visible_card_hint` that says it may not be the topic, and a message sent again keeps what its first sending said.
+   A card only in view gives neither, just the `visible_card_hint` that says it may not be the topic.
+   Ask again sends the saved task alone,
+   never the card:
+   the first mate is told the message is about that task when the first sending pointed at it on purpose,
+   and nothing about a card that was only in view.
 2. The first mate's attributing tools accept `ask_id`: a message this turn has read, a message the session accepted as a steer into the running turn, any open message a finished reply has read (INF-2664), or the empty string for operational work unrelated to a captain message.
    Which message work serves is the first mate's to declare: its description tells it to name the message on work that comes from a click on its card or a report on its work.
    The host checks only typed facts (`AskEnding.nameRefusal`): a message still waiting for its own step is refused as unread, and one that has ended - answered, or its notice closed - is refused with a reason saying it ended.

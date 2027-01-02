@@ -58,8 +58,8 @@ export type DeliveryFacts = {
   /** The readable receipt when the saved turn text also carries model-only detail. */
   receipt?: string;
   /**
-   * Whether the captain opened the message's hint task (`AskRecord.hintTaskId`), so the message is
-   * about it. Absent when its card was only in view, which says nothing about the message.
+   * Whether the captain opened the message's hint task (`AskRecord.hintTaskId`) or replied under its
+   * card, so the message is about it. Absent when its card was only in view, which says nothing about the message.
    */
   hintOpened?: true;
 };

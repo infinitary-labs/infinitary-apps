@@ -77,7 +77,7 @@ export type OpenAskInput = {
   attachments?: AttachmentRef[];
   messageFiles?: MessageFile[];
   hintTaskId?: string | null;
-  /** The captain opened that task, rather than only having its card in view. */
+  /** The captain opened that task or replied under its card, rather than only having the card in view. */
   hintOpened?: boolean;
   at?: number;
   /** The message this one sends again (Ask again on the answer-delivery notice). */

@@ -104,6 +104,7 @@ import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuest
 import { openWorkHost, readOpenWork } from "./openWork";
 import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
+import { noteTurnCard, noteTurnTask } from "./runFound";
 import type { SavedAsk } from "./savedAskRecord";
 import type { SavingSteps } from "./savedAsks";
 import { writeStartedLine } from "./startedFromCard";
@@ -294,6 +295,7 @@ export function buildFirstmateTools(
     asks: host.asks.actionAsks().map((ask) => ask.id),
   });
   const steered = (taskId: string) => {
+    noteTurnTask(host, scheduler, taskId);
     host.turn.delivered = true;
     // A steer the app saved because the crewmate's account is held counts
     // too (the captain's call; paused accounts are FI3-592's).
@@ -926,14 +928,14 @@ export function buildFirstmateTools(
         written,
         card.reviewTaskId || card.presentationRevision ? undefined : writingModel(),
       );
-      host.decisions.noteCard(cardId);
-      // Attach first (P1): the card lands on its task, or files one.
-      recordCardFiling(host, card, cardId);
-      supervisor.declareStandaloneRequiredActions(card, cardId);
       // A write that left the card as it was and added a line is the first
       // mate's words in the card's thread, never a card shown again, so it is
       // a reply on that card, named or not (INF-5202).
       const inThread = written.line !== undefined && written.changed === false;
+      noteTurnCard(host, scheduler, cardId, !inThread);
+      // Attach first (P1): the card lands on its task, or files one.
+      recordCardFiling(host, card, cardId);
+      supervisor.declareStandaloneRequiredActions(card, cardId);
       host.noteDelivery(
         {
           outcome: "action",
@@ -1311,6 +1313,7 @@ export function buildFirstmateTools(
           }
           const row = host.options.tasks.capture.openCardTaskFor(fact.card);
           if (row) host.asks.attach(row.id, "use_integration");
+          noteTurnCard(host, scheduler, fact.card, true);
           host.noteDelivery({
             outcome: "action",
             kind: "card",
@@ -1397,7 +1400,7 @@ export function buildFirstmateTools(
           ],
         };
         const id = supervisor.addFirstmateCard(card);
-        host.decisions.noteCard(id);
+        noteTurnCard(host, scheduler, id, true);
         recordCardFiling(host, card, id);
         host.noteDelivery({ outcome: "action", kind: "card", tool: "app_change", ref: id });
         return `Settings button offered on ${id}.`;
@@ -1415,6 +1418,7 @@ export function buildFirstmateTools(
               if (proposed.cardId) {
                 const row = host.options.tasks.capture.openCardTaskFor(proposed.cardId);
                 if (row) host.asks.attach(row.id, "app_change");
+                noteTurnCard(host, scheduler, proposed.cardId, true);
                 host.noteDelivery({
                   outcome: "action",
                   kind: "card",
@@ -1432,6 +1436,7 @@ export function buildFirstmateTools(
         if (result.cardId) {
           const row = host.options.tasks.capture.openCardTaskFor(result.cardId);
           if (row) host.asks.attach(row.id, "app_change");
+          noteTurnCard(host, scheduler, result.cardId, true);
           host.noteDelivery({
             outcome: "action",
             kind: "card",

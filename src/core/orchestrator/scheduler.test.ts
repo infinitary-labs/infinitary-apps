@@ -19,7 +19,12 @@ function served(wake: TypedWake): string {
   return renderWake(row);
 }
 
-function handledTurn(startedAt: number, inboxIds: number[], tasks: string[]): DecisionRecord {
+function handledTurn(
+  startedAt: number,
+  inboxIds: number[],
+  tasks: string[],
+  extra: { cards?: string[]; message?: boolean } = {},
+): DecisionRecord {
   return {
     schema: 1,
     decision: "d-handled",
@@ -33,7 +38,7 @@ function handledTurn(startedAt: number, inboxIds: number[], tasks: string[]): De
       thinkingLevel: null,
     },
     contract: { version: "1", promptSha: null, toolsSha: null },
-    trigger: "wake",
+    trigger: extra.message ? "mixed" : "wake",
     served: {
       sessionFile: null,
       prompt: {
@@ -41,12 +46,17 @@ function handledTurn(startedAt: number, inboxIds: number[], tasks: string[]): De
         entryId: null,
         parentEntryId: null,
         frame: null,
-        segments: inboxIds.map((inboxId) => ({
-          kind: "wake",
-          origin: "scheduled",
-          length: 1,
-          inboxId,
-        })),
+        segments: [
+          ...inboxIds.map((inboxId) => ({
+            kind: "wake" as const,
+            origin: "scheduled" as const,
+            length: 1,
+            inboxId,
+          })),
+          ...(extra.message
+            ? [{ kind: "user" as const, origin: "captain" as const, length: 1 }]
+            : []),
+        ],
         prefix: null,
       },
       steers: [],
@@ -57,7 +67,7 @@ function handledTurn(startedAt: number, inboxIds: number[], tasks: string[]): De
       inbox: "acked",
       asks: [],
       toolCalls: [],
-      cards: [],
+      cards: extra.cards ?? [],
       tasks,
       verdict: null,
       outcomeId: null,
@@ -486,6 +496,183 @@ describe("Scheduler (R3)", () => {
     ]);
     expect(scheduler.history(velocity.id).map((run) => [run.state, run.tasks])).toEqual([
       ["handled", ["velocity-task"]],
+    ]);
+  });
+
+  // Issue #2424: one turn must not copy its closing words, or every card, onto each run.
+  it("keeps each run's own found line and cards when the turn also answers a message", () => {
+    const db = openInMemoryDatabase();
+    const store = new ScheduleStore(db);
+    const inbox = new InboxStore(db);
+    const tasks = new TaskService({ db, strict: true });
+    const scheduler = new Scheduler({
+      store,
+      notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+      inbox,
+      broadcastEvent: () => {},
+      startedBy: (taskId) => tasks.capture.automationStart(taskId),
+      workWords: (kind, id) => {
+        if (kind === "task" && id === "audit-task") return "INA-1 Audit last day's sessions";
+        if (kind === "task" && id === "velocity-task") return "INA-2 Audit development velocity";
+        if (kind === "card" && id === "card-audit") return "Start the session audit";
+        if (kind === "card" && id === "card-velocity") return "Check the velocity";
+        return undefined;
+      },
+      cardTask: (cardId) => (cardId === "card-audit" ? "audit-task" : undefined),
+    });
+    const at3 = { kind: "daily", hour: 3, minute: 0, timeZone: "America/Los_Angeles" } as const;
+    const audit = scheduler.create(at3, "Audit my sessions.", true, "Nightly session audit");
+    const velocity = scheduler.create(at3, "Audit development velocity.", true, "Nightly velocity");
+    scheduler.tick(Math.max(audit.nextFire, velocity.nextFire) + 1);
+    const rows = inbox.allFor(FIRSTMATE_RECIPIENT);
+    const runFor = (ruleId: string) =>
+      rows.map((row) => store.runByInbox(row.id)).find((run) => run?.scheduleId === ruleId);
+    const auditRun = runFor(audit.id);
+    const velocityRun = runFor(velocity.id);
+    expect(auditRun?.scheduleId).toBe(audit.id);
+    expect(velocityRun?.scheduleId).toBe(velocity.id);
+    const startedAt = Date.now();
+    seedTask(tasks, { id: "audit-task", title: "Audit last day's sessions", status: "running" });
+    tasks.capture.saveOrigin("audit-task", {
+      kind: "automation",
+      ruleId: audit.id,
+      run: auditRun?.id,
+    });
+    seedTask(tasks, {
+      id: "velocity-task",
+      title: "Audit development velocity",
+      status: "running",
+    });
+    tasks.capture.saveOrigin("velocity-task", {
+      kind: "automation",
+      ruleId: velocity.id,
+      run: velocityRun?.id,
+    });
+    if (velocityRun) scheduler.noteRunCard(velocityRun.id, "card-velocity");
+    scheduler.noteDecision(
+      handledTurn(
+        startedAt,
+        rows.map((row) => row.id),
+        ["audit-task", "velocity-task"],
+        { cards: ["card-audit", "card-velocity", "card-message"], message: true },
+      ),
+      "Both updates are already in work.",
+    );
+    expect(scheduler.history(audit.id).map((run) => [run.found, run.cards])).toEqual([
+      ["INA-1 Audit last day's sessions", ["card-audit"]],
+    ]);
+    expect(scheduler.history(velocity.id).map((run) => [run.found, run.cards])).toEqual([
+      ["INA-2 Audit development velocity\nCheck the velocity", ["card-velocity"]],
+    ]);
+  });
+
+  // Issue #2424: closing words stay the found line only for one run and no message.
+  it("keeps the closing words and the card when one run is handled with no message", () => {
+    const db = openInMemoryDatabase();
+    const store = new ScheduleStore(db);
+    const inbox = new InboxStore(db);
+    const scheduler = new Scheduler({
+      store,
+      notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+      inbox,
+      broadcastEvent: () => {},
+    });
+    const rule = scheduler.create(
+      { kind: "daily", hour: 3, minute: 0, timeZone: "America/Los_Angeles" },
+      "Audit my sessions.",
+      true,
+      "Nightly session audit",
+    );
+    scheduler.tick(rule.nextFire + 1);
+    const rows = inbox.allFor(FIRSTMATE_RECIPIENT);
+    scheduler.noteDecision(
+      handledTurn(
+        Date.now(),
+        rows.map((row) => row.id),
+        [],
+        { cards: ["card-audit"] },
+      ),
+      "Nothing new in the sessions.",
+    );
+    expect(scheduler.history(rule.id).map((run) => [run.found, run.cards])).toEqual([
+      ["Nothing new in the sessions.", ["card-audit"]],
+    ]);
+  });
+
+  it("does not keep a message's closing words on the one run that turn also served", () => {
+    const db = openInMemoryDatabase();
+    const store = new ScheduleStore(db);
+    const inbox = new InboxStore(db);
+    const tasks = new TaskService({ db, strict: true });
+    const scheduler = new Scheduler({
+      store,
+      notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+      inbox,
+      broadcastEvent: () => {},
+      startedBy: (taskId) => tasks.capture.automationStart(taskId),
+      workWords: (kind, id) =>
+        kind === "task" && id === "audit-task" ? "INA-1 Audit last day's sessions" : undefined,
+      cardTask: (cardId) => (cardId === "card-message" ? "message-task" : undefined),
+    });
+    const rule = scheduler.create(
+      { kind: "daily", hour: 3, minute: 0, timeZone: "America/Los_Angeles" },
+      "Audit my sessions.",
+      true,
+      "Nightly session audit",
+    );
+    scheduler.tick(rule.nextFire + 1);
+    const rows = inbox.allFor(FIRSTMATE_RECIPIENT);
+    const run = store.runByInbox(rows[0]?.id ?? 0);
+    seedTask(tasks, { id: "audit-task", title: "Audit last day's sessions", status: "running" });
+    tasks.capture.saveOrigin("audit-task", { kind: "automation", ruleId: rule.id, run: run?.id });
+    seedTask(tasks, { id: "message-task", title: "Answer the review", status: "running" });
+    scheduler.noteDecision(
+      handledTurn(
+        Date.now(),
+        rows.map((row) => row.id),
+        ["audit-task", "message-task"],
+        {
+          cards: ["card-message"],
+          message: true,
+        },
+      ),
+      "The review is already in work.",
+    );
+    expect(
+      scheduler.history(rule.id).map((entry) => [entry.found, entry.cards, entry.tasks]),
+    ).toEqual([["INA-1 Audit last day's sessions", [], ["audit-task"]]]);
+  });
+
+  it("builds a found line from the card when one run ends with no closing words", () => {
+    const db = openInMemoryDatabase();
+    const store = new ScheduleStore(db);
+    const inbox = new InboxStore(db);
+    const scheduler = new Scheduler({
+      store,
+      notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+      inbox,
+      broadcastEvent: () => {},
+      workWords: (kind, id) =>
+        kind === "card" && id === "card-audit" ? "Start the session audit" : undefined,
+    });
+    const rule = scheduler.create(
+      { kind: "daily", hour: 3, minute: 0, timeZone: "America/Los_Angeles" },
+      "Audit my sessions.",
+      true,
+      "Nightly session audit",
+    );
+    scheduler.tick(rule.nextFire + 1);
+    const rows = inbox.allFor(FIRSTMATE_RECIPIENT);
+    scheduler.noteDecision(
+      handledTurn(
+        Date.now(),
+        rows.map((row) => row.id),
+        [],
+        { cards: ["card-audit"] },
+      ),
+    );
+    expect(scheduler.history(rule.id).map((entry) => [entry.found, entry.cards])).toEqual([
+      ["Start the session audit", ["card-audit"]],
     ]);
   });
 

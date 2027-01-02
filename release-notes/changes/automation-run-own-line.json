@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "automation-run-own-line",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Each automation keeps its own Found line",
+      "body": "When several automations run in one turn, each one now keeps its own Found line and its own cards. The line names that run's tasks and cards. The first mate's answer to your message no longer appears as what every automation found. A run that shared a turn and led to no task or card shows no Found line. A turn that handled one automation, with no message from you, still keeps what the first mate said at the end as the Found line.",
+      "noPicture": "Nothing new is drawn: History already shows Found and Led to, and this only stops one run's words from being copied onto another.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

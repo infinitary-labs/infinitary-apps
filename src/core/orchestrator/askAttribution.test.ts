@@ -710,4 +710,53 @@ describe("an unread mid-turn steer beside another source", () => {
       db.close();
     }
   });
+
+  // Issue #2424: emit_card beside one automation run and another source refuses
+  // unnamed calls, ask_id "", and unknown origins without offering non-passing calls.
+  it("refuses emit_card without origin when one automation run shares a turn with another source", async () => {
+    const db = openInMemoryDatabase();
+    try {
+      const tasks = new TaskService({ db, strict: true });
+      const read: TurnOrigin[] = [
+        {
+          origin: { kind: "automation", ruleId: "r-audit", name: "Nightly", run: 7 },
+          refs: ["r-audit", "r-audit#7"],
+        },
+        {
+          origin: { kind: "report", taskId: "t-9" },
+          refs: ["t-9", "INF-9"],
+        },
+      ];
+      const capture = new AskCapture(tasks, undefined, () => read);
+      const tool = withAskAttribution(
+        boundTool({
+          name: "emit_card",
+          label: "Card",
+          description: "Show a card",
+          parameters: Type.Object({}),
+          run: async () => ({ text: "shown" }),
+        }),
+        capture,
+        () => false,
+      );
+
+      expect(() => tool.run({})).toThrow(/name the one this work answers with origin/);
+      expect(() => tool.run({ ask_id: "" })).toThrow(/name the one this work answers with origin/);
+
+      let message = "";
+      try {
+        await tool.run({ origin: "wrong-id" });
+      } catch (err) {
+        message = (err as Error).message;
+      }
+      expect(message).toContain('r-audit#7 ("Nightly")');
+      expect(message).toContain("INF-9");
+      expect(message).not.toContain("origin left out");
+      expect(message).not.toContain('ask_id ""');
+
+      await expect(tool.run({ origin: "r-audit#7" })).resolves.toEqual({ text: "shown" });
+    } finally {
+      db.close();
+    }
+  });
 });

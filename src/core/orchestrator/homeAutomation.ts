@@ -23,6 +23,7 @@ import { heartbeatBeat } from "./heartbeat";
 import { type LetWait, letRowsWait } from "./heartbeatHandoffs";
 import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
+import { filedCardTask, runWorkWords } from "./runFound";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
 import { integrationEvents, withTaskEvents } from "./taskEvents";
 import type { WatchGate } from "./watchGate";
@@ -129,6 +130,10 @@ export function startHomeAutomation({
     enabled: (record) => void eventScreenOffer.offer(record),
     // A turn that handled several runs links each to its own rule's tasks (docs/automation.md, "Deliveries").
     startedBy: (taskId) => tasks.capture.automationStart(taskId),
+    workWords: (kind, id) =>
+      runWorkWords(kind, id, supervisor.cards, (taskId) => tasks.get(taskId)),
+    cardTask: (cardId) =>
+      filedCardTask(cardId, supervisor.cards, (id) => tasks.capture.taskForCard(id)?.id),
     // The inbox's receipts say an event was handled once its delivery was.
     handled: (integration, events, at) => {
       if (integration === INBOX_ID) integrationInbox.handled(events, at);

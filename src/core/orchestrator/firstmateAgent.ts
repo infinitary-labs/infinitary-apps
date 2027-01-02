@@ -352,7 +352,8 @@ export class FirstmateAgent {
     this.quiet = new FirstmateQuiet(options.supervisor.cards.hostCards, options.broadcastEvent);
     this.asks = new AskCapture(
       options.tasks,
-      (taskId, tool) => {
+      (taskId, tool, workedRunId, served) => {
+        if (workedRunId !== undefined) options.scheduler?.noteRunTask(workedRunId, taskId, served);
         if (this.commandWaits.lateTurn()) return;
         this.decisions.noteTask(taskId);
         // Most tools attribute after writing. Crew control attributes BEFORE

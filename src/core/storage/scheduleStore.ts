@@ -713,6 +713,23 @@ export class ScheduleStore {
     return row ? runOf(row) : undefined;
   }
 
+  runById(id: number): RecordedRun | undefined {
+    // i18n-exempt: a query, read by the database alone
+    const row = this.db.prepare("SELECT * FROM schedule_runs WHERE id = ?").get(id) as
+      | RunRow
+      | undefined;
+    return row ? runOf(row) : undefined;
+  }
+
+  updateHandledWork(runId: number, tasks: readonly string[], found: string | undefined): void {
+    this.db
+      .prepare(
+        // i18n-exempt: a query, read by the database alone
+        "UPDATE schedule_runs SET tasks = ?, found = ? WHERE id = ? AND delivery = 'handled'",
+      )
+      .run(JSON.stringify(tasks), found || null, runId);
+  }
+
   /** When a run fired, while its record is kept. */
   runFiredAt(id: number): number | undefined {
     // i18n-exempt: a query, read by the database alone

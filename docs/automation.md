@@ -380,11 +380,50 @@ Each run is one delivery of the prompt to the first mate, followed through its i
 - **Retrying** while it waits and its row is being tried again: the first mate's provider failed it, a turn on it threw, or a quit cut the turn reading it ("The honest retry" and "A turn a quit or crash cut", `docs/inbox.md`).
   This is read off the row, never stored.
 - **Handled** once a turn that served it ended clean.
-  `Scheduler.noteDecision` reads that turn's decision record (`docs/provenance-capture.md`): each served segment's inbox row names its run, and the run keeps the tasks and cards the turn touched, less the tasks its other messages were about.
-  A turn that handled several runs, such as two rules due at the same time, links each run only to the tasks its own run filed or started in that turn, read from the run each task's work came from (`TaskCapture.automationStart`, INF-2326; an origin saved before runs were kept with it names its rule alone), so two runs never list the same work; a task with no saved origin then belongs to none of them, since the host never guesses which run it answered; the filing tools refuse a start that names no run in such a turn, so only work started for a captain message in it has none.
-  A task that keeps its run belongs to that run alone, in a turn that served one run too, so a notice about older work in it lists that work under its own run.
-  It also keeps the turn's closing words as what the run found (`found`, `schedule_runs.found`); a turn that ended without words leaves none.
-  The first mate's `schedules` guide, read before `schedule_prompt`, says its closing words are kept this way.
+  `Scheduler.noteDecision` reads that turn's decision record (`docs/provenance-capture.md`):
+  each served segment's inbox row names its run,
+  and the run keeps the tasks the turn touched,
+  less the tasks its other messages were about.
+  A turn that handled several runs,
+  such as two rules due at the same time,
+  or a message beside a run,
+  links each run to the tasks its own run filed or started in that turn,
+  read from the run each task's work came from (`TaskCapture.automationStart`,
+  INF-2326;
+  an origin saved before runs were kept with it names its rule alone),
+  and to any older task worked for that run in the turn (`Scheduler.noteRunTask`, without replacing the origin already saved),
+  so two runs never list the same unrelated work;
+  a task neither started nor worked for a run then belongs to none of them,
+  since the host never guesses which run it answered;
+  the filing tools refuse a start that names no run in a multi-run or mixed-source turn,
+  and `emit_card` refuses a card the same way,
+  so only work for a captain message in it has none.
+  A task with a saved run can also appear on a later run that works on it, without changing its saved origin.
+  A later run that only touches that task does not list it, even in a turn that serves just that run.
+  A save-first command asked for in the run's own turn (such as closing a task or starting a review) records its task when it takes effect,
+  adding it to the handled run and to a work-built Found line if the turn already settled;
+  work in a later turn that only answers a report or notice never rewrites a handled run.
+  It keeps what the run found (`found`, `schedule_runs.found`).
+  When the turn served one run and no message from the captain,
+  that is the turn's closing words;
+  a turn that ended without words builds the line from that run's own tasks and cards,
+  and leaves none when it touched neither.
+  When the turn served several runs,
+  or a message beside a run,
+  each run keeps a line built from its own tasks and cards,
+  never the turn's closing words,
+  so an answer to a message is not what every run found.
+  A card filed on one of those tasks is named once, and a card or task with no title is left out rather than shown as its id.
+  A run that shared the turn and led to no task or card shows no Found line.
+  The same turn links each run only to the cards its own work raised:
+  a card shown while answering that run (`emit_card`,
+  `app_change`,
+  or a held `use_integration` approval card),
+  or a card filed on a task that run led to.
+  A card the person answered before the turn ended is still named by its title.
+  A card for a message in the turn is on no run.
+  A task filed for that message has no run, so it belongs to none.
+  The first mate's `schedules` guide, read before `schedule_prompt`, says closing words are the found line only when the turn served one run and no message.
   Handled means the first mate's turn handled the prompt, not that the work it led to finished.
 - **Cancelled** when it was taken back before a turn read it, with why: the automation was paused (`paused`), changed into a new revision (`edited`), or the first mate's conversation was cleared (`cleared`), which the minute tick finds by a waiting run whose row is gone.
 - A run recorded before migration 80 has no delivery and reads as **sent**.
@@ -642,7 +681,8 @@ A runbook's rule removed when its runbook stops serving keeps its runs, and each
 Deleting a rule, or a one-time rule leaving once it ran, deletes its runs, not the tasks, cards or conversation its deliveries led to.
 
 Settings' History tab lists a rule's runs newest first, each leading with when it was sent and where its delivery stands, then what a handled one found, or why it stands so, and what it led to; its Details fold its planned and sent times, what it caught up, its version and the prompt as sent.
-What it found is the first mate's closing words on the turn that handled it, after "Found:"; a run handled before runs kept them shows none.
+What it found is shown after "Found:": the turn's closing words when that turn served one run and no message, otherwise a line built from that run's own tasks and cards.
+A run handled before runs kept them, or one that touched neither, shows none.
 A task it led to shows by its key, linked as anywhere the window draws one; a card by its title, opened forward while it is up and as it closed otherwise.
 The history reads again when a first mate turn ends, since nothing else says a delivery was handled.
 

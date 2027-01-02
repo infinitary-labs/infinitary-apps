@@ -19,6 +19,17 @@ function setup() {
 }
 
 describe("AskCapture", () => {
+  // Issue #2424: a card shown while answering a message stays off the one run that turn also served.
+  it("does not answer the one run when the action answers a message", () => {
+    const { tasks } = setup();
+    const run = { kind: "automation" as const, ruleId: "r-audit", name: "Nightly", run: 7 };
+    const capture = new AskCapture(tasks, undefined, () => [{ origin: run, refs: ["r-audit"] }]);
+    const ask = capture.open({ text: "what about the review?" });
+    capture.beginTurn();
+    expect(capture.withAsk(undefined, () => capture.actionRun())).toEqual(run);
+    expect(capture.withAsk(ask.id, () => capture.actionRun(), undefined, true)).toBeUndefined();
+  });
+
   it("keeps open an ask the turn never read, so the turn that serves it attaches and closes it", () => {
     const { tasks, capture } = setup();
     seedTask(tasks, { id: "t1", title: "Add pagination", status: "running" });

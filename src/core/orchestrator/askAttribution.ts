@@ -155,6 +155,7 @@ function unknownOriginRefusal(
   held: HeldSources,
   capture: AskCapture,
   filing: boolean,
+  namesRun: boolean,
   declared: readonly string[],
 ): string {
   const given = typeof named === "string" ? `"${named}"` : String(named);
@@ -163,11 +164,11 @@ function unknownOriginRefusal(
     ...new Set(held.reads.filter((read) => !read.turnOrigin?.refs.length).map((read) => read.name)),
   ];
   const { messages } = held;
-  // Filing among several runs, or a run beside another source, keeps a run
-  // only when the call names one, so neither ask_id "" nor leaving origin
-  // out passes there (severalRunsRefusal, unnamedRunRefusal).
-  const namesRun =
-    filing && (capture.severalRuns().length > 0 || capture.unnamedRunSources().length > 0);
+  // Filing or showing a card among several runs, or a run beside another
+  // source, keeps a run only when the call names one, so neither ask_id ""
+  // nor leaving origin out passes there (severalRunsRefusal, unnamedRunRefusal).
+  const mustNameRun =
+    namesRun && (capture.severalRuns().length > 0 || capture.unnamedRunSources().length > 0);
   const calls: string[] = [];
   if (origins.length > 0)
     calls.push(
@@ -191,7 +192,7 @@ function unknownOriginRefusal(
   // leaves the message out. A filing that leaves origin out takes the
   // turn's latest message, even one it does not hold, and is refused beside
   // a run (messageBesideRunRefusal).
-  if (!namesRun) {
+  if (!mustNameRun) {
     const omits =
       messages.length === 0 &&
       !(filing && capture.current() && capture.runNames().length > 0) &&
@@ -284,6 +285,8 @@ export function withAskAttribution<Tool extends BoundTool>(
     if (!ATTRIBUTING_TOOLS.has(tool.name)) return { input: params as Record<string, unknown> };
     const { ask_id: given, ...rest } = params as Record<string, unknown>;
     const filing = FILING_TOOLS.has(tool.name);
+    // A card in a turn that read several runs names one, the same refusal a filed task gets.
+    const namesRun = filing || tool.name === ANSWERING_TOOL;
     const { origin: named, ...input } = rest;
     const list =
       Array.isArray(given) && (tool.name === ANSWERING_TOOL || WORK_TOOLS.has(tool.name));
@@ -316,9 +319,9 @@ export function withAskAttribution<Tool extends BoundTool>(
       const steers = filing && given === undefined ? unreadSteers() : [];
       if (steers.length > 0 && capture.hasReadOrigins())
         throw new Error(steerBesideSourceRefusal(steers, capture.readSourceNames()));
-      const runs = filing && !askId ? capture.severalRuns() : [];
+      const runs = namesRun && !askId ? capture.severalRuns() : [];
       if (runs.length > 0) throw new Error(severalRunsRefusal(capture.runNames()));
-      const sources = filing && !askId ? capture.unnamedRunSources() : [];
+      const sources = namesRun && !askId ? capture.unnamedRunSources() : [];
       if (sources.length > 0) throw new Error(unnamedRunRefusal(sources));
       const besideRun = filing && askId && given === undefined ? capture.runNames() : [];
       if (askId && besideRun.length > 0) throw new Error(messageBesideRunRefusal(askId, besideRun));
@@ -326,10 +329,10 @@ export function withAskAttribution<Tool extends BoundTool>(
       if (beside) throw new Error(beside);
       return { input, source: sourceOf(undefined, omitted) };
     }
-    const runs = answered || !filing ? [] : capture.severalRuns();
+    const runs = answered || !namesRun ? [] : capture.severalRuns();
     if (runs.length > 0) throw new Error(severalRunsRefusal(capture.runNames()));
     if (!answered)
-      throw new Error(unknownOriginRefusal(named, held(), capture, filing, declaredIds));
+      throw new Error(unknownOriginRefusal(named, held(), capture, filing, namesRun, declaredIds));
     return { input, source: sourceOf(answered, false) };
   };
   return {

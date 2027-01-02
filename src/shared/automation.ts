@@ -337,12 +337,13 @@ export const automationRunSchema = z.strictObject({
   cancelReason: automationCancelReasonSchema.optional(),
   /** The tasks the turn that handled it touched, as they are now. */
   tasks: z.array(z.strictObject({ id: z.string(), key: z.string(), title: z.string() })),
-  /** The cards that turn showed; `open` while the card is still up. */
+  /** The cards that run's work raised; `open` while the card is still up. */
   cards: z.array(z.strictObject({ id: z.string(), title: z.string(), open: z.boolean() })),
   /**
-   * What the run found: the closing words of the first mate's turn that
-   * handled it. Absent while it waits, when it was cancelled, when that turn
-   * ended without words, and on a run handled before runs kept them.
+   * What the run found. The turn's closing words when it served one run and
+   * no message; otherwise a line built from that run's own tasks and cards.
+   * Absent while it waits, when it was cancelled, when a shared turn touched
+   * neither, and on a run handled before runs kept them.
    */
   found: z.string().optional(),
   /** The commit a project file rule's run took its text from; absent on an app rule's run. */

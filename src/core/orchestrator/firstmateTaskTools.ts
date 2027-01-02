@@ -357,11 +357,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
       // The task the change is about: tied to the message before any write,
       // so a refused change keeps the message's tie to it (its own card can
       // still answer) without counting as the message's work.
-      let about: string | undefined;
       try {
         const text = await (async () => {
           const record = resolve(input.task);
-          about = record.id;
           const startSet =
             input.policies?.autonomy === true &&
             !!input.direction?.trim() &&
@@ -739,6 +737,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 .join(" ");
             return `${record.key || record.id} is unchanged.`;
           }
+          // The change took effect: the task is the message's work.
+          host.asks.attach(record.id, "update_task");
           const updated = tasks.get(record.id) ?? record;
           if (input.speed) supervisor.noteUnsupportedSpeed(updated.id, input.speed);
           host.turn.replyFacts.app = `Updated ${updated.key}: ${updated.title}`;
@@ -775,8 +775,6 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           const now = tasks.get(record.id);
           return `Updated ${now?.key || record.id}: ${changes.join(", ")}.${priorityTold ? " The app tells its crewmate the new priority." : ""}${policyNote ? ` ${policyNote}` : ""}${wrote.length ? ` The app wrote your reason as your line under card ${wrote.join(", ")}, where the captain's merge click ended.` : ""}${repositoryMove ? ` ${repositoryMove.text}` : ""}${move ? ` ${move.text}` : ""}${effortText ? ` ${effortText}` : ""}${backlog ? ` ${backlog.text}` : ""}${stopText ? ` ${stopText}` : ""}${part ? ` ${part.text}` : ""}`;
         })();
-        // The change took effect: the task is the message's work.
-        if (about) host.asks.attach(about, "update_task");
         return { text, ok: true };
       } catch (caught) {
         if (caught instanceof TaskGraphRefusal) return { text: caught.message, ok: false };

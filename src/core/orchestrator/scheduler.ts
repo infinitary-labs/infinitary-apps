@@ -37,6 +37,7 @@ import {
   stopUnderUseOn,
 } from "./ruleUseOn";
 import { broughtRuleRefusal, RunbookRuleKeeper, type RunbookRuleSet } from "./runbookRuleKeeper";
+import { cardsOfRun, foundLine, RunTurnNotes, settledRunWithTask, tasksOfRun } from "./runFound";
 import { type RunView, runView } from "./scheduleRunView";
 import type {
   EventFinder,
@@ -153,6 +154,10 @@ export type SchedulerOptions = {
    * (docs/automation.md, "Deliveries"). Absent, no task has one.
    */
   startedBy?: (taskId: string) => { ruleId: string; run?: number; at: number } | undefined;
+  /** Words History shows for a task or card a built found line names. Absent, the id is shown. */
+  workWords?: (kind: "task" | "card", id: string) => string | undefined;
+  /** The task a shown card was filed on. Absent, only a card noted for the run is linked. */
+  cardTask?: (cardId: string) => string | undefined;
   /**
    * The beat due now for the rule the Heartbeat runbook brings
    * (docs/automation.md, "The heartbeat"), opening with `line`, the rule's
@@ -280,6 +285,8 @@ export class Scheduler {
   private readonly runbookKeeper: RunbookRuleKeeper;
   /** The tick each event rule last looked at. */
   private readonly looked = new Map<string, number>();
+  /** Cards and older tasks worked while answering one run, kept until that turn settles (docs/automation.md, "Deliveries"). */
+  private readonly runNotes = new RunTurnNotes();
   private readonly looking = new Map<string, PendingLook>();
   /** Rules asked to look at once while a look was running: they look again after it. */
   private readonly again = new Set<string>();
@@ -892,18 +899,35 @@ export class Scheduler {
     );
   }
 
+  noteRunCard(runId: number, cardId: string): void {
+    this.runNotes.noteCard(runId, cardId);
+  }
+
+  noteRunTask(runId: number, taskId: string, served = false): void {
+    const run = this.options.store.runById(runId);
+    if (run?.delivery !== "handled") {
+      this.runNotes.noteTask(runId, taskId);
+      return;
+    }
+    if (!served) return;
+    const next = settledRunWithTask(run, taskId, this.options.workWords, this.options.cardTask);
+    if (next) this.options.store.updateHandledWork(runId, next.tasks, next.found);
+  }
+
   /**
    * A turn's decision record (docs/automation.md, "Deliveries"): each
-   * delivery it served and acknowledged is handled, linked to the tasks and
-   * cards the turn touched - less the tasks the turn's other messages were
-   * about - and the turn's closing words as what the run found. A turn that
-   * handled several runs links each only to the tasks its own run filed or
-   * started in that turn, so two runs never list the same work. A delivery
-   * released for a retry keeps waiting.
+   * delivery it served and acknowledged is handled, linked to the tasks its
+   * own run filed, started or worked in that turn and the cards that work
+   * raised. Closing words are what the run found only when the turn served
+   * one run and no message; otherwise each run keeps a line built from its
+   * own tasks and cards. A delivery released for a retry keeps waiting.
    */
   noteDecision(record: DecisionRecord, said?: string): void {
     const found = said?.trim();
-    if (record.disposition.inbox !== "acked" || !record.served) return;
+    if (record.disposition.inbox !== "acked" || !record.served) {
+      this.runNotes.clear();
+      return;
+    }
     const segments = [
       ...record.served.prompt.segments,
       ...record.served.steers.flatMap((steer) => steer.segments),
@@ -915,24 +939,36 @@ export class Scheduler {
       return run?.delivery === "waiting" ? [run] : [];
     });
     const touched = record.disposition.tasks.filter((task) => !about.has(task));
-    const tasksOf = (run: RecordedRun): string[] =>
-      touched.filter((task) => {
-        const started = this.options.startedBy?.(task);
-        // A task that keeps its run belongs to that run alone, even in a
-        // turn that served one run; one saved before runs were kept with
-        // their origin names its rule alone, and is matched by when it began.
-        if (started?.run !== undefined)
-          return started.ruleId === run.scheduleId && started.run === run.id;
-        if (runs.length < 2) return true;
-        return started?.ruleId === run.scheduleId && started.at >= record.startedAt;
-      });
+    const heardMessage =
+      record.trigger !== "wake" ||
+      record.served.steers.length > 0 ||
+      segments.some((segment) => segment.kind === "user");
+    const sole = runs.length === 1 && !heardMessage;
     for (const run of runs) {
+      const tasks = tasksOfRun(
+        run,
+        touched,
+        this.runNotes.tasksOf(run.id),
+        sole,
+        record.startedAt,
+        this.options.startedBy,
+      );
+      const cards = sole
+        ? record.disposition.cards
+        : cardsOfRun(
+            this.runNotes.cardsOf(run.id),
+            tasks,
+            record.disposition.cards,
+            this.options.cardTask,
+          );
+      const { workWords, cardTask } = this.options;
+      const line = foundLine(sole, found, tasks, cards, workWords, cardTask);
       this.options.store.settle(run.id, {
         delivery: "handled",
         at: record.endedAt,
-        tasks: tasksOf(run),
-        cards: record.disposition.cards,
-        ...(found ? { found } : {}),
+        tasks,
+        cards,
+        ...(line ? { found: line } : {}),
       });
       const spec = this.options.store.get(run.scheduleId)?.spec;
       const carried = (run.events ?? []).filter((event) => !event.screened);
@@ -943,6 +979,7 @@ export class Scheduler {
           record.endedAt,
         );
     }
+    this.runNotes.clear();
     this.retire();
   }
 

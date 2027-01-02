@@ -100,7 +100,7 @@ export function askTitle(text: string, images: AskImage[] = []): string {
  * an action may declare it by: the automation's id, the card's id, the
  * reporting task's id and key.
  */
-export type TurnOrigin = { origin: SavedOrigin; refs: readonly string[] };
+export type TurnOrigin = { origin: SavedOrigin; refs: readonly string[]; delivered?: true };
 
 /** The source one action's call named, or left to its turn. */
 export type AskSource = {
@@ -126,7 +126,12 @@ export class AskCapture {
    */
   constructor(
     private readonly tasks: TaskService,
-    private readonly onAttach?: (taskId: string, tool: string) => void,
+    private readonly onAttach?: (
+      taskId: string,
+      tool: string,
+      workedRunId?: number,
+      served?: boolean,
+    ) => void,
     /** The automation runs, card clicks and reports the running turn has read. */
     private readonly readOrigins: () => readonly TurnOrigin[] = () => [],
     /**
@@ -432,6 +437,19 @@ export class AskCapture {
     return this.current() ? undefined : this.actionOrigin();
   }
 
+  /**
+   * The automation run the running action answers, when it answers one
+   * (docs/automation.md, "Deliveries"): the run it named, or the one run
+   * the turn read. A message the action answers leaves none, the same rule
+   * a started task uses, so that message's card is not put on the run.
+   * Several runs and none named leave none, so a card is not guessed onto
+   * every run.
+   */
+  actionRun(): AutomationOrigin | undefined {
+    const origin = this.startOrigin();
+    return origin ? this.runOf(origin) : undefined;
+  }
+
   current(): AskRecord | undefined {
     const scope = this.actionAsk.getStore();
     const askId = scope ? scope.askId : this.currentAskId;
@@ -502,6 +520,13 @@ export class AskCapture {
     return ask?.hintTaskId ? this.tasks.get(ask.hintTaskId) : undefined;
   }
 
+  private servedRun(runId: number): boolean {
+    return this.readOrigins().some(
+      ({ origin, delivered }) =>
+        delivered === true && origin.kind === "automation" && origin.run === runId,
+    );
+  }
+
   /**
    * Attach the action's selected ask, not merely the latest message in its turn.
    * No-op for unrelated operational work or an unknown task - the tool's own error
@@ -510,14 +535,16 @@ export class AskCapture {
    * effect (attached again without `tie` once it does).
    */
   attach(taskId: string, tool: string, starts?: boolean, tie?: "tie", refused?: true): boolean {
-    this.onAttach?.(taskId, tool);
+    const task = this.tasks.get(taskId);
+    const runId = task && !tie && !refused ? this.actionRun()?.run : undefined;
+    this.onAttach?.(taskId, tool, runId, runId !== undefined && this.servedRun(runId));
+    if (!task) return false;
     const ask = this.current();
-    if (!this.tasks.get(taskId)) return false;
     if (!ask) {
       // Work filed or started with no message of the captain's keeps the
       // automation run, click or report it answered (INF-2326).
-      const origin = starts ? this.actionOrigin() : undefined;
-      if (origin) this.tasks.capture.saveOrigin(taskId, origin);
+      const origin = this.actionOrigin();
+      if (starts && origin) this.tasks.capture.saveOrigin(taskId, origin);
       return false;
     }
     const attached = this.tasks.capture.attachAsk(

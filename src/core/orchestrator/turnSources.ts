@@ -251,7 +251,7 @@ export function heldReadOf(
         kind: "run",
         captainRequested: facts?.kind === "scheduled" && facts.captainRequested === true,
       },
-      turnOrigin,
+      turnOrigin: turnOrigin ? { ...turnOrigin, delivered: true } : undefined,
       name,
     };
   if (row.origin === "crewmate-report") {

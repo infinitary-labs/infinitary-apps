@@ -181,7 +181,10 @@ describe("the first mate's context cuts text by whole characters", () => {
   });
 
   it.each([
-    ["in front now, so a word that points without naming", true],
+    [
+      "means this card, unless the message itself, something sent with it or what was said just before gives that word something else to mean",
+      true,
+    ],
     ["maybe on screen, a hint only", undefined],
   ])("says `%s` of the card a message came with", async (words, cardInFront) => {
     const { agent, session } = setup({

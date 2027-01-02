@@ -535,7 +535,7 @@ Edit puts the message's words in the box, in front of anything typed and with th
 The send carries `replaces` (`PhoneSession.replace`), so the computer takes the old message back as it keeps the new one, and the strip shows the old one Reverted under the new one at the tap.
 A message taken back reads Reverted before its faint bubble, its words struck, on the strip and in the Conversation, where a replacement folds the words it replaced under Edited.
 A message names the computer's card shown on Home as `visibleCardId`,
-what "this" means while the phone says it is in front and else a hint,
+and says whether it is in front,
 as the iPhone's does (`docs/ios.md`,
 "Talk and tasks";
 `PhoneMessageHint`);

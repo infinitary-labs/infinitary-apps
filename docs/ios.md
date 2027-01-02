@@ -1972,10 +1972,9 @@ unless a call's voice brought another card forward.
 Reading the Conversation sends nothing; with a computer that refuses the read it shows the last turn's two messages and says only those could be read.
 Its component owns messages and photos; the shared shell places it at the foot of Home, or at the top while Apple Pencil is in use on an iPad (the Pencil paragraph under "Native shell").
 A send carries the visible entry’s `visibleCardId`,
-`pastCardId` or `taskId` through the published conversation request:
-a card the phone says is in front is what “this” means,
-and anything else is a hint,
-never the message’s topic (`docs/card-threads.md`,
+`pastCardId` or `taskId` through the published conversation request,
+and says whether that card is in front,
+which decides how the first mate reads it (`docs/card-threads.md`,
 “Which card is on screen”).
 The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model, and asks for the microphone only for a call with the first mate or a card's own ask.
 While the box is empty, Send's place holds Call (`call-start`, ⌥⌘C) for a computer whose build offers calls, and during a call the box grows by the call's row, with ⌥⌘C to end it and ⌥⌘U to mute (`docs/live-voice.md`, "From a phone"; `PhoneCallViews.swift`).

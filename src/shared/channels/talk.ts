@@ -67,8 +67,8 @@ export const talkChannels = {
           /** The card currently on screen, if any: a hint, unless `cardInFront` says it is in front. */
           visibleCardId: z.string().min(1).max(128).optional(),
           /**
-           * The sender shows that card in front of the person, so "this" means
-           * it (docs/card-threads.md, "Which card is on screen").
+           * The sender shows that card in front of the person
+           * (docs/card-threads.md, "Which card is on screen").
            */
           cardInFront: z.boolean().optional(),
           /**

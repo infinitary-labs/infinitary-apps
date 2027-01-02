@@ -1,4 +1,4 @@
-# The card in front is what "this" means
+# The card in front, and what "this" means
 
 #2302, first part: the first mate knows which card is on screen.
 A message now says whether the card it came with is in front of the person, and the context line about that card changes with it.

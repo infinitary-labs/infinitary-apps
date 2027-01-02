@@ -50,7 +50,9 @@ class CardBarStaysPutTest : PhoneScreenFixture() {
         val session = PhoneSession(mac, { StandInComputer() }, scope, "1.0.0")
         compose.setContent {
             PhoneLook(dark = false) {
-                Box(Modifier.width(width)) { CardBar(session, card, enabled = true, onPutAside = {}, links = null, counts = null) }
+                Box(Modifier.width(width)) {
+                    CardBar(session, card, enabled = true, onPutAside = {}, minusLabel = PhoneMessages.`phoneRecordCardAside`(), links = null, counts = null)
+                }
             }
         }
     }

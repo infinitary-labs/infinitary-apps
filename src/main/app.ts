@@ -1,9 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { homedir, tmpdir, userInfo } from "node:os";
+import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { computerSizeStandIn, thisComputerSize } from "@core/browser/browserLimit";
 import { changesWithout } from "@core/connection/contractChanges";
 import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
@@ -13,20 +12,11 @@ import { shellHomeSetUp } from "@core/devices/homeSetUp";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { shippedIn } from "@core/environments/environmentFolders";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
-import {
-  pauseInBackground,
-  readInstalled,
-  resumeInBackground,
-  startInBackground,
-} from "@core/helper/background";
+import { startInBackground } from "@core/helper/background";
 import { carriedProxy } from "@core/helper/carriedProxy";
-import { grantFollowed } from "@core/helper/fromWindow";
-import { MAC_HOME_COPY_SYSTEM } from "@core/helper/homeCopy";
-import { folderHolder } from "@core/helper/lock";
 import { noteLockHolder } from "@core/helper/runHolder";
 import { workForUpdate } from "@core/helper/workForUpdate";
 import { ArrivingHeldError } from "@core/homeMove/arrivingHeld";
-import { arrivingHere } from "@core/homeMove/arrivingState";
 import { JoinHeldError } from "@core/homeMove/joinHeld";
 import { RecordLeftError } from "@core/homeMove/leaveRecord";
 import { hostPath } from "@core/hostEnv";
@@ -67,7 +57,6 @@ import {
   localeArgument,
   readableLocale,
   SOURCE_LANGUAGE,
-  textDirection,
 } from "@shared/i18n/languages";
 import { speakLanguage } from "@shared/i18n/load";
 import {
@@ -80,37 +69,22 @@ import { macVersionArgument, majorVersion, platformArgument } from "@shared/plat
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
-import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
+import { app, BrowserWindow, dialog, Menu, nativeTheme, session } from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
-import { runningFile } from "../core/runningFile";
 import { nameAppMenu } from "./appMenu";
-import {
-  betweenStops,
-  entryWaitMs,
-  LET_GO_JOB_ARG,
-  noteStartedHere,
-  START_HERE_ARG,
-  startedHere,
-} from "./besideRun";
-import { startCallChip } from "./callChipWindow";
+import { LET_GO_JOB_ARG, noteStartedHere, START_HERE_ARG } from "./besideRun";
 import { callsHere } from "./callsHere";
-import { callShare } from "./callsShared";
-import { captures, followLock } from "./capture";
-import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
+import { captures } from "./capture";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
 import { keepCrashFile } from "./crashFile";
 import { watchThroughShippedProgram } from "./folderWatchProgram";
 import { BrowserFrames } from "./frames/browserFrames";
-import { readCardLibrary } from "./frames/cardLibraries";
-import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
-import { FrameMountRegistry } from "./frames/frameMounts";
-import { type FrameHosts, handleFrameProtocol } from "./frames/frameProtocol";
-import { panelMountLimit } from "./frames/panelMountLimit";
+import type { FrameHosts } from "./frames/frameProtocol";
 import { armFreezeRecorder } from "./freezeArming";
 import { handOverProfileDir, runHandOver } from "./handOver";
 import { handOverNames, handOverReach } from "./handOverReach";
@@ -135,17 +109,16 @@ import { followWindowHiding } from "./host/outsideWords";
 import { chooseSecretRecoveryPaths } from "./host/secretRecoveryDialogs";
 import { sessionScreen } from "./host/sessionScreen";
 import { followInstall, startInstalledCopy } from "./installedCopy";
-import { broadcast, registerIpc } from "./ipc";
-import { runsFromKeptCopy } from "./keptCopyRun";
+import { broadcast } from "./ipc";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
 import { leavingWindows } from "./leavingWindows";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
-import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
+import { ownWork } from "./ownWork";
 import { createPanelPreviewer } from "./panelPreviewWindow";
 import { choosePresenceReading, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
@@ -153,10 +126,8 @@ import { relaunchInstalledCopy } from "./relaunchInstalledCopy";
 import { resetsFor } from "./reset/wiring";
 import {
   clearWindowAnswers,
-  commandHolding,
   commandPipe,
   holdCommandPipe,
-  keepsStarterBesideGrant,
   lastUnaskedStop,
   lockHeldByAnother,
   lockHolder,
@@ -190,14 +161,10 @@ import {
   windowStaysHidden,
 } from "./userDataDir";
 import { otherCardEnv } from "./voice/graphicsCard";
-import {
-  createVoiceHelper,
-  endsOnDictationOff,
-  speechPlace,
-  withFailuresLogged,
-} from "./voice/voiceHelper";
+import { createVoiceHelper, endsOnDictationOff, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
-import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
+import { windowStartsRun } from "./windowStartsRun";
+import { wireWindowSurfaces } from "./windowSurfaces";
 import {
   appWindows,
   confirmationWindow,
@@ -572,109 +539,10 @@ export async function startApp(
   // there, and a computer a command or its address added controls its
   // home with the grant its work keeps (docs/view.md, "A Mac that runs work").
   const work = workContext(isolatedUserDataDir);
-  // The window starts the command itself (docs/run.md, "The window starts
-  // it"; the captain's answer on INF-1352's plan, starter=login-agent): with
-  // none running, it sets `<app> run` up with this account's service manager
-  // and opens beside it. Never where that run would not open the folder or
-  // would control another computer, beside an earlier version's system job
-  // (`mac-daemon`), which starts the run itself, or once the person chose
-  // Start it here. A Mac's login agent `start-at-boot` writes is the window's
-  // own, so the window starts the run with it as it does on Linux.
-  const joinedHere = new JoinedHome(join(dataDir, "joined"));
-  // A grant an address add left in the work folder takes the window's
-  // starter away while no command runs, so the window opens as that home's
-  // view as it always has; beside the command this app's own agent started it
-  // keeps that agent, so the window opens beside the command and follows
-  // along. A grant the window kept its own first mate beside counts as none.
-  // A command the person started by hand keeps running, with no starter
-  // beside it (docs/view.md, "Following along").
-  const starterOptions = {
-    work,
-    flavor: work.place.flavor,
-    dataDir,
-    isolated: Boolean(isolatedUserDataDir),
-    switched: userDataChoice.kind === "switch",
-    packaged: app.isPackaged,
-  };
-  // Start it here over a run that its own agent started again since (the job's own start after a
-  // force stop, or one that came in its place): the window opens beside that run as its own, with its
-  // starter, and neither starts nor stops it; over a run started by hand, or none, it has no starter.
-  // One reading decides both whether a command holds the folder and whether it is the agent's own,
-  // so the window never opens beside an owned run with no starter, nor keeps a starter for none.
-  // The same reading decides whether a grant waiting keeps the starter (`keepsStarterBesideGrant`).
-  const holding = commandHolding(dataDir);
-  // A command holds the folder that is not known to be the noted run, as where its birth cannot
-  // be read: it may be a window's lock beside a stale note. The window keeps its starter, opens
-  // beside nothing yet and asks whoever holds the lock to answer (`lockHolderKind`), starting again
-  // once a run is known to hold it.
-  const unknownHolder = holding.running && !holding.known;
-  // A command started, or waited for, while a move is placed here or taken back would only be
-  // refused as this window is (`ArrivingHeldError`): the window says so itself.
-  const arriving = !windowless && (await arrivingHere(dataDir)) !== null;
-  const starter =
-    windowless ||
-    move ||
-    arriving ||
-    (startsHere && holding.owned === null && !unknownHolder) ||
-    ownStartEntry(dataDir) === "mac-daemon" ||
-    dataFolderRefusal(dataDir, privacy) ||
-    joinedHere.read() ||
-    !keepsStarterBesideGrant(holding, grantFollowed(work.place.dataDir, joinedHere))
-      ? null
-      : commandStarter(starterOptions);
-  let besideRun = !windowless && holding.running && holding.known;
-  // A first mate a move before its copy went into Applications left on the work's kept copy, which
-  // cannot update itself (#1605): this window's copy in Applications offers to restart it from here.
-  // A development run may stand that first mate in (`INFINITARY_KEPT_COPY_STAND_IN`); an installed app never does.
-  const owned = holding.owned;
-  const keptCopyStandIn = !app.isPackaged && settingFrom(process.env, "KEPT_COPY_STAND_IN") === "1";
-  const keptCopy =
-    besideRun && starter && owned
-      ? keptCopyStandIn ||
-        (hostPlatform() === "darwin" &&
-          app.isPackaged &&
-          (await runsFromKeptCopy({
-            kept: readInstalled(work.place.dataDir).app,
-            runFile: () => runningFile(owned.pid),
-            ownProgram: process.execPath,
-            inApplications: app.isInApplicationsFolder(),
-            keptVersion: MAC_HOME_COPY_SYSTEM.version,
-            ownVersion: app.getVersion(),
-          }).catch(() => false)))
-      : false;
-  // When this window started the command it opens beside, until that one welcomes it.
-  let startedAt: number | undefined;
-  // A window already running its first mate here holds the folder's lock:
-  // this launch only focuses it, and a command started now could not open it.
-  // Where the lock names no holder (Windows' own lock), a held one is a window's too.
-  const holder = lockHolder(dataDir);
-  const heldByWindow = holder === undefined ? hostPlatform() === "win32" : holder !== null;
-  // An installed app on a Windows PC with no Git yet offers it first
-  // (./windowsGitSetup.ts), which a run cannot: this window runs its own
-  // first mate, and the next window starts the command once Git is there.
-  const gitForRun =
-    hostPlatform() !== "win32" ||
-    !app.isPackaged ||
-    !starter ||
-    besideRun ||
-    Boolean(await findWindowsGit(process.env));
-  // The start asked of the service manager: the window opens beside the command without waiting for
-  // its answer, and follows it (`BesideOptions.starting`).
-  let commandStart: Promise<boolean> | undefined;
-  // Start it here never starts the command: its starter only keeps the run it opens beside.
-  if (!besideRun && starter && !startsHere && !heldByWindow && gitForRun) {
-    // Where the service manager cannot be asked at all, as a Linux computer with no user systemd,
-    // this window runs its own first mate rather than open beside a start that fails every launch.
-    if ((await starter.startable?.()) ?? true) {
-      startedAt = Date.now();
-      besideRun = true;
-      commandStart = starter.start();
-    }
-  } else if (!besideRun && !windowless && !startsHere && !arriving)
-    besideRun = betweenStops(readRunStatus(dataDir), ownStartEntry(dataDir), {
-      now: Date.now(),
-      waitMs: entryWaitMs(restartWaitMs),
-      startedHere: startedHere(dataDir),
+  const { starterOptions, starter, besideRun, keptCopy, startedAt, commandStart } =
+    await windowStartsRun({
+      ...{ windowless, dataDir, privacy, move, userDataChoice, isolatedUserDataDir },
+      ...{ work, restartWaitMs, startsHere, findGit: findWindowsGit },
     });
   if (besideRun) app.setPath("userData", windowProfileDir(dataDir));
   // A window launch on the folder's own lock that opens beside no run asks a window that holds the
@@ -1163,46 +1031,7 @@ export async function startApp(
       const findHome = homeFinder(
         isDev ? settingFrom(process.env, "DNS_SD")?.trim() || undefined : undefined,
       );
-      const { serviceManager } = work;
-      const workBackground = serviceManager
-        ? {
-            flavor: work.place.flavor,
-            dataDir: work.place.dataDir,
-            spelling: work.place.folderSpelling,
-            homeDir: homedir(),
-            uid: process.getuid?.() ?? userInfo().uid,
-            ...serviceManager,
-          }
-        : null;
-      // This user's own work service, as an update pauses and resumes it
-      // (`pauseInBackground`), for a first mate that joins its work at its
-      // start (docs/devices.md, "Work a move left beside the first mate"). None
-      // where its folder is not the first mate's own `work` folder, which is
-      // where a move put it beside the first mate.
-      const ownWorkService = () => {
-        const background = workBackground;
-        if (!background || work.place.dataDir !== join(dataDir, "work")) return null;
-        return {
-          pause: async () => {
-            const { service } = readInstalled(background.dataDir);
-            if (service) await pauseInBackground(background, service);
-          },
-          resume: async () => {
-            const { service } = readInstalled(background.dataDir);
-            if (service) await resumeInBackground(background, service);
-          },
-        };
-      };
-      // The work service alone finishes a move placed here or takes it back, and one with Start at
-      // login off runs only once something starts it after this computer did.
-      const keepWorkGoing = async () => {
-        if (folderHolder(work.place.dataDir) !== null) return;
-        await ownWorkService()
-          ?.resume()
-          .catch((error: unknown) =>
-            console.warn(`[work] could not start the work service: ${String(error)}`),
-          );
-      };
+      const { workBackground, ownWorkService, keepWorkGoing } = ownWork(work, dataDir);
       // Whether the program this window runs was replaced since it started,
       // read where a run follows it (`followInstalledProgram`).
       const programPath =
@@ -1628,105 +1457,16 @@ export async function startApp(
       shell.preferences.subscribe((value) => {
         void speakLanguage(chosenLanguage(value.appearance.language, systemLanguage));
       });
-      // The host serves model files; download policy and the trail run through core dispatch.
-      // A panel drawn in the frame realm reads the lib this build made
-      // (out/frame-lib, beside out/main) and, for one of the captain's own or
-      // one he added, the built files the first mate answers at exactly the
-      // version asked for, whichever computer it is on - with the first mate's
-      // panel library when those files were built for another version.
-      const frameMounts = new FrameMountRegistry({
-        // Sized from this computer's memory as its task browsers are; the
-        // dev and end-to-end stand-in INFINITARY_COMPUTER_SIZE answers here.
-        panelCap: panelMountLimit(
-          computerSizeStandIn(process.env, app.isPackaged) ?? thisComputerSize(),
-        ),
-        panels: {
-          libPins: frameLibPins,
-          version: app.getVersion(),
-          panelFiles: (request) => shell.panelFiles(request),
-          panelLibrary: (version) => shell.panelLibrary(version),
-        },
-        library: (name) => readCardLibrary(shell.pictures(), name),
-      });
-      const fileViews = windowFileViews(shell, frameLib.pins);
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;
       reminders.subscribe((value) => broadcast("inf:keyboard:reminders", value));
-      // The card overlay (docs/card-overlay.md): a Mac's and a Windows PC's, and never a run's, which has no window.
-      const overlayMarks = settingFrom(process.env, "OVERLAY_MARKS");
-      const cardOverlay: CardOverlayHost = startCardOverlay({
-        mainDir,
-        rendererSource,
-        keymap: shell.keymap,
-        pageArguments,
-        preferences: shell.preferences,
-        rightToLeft: () =>
-          textDirection(
-            chosenLanguage(shell.preferences.get().appearance.language, systemLanguage),
-          ) === "rtl",
-        file: join(app.getPath("userData"), "card-overlay.json"),
-        absent: cardOverlayAbsence(windowless),
-        isDev,
-        devTools: !isRelease,
-        ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
+      const wired = wireWindowSurfaces({
+        ...{ mainDir, rendererSource, windowless, isDev, isRelease, systemLanguage, pageArguments },
+        ...{ dataDir, work, shell, host, secrets, resets, frameLib, reminders },
+        ...{ voicePlace, voiceHelper, voiceLog: voiceHelperOptions.log, voiceModel },
       });
-      cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
-      // The call's chip over other apps (docs/live-voice/chip-over-other-apps.md).
-      const callChip = startCallChip({
-        mainDir,
-        rendererSource,
-        pageArguments,
-        isDev,
-        devTools: !isRelease,
-        overlayOn: () => cardOverlay.controller.current().on,
-        hush: (on) => callShare.ask(null, { kind: "hush", on }),
-      });
-      cardOverlay.controller.subscribe(() => callChip.update());
-      // The call's mute key and its chip are held only while a call is on in a page of this program.
-      callShare.onChange((on) => {
-        cardOverlay.controller.calling(on);
-        callChip.calling(on);
-      });
-      // The yes of the work this computer runs for another first mate, read and answered here.
-      const workLocalYes = new WorkLocalYes({
-        workDir: work.place.dataDir,
-        broadcast: (state) => broadcast("inf:local-yes:work", state),
-      });
-      workLocalYes.start();
-      registerIpc({
-        workLocalYes,
-        rendererSource,
-        dataDir,
-        shell,
-        keyReminders: reminders,
-        cardOverlay,
-        host,
-        frameMounts,
-        fileViews,
-        voice: {
-          place: voicePlace,
-          helper: withFailuresLogged(voiceHelper, voiceHelperOptions.log),
-          log: voiceHelperOptions.log,
-        },
-        reset: resets.inApp(shell, secrets?.authentication),
-      });
-      handleVoiceModelProtocol(voiceModel);
-      frameHosts = {
-        mounts: frameMounts,
-        fonts: frameFontFiles,
-        pictures: () => shell.pictures(),
-        lib: frameLib,
-        views: fileViews,
-      };
-      handleFrameProtocol(frameHosts);
-      // A 5-minute setInterval fires once late after a sleep and then drifts,
-      // which is exactly when a reading is most likely to be both wrong and
-      // fixable. The shell owns this trigger because only the shell can see the
-      // machine wake; the core just gets told. (Coming back online is the
-      // renderer's own `online` event, which already has a refresh channel.)
-      powerMonitor.on("resume", () => shell.resumed());
-      powerMonitor.on("suspend", () => shell.suspended());
-      followLock();
+      const { frameMounts } = wired;
+      frameHosts = wired.frameHosts;
       if (windowless) {
         life.started(isDev);
         return;

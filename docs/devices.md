@@ -1528,7 +1528,7 @@ So every start of a first mate asks `openArriving` (`src/core/homeMove/arrivingS
   No first mate starts, and the window says Infinitary is putting this computer back as it was, naming the file that holds it up when there is one.
 
 The undo writes `undoing` before it looks for `opened.json`, and the start writes `opened.json` before it reads `undoing` again, so whichever comes second sees the other.
-The window leaves the work service running, and starts it when nothing holds its folder (`keepWorkGoing`, `src/main/app.ts`).
+The window leaves the work service running, and starts it when nothing holds its folder (`keepWorkGoing`, `src/main/ownWork.ts`).
 A run started by a command or at login says the same words and ends with 1, so its starter tries again.
 
 What an undo does with what stands at the record's places depends on whether a first mate may have written there (`mayBeWrittenOn`):

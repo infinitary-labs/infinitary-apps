@@ -94,7 +94,7 @@ export class PersonTerminals {
     const { run } = terminal;
     this.held.set(run, { terminal });
     runsWithTheApp(
-      "note-a-terminal-once-ended",
+      "follow-terminal",
       this.terminals.ended(run).then((end) => this.gone(run, end)),
     );
   }

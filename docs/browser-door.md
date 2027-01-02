@@ -512,7 +512,7 @@ A first reply the home refuses takes its line away again, and with no line left 
 Both sides share one draft, each keeps its own reading place, and the caret moves with the card.
 The side that faces away is `inert`, so it takes no tap, no focus and no screen reader, and its body runs on there.
 A card with masked fields leaves the button that sends them off its back.
-What works on the body, such as a revision link, a question's step, a button held for an unanswered question or Point at a part, turns the card to its face first.
+What works on the face, such as a revision link, a question's step, a button held for an unanswered question, Point at a part or the terminal Run here opens, turns the card to its face first.
 A past card's line and back are the same, with no reply box.
 
 Reading a card on, on either side, steps the top bar,

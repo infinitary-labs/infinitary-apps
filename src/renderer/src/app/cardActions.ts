@@ -676,7 +676,11 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           set((s) => ({
             cardActionErrors: { ...s.cardActionErrors, [cardId]: m.cardOverlayOpensWindow() },
           }));
-        else openStepTerminal(offered);
+        else {
+          // The terminal is on the face, so a press from a phone card's back turns to it.
+          if (get().cardSides[cardId]?.back) get().turnCard(cardId, false);
+          openStepTerminal(offered);
+        }
         return;
       }
       // A footer press carries what waits in the card's field (`choice-attachments.md`). A

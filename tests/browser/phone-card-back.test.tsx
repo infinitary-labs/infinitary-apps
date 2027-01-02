@@ -2,6 +2,7 @@ import type { Card, CardMessage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
+import { TERMINAL_HERE_OP, TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
@@ -421,6 +422,22 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   }
   // The held default also moves focus into the body, to the question.
   await expect.poll(() => document.activeElement).toBe(face().querySelector("iframe"));
+
+  // Section: Run here opens its terminal on the face, with the keyboard in it.
+  const step = { task: "step", generation: 1, command: "true" };
+  const computers = [{ id: TERMINAL_HOME_ID, name: "This Mac" }];
+  const arg = JSON.stringify({ ...step, computers });
+  const here = { kind: "host", op: TERMINAL_HERE_OP, arg } as const;
+  revised("step", { actions: [{ id: "here", label: "Run here", effect: here }] });
+  await userEvent.click(line());
+  await turnedTo("back");
+  await expect.poll(() => reachable("button", "Run here")).toHaveLength(1);
+  (reachable("button", "Run here")[0] as HTMLElement).click();
+  await turnedTo("face");
+  const terminal = () => face().querySelector("[data-step-terminal]");
+  await expect.poll(() => terminal()?.contains(document.activeElement)).toBe(true);
+  (reachable("button", m.cardTerminalClose())[0] as HTMLElement).click();
+  await expect.poll(terminal).toBeNull();
 
   // Section: an ended card's line and its back count the same lines, its app line included.
   revised("ended", { ended: ENDED });

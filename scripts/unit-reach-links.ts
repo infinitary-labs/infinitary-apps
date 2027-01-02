@@ -166,6 +166,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/main/host/chrome/chromePage.ts" ||
       path === "src/main/host/pageDocument.ts" ||
       path === "src/main/host/pageProtocol.ts" ||
+      path === "src/main/host/pageResize.ts" ||
       path === "src/shared/envSettings.ts",
     readers: [
       "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",

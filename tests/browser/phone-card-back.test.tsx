@@ -91,6 +91,9 @@ const reachable = (role: "button" | "textbox", name: string) =>
     .elements()
     .filter((each) => !each.closest("[inert]"));
 const replyFields = () => reachable("textbox", m.cardThreadReplyField()) as HTMLTextAreaElement[];
+const question = (legend: string) =>
+  `<fieldset><legend>${legend}</legend><label><input type="radio" name="${legend}" value="now" required> Now</label><label><input type="radio" name="${legend}" value="later"> Later</label></fieldset>`;
+const ENDED = { by: "crewmate", at: 1_000, line: "The crewmate closed this card." } as const;
 const message = (
   cardId: string,
   id: number,
@@ -385,6 +388,46 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   await userEvent.click(button(m.uiCardStackPrevious()));
   await expect.poll(cardTitle).toBe(MERGE);
   await turnedTo("back");
+
+  // Section: what asks for an answer from the back shows the face first: the held default, and the footer's steps.
+  const standing = cards.find((card) => card.id === merge.id) as Card;
+  const revised = (offer: string, change: Partial<Card>) =>
+    bridge.push(
+      "inf:cards",
+      cards.map((card) =>
+        card.id === merge.id
+          ? { ...standing, offerId: `${standing.offerId}-${offer}`, ...change }
+          : card,
+      ),
+    );
+  revised("asking", {
+    body: `${WORDS}${["When?", "Where?"].map(question).join("")}`,
+  });
+  const unanswered = () =>
+    shownEntry()?.querySelector<HTMLElement>(
+      "[data-card-back] [data-card-questions] [data-card-answers]",
+    ) ?? null;
+  await expect.poll(unanswered).not.toBeNull();
+  for (const press of [
+    () => inShown('[data-card-back] [data-card-question-step="next"]'),
+    () => unanswered() as HTMLElement,
+    () => inShown("[data-card-back] [data-card-action-default]"),
+  ]) {
+    if (!back()) await userEvent.click(button("Chat"));
+    await turnedTo("back");
+    await userEvent.click(press());
+    await turnedTo("face");
+  }
+  // The held default also moves focus into the body, to the question.
+  await expect.poll(() => document.activeElement).toBe(face().querySelector("iframe"));
+
+  // Section: an ended card's line and its back count the same lines, its app line included.
+  revised("ended", { ended: ENDED });
+  const all = thread.length + 1;
+  await expect.poll(lineSays).toBe(m.cardThreadMessageCount({ count: all }));
+  await userEvent.click(line());
+  await turnedTo("back");
+  expect(head().textContent).toContain(m.cardThreadCount({ count: String(all) }));
 
   // Section: with motion reduced a turn is a cut.
   await commands.emulateReducedMotion("reduce");

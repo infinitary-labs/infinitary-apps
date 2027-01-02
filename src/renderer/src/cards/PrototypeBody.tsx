@@ -36,6 +36,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { showCardFace } from "../app/cardFace";
 import { themeFrameStyle } from "../app/colorTheme";
 import { available } from "../app/focusRecovery";
 import { fontFrameStyle, useFontsDrawn } from "../app/fonts";
@@ -924,6 +925,7 @@ function useCollect(
   collectRef: BodyProps["collectRef"],
   controllerRef: React.RefObject<FrameController | null>,
   frameRef: React.RefObject<HTMLIFrameElement | null>,
+  cardId: string | undefined,
 ): void {
   useEffect(() => {
     if (!collectRef) return;
@@ -938,7 +940,9 @@ function useCollect(
       // every answer given leaves focus in the window's own page: the send
       // may replace this body, and a key still on its way into a frame that
       // goes is never answered (INF-2927).
+      // A phone's card turns to its face first, whose body takes no focus behind its back.
       if (focusUnpicked && reading && reading.answered < reading.of) {
+        showCardFace(cardId);
         frameRef.current?.focus({ preventScroll: true });
         void controller.collect(true);
       }
@@ -948,7 +952,7 @@ function useCollect(
     return () => {
       if (collectRef.current === collect) collectRef.current = null;
     };
-  }, [collectRef, controllerRef, frameRef]);
+  }, [collectRef, controllerRef, frameRef, cardId]);
 }
 
 /** Points the card's question handle at this frame's controller while it is mounted. */
@@ -956,12 +960,14 @@ function useQuestions(
   questionRef: BodyProps["questionRef"],
   controllerRef: React.RefObject<FrameController | null>,
   frameRef: React.RefObject<HTMLIFrameElement | null>,
+  cardId: string | undefined,
 ): void {
   useEffect(() => {
     if (!questionRef) return;
     const step: StepQuestions = async (ask) => {
       const controller = controllerRef.current;
       if (!controller) return "none";
+      showCardFace(cardId);
       // A frame's own script cannot take focus (FRAME_ALLOW): a key's step
       // gives the frame focus first, and its bridge moves it to the question.
       if (ask.keyboard) frameRef.current?.focus({ preventScroll: true });
@@ -972,7 +978,7 @@ function useQuestions(
     return () => {
       if (questionRef.current === step) questionRef.current = null;
     };
-  }, [questionRef, controllerRef, frameRef]);
+  }, [questionRef, controllerRef, frameRef, cardId]);
 }
 
 /** A link can be pressed while the frame is still drawing its initial document. */
@@ -1183,9 +1189,9 @@ function SrcdocCardBody(props: SrcdocProps) {
     theme,
     shown,
   );
-  useCollect(props.collectRef, controllerRef, frameRef);
+  useCollect(props.collectRef, controllerRef, frameRef, props.cardId);
   useDraftFill(props.form ? props.cardId : undefined, controllerRef, props.admit);
-  useQuestions(props.questionRef, controllerRef, frameRef);
+  useQuestions(props.questionRef, controllerRef, frameRef, props.cardId);
   useBodyReveal(props, controllerRef, frameRef);
   useAnnotationBridge(
     props.cardId,
@@ -1360,9 +1366,9 @@ function ScriptedCardBody(props: SrcdocProps) {
     theme,
     documentKey,
   );
-  useCollect(props.collectRef, controllerRef, frameRef);
+  useCollect(props.collectRef, controllerRef, frameRef, props.cardId);
   useDraftFill(props.form ? props.cardId : undefined, controllerRef, props.admit);
-  useQuestions(props.questionRef, controllerRef, frameRef);
+  useQuestions(props.questionRef, controllerRef, frameRef, props.cardId);
   useBodyReveal(props, controllerRef, frameRef);
   useAnnotationBridge(
     props.cardId,

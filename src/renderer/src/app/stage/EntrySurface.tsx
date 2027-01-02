@@ -21,6 +21,7 @@ import {
   ReplyRow,
   ThreadCue,
   TurnLine,
+  withEnded,
 } from "../../cards/CardThread";
 import { closeCardFind } from "../../cards/cardFind";
 import { shownCardSize } from "../../cards/cardGeometry";
@@ -511,7 +512,7 @@ export function EntrySurface({
           <CardBack
             cardId={id}
             title={wordedTitle(entry.title, entry.body)}
-            count={messageCount}
+            count={withEnded(messages, entry).length}
             updated={updated}
             away={!onBack}
             onCard={(byKey) => onThread?.(false, byKey)}

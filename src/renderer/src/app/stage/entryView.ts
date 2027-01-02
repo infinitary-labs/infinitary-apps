@@ -13,7 +13,7 @@ import {
   requestedCardWidth,
   requestPlacement,
 } from "../../cards/cardGeometry";
-import type { CardSide } from "../../cards/cardSide";
+import { type CardSide, hasBack } from "../../cards/cardSide";
 import type { PastRead } from "../../cards/PastCard";
 import type { Unprepared } from "../../cards/stageMarks";
 import { THREAD_CARD_MAX, threadPlacement } from "../../cards/threadGeometry";
@@ -126,10 +126,10 @@ export function entryView(
     const card = phoneCardWidth(facts.layout.windowWidth);
     const request = facts.cards ? dockedCardOf(facts.cards, entry)?.card : undefined;
     const browser = request !== undefined || entry.browserTaskId !== undefined;
-    // Queued notes stand over the reply box; a back holds messages. A card
-    // with masked fields keeps its reply box there from the start.
-    const lines = pastCard ? pastCard.messages.length : said + (ended ? 1 : 0);
-    const turns = (pastCard || replyable) && (lines > 0 || chatFirst);
+    // Queued notes stand over the reply box; a back holds messages.
+    const turns = pastCard
+      ? pastCard.messages.length > 0
+      : replyable && !isHeldEntry(entry) && hasBack(entry, said);
     const back = turns && facts.cardSides?.[entry.id]?.back === true;
     return {
       replyable,

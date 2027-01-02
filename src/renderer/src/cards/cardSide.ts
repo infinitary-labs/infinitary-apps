@@ -1,4 +1,5 @@
-import type { CardMessageWho } from "@shared/cards";
+import type { Card, CardMessageWho } from "@shared/cards";
+import { secretKeepFields } from "@shared/secrets";
 
 /**
  * Which side of a card a phone's screen shows, and what came while the other
@@ -33,7 +34,20 @@ export function turned(
 }
 
 /**
- * The card's thread was read, or a message joined it. `before` is how many of
+ * A card has a back once its thread holds a line, its app line when it ended
+ * included, and from the start where its reply box stands there alone, off
+ * the fields it masks.
+ */
+export function hasBack(
+  card: Pick<Card, "author" | "actions" | "ended">,
+  messages: number,
+): boolean {
+  return messages > 0 || card.ended !== undefined || secretKeepFields(card) !== undefined;
+}
+
+/**
+ * The card's thread was read, a message joined it, or the line of a reply the
+ * home refused left it, which takes an empty back with it. `before` is how many of
  * the others' messages this window already had, absent at its first read,
  * whose messages are none of them news.
  */
@@ -41,8 +55,10 @@ export function threadHeard(
   side: CardSide | undefined,
   before: number | undefined,
   others: number,
+  kept = true,
 ): CardSide {
   if (!side) return { back: false, seen: before ?? others };
+  if (!kept) return turned(side, false, others);
   return side.back ? { ...side, seen: others } : side;
 }
 

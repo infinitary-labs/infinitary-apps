@@ -255,7 +255,7 @@ A paired browser on a phone draws a card as the native app does: one scroller ho
 The footer holds the checks, the reply row and the buttons, in that order.
 While it and the top line take more than a quarter of the stage's room it comes after the words with no line over it; otherwise it stays at the card's foot under a hairline.
 The replies are on the card's back.
-Once there is one, a line at least 44 px tall stands above the reply box: who wrote last in their color, their newest words cut with an ellipsis, then `working` with a spinner, `1 new` in `--fg-1` with an accent dot, or "N messages" in mono `--text-xs`, and a chevron.
+Once there is one, a line at least 44 px tall stands above the reply box: who wrote last in their color, their newest words cut with an ellipsis, then `working` with a spinner, `1 new` in `--accent` with an accent dot, or "N messages", in the interface font at `--text-sm`, and a chevron.
 A tap turns the whole card about its upright axis in `--dur-med`, half to edge-on and half to rest, a cut with reduced motion; tapping again on the way turns it back from where it is.
 The back's top line holds Card with a chevron the other way, the count and the corner's buttons, with the card's title under it in one muted line; the messages scroll under it, and its foot, the reply box and the buttons, always stays.
 Card reads `updated` with an accent dot when the card was revised meanwhile.

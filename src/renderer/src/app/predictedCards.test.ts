@@ -258,6 +258,24 @@ describe("a press whose answer the connection lost", () => {
     expect(state().replyErrors.first).toBe(m.phoneJoinUnconfirmed());
   });
 
+  it("turns a phone's card to its face when its first reply is refused, and leaves one with messages on its back", async () => {
+    const { answers } = shown();
+    const refusedOver = async (messages: CardMessage[]) => {
+      state().applyThread("first", messages);
+      state().setReplyDraft("first", "Use the second workspace");
+      const sent = state().sendReply("first");
+      await settle();
+      expect(state().cardSides.first?.back).toBe(true);
+      answers.shift()?.resolve({ refusal: REFUSAL });
+      await sent;
+      expect(state().threads.first).toEqual(messages);
+      return state().cardSides.first?.back;
+    };
+    expect(await refusedOver([])).toBe(false);
+    const asked = { id: 1, cardId: "first", who: "crewmate" as const, at: 1, text: "Which one?" };
+    expect(await refusedOver([asked])).toBe(true);
+  });
+
   it("says nothing of a press a list showed before its answer was lost", async () => {
     const { answers, cards } = shown();
     state().applyThread("first", []);

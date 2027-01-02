@@ -920,7 +920,7 @@ export function LatestLine({
 type CueLine = Pick<ThreadLine, "who" | "text" | "at"> & Partial<ThreadLine>;
 
 /** The messages with an ended card's app line among them in time, as its thread draws it. */
-function withEnded(messages: readonly ThreadLine[], card: ThreadCard): readonly CueLine[] {
+export function withEnded(messages: readonly ThreadLine[], card: ThreadCard): readonly CueLine[] {
   const { ended } = card;
   if (!ended) return messages;
   return [...messages, { who: "host" as const, text: endedLineWords(ended), at: ended.at }].sort(

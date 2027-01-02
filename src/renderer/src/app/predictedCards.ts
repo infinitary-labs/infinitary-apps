@@ -21,7 +21,7 @@ import {
   turnHolds,
 } from "@shared/turnIntents";
 import { retainCardReadingPlaces } from "../cards/cardReadingPlace";
-import { othersIn, threadHeard, turned } from "../cards/cardSide";
+import { hasBack, othersIn, threadHeard, turned } from "../cards/cardSide";
 import { noteMessageDrawn } from "../cards/drawnMessages";
 import { requestCharacterNotice } from "../character/emoteSignal";
 import { changesOffWords, firstMatePlace, isView } from "../devices/viewWords";
@@ -527,15 +527,11 @@ export function predictionSlice(
       if (waiting.has(cardId)) homeThreads[cardId] = own;
       const others = othersIn(lines);
       const before = s.threadsLoaded[cardId] ? othersIn(s.threads[cardId]) : undefined;
-      sides[cardId] = threadHeard(sides[cardId], before, others);
+      const card = home.cards.find((each) => each.id === cardId);
+      const kept = !card || hasBack(card, lines.length);
+      sides[cardId] = threadHeard(sides[cardId], before, others, kept);
       // The captain's own reply shows the back, where its line is.
-      if (pressed.has(cardId))
-        sides[cardId] = turned(
-          sides[cardId],
-          true,
-          others,
-          home.cards.find((card) => card.id === cardId)?.offerId,
-        );
+      if (pressed.has(cardId)) sides[cardId] = turned(sides[cardId], true, others, card?.offerId);
     }
     return {
       threads,

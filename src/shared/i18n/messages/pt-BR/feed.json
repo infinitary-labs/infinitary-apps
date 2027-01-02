@@ -380,7 +380,7 @@
   "feedTerminalClosed": "Você encerrou o terminal em {name} em {folder}, aberto desde {since}.",
   "feedTerminalExited": "O terminal em {name} em {folder}, aberto desde {since}, terminou com status de saída {exit}.",
   "feedTerminalFrom": " A partir de {name}.",
-  "feedTerminalLost": "O terminal em {name} em {folder}, aberto desde {since}, terminou quando o Infinitary parou lá.",
+  "feedTerminalLost": "O terminal em {name} em {folder}, aberto desde {since}, terminou quando esse computador reiniciou, encerrou a sessão ou fechou o Infinitary.",
   "feedTerminalOpened": "Terminal aberto em {name} em {folder}.{where}",
   "feedTerminalPolicy": "Sua organização encerrou o terminal em {name} em {folder}, aberto desde {since}.",
   "feedUndelivered": "Mensagem não entregue: {why}",

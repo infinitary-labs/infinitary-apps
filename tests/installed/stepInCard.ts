@@ -1,20 +1,17 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { cardLeave } from "../e2e/stack";
 import { keyboard, openHere, openStep, pane, screen, seed, thread } from "../e2e/terminalStepCard";
 import { pressKey, typeInto } from "../e2e/windowKeys";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "./installedApp";
 
-/**
- * Writes each run's shell and answer beside the step, and off Windows the app's process that
- * holds the shell; then fails, or waits for the app's quit.
- */
+/** Writes each run's shell and answer beside the step; then fails, or waits for the app's quit. */
 const COMMAND =
   process.platform === "win32"
     ? `$name = Read-Host 'Name'; Add-Content receipt "$PID $name"; if ($name -eq 'stay') { Start-Sleep 600 }; exit 3`
-    : `printf 'Name: '; read -r name; echo "$$ $name $PPID" >> receipt; [ "$name" = stay ] && sleep 600; exit 3`;
+    : `printf 'Name: '; read -r name; echo "$$ $name" >> receipt; [ "$name" = stay ] && sleep 600; exit 3`;
 
 /** The person's own shell says which it is, and that its keys reach it. */
 const OWN =
@@ -26,13 +23,18 @@ const OWN =
  * A terminal of the person's own (docs/terminals.md, "Your own terminals"), opened from this
  * computer's row in Devices: a window key never reaches the app through the debugging port.
  */
-async function openOwnTerminal(page: Page): Promise<void> {
+export async function openFromDevices(page: Page): Promise<Locator> {
   await pressKey(page.getByRole("button", { name: "Settings", exact: true }), "Enter");
   await pressKey(page.getByRole("tab", { name: "Devices", exact: true }), "Enter");
   const opens = page.locator('[data-device-terminal="this"] [data-device-terminal-open]');
   await pressKey(opens, "Enter");
   const shown = page.locator('[data-terminal-shown][data-terminal-state="open"]');
   await expect(shown).toBeVisible({ timeout: 30_000 });
+  return shown;
+}
+
+async function openOwnTerminal(page: Page): Promise<void> {
+  const shown = await openFromDevices(page);
   await typeInto(shown.getByRole("textbox"), OWN.line);
   await page.keyboard.press("Enter");
   await expect(shown.locator("[data-terminal-rows]")).toContainText(OWN.says, { timeout: 30_000 });
@@ -50,7 +52,7 @@ async function openOwnTerminal(page: Page): Promise<void> {
  * A part of the check under a limit of its own, as a key sent to an app that stopped answering
  * waits for ever. One that fails leaves a picture and the window's size.
  */
-async function part(page: Page, name: string, body: () => Promise<unknown>): Promise<void> {
+export async function part(page: Page, name: string, body: () => Promise<unknown>): Promise<void> {
   try {
     await test.step(name, body, { timeout: 60_000 });
   } catch (error) {
@@ -73,12 +75,10 @@ async function keepWindow(page: Page): Promise<void> {
  * Opens a terminal of the person's own, then runs a step's command inside its card in an installed app, whose archive,
  * file list and fuses a source checkout does not have (docs/terminals.md,
  * "The installed app"): a run that ends gives its exit status to the step,
- * and `quit` ends the app during a second, whose shell then ends too. The
- * app's own process, `holder`, is not always the one launched: an AppImage
- * that unpacks itself runs the app as its child.
+ * and `quit` ends the app during a second, whose shell then ends too.
  */
 export async function runStepInInstalledApp(
-  quit: (app: InstalledApp, holder: number) => Promise<void>,
+  quit: (app: InstalledApp) => Promise<void>,
 ): Promise<void> {
   const folder = realpathSync(scratchDir("infinitary-terminal-folder-"));
   const receipt = join(folder, "receipt");
@@ -113,14 +113,10 @@ export async function runStepInInstalledApp(
 
     await part(page, "a second command starts", () => answer("stay"));
     const ran = () => (existsSync(receipt) ? readFileSync(receipt, "utf8").trim() : "");
-    await expect.poll(ran, { timeout: 30_000 }).toMatch(/^\d+ go.*\r?\n\d+ stay( \d+)?$/);
-    const [, shell, holder] = (/(\d+) stay ?(\d*)$/.exec(ran()) ?? []).map(Number) as [
-      number,
-      number,
-      number,
-    ];
+    await expect.poll(ran, { timeout: 30_000 }).toMatch(/^\d+ go\r?\n\d+ stay$/);
+    const shell = Number(/(\d+) stay$/.exec(ran())?.[1]);
     expect(alive(shell)).toBe(true);
-    await quit(launched, holder);
+    await quit(launched);
     await expect.poll(() => alive(shell), { timeout: 30_000 }).toBe(false);
   } finally {
     await launched.close();
@@ -128,7 +124,7 @@ export async function runStepInInstalledApp(
 }
 
 /** A container's first process never reads an orphan's status, so an ended shell stays a zombie there. */
-function alive(pid: number): boolean {
+export function alive(pid: number): boolean {
   try {
     if (process.platform === "linux")
       return !/^State:\s*Z/m.test(readFileSync(`/proc/${pid}/status`, "utf8"));

@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
+import { access, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { appIdOf } from "@shared/codeNames";
@@ -77,16 +77,16 @@ export function holderHost(how: HolderStart): HolderHost {
         );
         // No session to start it in, as over SSH to a Mac nobody signed in to.
         if (!(await launchctl(["bootstrap", domain, file(folder, id)])).ok) {
-          rmSync(file(folder, id), { force: true });
+          await rm(file(folder, id), { force: true });
           return plain(folder, id);
         }
         // A session may hold a start at load; one that runs already is left alone.
         await launchctl(["kickstart", `${domain}/${job(id)}`]);
       },
       forget: async (folder, id) => {
-        if (!existsSync(file(folder, id))) return;
+        if (!(await isThere(file(folder, id)))) return;
         await launchctl(["bootout", `${domain}/${job(id)}`]);
-        rmSync(file(folder, id), { force: true });
+        await rm(file(folder, id), { force: true });
       },
     };
   }
@@ -95,15 +95,15 @@ export function holderHost(how: HolderStart): HolderHost {
     return {
       build,
       start: (folder, id) =>
-        new Promise((resolve, reject) => {
+        new Promise((resolve) => {
           const scope = ["--user", "--scope", "--quiet", "--collect", "--"];
-          const fall = () => void plain(folder, id).then(resolve, reject);
+          const fall = () => resolve(plain(folder, id));
           child(outside.systemdRun, [...scope, how.launcher.executable, ...words(folder, id)])
             .once("spawn", resolve)
             .once("error", fall)
             // A computer whose user has no systemd session: it ran nothing.
-            .once("exit", (code) => {
-              if (code && !existsSync(holderRecordPath(folder, id))) fall();
+            .once("exit", async (code) => {
+              if (code && !(await isThere(holderRecordPath(folder, id)))) fall();
             });
         }),
     };
@@ -132,6 +132,12 @@ export function holderHost(how: HolderStart): HolderHost {
 
   return { build, start: plain };
 }
+
+const isThere = (path: string): Promise<boolean> =>
+  access(path).then(
+    () => true,
+    () => false,
+  );
 
 /** One start of `words` in the login session, which launchd never starts again and ends at sign-out. */
 function jobPlist(label: string, words: readonly string[]): string {

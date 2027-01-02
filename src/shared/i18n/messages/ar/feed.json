@@ -428,7 +428,7 @@
   "feedTerminalClosed": "أنهيت الطرفية على {name} في {folder}، المفتوحة منذ {since}.",
   "feedTerminalExited": "انتهت الطرفية على {name} في {folder}، المفتوحة منذ {since}، بحالة الخروج {exit}.",
   "feedTerminalFrom": " من {name}.",
-  "feedTerminalLost": "انتهت الطرفية على {name} في {folder}، المفتوحة منذ {since}، عندما توقّف Infinitary هناك.",
+  "feedTerminalLost": "انتهت الطرفية على {name} في {folder}، المفتوحة منذ {since}، عندما أُعيد تشغيل ذلك الكمبيوتر أو سُجّل الخروج منه أو أُغلق Infinitary عليه.",
   "feedTerminalOpened": "فُتحت طرفية على {name} في {folder}.{where}",
   "feedTerminalPolicy": "أنهت مؤسستك الطرفية على {name} في {folder}، المفتوحة منذ {since}.",
   "feedUndelivered": "لم تُسلَّم الرسالة: {why}",

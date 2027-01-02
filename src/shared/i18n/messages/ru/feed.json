@@ -396,7 +396,7 @@
   "feedTerminalClosed": "Вы завершили терминал на компьютере {name} в папке {folder}, открытый с {since}.",
   "feedTerminalExited": "Терминал на компьютере {name} в папке {folder}, открытый с {since}, завершился с кодом выхода {exit}.",
   "feedTerminalFrom": " С устройства {name}.",
-  "feedTerminalLost": "Терминал на компьютере {name} в папке {folder}, открытый с {since}, завершился, когда Infinitary там остановился.",
+  "feedTerminalLost": "Терминал на компьютере {name} в папке {folder}, открытый с {since}, завершился, когда этот компьютер перезапустился, на нём вышли из системы или закрыли Infinitary.",
   "feedTerminalOpened": "Открыт терминал на компьютере {name} в папке {folder}.{where}",
   "feedTerminalPolicy": "Ваша организация завершила терминал на компьютере {name} в папке {folder}, открытый с {since}.",
   "feedUndelivered": "Сообщение не доставлено: {why}",

@@ -617,6 +617,9 @@ export function hermeticEnv(input: {
     // runner whose own computer asks for another one still reads the words
     // the journeys expect (docs/i18n.md, "The language choice").
     INFINITARY_LANGUAGE: "en",
+    // What holds the terminals of an app a spec killed goes soon after it
+    // (docs/terminals.md, "The holder"), and still waits for a slow launch.
+    INFINITARY_TERMINALS_LEAVE_MS: "120000",
     INFINITARY_CONNECTION_LOOPBACK_PORT: loopbackPort,
   };
 }

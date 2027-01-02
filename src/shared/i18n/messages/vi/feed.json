@@ -348,7 +348,7 @@
   "feedTerminalClosed": "Bạn đã kết thúc terminal trên {name} trong {folder}, mở từ {since}.",
   "feedTerminalExited": "Terminal trên {name} trong {folder}, mở từ {since}, đã kết thúc với mã thoát {exit}.",
   "feedTerminalFrom": " Từ {name}.",
-  "feedTerminalLost": "Terminal trên {name} trong {folder}, mở từ {since}, đã kết thúc khi Infinitary dừng ở đó.",
+  "feedTerminalLost": "Terminal trên {name} trong {folder}, mở từ {since}, đã kết thúc khi máy tính đó khởi động lại, đăng xuất hoặc thoát Infinitary.",
   "feedTerminalOpened": "Đã mở terminal trên {name} trong {folder}.{where}",
   "feedTerminalPolicy": "Tổ chức của bạn đã kết thúc terminal trên {name} trong {folder}, mở từ {since}.",
   "feedUndelivered": "Không gửi được tin nhắn: {why}",

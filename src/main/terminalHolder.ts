@@ -4,6 +4,7 @@ import { hostPlatform } from "@core/platform";
 import type { HolderHost } from "@core/terminals/holder/heldShells";
 import { HOLDER_LEAVE_MS, holdTerminals } from "@core/terminals/holder/holder";
 import { type HolderStart, holderHost } from "@core/terminals/holder/startHolder";
+import { loadTerminalParts } from "@core/terminals/terminals";
 import { findOnPath } from "@core/userBin";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
@@ -57,6 +58,7 @@ export async function runTerminalHolder([folder, id]: readonly string[]): Promis
   onStopSignals(() => stop.abort());
   // A development run may shorten the wait for its service, so a test leaves nothing running.
   const wait = app.isPackaged ? undefined : Number(settingFrom(process.env, "TERMINALS_LEAVE_MS"));
+  await loadTerminalParts();
   await holdTerminals({
     folder,
     id: id as string,

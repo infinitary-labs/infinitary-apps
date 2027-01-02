@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "terminals-through-update",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Terminals keep running through an update",
+      "body": "A terminal you opened in Infinitary, and the command running in it, now carry on while Infinitary updates or restarts on that computer, with the lines it showed. It still ends when that computer restarts or you sign out of it, and Activity says so. The first update to this version still ends the terminals open then.",
+      "noPicture": "A terminal looks the same before and after an update, and the update's confirmation only leaves a line out.",
+      "docsSite": [
+        "your-other-computers"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

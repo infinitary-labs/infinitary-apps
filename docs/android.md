@@ -745,7 +745,7 @@ The computer's page in Settings shows Infinitary on the computer, with where its
 Update checks first where the computer answers a check,
 then asks in a dialog whose open lines carry only counts,
 the computers that follow,
-the open terminals it ends and that it cannot be undone,
+the open terminals an earlier version's update ends and that it cannot be undone,
 with the names closed under What stops in a box at most 200dp tall;
 a phone that only reads still sends Update,
 Update later and Check for updates.

@@ -34,7 +34,6 @@ import {
 } from "../design";
 import { sshMustBeOn } from "../devices/NearbyList";
 import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
-import { useOpenTerminalWords } from "../terminals/openTerminals";
 import { abilitiesLead, DeviceAbilities, type FirstMateSwitches } from "./DeviceAbilities";
 import { TailscaleWayRow } from "./DevicesLinks";
 import { DeviceTerminal } from "./DeviceTerminal";
@@ -208,9 +207,6 @@ export function DeviceRow({
       ) : undefined,
     });
   const restarts = works && onRestart !== undefined && offersRestart(device, settling);
-  const terminals = useOpenTerminalWords(restarts || (works && other !== undefined), device.id);
-  if (terminals)
-    notices.push({ id: "terminals", text: terminals, hook: { "data-device-terminals": "" } });
   const versions = deviceWords.copyVersions(device);
   const behind = device.appVersion !== undefined && appBehind(device, device.appVersion);
   // A copy behind this computer's is something to act on; any other difference is a plain fact.

@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtemp, readdir, rename, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { powerShellWord } from "../devices/powerShellWord";
@@ -144,17 +145,19 @@ export async function unpackWindowsCopy(
  * a program still runs, so such a copy may be left partly removed, which
  * harms nothing since no record names it, and a later sweep takes the rest.
  */
-export function sweepWindowsCopies(
+export async function sweepWindowsCopies(
   copies: WindowsCopies,
   flavor: BuildFlavor,
   dataDir: string,
   keep: string | null,
-): void {
+): Promise<void> {
   // Terminals may still run from a copy an update replaced (docs/terminals.md, "The holder").
   const kept = new Set(
-    [...(keep ? [keep] : []), ...holderPrograms(dataDir)].map((app) => dirname(app).toLowerCase()),
+    [...(keep ? [keep] : []), ...(await holderPrograms(dataDir))].map((app) =>
+      dirname(app).toLowerCase(),
+    ),
   );
-  sweepCopies(
+  await sweepCopies(
     copies,
     flavor,
     `${markOf(dataDir)}-`,
@@ -182,11 +185,12 @@ export async function copyForTerminals(
   const root = windowsCopiesRoot(copies, flavor);
   const into = join(root, `${terminalsCopyMark(dataDir)}${version}`);
   const copy = join(into, basename(program));
-  if (existsSync(copy)) return copy;
+  const made = async () => (await readdir(into).catch(() => [])).includes(basename(program));
+  if (await made()) return copy;
   const { kept } = await keepOwnerOnly([root], copies.access);
   if (kept[0]?.kind !== "owner-only")
     throw new Error(`Others may reach ${root}, so no terminal opens from a copy there.`);
-  const part = mkdtempSync(join(root, `${terminalsCopyMark(dataDir)}part-`));
+  const part = await mkdtemp(join(root, `${terminalsCopyMark(dataDir)}part-`));
   try {
     const robocopy = join(dirname(copies.tar), "Robocopy.exe");
     const words = [dirname(program), part, "/E", "/R:2", "/W:1", "/MT", "/NP", "/NFL", "/NDL"];
@@ -201,24 +205,24 @@ export async function copyForTerminals(
     });
     // Robocopy's codes below 8 say what it copied; the others what it could not.
     if (code === null || code >= 8) throw new Error("Infinitary could not copy itself.");
-    renameSync(part, into);
+    await rename(part, into);
   } catch (error) {
-    rmSync(part, { recursive: true, force: true });
-    if (!existsSync(copy)) throw error;
+    await rm(part, { recursive: true, force: true });
+    if (!(await made())) throw error;
   }
   return copy;
 }
 
 /** Takes away the terminals' copies no holder runs from, but `version`'s. */
-export function sweepTerminalCopies(
+export async function sweepTerminalCopies(
   copies: WindowsCopies,
   flavor: BuildFlavor,
   dataDir: string,
   version: string | null,
-): void {
-  const held = new Set(holderPrograms(dataDir).map((app) => dirname(app).toLowerCase()));
+): Promise<void> {
+  const held = new Set((await holderPrograms(dataDir)).map((app) => dirname(app).toLowerCase()));
   const mark = terminalsCopyMark(dataDir);
-  sweepCopies(
+  await sweepCopies(
     copies,
     flavor,
     mark,
@@ -226,16 +230,16 @@ export function sweepTerminalCopies(
   );
 }
 
-function sweepCopies(
+async function sweepCopies(
   copies: WindowsCopies,
   flavor: BuildFlavor,
   mark: string,
   keeps: (folder: string, name: string) => boolean,
-): void {
+): Promise<void> {
   const root = windowsCopiesRoot(copies, flavor);
   let names: string[];
   try {
-    names = readdirSync(root);
+    names = await readdir(root);
   } catch {
     return;
   }
@@ -243,7 +247,7 @@ function sweepCopies(
     const folder = join(root, name);
     if (!name.startsWith(mark) || keeps(folder.toLowerCase(), name)) continue;
     try {
-      rmSync(folder, { recursive: true, force: true });
+      await rm(folder, { recursive: true, force: true });
     } catch {
       // A file still held: what is left goes at the next sweep.
     }

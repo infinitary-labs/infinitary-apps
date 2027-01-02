@@ -90,7 +90,7 @@ describe("a Windows PC's own copy", () => {
     const kept = await unpackWindowsCopy(copies, "release", work, windowsZip("0.1.29"));
     const others = await unpackWindowsCopy(copies, "release", other, windowsZip("0.1.20"));
 
-    sweepWindowsCopies(copies, "release", work, kept);
+    await sweepWindowsCopies(copies, "release", work, kept);
 
     expect(existsSync(dirname(old))).toBe(false);
     expect(existsSync(kept)).toBe(true);

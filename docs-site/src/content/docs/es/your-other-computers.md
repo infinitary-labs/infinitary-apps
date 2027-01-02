@@ -344,7 +344,7 @@ Presiona la tecla otra vez para guardar los terminales, y una vez más para trae
 - Se ejecuta con tu usuario, en tu shell de siempre, o en PowerShell en Windows.
 - Sigue ejecutándose cuando lo guardas o cierras la ventana, y todas tus computadoras lo muestran.
   Uno abierto en una computadora que solo controla termina cuando cierras Infinitary ahí.
-- Actualizar Infinitary en una computadora termina sus terminales, y la actualización los nombra antes.
+- Sigue ejecutándose mientras Infinitary se actualiza o se reinicia ahí, y termina cuando esa computadora se reinicia o cierras tu sesión en ella.
 - Para mostrarle algo a tu primer oficial, selecciona las líneas y elige **Enviar la selección al primer oficial**.
   Se suman a tu mensaje, sin lo que parezca una contraseña o una clave.
   Tu primer oficial y tu tripulación no ven nada más en un terminal, ni pueden escribir en él.

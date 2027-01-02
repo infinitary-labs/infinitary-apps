@@ -1,4 +1,3 @@
-import * as m from "@shared/i18n/messages.generated";
 import type { StepReceipt } from "@shared/requiredActions";
 import { describe, expect, it, vi } from "vitest";
 import { wiredHomeUpdates } from "../../../tests/helpers/homeUpdateWired";
@@ -15,8 +14,8 @@ describe("a paired view's update of this Mac", () => {
     expect(installs()).toEqual([{ kind: "update", step: "install" }]);
   });
 
-  // INF-25134: no phone reads a step's run, so the home names the terminals its update ends.
-  it("names each step whose command runs in a terminal inside its card, and the person's own terminals", async () => {
+  // INF-25139: terminals outlive an update, so its click names none.
+  it("names no terminal as ended, a step's or the person's own", async () => {
     const step = (title: string, opened?: StepReceipt) =>
       ({ title, status: "open", delivery: { captainAction: { opened } } }) as TaskRecord;
     const { handlers } = wiredHomeUpdates(
@@ -40,11 +39,8 @@ describe("a paired view's update of this Mac", () => {
       ],
     );
     const { stops } = await handlers["inf:home-update:status"]();
-    expect(stops.terminals).toEqual([
-      "Rebuild the system",
-      "Sign in to the registry",
-      m.terminalFolderOn({ folder: "shop", computer: "Studio" }),
-    ]);
+    expect(stops.tasks).toEqual(["Fix the footer"]);
+    expect(stops.terminals).toBeUndefined();
   });
 });
 

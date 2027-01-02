@@ -1,16 +1,18 @@
-import { formatList } from "@shared/i18n/format";
-import * as m from "@shared/i18n/messages.generated";
 import type { PersonTerminal } from "@shared/personTerminals";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import type { UpdateStatus } from "@shared/update";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { UpdatePanel } from "../../src/renderer/src/app/UpdateIndicator";
+import {
+  followTerminals,
+  usePersonTerminals,
+} from "../../src/renderer/src/terminals/personTerminals";
 import { fakeBridge } from "./bridge";
 import { freshHome } from "./freshHome";
 
-// docs/terminals.md, "Where a terminal lives": an update ends this computer's
-// terminals, so its step says which beside the button, before the click.
+// docs/terminals.md, "Where a terminal lives": terminals run on through an
+// update, so its step names none beside the button.
 
 const NOW = 1_800_000_000_000;
 const OFFERED: UpdateStatus = {
@@ -37,7 +39,7 @@ const terminal = (run: string, more: Partial<PersonTerminal>): PersonTerminal =>
   ...more,
 });
 
-test("an update names the terminals its button ends before the click", async () => {
+test("an update names no open terminal beside its button", async () => {
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:terminal:list", {
     terminals: [terminal("shop", { project: "Shop" }), terminal("home", { home: true })],
@@ -46,22 +48,17 @@ test("an update names the terminals its button ends before the click", async () 
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
+  const unfollow = await followTerminals();
   try {
+    await expect.poll(() => usePersonTerminals.getState().terminals?.length).toBe(2);
     root.render(<UpdatePanel status={OFFERED} now={NOW} onAction={() => {}} />);
-    await expect
-      .poll(() => host.querySelector("[data-update-terminals]")?.textContent)
-      .toBe(
-        m.updateEndsTerminals({
-          names: formatList([
-            m.terminalFolderOn({ folder: "Shop", computer: "Studio" }),
-            m.terminalHomeOn({ computer: "Studio" }),
-          ]),
-        }),
-      );
-    bridge.answer("inf:terminal:list", { terminals: [] });
-    bridge.push("inf:terminals", {});
-    await expect.poll(() => host.querySelector("[data-update-terminals]")).toBeNull();
+    await expect.poll(() => host.querySelector("button")).not.toBeNull();
+    await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+    expect(host.textContent).toContain("0.8.21");
+    expect(host.textContent).not.toContain("Shop");
+    expect(host.textContent).not.toContain("Studio");
   } finally {
+    unfollow();
     root.unmount();
     host.remove();
   }

@@ -1,21 +1,36 @@
-import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { TERMINAL_OWN_ID, TERMINALS_PER_COMPUTER } from "@shared/personTerminals";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
+import electronPath from "electron";
 import { computerName } from "../../src/core/devices/computerName";
 import { LIST_FILE } from "../../src/core/devices/pairingRecords";
 import { joinHome } from "../../src/core/helper/join";
 import { readLocalYes } from "../../src/core/policy/localYes";
 import { askDoor } from "../../src/core/policy/localYesDoor";
 import { createManagedPolicy } from "../../src/core/policy/managedPolicy";
+import { stopHolders } from "../../src/core/terminals/holder/heldShells";
+import {
+  holderRecordSchema,
+  SERVICE_HOLDERS,
+  WINDOW_HOLDERS,
+} from "../../src/core/terminals/holder/holderLine";
+import { holderHost } from "../../src/core/terminals/holder/startHolder";
 import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
 import { scratchDir } from "../helpers/scratchDirs";
 import { ask, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { startHelper } from "./helperRun";
-import { type LaunchedApp, launchApp } from "./launch";
+import { builtAppDir, type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { shownEntry } from "./stack";
@@ -97,6 +112,50 @@ function holding(dir: string, words: string): string[] {
     .filter((path) => readFileSync(path).includes(words));
 }
 
+/** What holds a data folder's terminals now, by its records (docs/terminals.md, "The holder"). */
+function holders(dataDir: string, folder = SERVICE_HOLDERS): number[] {
+  const at = join(dataDir, folder);
+  if (!existsSync(at)) return [];
+  return readdirSync(at)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => holderRecordSchema.parse(JSON.parse(readFileSync(join(at, name), "utf8"))).pid);
+}
+
+/** Ends a program as a crash or the computer's own stop does, and waits until it is gone. */
+async function endOutright(pid: number) {
+  process.kill(pid, "SIGKILL");
+  await expect.poll(() => alive(pid)).toBe(false);
+}
+
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Everything a terminal kept, as a window that just came reads it. */
+const kept = (page: Page, run: string) =>
+  page.evaluate(async (run) => {
+    const read = await window.infinitary.terminal.read({
+      run,
+      after: 0,
+      waitMs: 0,
+      cols: 80,
+      rows: 16,
+    });
+    return "data" in read ? read.data : read.state;
+  }, run);
+
+/** The numbers its loop printed so far, in order. */
+const counted = async (page: Page, run: string) =>
+  [...(await kept(page, run)).matchAll(/line-(\d+)/g)].map(([, number]) => Number(number));
+
+const typeTo = (page: Page, run: string, data: string) =>
+  page.evaluate((typed) => window.infinitary.terminal.type(typed), { run, data });
+
 /** Both apps run on one computer here: the first mate's list says the window's device is another. */
 function asAnotherComputer(userDataDir: string) {
   const file = join(userDataDir, "devices", LIST_FILE);
@@ -122,7 +181,7 @@ async function joinComputer(page: Page, dataDir: string): Promise<string> {
 
 /** Starts that computer's service, and answers how to stop it. */
 async function startComputer(
-  options: Pick<Parameters<typeof startHelper>[0], "dataDir" | "managedPolicy">,
+  options: Pick<Parameters<typeof startHelper>[0], "dataDir" | "managedPolicy" | "terminals">,
 ): Promise<() => Promise<void>> {
   const started = startHelper({ ...options, say: () => {}, retryMs: [50], log: () => {} });
   if (!started.ok) throw new Error(started.reason);
@@ -171,8 +230,11 @@ test("a terminal opens by key, keeps its tab while hidden, and sends chosen line
       await page.keyboard.up("Enter");
       await expect(shown(page)).toHaveAttribute("data-terminal-state", "open");
       await run(page, `: ${typed}; echo "$PPID $(pwd)"; echo ${seen.slice(0, 4)}-${seen.slice(5)}`);
-      const service = await launched.app.evaluate(() => process.pid);
-      await expect(screen(page)).toContainText(`${service} `);
+      // What holds it is a program of its own, so an update of this one ends nothing.
+      const [holder, ...others] = holders(userDataDir);
+      expect(others).toEqual([]);
+      expect(holder).not.toBe(await launched.app.evaluate(() => process.pid));
+      await expect(screen(page)).toContainText(`${holder} `);
       await expect(screen(page)).toContainText(seen);
       expect(await listed(page)).toMatchObject([{ computer: TERMINAL_HOME_ID, home: true }]);
     });
@@ -290,6 +352,7 @@ test("a terminal opens by key, keeps its tab while hidden, and sends chosen line
 
   // Nothing typed or shown reached a file, and what the quit ended is in Activity at the next start.
   for (const words of [typed, seen, chosen]) expect(holding(userDataDir, words)).toEqual([]);
+  expect(holders(userDataDir)).toEqual([]);
   const again = await launchApp({ userDataDir });
   try {
     expect(await listed(again.page)).toEqual([]);
@@ -315,16 +378,14 @@ test("a paired window opens the first mate's computer's shell, which outlives th
       await openLit(page);
       await run(page, 'echo "mine $PPID"');
       await expect(screen(page)).toContainText(
-        `mine ${await two.view.app.evaluate(() => process.pid)}`,
+        `mine ${holders(two.view.userDataDir, WINDOW_HOLDERS)[0]}`,
       );
       expect(await listed(two.home.page)).toEqual([]);
       await fresh(two.view);
       await light(page, TERMINAL_HOME_ID);
       await openLit(page);
       await run(page, 'echo "there $PPID"');
-      await expect(screen(page)).toContainText(
-        `there ${await two.home.app.evaluate(() => process.pid)}`,
-      );
+      await expect(screen(page)).toContainText(`there ${holders(userDataDir)[0]}`);
       await expect(tabs(page)).toHaveCount(2);
     });
 
@@ -546,6 +607,98 @@ test("a computer whose policy asks for a yes opens none without it, and shows no
     giveBack();
     await launched.close();
   }
+});
+
+test("terminals on two computers run on through a restart of each, and one that ended meanwhile is said", async () => {
+  test.setTimeout(240_000);
+  const userDataDir = scratchDir("infinitary-open-terminal-");
+  const dataDir = realpathSync(scratchDir("infinitary-open-terminal-computer-"));
+  // That computer's service runs in this test's own process, and what holds its shells is the built app.
+  const terminals = holderHost({
+    build: "0.0.1",
+    flavor: "dev",
+    launcher: { executable: electronPath as unknown as string, args: [builtAppDir()] },
+    env: () => ({ ...process.env, INFINITARY_TERMINALS_LEAVE_MS: "120000" }),
+  });
+  const { giveBack } = scratchHome();
+  let launched = await launchApp({ userDataDir, withMockProvider: true });
+  let stop = async () => {};
+  const killed: LaunchedApp[] = [];
+  const restartHome = async (during = async () => {}) => {
+    killed.push(launched);
+    await endOutright(launched.app.process().pid as number);
+    await during();
+    launched = await launchApp({ userDataDir });
+  };
+  try {
+    const box = await joinComputer(launched.page, dataDir);
+    stop = await startComputer({ dataDir, terminals });
+    const runs = { home: "through-home", box: "through-box" };
+    const all = Object.values(runs);
+
+    await test.step("a command runs in each, and both services restart under it", async () => {
+      expect(await openAt(launched.page, TERMINAL_HOME_ID, runs.home)).toBe("opened");
+      expect(await openAt(launched.page, box, runs.box)).toBe("opened");
+      for (const run of all) {
+        await typeTo(
+          launched.page,
+          run,
+          "n=0; while :; do n=$((n+1)); echo line-$n; sleep 0.2; done\r",
+        );
+        await expect
+          .poll(async () => (await counted(launched.page, run)).length)
+          .toBeGreaterThan(3);
+      }
+      await stop();
+      await restartHome();
+      stop = await startComputer({ dataDir, terminals });
+    });
+
+    await test.step("both tabs are back with every line once, and the commands still run", async () => {
+      const { page } = launched;
+      await expect.poll(async () => (await listed(page)).length).toBe(2);
+      for (const run of all) {
+        const before = await counted(page, run);
+        expect(before).toEqual(before.map((_, at) => at + 1));
+        await expect
+          .poll(async () => (await counted(page, run)).length)
+          .toBeGreaterThan(before.length + 2);
+      }
+      await open(launched);
+      await expect(tabs(page)).toHaveCount(2);
+      await expect(screen(page)).toContainText("line-");
+    });
+
+    await test.step("how the command ends reaches the window once", async () => {
+      const { page } = launched;
+      await typeTo(page, runs.box, "\u0003");
+      await typeTo(page, runs.box, "exit 7\r");
+      await expect
+        .poll(async () => (await listed(page)).map(({ run }) => run))
+        .toEqual([runs.home]);
+      const [, exited] = m
+        .feedTerminalExited({ name: "", folder: "~", since: "|", exit: "7" })
+        .split("|");
+      await expect(feedLine(page, exited as string)).toHaveCount(1);
+    });
+
+    await test.step("one that ended with its holder while the app was away is gone, and Activity says why", async () => {
+      const [holder] = holders(userDataDir);
+      await restartHome(() => endOutright(holder as number));
+      const { page } = launched;
+      await expect.poll(() => listed(page)).toEqual([]);
+      const [, lost] = m.feedTerminalLost({ name: "", folder: "~", since: "|" }).split("|");
+      await expect(feedLine(page, lost as string)).toHaveCount(1);
+      expect(holders(userDataDir)).toEqual([]);
+    });
+  } finally {
+    await stop();
+    await stopHolders(dataDir);
+    giveBack();
+    await launched.close();
+    for (const gone of killed) await gone.close();
+  }
+  for (const dir of [userDataDir, dataDir]) expect(holding(dir, "line-1")).toEqual([]);
 });
 
 const ownName = (page: Page) =>

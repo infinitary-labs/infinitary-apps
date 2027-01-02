@@ -348,7 +348,7 @@
   "feedTerminalClosed": "你結束了 {name} 上 {folder} 中的終端機，它自 {since} 起開啟。",
   "feedTerminalExited": "{name} 上 {folder} 中的終端機（自 {since} 起開啟）已結束，結束狀態為 {exit}。",
   "feedTerminalFrom": "來自 {name}。",
-  "feedTerminalLost": "{name} 上 {folder} 中的終端機（自 {since} 起開啟）在那裡的 Infinitary 停止時結束。",
+  "feedTerminalLost": "{name} 上 {folder} 中的終端機（自 {since} 起開啟）在那台電腦重新啟動、登出或結束 Infinitary 時結束。",
   "feedTerminalOpened": "已在 {name} 上的 {folder} 中開啟終端機。{where}",
   "feedTerminalPolicy": "你的組織結束了 {name} 上 {folder} 中的終端機，它自 {since} 起開啟。",
   "feedUndelivered": "訊息未送達：{why}",

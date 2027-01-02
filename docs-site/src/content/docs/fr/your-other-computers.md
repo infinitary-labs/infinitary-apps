@@ -344,7 +344,7 @@ Appuyez de nouveau sur la touche pour ranger les terminaux, et encore une fois p
 - Il s’exécute sous votre compte, dans votre shell habituel, ou dans PowerShell sous Windows.
 - Il continue quand vous le rangez ou fermez la fenêtre, et chacun de vos ordinateurs l’affiche.
   Un terminal ouvert sur un ordinateur qui ne fait que contrôler se termine quand vous quittez Infinitary sur celui-ci.
-- Mettre à jour Infinitary sur un ordinateur termine ses terminaux, et la mise à jour les nomme d’abord.
+- Il continue pendant qu’Infinitary se met à jour ou redémarre sur cet ordinateur, et se termine quand l’ordinateur redémarre ou que vous y fermez votre session.
 - Pour montrer quelque chose à votre second, sélectionnez les lignes et choisissez **Envoyer la sélection au second**.
   Elles rejoignent votre message, sans ce qui ressemble à un mot de passe ou à une clé.
   Votre second et votre équipage ne voient rien d’autre dans un terminal et ne peuvent rien y taper.

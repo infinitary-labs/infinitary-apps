@@ -841,7 +841,7 @@ for up to the save's limit,
 how many background jobs stop,
 the computers that follow by themselves after,
 never one that waits for a person,
-the steps whose open terminals it ends (the status's `stops.terminals`),
+on a first mate's computer whose version still ends them, the open terminals it ends (the status's `stops.terminals`),
 and that nobody can undo it from here if the new version does not start.
 Those lines carry counts however much runs there; a closed What stops list under them names each running task on a row of its own, then each task whose background jobs stop with how many, never their commands (the status's `stops.jobsBy`), in a box that scrolls past a bounded height, and Not now and Update sit under it.
 A home without `jobsBy` names no jobs, only their count, and while the work is saved the line counts the tasks it waits for, which the same closed list names.

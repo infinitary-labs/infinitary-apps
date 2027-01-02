@@ -348,7 +348,7 @@
   "feedTerminalClosed": "{name} の {folder} のターミナル（{since} から）を終了しました。",
   "feedTerminalExited": "{name} の {folder} のターミナル（{since} から）は終了ステータス {exit} で終了しました。",
   "feedTerminalFrom": "{name} から。",
-  "feedTerminalLost": "{name} の {folder} のターミナル（{since} から）は、そこで Infinitary が停止したときに終了しました。",
+  "feedTerminalLost": "{name} の {folder} のターミナル（{since} から）は、そのコンピュータの再起動、ログアウト、または Infinitary の終了により終了しました。",
   "feedTerminalOpened": "{name} の {folder} でターミナルを開きました。{where}",
   "feedTerminalPolicy": "組織が {name} の {folder} のターミナル（{since} から）を終了しました。",
   "feedUndelivered": "メッセージ未送達：{why}",

@@ -1,7 +1,8 @@
-import { rmSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { createServer, type Socket } from "node:net";
 import type { HeldPersonTerminal } from "@shared/personTerminals";
 import type { TerminalSize } from "@shared/terminals";
+import { runsWithTheApp } from "../../background";
 import { writePrivate } from "../../devices/identity";
 import { ownBirth } from "../../helper/runHolder";
 import { hostPlatform } from "../../platform";
@@ -110,11 +111,12 @@ export async function holdTerminals({
       } finally {
         opening--;
       }
-      void terminals.ended(run).then(() => {
+      const over = terminals.ended(run).then(() => {
         runs.set(run, { ...runs.get(run), ended: true });
         forgetOldest();
         restIfDone();
       });
+      runsWithTheApp("note-a-held-shell-once-ended", over);
     },
     read: (ask) => terminals.read(ask),
     type: ({ run, data }) => terminals.type(run, data),
@@ -141,7 +143,7 @@ export async function holdTerminals({
       clearTimeout(late);
       services.add(socket);
       away = 0;
-      line.trusted((ask) => void answer(line, ask));
+      line.trusted((ask) => runsWithTheApp("answer-the-service", answer(line, ask)));
       line.say({ proof: proof(key, "holder", holderNonce, serviceNonce) });
     });
     socket.on("close", () => {
@@ -193,7 +195,7 @@ export async function holdTerminals({
     clearInterval(looks);
     server.close();
     await endShells(terminals, [...runs.keys()]);
-    rmSync(path, { force: true });
+    await rm(path, { force: true });
     for (const socket of services) socket.end();
   }
 }

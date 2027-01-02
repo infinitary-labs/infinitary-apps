@@ -2376,7 +2376,7 @@ then asks in a sheet as tall as its content:
 the open lines say only how many running tasks finish first,
 how many background jobs stop,
 the computers that follow by themselves after,
-the open terminals it ends,
+the open terminals an earlier version's update ends,
 and that it cannot be undone from the phone if the new version does not start;
 the task and job names wait under What stops,
 closed,

@@ -93,7 +93,10 @@ export class PersonTerminals {
   private hold(terminal: HeldPersonTerminal): void {
     const { run } = terminal;
     this.held.set(run, { terminal });
-    void this.terminals.ended(run).then((end) => this.gone(run, end));
+    runsWithTheApp(
+      "note-a-terminal-once-ended",
+      this.terminals.ended(run).then((end) => this.gone(run, end)),
+    );
   }
 
   /** Opens `ask.run`, once however often it is asked. */

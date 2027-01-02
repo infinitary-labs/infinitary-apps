@@ -50,6 +50,7 @@ import {
 } from "../e2e/scenarios/updateResume";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "../installed/installedApp";
+import { countsOn, terminalHolders } from "../installed/throughUpdate";
 import {
   makeFeedCertificate,
   readThroughTaskScheduler,
@@ -486,6 +487,37 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
       if (evidence) await kept.screenshot({ path: join(evidence, "installer-stopped.png") });
     });
 
+    const THROUGH = "through-update";
+    let before = 0;
+    await test.step("a command runs in a terminal of the person's own, which its update does not name", async () => {
+      const opened = await page().evaluate(
+        (run) => window.infinitary.terminal.open({ run, computer: "this-mac", cols: 80, rows: 16 }),
+        THROUGH,
+      );
+      expect(opened.opened, JSON.stringify(opened)).toBe(true);
+      await page().evaluate((typed) => window.infinitary.terminal.type(typed), {
+        run: THROUGH,
+        data: '"shell-$PID"; $n = 0; while ($true) { $n++; "line-$n"; Start-Sleep -Milliseconds 500 }\r',
+      });
+      before = (await countsOn(page(), THROUGH, 3)).length;
+      const held = terminalHolders(dataDir);
+      // In the signed-in person's own session, which Windows ends as they sign out.
+      keep(
+        "terminal-holder-session.json",
+        JSON.stringify(
+          psList(
+            `Get-Process -Id ${held.map(({ pid }) => pid).join(",")}, ${process.pid} | Select-Object Id, SessionId, Path`,
+          ),
+          null,
+          2,
+        ),
+      );
+      expect(held).toHaveLength(1);
+      await expect((await versionRow()).locator("[data-update-line]")).not.toContainText(
+        "home folder",
+      );
+    });
+
     await test.step("Try again, with the published download, saves the running turn, installs the newer version, and the new copy carries the turn on", async () => {
       if (!feed) throw new Error("no feed");
       feed.mode = "published";
@@ -642,6 +674,43 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
         .poll(() => existsSync(join(dataDir, WINDOWS_UPDATES_FOLDER)), { timeout: 60_000 })
         .toBe(false);
       if (evidence) await after.screenshot({ path: join(evidence, "after-update.png") });
+    });
+
+    await test.step("the terminal from before the update runs on in the new copy, each line once", async () => {
+      const after = page();
+      const { terminals } = await after.evaluate(() => window.infinitary.terminal.list());
+      expect(terminals.map(({ run }) => run)).toEqual([THROUGH]);
+      const lines = await countsOn(after, THROUGH, before + 10);
+      await after.evaluate((typed) => window.infinitary.terminal.type(typed), {
+        run: THROUGH,
+        data: '\u0003"took-$PID"\r',
+      });
+      const text = () =>
+        after.evaluate(async (run) => {
+          const read = await window.infinitary.terminal.read({
+            run,
+            after: 0,
+            waitMs: 0,
+            cols: 80,
+            rows: 16,
+          });
+          return "data" in read ? read.data : "";
+        }, THROUGH);
+      await expect.poll(text, { timeout: 60_000 }).toMatch(/took-\d+/);
+      const shell = /shell-(\d+)/.exec(await text())?.[1];
+      expect(/took-(\d+)/.exec(await text())?.[1]).toBe(shell);
+      keep(
+        "terminal-through-update.json",
+        JSON.stringify({ shell, before, after: lines.length }, null, 2),
+      );
+      await after.evaluate((run) => window.infinitary.terminal.end({ run, sure: true }), THROUGH);
+      await expect
+        .poll(() =>
+          after.evaluate(() =>
+            window.infinitary.terminal.list().then(({ terminals }) => terminals.length),
+          ),
+        )
+        .toBe(0);
     });
   } finally {
     if (feed) keep("feed-requests.json", JSON.stringify(feed.asked, null, 2));

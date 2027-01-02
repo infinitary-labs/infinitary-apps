@@ -348,7 +348,7 @@
   "feedTerminalClosed": "你结束了 {name} 上 {folder} 中的终端，它自 {since} 起打开。",
   "feedTerminalExited": "{name} 上 {folder} 中的终端（自 {since} 起打开）已结束，退出状态为 {exit}。",
   "feedTerminalFrom": "来自 {name}。",
-  "feedTerminalLost": "{name} 上 {folder} 中的终端（自 {since} 起打开）在那里的 Infinitary 停止时结束。",
+  "feedTerminalLost": "{name} 上 {folder} 中的终端（自 {since} 起打开）在那台电脑重启、注销或退出 Infinitary 时结束。",
   "feedTerminalOpened": "已在 {name} 上的 {folder} 中打开终端。{where}",
   "feedTerminalPolicy": "你的组织结束了 {name} 上 {folder} 中的终端，它自 {since} 起打开。",
   "feedUndelivered": "消息未送达：{why}",

@@ -344,7 +344,7 @@ Drücke die Taste noch einmal, um die Terminals wegzulegen, und wieder, um sie z
 - Es läuft unter deinem Benutzer, in deiner gewohnten Shell oder unter Windows in PowerShell.
 - Es läuft weiter, wenn du es weglegst oder das Fenster schließt, und jeder deiner Computer zeigt es.
   Eines, das du auf einem Computer öffnest, der nur steuert, endet, wenn du Infinitary dort beendest.
-- Ein Update von Infinitary auf einem Computer beendet die Terminals darauf und nennt sie vorher.
+- Es läuft weiter, während Infinitary dort aktualisiert oder neu gestartet wird, und endet, wenn dieser Computer neu startet oder du dich dort abmeldest.
 - Um deinem ersten Offizier etwas zu zeigen, markiere die Zeilen und wähle **Auswahl an den ersten Offizier senden**.
   Sie kommen zu deiner Nachricht, ohne das, was nach einem Passwort oder Schlüssel aussieht.
   Sonst sehen dein erster Offizier und deine Crew nichts in einem Terminal, und sie können nichts darin tippen.

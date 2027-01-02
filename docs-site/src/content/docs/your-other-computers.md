@@ -344,7 +344,7 @@ Press the key again to put the terminals away, and again to bring them back.
 - It runs as you, in your usual shell, or in PowerShell on Windows.
 - It keeps running when you put it away or close the window, and each of your computers shows it.
   One opened on a computer that only controls ends when you quit Infinitary there.
-- Updating Infinitary on a computer ends the terminals on it, and the update names them first.
+- It runs on while Infinitary updates or restarts there, and ends when that computer restarts or you sign out of it.
 - To show your first mate something, select the lines and choose **Send selection to first mate**.
   They join your message, with what looks like a password or key left out.
   Your first mate and crew see nothing else in a terminal, and cannot type in one.

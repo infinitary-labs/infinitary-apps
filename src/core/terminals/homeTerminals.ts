@@ -82,7 +82,10 @@ export class HomeTerminals {
   constructor(private readonly options: HomeTerminalsOptions) {
     // The home's own still run where its holder kept them, and read as lost where it did not.
     for (const terminal of options.file.open()) this.follow(terminal);
-    void options.own.ready?.then(() => this.keepOwn());
+    background.start(
+      "keep-own-terminals",
+      options.own.ready?.then(() => this.keepOwn()),
+    );
     this.stopHearing = options.work.onWorkDevice(({ deviceId, contact }) => {
       if (contact === "in-reach")
         background.start(

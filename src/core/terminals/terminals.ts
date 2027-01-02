@@ -391,12 +391,17 @@ function keep<T>(kept: Map<string, T>, run: string, value: T): void {
   if (kept.size > KEPT) kept.delete(kept.keys().next().value as string);
 }
 
+/** Loaded with the first terminal, so a service that opens none starts no slower. */
+const screenParts = () =>
+  Promise.all([import("@xterm/headless"), import("@xterm/addon-serialize")]);
+
+/** Loads all a terminal needs now, for a program whose files an update may replace before one opens. */
+export async function loadTerminalParts(): Promise<void> {
+  await Promise.all([screenParts(), import("node-pty")]);
+}
+
 async function keptScreen(size: TerminalSize): Promise<Screen> {
-  // Loaded with the first terminal, so a service that opens none starts no slower.
-  const [{ default: headless }, { default: addon }] = await Promise.all([
-    import("@xterm/headless"),
-    import("@xterm/addon-serialize"),
-  ]);
+  const [{ default: headless }, { default: addon }] = await screenParts();
   const terminal = new headless.Terminal({
     ...size,
     scrollback: TERMINAL_KEPT_LINES,

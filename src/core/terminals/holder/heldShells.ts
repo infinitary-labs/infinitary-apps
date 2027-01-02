@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { chmod, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { connect } from "node:net";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import type { HeldPersonTerminal } from "@shared/personTerminals";
 import type { TerminalStepResult } from "@shared/terminalStep";
 import type { TerminalChunk, TerminalRead, TerminalSize, TerminalStart } from "@shared/terminals";
+import { background, runsWithTheApp } from "../../background";
 import { runIdentity } from "../../helper/runHolder";
+import { hostPlatform } from "../../platform";
 import type { PtyProgram } from "../pty";
 import type { AdoptedTerminal, Shells } from "../shells";
 import type { HolderAsks } from "./holder";
@@ -31,7 +33,7 @@ export type HolderHost = {
   /** Takes away what starting `id` left with the system, once it is gone. */
   forget?: (folder: string, id: string) => Promise<void>;
   /** Takes away the app's copies no holder runs from any more. */
-  tidy?: () => void;
+  tidy?: () => Promise<void>;
 };
 
 /** How long a holder just started may take to write its record: a slow disk loads the app first. */
@@ -78,6 +80,7 @@ class HolderLink {
     this.closed = new Promise((resolve) => {
       const gone = () => {
         this.open = false;
+        // i18n-exempt: read by the service alone
         for (const { reject } of this.waiting.values())
           reject(new HolderGone("The holder is gone."));
         this.waiting.clear();
@@ -95,6 +98,7 @@ class HolderLink {
       const refuse = () => {
         clearTimeout(late);
         socket.destroy();
+        // i18n-exempt: read by the service alone
         reject(new HolderGone("The holder did not answer."));
       };
       const late = setTimeout(refuse, REACH_MS);
@@ -120,6 +124,7 @@ class HolderLink {
   }
 
   ask<K extends keyof HolderAsks>(what: K, ...of: Parameters<HolderAsks[K]>): Promise<Answered<K>> {
+    // i18n-exempt: read by the service alone
     if (!this.open) return Promise.reject(new HolderGone("The holder is gone."));
     const ask = this.next++;
     return new Promise((resolve, reject) => {
@@ -165,7 +170,7 @@ export class HeldShells implements Shells {
   }
 
   private async find(): Promise<AdoptedTerminal[]> {
-    const ids = holderIds(this.folder);
+    const ids = await holderIds(this.folder);
     const held = await Promise.all(
       ids.map(async (id) => {
         const link = await reachHolder(this.folder, id);
@@ -186,21 +191,20 @@ export class HeldShells implements Shells {
         );
       }),
     );
-    this.host.tidy?.();
+    await this.host.tidy?.();
     return held.flat(2);
   }
 
   private take(link: HolderLink): void {
     this.holders.set(link.id, link);
-    void link.closed.then(() => {
+    const gone = link.closed.then(async () => {
       this.holders.delete(link.id);
-      if (this.disposed) return;
       // Its record goes with it, and one that was ended outright leaves it behind.
-      if (holderGone(this.folder, link.id)) {
-        rmSync(holderRecordPath(this.folder, link.id), { force: true });
-        void this.host.forget?.(this.folder, link.id).catch(() => undefined);
-      }
+      if (this.disposed || !(await holderGone(this.folder, link.id))) return;
+      await rm(holderRecordPath(this.folder, link.id), { force: true });
+      await this.host.forget?.(this.folder, link.id).catch(() => undefined);
     });
+    runsWithTheApp("forget-a-holder-once-gone", gone);
   }
 
   /** Knows `run` to be held by `link`, and hears its end from now, so it outlasts the holder. */
@@ -213,11 +217,12 @@ export class HeldShells implements Shells {
       );
     const held: HeldRun = { link, end, over: false };
     this.runs.set(run, held);
-    void end.then(() => {
+    const over = end.then(() => {
       held.over = true;
-      const over = [...this.runs].filter(([, each]) => each.over);
-      for (const [old] of over.slice(0, -KEPT)) this.runs.delete(old);
+      const ended = [...this.runs].filter(([, each]) => each.over);
+      for (const [old] of ended.slice(0, -KEPT)) this.runs.delete(old);
     });
+    runsWithTheApp("note-a-run-once-ended", over);
     return end;
   }
 
@@ -235,17 +240,17 @@ export class HeldShells implements Shells {
   }
 
   private async startOne(): Promise<HolderLink> {
-    mkdirSync(this.folder, { recursive: true, mode: 0o700 });
-    chmodSync(this.folder, 0o700);
+    await mkdir(this.folder, { recursive: true, mode: 0o700 });
+    await chmod(this.folder, 0o700);
     const id = randomUUID().slice(0, 8);
-    const started = this.host.start(this.folder, id);
     let failed: Error | undefined;
-    started.catch((error: Error) => {
+    const started = this.host.start(this.folder, id).catch((error: Error) => {
       failed = error;
     });
+    background.start("start-a-terminal-holder", started);
     for (let waited = 0; waited < START_MS; waited += LOOK_MS) {
       if (failed) throw failed;
-      if (readRecord(this.folder, id)) {
+      if (await readRecord(this.folder, id)) {
         const link = await reachHolder(this.folder, id);
         if (typeof link === "string") break;
         this.take(link);
@@ -278,13 +283,22 @@ export class HeldShells implements Shells {
       const link = await this.own();
       if (this.disposed) throw new Error("The service is going.");
       await link.ask("open", ask);
-      void this.follow(run, link);
+      runsWithTheApp("follow-a-terminal", this.follow(run, link));
     };
     await open().catch((error: unknown) => {
       // It went as it was asked, with nothing left running: another takes its place.
       if (error instanceof HolderGone && !this.disposed) return open();
       throw error;
     });
+  }
+
+  /** What holds `run`, once what ran before and its own start are known. */
+  private async holding(run: string): Promise<HeldRun | undefined> {
+    if (!this.runs.has(run)) {
+      await this.found;
+      await this.starts.get(run)?.catch(() => undefined);
+    }
+    return this.runs.get(run);
   }
 
   /** Asks the holder of `run`, or answers `gone` where nothing holds it any more. */
@@ -294,12 +308,7 @@ export class HeldShells implements Shells {
     what: K,
     ...of: Parameters<HolderAsks[K]>
   ): Promise<Answered<K>> {
-    let held = this.runs.get(run);
-    if (!held) {
-      await this.found;
-      await this.starts.get(run)?.catch(() => undefined);
-      held = this.runs.get(run);
-    }
+    const held = await this.holding(run);
     if (!held) return gone;
     return held.link.ask(what, ...of).catch(() =>
       // The shell runs on as this service goes, so nothing here says it is gone.
@@ -320,7 +329,10 @@ export class HeldShells implements Shells {
   }
 
   kill(run: string, signal?: string): void {
-    void this.askOf<"kill">(run, undefined, "kill", { run, ...(signal ? { signal } : {}) });
+    const killed = this.holding(run)
+      .then((held) => held?.link.ask("kill", { run, ...(signal ? { signal } : {}) }))
+      .catch(() => undefined);
+    background.start("end-a-held-terminal", killed);
   }
 
   inFront(run: string): Promise<string | null> {
@@ -335,12 +347,15 @@ export class HeldShells implements Shells {
   }
 
   rest(): void {
-    void this.found.then(() => {
-      for (const link of this.holders.values()) {
-        link.resting = true;
-        void link.ask("leave", { now: false }).catch(() => undefined);
-      }
-    });
+    const rested = this.found.then(() =>
+      Promise.all(
+        [...this.holders.values()].map((link) => {
+          link.resting = true;
+          return link.ask("leave", { now: false }).catch(() => undefined);
+        }),
+      ),
+    );
+    background.start("rest-the-terminal-holders", rested);
   }
 
   async dispose({ ends }: { ends: boolean } = { ends: false }): Promise<void> {
@@ -359,7 +374,7 @@ export class HeldShells implements Shells {
 export async function stopHolders(dataDir: string, host?: Partial<HolderHost>): Promise<void> {
   for (const name of HOLDER_FOLDERS) {
     const folder = join(dataDir, name);
-    const ids = holderIds(folder);
+    const ids = await holderIds(folder);
     const links = await Promise.all(ids.map((id) => reachHolder(folder, id)));
     await endHolders(
       folder,
@@ -374,23 +389,26 @@ async function endHolders(folder: string, links: readonly HolderLink[]): Promise
   const late = new Promise<void>((resolve) => {
     limit.addEventListener("abort", () => resolve());
   });
-  for (const link of links) void link.ask("leave", { now: true }).catch(() => undefined);
-  await Promise.race([Promise.all(links.map((link) => link.closed)), late]);
+  const gone = links.map(async (link) => {
+    await link.ask("leave", { now: true }).catch(() => undefined);
+    await link.closed;
+  });
+  await Promise.race([Promise.all(gone), late]);
   for (const link of links) link.leave();
-  // Its files go once its program ended, a moment after its goodbye.
-  for (let waited = 0; waited < GONE_MS; waited += LOOK_MS) {
+  // Windows keeps a running program's files, and a holder ends a moment after its goodbye.
+  for (let waited = 0; hostPlatform() === "win32" && waited < GONE_MS; waited += LOOK_MS) {
     if (links.every(({ record }) => runIdentity(record.pid, record.birth) === false)) break;
     await pause(LOOK_MS);
   }
   for (const { id } of links)
-    if (holderGone(folder, id)) rmSync(holderRecordPath(folder, id), { force: true });
+    if (await holderGone(folder, id)) await rm(holderRecordPath(folder, id), { force: true });
 }
 
 /** Each holder a file in the folder names, a record or what its start left with the system. */
-function holderIds(folder: string): string[] {
+async function holderIds(folder: string): Promise<string[]> {
   let names: string[];
   try {
-    names = readdirSync(folder);
+    names = await readdir(folder);
   } catch {
     return [];
   }
@@ -399,38 +417,43 @@ function holderIds(folder: string): string[] {
   ];
 }
 
-function readRecord(folder: string, id: string): HolderRecord | undefined {
+async function readRecord(folder: string, id: string): Promise<HolderRecord | undefined> {
   try {
-    return holderRecordSchema.parse(JSON.parse(readFileSync(holderRecordPath(folder, id), "utf8")));
+    const text = await readFile(holderRecordPath(folder, id), "utf8");
+    return holderRecordSchema.parse(JSON.parse(text));
   } catch {
     return undefined;
   }
 }
 
 /** Whether nothing runs under a record: its program ended, as at a restart of the computer. */
-function holderGone(folder: string, id: string): boolean {
-  const record = readRecord(folder, id);
+async function holderGone(folder: string, id: string): Promise<boolean> {
+  const record = await readRecord(folder, id);
   return !record || runIdentity(record.pid, record.birth) === false;
 }
 
 /** The holder `id`, or why it is none: gone for good, or one this version cannot speak to or reach now. */
 async function reachHolder(folder: string, id: string): Promise<HolderLink | "gone" | "unread"> {
-  if (holderGone(folder, id)) {
-    rmSync(holderRecordPath(folder, id), { force: true });
+  if (await holderGone(folder, id)) {
+    await rm(holderRecordPath(folder, id), { force: true });
     return "gone";
   }
-  const record = readRecord(folder, id);
+  const record = await readRecord(folder, id);
   if (record?.protocol !== HOLDER_PROTOCOL) return "unread";
   return HolderLink.reach(id, record).catch(() => "unread" as const);
 }
 
 /** The program each live holder of a data folder runs from, whose folder must stay while it does. */
-export function holderPrograms(dataDir: string): string[] {
-  return HOLDER_FOLDERS.map((name) => join(dataDir, name)).flatMap((folder) =>
-    holderIds(folder).flatMap((id) =>
-      holderGone(folder, id) ? [] : (readRecord(folder, id)?.program ?? []),
-    ),
-  );
+export async function holderPrograms(dataDir: string): Promise<string[]> {
+  const programs: string[] = [];
+  for (const name of HOLDER_FOLDERS) {
+    const folder = join(dataDir, name);
+    for (const id of await holderIds(folder)) {
+      const record = await readRecord(folder, id);
+      if (record && runIdentity(record.pid, record.birth) !== false) programs.push(record.program);
+    }
+  }
+  return programs;
 }
 
 function keep<T>(kept: Map<string, T>, run: string, value: T): void {

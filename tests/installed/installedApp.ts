@@ -119,6 +119,8 @@ function homeEnv(homeDir: string): Record<string, string> {
  * throwaway folder always is. `reuseMockProvider` signs in to a stand-in
  * the caller started and closes, so launches that share a sign-in share it.
  * `seed` writes into a throwaway data folder before the app opens it.
+ * `again` opens the throwaway folders of an earlier launch, which still
+ * closes its own stand-in provider.
  */
 export async function launchInstalled(
   options: {
@@ -127,13 +129,16 @@ export async function launchInstalled(
     signIn?: boolean;
     reuseMockProvider?: MockProviderServer;
     seed?: (userDataDir: string) => void;
+    again?: Pick<InstalledApp, "userDataDir" | "homeDir" | "mockProvider">;
   } = {},
 ): Promise<InstalledApp> {
   const own = options.ownDataDir;
-  const userDataDir = own ?? scratchDir("infinitary-installed-data-");
-  const homeDir = own ? "" : scratchDir("infinitary-installed-home-");
-  const mockProvider =
-    options.reuseMockProvider ?? (await startMockProvider({ scenarios: options.scenarios }));
+  const { again } = options;
+  const userDataDir = own ?? again?.userDataDir ?? scratchDir("infinitary-installed-data-");
+  const homeDir = own ? "" : (again?.homeDir ?? scratchDir("infinitary-installed-home-"));
+  const shared = options.reuseMockProvider ?? again?.mockProvider;
+  const mockProvider = shared ?? (await startMockProvider({ scenarios: options.scenarios }));
+  if (again) rmSync(join(userDataDir, "DevToolsActivePort"), { force: true });
   if (own) rmSync(join(own, "DevToolsActivePort"), { force: true });
   if (!own || options.signIn) {
     mkdirSync(join(userDataDir, "auth"), { recursive: true });
@@ -204,7 +209,7 @@ export async function launchInstalled(
       clearTimeout(killed);
     }
     keep("app-output.txt", log.join(""));
-    if (!options.reuseMockProvider) await mockProvider.close();
+    if (!shared) await mockProvider.close();
   };
   try {
     const port = await debuggingPort(userDataDir, app, log);

@@ -364,7 +364,7 @@
   "feedTerminalClosed": "Du hast das Terminal auf {name} in {folder} beendet, geöffnet seit {since}.",
   "feedTerminalExited": "Das Terminal auf {name} in {folder}, geöffnet seit {since}, endete mit Exit-Status {exit}.",
   "feedTerminalFrom": " Von {name} aus.",
-  "feedTerminalLost": "Das Terminal auf {name} in {folder}, geöffnet seit {since}, endete, als Infinitary dort beendet wurde.",
+  "feedTerminalLost": "Das Terminal auf {name} in {folder}, geöffnet seit {since}, endete, als dieser Computer neu startete, sich abmeldete oder Infinitary beendete.",
   "feedTerminalOpened": "Terminal auf {name} in {folder} geöffnet.{where}",
   "feedTerminalPolicy": "Deine Organisation hat das Terminal auf {name} in {folder} beendet, geöffnet seit {since}.",
   "feedUndelivered": "Nachricht nicht zugestellt: {why}",

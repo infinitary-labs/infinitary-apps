@@ -344,7 +344,7 @@ Pressione a tecla de novo para guardar os terminais, e mais uma vez para trazê-
 - Ele roda como você, no seu shell de sempre, ou no PowerShell no Windows.
 - Ele continua rodando quando você o guarda ou fecha a janela, e todos os seus computadores o mostram.
   Um terminal aberto em um computador que só controla termina quando você encerra o Infinitary nele.
-- Atualizar o Infinitary em um computador encerra os terminais dele, e a atualização diz quais são antes.
+- Ele continua rodando enquanto o Infinitary é atualizado ou reiniciado ali, e termina quando esse computador reinicia ou você encerra sua sessão nele.
 - Para mostrar algo ao seu imediato, selecione as linhas e escolha **Enviar a seleção ao imediato**.
   Elas entram na sua mensagem, sem o que parecer senha ou chave.
   Seu imediato e sua tripulação não veem mais nada em um terminal, nem podem digitar nele.

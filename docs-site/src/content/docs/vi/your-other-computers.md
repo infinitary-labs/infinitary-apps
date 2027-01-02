@@ -344,7 +344,7 @@ Nhấn phím đó lần nữa để cất các terminal đi, và lần nữa đ�
 - Nó chạy bằng tài khoản của bạn, trong shell quen thuộc của bạn, hoặc trong PowerShell trên Windows.
 - Nó tiếp tục chạy khi bạn cất nó đi hoặc đóng cửa sổ, và mọi máy tính của bạn đều hiện nó.
   Terminal mở trên một máy tính chỉ dùng để điều khiển sẽ kết thúc khi bạn thoát Infinitary ở đó.
-- Cập nhật Infinitary trên một máy tính sẽ kết thúc các terminal trên đó, và bản cập nhật nêu tên chúng trước.
+- Nó tiếp tục chạy trong khi Infinitary cập nhật hoặc khởi động lại ở đó, và kết thúc khi máy tính đó khởi động lại hoặc bạn đăng xuất khỏi máy.
 - Để cho thuyền phó xem điều gì đó, hãy chọn các dòng rồi chọn **Gửi phần đã chọn cho thuyền phó**.
   Chúng được thêm vào tin nhắn của bạn, bỏ đi những gì trông giống mật khẩu hoặc khóa.
   Thuyền phó và đội của bạn không thấy gì khác trong terminal và không thể gõ vào đó.

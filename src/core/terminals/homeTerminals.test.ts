@@ -51,7 +51,11 @@ async function home(
   };
   let contact: (event: { deviceId: string; contact: string }) => void = () => {};
   const terminals = new HomeTerminals({
-    own: { closed: () => new Promise(() => {}), policyChanged: () => {} } as never,
+    own: {
+      // What its holder answers for a shell it does not hold, as after a restart of the computer.
+      closed: async () => ({ how: "lost" }),
+      policyChanged: () => {},
+    } as never,
     routes: {
       place: () => {},
       placeOf: () => undefined,
@@ -131,9 +135,9 @@ it("writes the end of its own terminals at the next start and follows the others
   const own = { ...kept.open[0], run: "own", computer: TERMINAL_HOME_ID, name: "the home" };
   await writeFile(first.at, JSON.stringify({ ...kept, open: [own, ...kept.open] }));
   const next = await home(first.at);
-  expect(next.events).toMatchObject([
-    { type: "terminal_ended", computer: "the home", end: { how: "lost" } },
-  ]);
+  await expect
+    .poll(() => next.events)
+    .toMatchObject([{ type: "terminal_ended", computer: "the home", end: { how: "lost" } }]);
   expect(next.terminals.list().terminals.map(({ run }) => run)).toEqual(["there"]);
 });
 

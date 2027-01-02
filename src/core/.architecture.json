@@ -398,7 +398,7 @@
     {
       "name": "terminals",
       "path": "src/core/terminals",
-      "about": "The shells the person opens and a card's steps run on any computer, each with its kept screen, and who may use one",
+      "about": "The shells the person opens and a card's steps run on any computer, held through an update by a program of their own, and who may use one",
       "group": "Other computers"
     }
   ],
@@ -3318,9 +3318,14 @@
       "why": "passes a window's opens, reads, keys, size and ends to a terminal"
     },
     {
+      "from": "main",
+      "to": "terminals",
+      "why": "runs the program that holds them, says how this system starts it, and ends them at a quit or a reset"
+    },
+    {
       "from": "helper",
       "to": "terminals",
-      "why": "runs and answers the terminals a work computer holds, and ends the person's when its policy turns them off"
+      "why": "runs and answers the terminals a work computer holds, ends the person's when its policy turns them off and every one when it is removed, and keeps the copy a Windows PC's run from"
     },
     {
       "from": "terminals",
@@ -3350,7 +3355,7 @@
     {
       "from": "terminals",
       "to": "the system",
-      "why": "runs the person's shell in a pseudoterminal"
+      "why": "runs the person's shell in a pseudoterminal, in a program that outlives this one"
     },
     {
       "from": "helper",
@@ -5254,7 +5259,7 @@
         {
           "from": "open",
           "to": "ended",
-          "why": "its shell exits, or the Infinitary that runs it stops",
+          "why": "its shell exits, the person quits Infinitary there, or the computer restarts or signs out",
           "by": "terminals"
         },
         {

@@ -3,7 +3,7 @@ import { TERMINALS_PER_COMPUTER } from "@shared/personTerminals";
 import { expect, it } from "vitest";
 import { PersonTerminals } from "./personTerminals";
 import type { PtyExit, PtyProcess } from "./pty";
-import type { Terminals } from "./terminals";
+import type { Shells } from "./shells";
 
 // The rules (docs/terminals.md, "Your own terminals" and "Who may use one"):
 // one computer never runs more than 8 of the person's terminals, the ones
@@ -33,11 +33,11 @@ function* orders(steps: number): Generator<Act[]> {
 type Shell = { run: string; live: boolean; exit: (exit: PtyExit) => void };
 
 /** What the owner asks of the screens, with nothing drawn. */
-function screens(): Terminals {
+function screens(spawn: () => Promise<PtyProcess>): Shells {
   const held = new Map<string, { process: PtyProcess; ended: Promise<unknown> }>();
   return {
-    open: async (run: string, size: never, spawn: (size: never) => Promise<PtyProcess>) => {
-      const process = await spawn(size);
+    openProgram: async (run: string) => {
+      const process = await spawn();
       held.set(run, {
         process,
         ended: new Promise((end) =>
@@ -46,8 +46,9 @@ function screens(): Terminals {
       });
     },
     ended: (run: string) => held.get(run)?.ended,
+    inFront: async () => "",
     kill: (run: string) => held.get(run)?.process.kill(),
-  } as unknown as Terminals;
+  } as unknown as Shells;
 }
 
 async function play(order: readonly Act[]): Promise<string | undefined> {
@@ -57,31 +58,30 @@ async function play(order: readonly Act[]): Promise<string | undefined> {
   let off = false;
   let asking = "";
   let spawned: () => void = () => {};
-  const person = new PersonTerminals(screens(), {
+  const shellsOf = screens(async () => {
+    const shell: Shell = { run: asking, live: true, exit: () => {} };
+    shells.push(shell);
+    const held = holds && new Promise<void>((start) => waiting.push(start));
+    spawned();
+    await held;
+    return {
+      write: () => {},
+      onData: () => {},
+      onExit: (hear: Shell["exit"]) => {
+        shell.exit = (exit) => {
+          shell.live = false;
+          hear(exit);
+        };
+      },
+      resize: () => {},
+      kill: () => shell.exit({ exitCode: 0, signal: 1 }),
+      pause: () => {},
+      resume: () => {},
+    } as unknown as PtyProcess;
+  });
+  const person = new PersonTerminals(shellsOf, {
     off: () => off,
     env: () => ({ SHELL: "/bin/sh", PATH: "/usr/bin:/bin" }),
-    inFront: async () => "",
-    spawn: async () => {
-      const shell: Shell = { run: asking, live: true, exit: () => {} };
-      shells.push(shell);
-      const held = holds && new Promise<void>((start) => waiting.push(start));
-      spawned();
-      await held;
-      return {
-        write: () => {},
-        onData: () => {},
-        onExit: (hear: Shell["exit"]) => {
-          shell.exit = (exit) => {
-            shell.live = false;
-            hear(exit);
-          };
-        },
-        resize: () => {},
-        kill: () => shell.exit({ exitCode: 0, signal: 1 }),
-        pause: () => {},
-        resume: () => {},
-      } as unknown as PtyProcess;
-    },
   });
   const ask = async (run: string) => {
     asking = run;

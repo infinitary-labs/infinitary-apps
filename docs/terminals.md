@@ -6,7 +6,9 @@ It has two uses: a terminal the person opens for themselves ("Your own terminals
 | Piece | Where |
 | --- | --- |
 | The shapes, limits and orders | `src/shared/terminals.ts` |
-| The shells this computer's service runs, each with its kept screen | `src/core/terminals/terminals.ts` (`Terminals`) |
+| The program that holds this computer's shells, each with its kept screen | `src/core/terminals/holder/holder.ts` (`holdTerminals`), its shells `src/core/terminals/terminals.ts` (`Terminals`) |
+| The service's own side of it: which holders run, and what it asks them | `src/core/terminals/holder/heldShells.ts` (`HeldShells`), their line `holderLine.ts` |
+| How each system starts one | `src/core/terminals/holder/startHolder.ts` (`holderHost`), `src/main/terminalHolder.ts` |
 | The characters kept to read again, cut only between escape sequences | `src/core/terminals/terminalLog.ts` (`TerminalLog`, `WholeSequences`) |
 | The pseudoterminal | `src/core/terminals/pty.ts` (`spawnPty`, node-pty) |
 | A step's shell, its account and folder | `src/core/terminals/stepTerminal.ts` (`startStepTerminal`) |
@@ -22,16 +24,13 @@ It has two uses: a terminal the person opens for themselves ("Your own terminals
 
 ## Where a terminal lives
 
-The shell and its screen live in the long-lived service of the computer the command runs on: the first mate's own, or a computer that runs work.
-So a window that closes, reloads or loses its link ends nothing, and another window can go on with the same terminal.
+The shell and its screen live on the computer the command runs on, the first mate's own or one that runs work, in a small program of their own: the holder.
+That computer's long-lived service asks it for everything.
+So a window that closes, reloads or loses its link ends nothing, another window can go on with the same terminal, and a shell runs on while the service restarts or Infinitary is updated ("The holder").
 The shell runs as the account that service runs as and raises no rights itself; a command that needs an administrator asks for the password in the terminal, as `sudo` does.
-Quitting or updating Infinitary on that computer ends its terminals, as closing a terminal window does.
-So every place that asks before an update or restart of it,
-its button in Settings or on a card,
-names what it ends there:
-the steps whose terminals are open,
-and the person's own by where each started (`src/renderer/src/terminals/openTerminals.ts`).
-For its own update the first mate's computer sends those names with the rest the update stops (`stops.terminals`, `src/shared/homeUpdate.ts`), which a window that controls it and both phone apps show.
+Quitting Infinitary there ends its terminals, unless a command runs beside the window, as closing a terminal window does, and so does restarting the computer or signing its account out.
+An update ends none, so nothing that asks before one names a terminal.
+Only a first mate's computer on an earlier version, whose update does end them, still sends their names (`stops.terminals`, `src/shared/homeUpdate.ts`), which a window that controls it and both phone apps show.
 
 The home passes each ask on to that computer and keeps none of it (`TerminalRoutes`):
 the `inf:computer-terminal:*` orders start a shell,
@@ -41,6 +40,54 @@ set the size and hear how it ended (`src/shared/contract-changes/step-terminal-h
 A window reaches them only through the home's `inf:terminal:*` channels, which answer a window acting as the captain and nothing else.
 They are no command of the first mate's or a crewmate's, so neither can open, read or type in a terminal.
 A policy or switch that keeps a device from controlling the first mate keeps it from these channels too, as from every other.
+
+## The holder
+
+The holder is the app itself, started with the word `hold-terminals` and no window (`runTerminalHolder`).
+It owns the pseudoterminals, the kept screens and the kept lines, and decides nothing: which shell runs, for whom and until when is the service's word.
+It runs as the same account as the service with no more rights, and keeps what is typed and shown in its memory alone.
+
+**Where it runs.**
+An update replaces or stops the service, so the holder starts outside it:
+
+| Computer | How an installed app starts it |
+| --- | --- |
+| Mac | A launchd job of the login session, `<app id>.terminals.<id>`, which launchd never starts again and ends at sign-out |
+| Linux | A scope of this user's systemd (`systemd-run --user --scope`), outside the service's own unit |
+| Windows | A program outside the service's scheduled task, from a copy in `InfinitaryWork` that the installer leaves alone (`docs/helper/copies-terminals-run-from.md`) |
+
+Where there is no session or no systemd to ask, and in a run from source, it is a plain program of its own that the service's end does not reach.
+It loads every part it needs before it takes a shell, so an app replaced under it breaks nothing.
+
+**How the service finds it.**
+Each holder writes one private file in the data folder's `terminal-holders/`: its version, its process, a loopback port and a key (`docs/saved-data/terminals.md`).
+A service that starts reads those files, proves to each holder that it read the key and has the holder prove the same, and only then asks what runs there.
+Nothing else on the computer can use the port: another account cannot read the key, and a connection with no proof is closed.
+The service takes up each of the person's terminals with the place and time it opened, and hears how one ended while it was away.
+
+**After an update** the new service keeps using the earlier version's holder for the shells in it and starts one of its own for new terminals.
+The earlier holder goes once its last shell ended.
+
+**When a holder ends:**
+
+- the person quits Infinitary on that computer where its window runs the terminals, not a command beside it; a start again, as for an update, and the end of a run with no window leave it running (`src/core/terminals/leaving.ts`);
+- a policy turns the terminal off, or the computer is removed or reset, which ends every shell and every holder, of any version (`stopHolders`);
+- no service has come back to it for 15 minutes, or nothing has run in it for 15 minutes, neither counting time the computer sleeps (`HOLDER_LEAVE_MS`);
+- the computer restarts or its account signs out.
+  On Linux an account set to keep running with nobody signed in keeps its service, and so its terminals, through a sign-out.
+
+After a restart or a sign-out Activity says that each of the person's terminals ended and why, once the computer is back, and a step's terminal reads as an unknown outcome.
+
+**The rules**, across every stop, start and update of the service:
+
+- A shell runs on until it exits, someone ends it or a policy does.
+- What it shows reaches a window that reads on once and in order, and what is typed reaches it once.
+- One ask never has two shells, and a computer never runs a ninth.
+  The holder that ran a shell remembers it after it ended; only once that holder is gone too does the same ask, sent again, open another.
+- Once a policy turns the terminal off or the computer is removed, no shell and no holder is left.
+
+`src/core/terminals/holder/heldShells.bounded.test.ts` checks them on the real holder, its real link and the real owner over every order of three steps, with only the shells stood in, and `holder.integration.test.ts` runs a holder with real shells.
+A development run may shorten the 15 minutes with `INFINITARY_TERMINALS_LEAVE_MS`; an installed app reads no such setting.
 
 ## Your own terminals
 
@@ -117,7 +164,8 @@ A window closed out still sees that the terminal is open and may end it, told th
 ## A computer that only controls
 
 Its own window opens terminals on that computer too, listed first among the places as this computer.
-They live in that app, so they end when Infinitary quits there; the first mate's computer neither runs, lists nor records them, and no other device sees them.
+A holder of that window's own runs them (`window-terminal-holders/`), so they run on through an update there and end when Infinitary quits there.
+The first mate's computer neither runs, lists nor records them, and no other device sees them.
 With the first mate's computer out of reach they work on, and the tabs of the others stay, dimmed.
 
 ## The pseudoterminal
@@ -134,11 +182,11 @@ A Linux computer with no C++ compiler gets a warning at install and a refusal at
 
 Every window shows what the shell wrote, in order, with nothing lost or repeated up to the 10,000 kept lines (`TERMINAL_KEPT_LINES`), across any drops and reconnects.
 
-- The service numbers every character the shell writes and keeps the newest 4 million; a headless xterm.js draws them all and keeps the screen and its lines.
+- The holder numbers every character the shell writes and keeps the newest 4 million; a headless xterm.js draws them all and keeps the screen and its lines.
 - A window asks for what comes after the last character it drew, one ask at a time, and the ask waits up to 10 seconds for something new.
   After a drop it asks again from the same character, so an answer lost on the way is read again and an answer that comes twice does not fit and is ignored (`TerminalReader`).
 - A window further back than the kept characters gets the kept screen whole as a snapshot, which starts by clearing its own.
-- The service passes on output only up to the end of a whole escape sequence, so a snapshot never ends inside one.
+- The holder passes on output only up to the end of a whole escape sequence, so a snapshot never ends inside one.
 - Output that comes faster than the kept screen draws pauses the shell, as a slow terminal does.
 
 `src/core/terminals/inOrder.test.ts` checks the rule on the real log, screen and reader, over every order of writes, reads, lost answers and reconnects up to its bound.
@@ -146,7 +194,7 @@ A snapshot redraws the text, its colors and the cursor; it does not carry a chan
 
 ## What is kept
 
-What is typed and shown stays in the memory of the service, the home passing it on and the window: nothing writes it to a file, a log or a report, and no model reads it.
+What is typed and shown stays in the memory of the holder, the service, the home passing it on and the window: nothing writes it to a file, a log or a report, and no model reads it.
 Orders between computers are framed only as they are sent (`secret`), and the window's record of its own asks names a terminal ask without its words (`src/preload/readableRequest.ts`).
 Of the person's own terminals the first mate's computer keeps,
 in `terminals.json` (`docs/saved-data/terminals.md`),
@@ -191,7 +239,7 @@ It opens the terminal in the card, and the card stays up.
    The exit status and last lines reach the step as from Run in Terminal: 0 completes a step that completes by its command, and anything else offers the step again.
    After a failure the output stays in the terminal until Close terminal, and the card keeps its last lines (`docs/required-actions.md`, "The last run").
 
-A computer whose link drops mid-run is asked again until it answers, also after the home restarts; a terminal its service no longer holds reads as an unknown outcome.
+A computer whose link drops mid-run is asked again until it answers, also after the home restarts; a terminal no holder there knows any more reads as an unknown outcome.
 
 ## The installed app
 
@@ -203,6 +251,7 @@ one command ends with a failing status,
 and quitting the app ends another.
 Each Linux package's check and the packaged Mac app's run it (`tests/installed/installed-terminal.spec.ts`),
 and so does the Windows installer's journey.
+Each also leaves a counting command in a terminal while the app is replaced and started again, and reads the same session counting on with no number missing (`tests/installed/throughUpdate.ts`; on Windows `tests/windows/windows-update.spec.ts`, through a real update).
 When the packaged Mac app's check fails,
 its job keeps the trace,
 a picture of the window where it stopped,
@@ -220,7 +269,7 @@ The pane asks once a second and goes on by itself once the link is back.
 ## What a window draws
 
 Keys go to the shell while the terminal holds the keyboard, except the window's own (`docs/keyboard.md`, "In a terminal").
-Only the service's kept screen answers what a program asks a terminal, such as where the cursor is; a window's drawing answers nothing (`quietTerminal.ts`), or each open window would answer too.
+Only the holder's kept screen answers what a program asks a terminal, such as where the cursor is; a window's drawing answers nothing (`quietTerminal.ts`), or each open window would answer too.
 A link a program prints opens nothing, and a program cannot write to the clipboard.
 With personal details hidden (`docs/private-details.md`),
 a terminal this window did not open is covered until Show terminal is pressed;

@@ -107,7 +107,6 @@ import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
-import { updatedComputer, useOpenTerminalWords } from "../../terminals/openTerminals";
 import { StepTerminalPane, useStepTerminal } from "../../terminals/StepTerminalPane";
 import { drawnRuns, runsInCardWords, runsStep } from "../../terminals/stepTerminals";
 import { homeTakesBuildMenu, homeTakesBuildWaits } from "../buildSettings";
@@ -501,12 +500,6 @@ export function StackedCard({
   // The terminal open in a step's card (docs/terminals.md, "A step in its card").
   const stepTerminal = useStepTerminal(card, found?.requiredAction?.run);
   const runsInCard = runsInCardWords(card, stepTerminal, found?.requiredAction?.run);
-  // A computer's update card names the terminals its button ends (docs/terminals.md).
-  const updates = card.actions.find(updatedComputer);
-  const endsTerminals = useOpenTerminalWords(
-    updates !== undefined,
-    updates && updatedComputer(updates),
-  );
   const groups = footerGroups(footerActions);
   const [discardOffer, askDiscard] = useState<string | null>(null);
   const offer = JSON.stringify([card.id, card.lifecycleId, card.offerId, card.currentUpdateId]);
@@ -724,7 +717,6 @@ export function StackedCard({
                     (lit ? m.uiCallArmed() : undefined) ??
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
                     (mergeEffectOf(action) ? closesWords : undefined) ??
-                    (updatedComputer(action) ? (endsTerminals ?? undefined) : undefined) ??
                     // Where in Settings it opens, named before the press.
                     settingsPlaceWords(action) ??
                     followsWords(action))

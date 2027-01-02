@@ -348,7 +348,7 @@
   "feedTerminalClosed": "{name} 컴퓨터의 {folder}에서 {since}부터 열려 있던 터미널을 종료했어요.",
   "feedTerminalExited": "{name} 컴퓨터의 {folder}에서 {since}부터 열려 있던 터미널이 종료 상태 {exit}(으)로 끝났어요.",
   "feedTerminalFrom": " {name} 기기에서.",
-  "feedTerminalLost": "{name} 컴퓨터의 {folder}에서 {since}부터 열려 있던 터미널이 그곳의 Infinitary가 멈추면서 끝났어요.",
+  "feedTerminalLost": "{name} 컴퓨터의 {folder}에서 {since}부터 열려 있던 터미널이 그 컴퓨터가 다시 시작되거나 로그아웃되거나 Infinitary가 종료되면서 끝났어요.",
   "feedTerminalOpened": "{name} 컴퓨터의 {folder}에서 터미널을 열었어요.{where}",
   "feedTerminalPolicy": "조직에서 {name} 컴퓨터의 {folder}에서 {since}부터 열려 있던 터미널을 종료했어요.",
   "feedUndelivered": "메시지 전달 안 됨: {why}",

@@ -387,7 +387,7 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     // PowerShell that starts the waiting script is this run's child, and
     // ending the run's Task Scheduler entry below ends it before it started
     // the script outside the entry.
-    sweepWindowsCopies(windowsCopies, background.flavor, dataDir, null);
+    await sweepWindowsCopies(windowsCopies, background.flavor, dataDir, null);
     if (existsSync(dirname(installed.app))) await removeCopyAfterExit(windowsCopies, installed.app);
   } else if (installed.app && finished()) {
     await remove(installed.app);
@@ -400,7 +400,7 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     }
   }
   if (windowsCopies && background)
-    sweepTerminalCopies(windowsCopies, background.flavor, dataDir, null);
+    await sweepTerminalCopies(windowsCopies, background.flavor, dataDir, null);
   joinedHome.setUnfinished(claude.left ? [...unremoved, claude.left] : unremoved);
   // With nothing kept and the removal finished, the note of which home goes
   // too: status then says this user has joined nothing. While work is kept,

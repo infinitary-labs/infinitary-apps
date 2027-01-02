@@ -134,9 +134,9 @@ export const homeUpdateSchema = z.object({
       .max(HOME_STOPS_MAX)
       .optional(),
     /**
-     * The steps whose terminals are open, by title: an update ends those on
-     * every computer it restarts (docs/terminals.md, "Where a terminal
-     * lives"). Absent from an older home.
+     * The terminals the update ends, by name. Only a home from before they
+     * outlived an update sends any (docs/terminals.md, "Where a terminal
+     * lives").
      */
     terminals: z.array(z.string().max(400)).max(HOME_STOPS_MAX).optional(),
   }),

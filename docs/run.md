@@ -94,6 +94,13 @@ Where the move to the background file fails, the command runs from the main exec
 A command whose main thread is stuck still answers no click that way, which is why the background file exists.
 A command an earlier version started runs from the main executable until it ends, so after an update by hand a click still reaches it until then; the next command, from the new version, runs from the background file.
 
+## Where its terminals run
+
+The shells of terminals opened on this computer run in a program of their own, never in the run itself (`docs/terminals.md`, "The holder").
+Every end of a run, asked or not, leaves them: the next start takes them up, same sessions and kept lines, whether the command, the window or an updated version is what starts.
+With no start within 15 minutes they end by themselves, as they do when the computer restarts or its account signs out.
+On Linux the holder is a scope beside the run's own unit, so `systemctl --user stop` of that unit ends no terminal.
+
 ## Stopping and its reasons
 
 Ctrl-C, SIGTERM or SIGHUP stops it the way quitting the app does: the core stops its crew, scheduler and connection (`deferCoreDisposal`, `src/main/lifecycle.ts`), it says "Infinitary stopped.", and it exits 0.
@@ -372,6 +379,7 @@ Every account on a computer runs the one installed app, so updating it in one ac
 Once a minute the run reads which file the installed program is - its device, inode and time, so a replaced file reads as another whatever its version says - and once it is another, it says "Infinitary here was updated, so this run ends." and "Start it again to run the new version.", stops as it does on a signal, and exits 75 (`EX_TEMPFAIL`), so a starter that starts it again only after a failure starts the new version too (`followInstalledProgram`, `src/main/runCommand.ts`).
 On an installed Mac app the file it started from is the one macOS says it runs (`runningProgram`, `src/main/installedCopy.ts`), so a command started while an update moved the old app away ends too.
 The program is the app's executable, or the AppImage file its runtime names (`APPIMAGE`).
+Open terminals run on through it ("Where its terminals run" above).
 A program that cannot be read, as while an update moves the app into place, is read again a minute later.
 A development run may stand in the program with `INFINITARY_RUN_PROGRAM` and how often it is read with `INFINITARY_RUN_PROGRAM_EVERY_MS`; an installed app reads neither.
 

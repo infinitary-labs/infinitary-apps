@@ -854,7 +854,7 @@ export async function settleWindowsCopies(
   const installed = readInstalled(dataDir);
   if (!trialInProgress(dataDir)) {
     if (isWindowsCopy(context.copies, context.flavor, dataDir, installed.app))
-      sweepWindowsCopies(context.copies, context.flavor, dataDir, installed.app);
+      await sweepWindowsCopies(context.copies, context.flavor, dataDir, installed.app);
     return;
   }
   const open = openTrialOf(dataDir);

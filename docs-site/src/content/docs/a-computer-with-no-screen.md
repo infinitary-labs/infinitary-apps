@@ -152,7 +152,6 @@ See [First launch](/first-launch/#connect-a-subscription).
 ## Set it up with only a phone
 
 You can run the commands over SSH and control your first mate from the Infinitary app on an iPhone, iPad or Android phone.
-For now, one step still needs another computer's window, once: connecting a subscription.
 
 1. Install Infinitary and start it, as in steps 1 and 2 above, with the administrator's line if the command prints one.
 2. Put the computer on your Tailscale network, so your phone reaches it from anywhere:
@@ -174,13 +173,13 @@ For now, one step still needs another computer's window, once: connecting a subs
    Under it, it names what else is left: a firewall to open, or a start at boot to set up.
 4. Get Infinitary on your phone, choose **Scan the code** and scan it.
    If the phone cannot reach the computer, press **Turn on Tailscale in this app** and sign in with the same Tailscale account, or use the Tailscale app.
-5. Connect a subscription from another computer's window, once: follow steps 4 to 6 above there.
-   You can remove that computer afterwards.
-6. Back on your phone, message your first mate with what you want done and the address of your project's repository.
+5. On your phone's home, choose your provider under **Connect a subscription to begin** and sign in.
+   Set a passcode on the phone first: it asks for Face ID, your fingerprint or that passcode.
+6. Message your first mate with what you want done and the address of your project's repository.
    It adds the project and starts your first task.
 
 Once a subscription is connected, your phone sends messages, answers cards, approves merges, follows tasks and connects integrations such as Google, Notion and Slack.
-These still need a computer's window: adding or renewing a subscription, signing in to GitHub or another code host, and confirming the first device that may approve secrets.
+These still need a computer's window: signing in to GitHub or another code host, and confirming the first device that may approve secrets.
 
 On a Mac or a Windows PC nobody sits at, the same commands work with the app's full path in place of `infinitary`:
 

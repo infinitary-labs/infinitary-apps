@@ -152,7 +152,6 @@ Siehe [Der erste Start](/de/first-launch/#connect-a-subscription).
 ## Nur mit einem Telefon einrichten {#set-it-up-with-only-a-phone}
 
 Du kannst die Befehle über SSH ausführen und deinen ersten Offizier von der Infinitary-App auf einem iPhone, iPad oder Android-Telefon aus steuern.
-Vorerst braucht ein Schritt noch einmal das Fenster eines anderen Computers: das Verbinden eines Abos.
 
 1. Installier und starte Infinitary wie in den Schritten 1 und 2 oben, samt der Zeile für den Administrator, falls der Befehl eine ausgibt.
 2. Füg den Computer zu deinem Tailscale-Netzwerk hinzu, damit dein Telefon ihn von überall erreicht:
@@ -174,13 +173,13 @@ Vorerst braucht ein Schritt noch einmal das Fenster eines anderen Computers: das
    Darunter nennt er, was noch fehlt: eine Firewall, die du öffnest, oder ein Start beim Hochfahren, den du einrichtest.
 4. Hol dir Infinitary auf dein Telefon, wähl **Code scannen** und scann ihn.
    Wenn das Telefon den Computer nicht erreicht, drück **Tailscale in dieser App einschalten** und melde dich mit demselben Tailscale-Konto an, oder nutz die Tailscale-App.
-5. Verbinde einmal ein Abo im Fenster eines anderen Computers: Folg dort den Schritten 4 bis 6 oben.
-   Danach kannst du diesen Computer wieder entfernen.
-6. Zurück auf deinem Telefon schreibst du deinem ersten Offizier, was er tun soll, und die Adresse des Repositorys deines Projekts.
+5. Wähl auf der Startseite deines Telefons unter **Verbinde ein Abo, um anzufangen** deinen Anbieter und melde dich an.
+   Richte auf dem Telefon zuerst einen Code ein: Es fragt nach Face ID, deinem Fingerabdruck oder diesem Code.
+6. Schreib deinem ersten Offizier, was er tun soll, und die Adresse des Repositorys deines Projekts.
    Er fügt das Projekt hinzu und startet deine erste Aufgabe.
 
 Sobald ein Abo verbunden ist, sendet dein Telefon Nachrichten, beantwortet Karten, genehmigt Merges, verfolgt Aufgaben und verbindet Integrationen wie Google, Notion und Slack.
-Das braucht noch das Fenster eines Computers: ein Abo hinzufügen oder erneuern, dich bei GitHub oder einem anderen Code-Host anmelden und das erste Gerät bestätigen, das Geheimnisse freigeben darf.
+Das braucht noch das Fenster eines Computers: dich bei GitHub oder einem anderen Code-Host anmelden und das erste Gerät bestätigen, das Geheimnisse freigeben darf.
 
 Auf einem Mac oder Windows-PC, an dem niemand sitzt, funktionieren dieselben Befehle mit dem vollen Pfad der App statt `infinitary`:
 

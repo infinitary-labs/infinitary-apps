@@ -55,7 +55,6 @@ import { startStunStandIn } from "../e2e/stunStandIn";
 import { fillMapPart, MAP_DATA } from "./architectureMap";
 import { budgetTimer, type DeadlineTimer, keepControlConnection } from "./budgets";
 import { claimedPort } from "./claimedPort";
-import { disposableCustody, standInKeyring } from "./disposableCustody";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
 import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
 import { phoneBigHome } from "./phoneBigHome";
@@ -111,7 +110,7 @@ import { phoneSceneDrift } from "./phoneSceneDrift";
 import { phoneSecondHome } from "./phoneSecondHome";
 import { secretAskShown } from "./phoneSecretAsk";
 import { phoneSecretBringCommand } from "./phoneSecretBrings";
-import { phoneSecretsElsewhere } from "./phoneSecretsElsewhere";
+import { phoneHomeSecrets, phoneSecretsElsewhere } from "./phoneSecretsElsewhere";
 import { phoneSecretUses } from "./phoneSecretUses";
 import { phoneSentRowControls } from "./phoneSentRows";
 import {
@@ -186,7 +185,6 @@ export async function startPhoneHome(
   );
   const settingsSeed = options.settings ? await seedPhoneSettings(root, userData) : undefined;
   const call = options.call ? await startPhoneCall(userData, provider) : undefined;
-  let secretConfirms = 0;
   /** INF-5265: the cards `homes-card` made on this home. */
   let homesCards = 0;
   // The invented token the stand-in calendar receives; no request leaves this process.
@@ -201,8 +199,8 @@ export async function startPhoneHome(
   let sqlEntry: string | undefined;
   const keyring = options.keyring ? phoneKeyring() : undefined;
   const chrome = await phoneBrowser(root, options);
-  const custody = disposableCustody();
-  const integrations = options.integrations ? await startPhoneIntegrations(custody) : undefined;
+  const integrations = options.integrations ? await startPhoneIntegrations() : undefined;
+  const secrets = phoneHomeSecrets(keyring?.secrets ?? integrations?.secrets);
   const host: Parameters<typeof startCore>[0] = {
     frameLib,
     ...chrome.capabilities,
@@ -225,16 +223,7 @@ export async function startPhoneHome(
       resourcesDir: join(root, "resources"),
     },
     ...phoneHomeStandIns,
-    // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
-    secrets: {
-      ...(keyring?.secrets ?? {
-        custody,
-        ...(integrations ? { keyringPassword: standInKeyring(custody, "") } : {}),
-      }),
-      authentication: phoneSecretsElsewhere.authentication(() => {
-        secretConfirms += 1;
-      }),
-    },
+    secrets,
   };
   let core = await startCore(host);
   signIns?.installs(core);
@@ -1016,7 +1005,7 @@ export async function startPhoneHome(
             (action) => action.label === SECRET_DEVICE_WORDS.confirm,
           );
           if (!card || !confirm) throw new Error("No enrollment card is waiting on this computer");
-          const before = secretConfirms;
+          const before = secrets.confirmed;
           // The click returns before its decision ends; Secrets says it changed once the device is saved or refused.
           let stop = () => {};
           const decided = new Promise<void>((resolve) => {
@@ -1035,7 +1024,7 @@ export async function startPhoneHome(
             title: card.title,
             code: card.body.match(/\d{4} \d{4}/)?.[0] ?? null,
             devices: view.devices,
-            confirmed: secretConfirms - before,
+            confirmed: secrets.confirmed - before,
           };
           break;
         }
@@ -1121,7 +1110,7 @@ export async function startPhoneHome(
             // The stand-in calendar received the entry exactly when this is the bearer of the invented token.
             sent: secretSends.map((header) => header === `Bearer ${SECRET_TOKEN}`),
             rows: secretUses.rows(),
-            confirmed: secretConfirms,
+            confirmed: secrets.confirmed,
           };
           observations.push({ check: "secrets", result });
           break;

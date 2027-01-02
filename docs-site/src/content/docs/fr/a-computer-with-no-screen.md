@@ -152,7 +152,6 @@ Voir [Premier lancement](/fr/first-launch/#connect-a-subscription).
 ## Configurer avec un téléphone seulement {#set-it-up-with-only-a-phone}
 
 Vous pouvez exécuter les commandes via SSH et piloter votre second depuis l’app Infinitary sur un iPhone, un iPad ou un téléphone Android.
-Pour l’instant, une étape demande encore, une fois, la fenêtre d’un autre ordinateur : connecter un abonnement.
 
 1. Installez Infinitary et démarrez-le, comme aux étapes 1 et 2 ci-dessus, avec la ligne de l’administrateur si la commande en affiche une.
 2. Ajoutez l’ordinateur à votre réseau Tailscale, pour que votre téléphone le joigne de partout :
@@ -174,13 +173,13 @@ Pour l’instant, une étape demande encore, une fois, la fenêtre d’un autre 
    En dessous, elle nomme ce qui reste à faire : un pare-feu à ouvrir ou un démarrage automatique à configurer.
 4. Installez Infinitary sur votre téléphone, choisissez **Scanner le code** et scannez-le.
    Si le téléphone ne peut pas joindre l’ordinateur, appuyez sur **Activer Tailscale dans cette app** et connectez-vous avec le même compte Tailscale, ou utilisez l’app Tailscale.
-5. Connectez un abonnement, une fois, depuis la fenêtre d’un autre ordinateur : suivez-y les étapes 4 à 6 ci-dessus.
-   Vous pouvez retirer cet ordinateur ensuite.
-6. De retour sur votre téléphone, envoyez à votre second ce que vous voulez faire et l’adresse du dépôt de votre projet.
+5. Sur l’accueil de votre téléphone, choisissez votre fournisseur sous **Connectez un abonnement pour commencer** et connectez-vous.
+   Définissez d’abord un code sur le téléphone : il demande Face ID, votre empreinte ou ce code.
+6. Envoyez à votre second ce que vous voulez faire et l’adresse du dépôt de votre projet.
    Il ajoute le projet et lance votre première tâche.
 
 Une fois un abonnement connecté, votre téléphone envoie des messages, répond aux cartes, approuve les fusions, suit les tâches et connecte des intégrations comme Google, Notion et Slack.
-Ceci demande encore la fenêtre d’un ordinateur : ajouter ou renouveler un abonnement, se connecter à GitHub ou à un autre hébergeur de code et confirmer le premier appareil autorisé à approuver des secrets.
+Ceci demande encore la fenêtre d’un ordinateur : se connecter à GitHub ou à un autre hébergeur de code et confirmer le premier appareil autorisé à approuver des secrets.
 
 Sur un Mac ou un PC Windows devant lequel personne ne s’assoit, les mêmes commandes fonctionnent avec le chemin complet de l’app à la place de `infinitary` :
 

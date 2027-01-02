@@ -152,7 +152,6 @@ Veja [Primeira abertura](/pt-br/first-launch/#connect-a-subscription).
 ## Configurar só com um celular {#set-it-up-with-only-a-phone}
 
 Você pode executar os comandos por SSH e controlar seu imediato pelo app Infinitary em um iPhone, iPad ou celular Android.
-Por enquanto, um passo ainda precisa uma vez da janela de outro computador: conectar uma assinatura.
 
 1. Instale o Infinitary e inicie-o, como nos passos 1 e 2 acima, com a linha do administrador se o comando mostrar uma.
 2. Coloque o computador na sua rede Tailscale, para que o celular o alcance de qualquer lugar:
@@ -174,13 +173,13 @@ Por enquanto, um passo ainda precisa uma vez da janela de outro computador: cone
    Abaixo, diz o que mais falta: um firewall para liberar ou um início automático para configurar.
 4. Instale o Infinitary no celular, escolha **Ler o código** e escaneie-o.
    Se o celular não conseguir alcançar o computador, toque em **Ativar Tailscale neste app** e entre com a mesma conta do Tailscale, ou use o app Tailscale.
-5. Conecte uma assinatura, uma vez, pela janela de outro computador: siga lá os passos 4 a 6 acima.
-   Depois você pode remover esse computador.
-6. De volta ao celular, envie ao seu imediato o que você quer fazer e o endereço do repositório do seu projeto.
+5. No início do celular, escolha seu provedor em **Conecte uma assinatura para começar** e entre.
+   Defina antes um código no celular: ele pede o Face ID, sua impressão digital ou esse código.
+6. Envie ao seu imediato o que você quer fazer e o endereço do repositório do seu projeto.
    Ele adiciona o projeto e inicia sua primeira tarefa.
 
 Com uma assinatura conectada, o celular envia mensagens, responde cartões, aprova merges, acompanha tarefas e conecta integrações como Google, Notion e Slack.
-Isto ainda precisa da janela de um computador: adicionar ou renovar uma assinatura, entrar no GitHub ou em outro serviço de código e confirmar o primeiro dispositivo que pode aprovar segredos.
+Isto ainda precisa da janela de um computador: entrar no GitHub ou em outro serviço de código e confirmar o primeiro dispositivo que pode aprovar segredos.
 
 Em um Mac ou PC com Windows em que ninguém se senta, os mesmos comandos funcionam com o caminho completo do app no lugar de `infinitary`:
 

@@ -152,7 +152,6 @@ Xem [Lần mở đầu tiên](/vi/first-launch/#connect-a-subscription).
 ## Thiết lập chỉ với điện thoại {#set-it-up-with-only-a-phone}
 
 Bạn có thể chạy các lệnh qua SSH và điều khiển thuyền phó từ ứng dụng Infinitary trên iPhone, iPad hoặc điện thoại Android.
-Hiện tại, một bước vẫn cần cửa sổ của một máy tính khác, một lần: kết nối gói đăng ký.
 
 1. Cài Infinitary và khởi động nó, như ở bước 1 và 2 bên trên, cùng dòng dành cho quản trị viên nếu lệnh in ra.
 2. Đưa máy tính vào mạng Tailscale của bạn để điện thoại kết nối được từ mọi nơi:
@@ -174,13 +173,13 @@ Hiện tại, một bước vẫn cần cửa sổ của một máy tính khác,
    Phía dưới, lệnh nêu những gì còn lại: mở tường lửa hoặc thiết lập khởi động cùng máy.
 4. Cài Infinitary trên điện thoại, chọn **Quét mã** rồi quét.
    Nếu điện thoại không kết nối được tới máy tính, nhấn **Bật Tailscale trong ứng dụng này** và đăng nhập bằng cùng tài khoản Tailscale, hoặc dùng ứng dụng Tailscale.
-5. Kết nối một gói đăng ký, một lần, từ cửa sổ của một máy tính khác: làm theo các bước 4 đến 6 bên trên ở đó.
-   Sau đó bạn có thể gỡ máy tính ấy.
-6. Trở lại điện thoại, nhắn cho thuyền phó việc bạn muốn làm và địa chỉ kho mã của dự án.
+5. Trên màn hình chính của điện thoại, chọn nhà cung cấp dưới **Kết nối gói đăng ký để bắt đầu** rồi đăng nhập.
+   Hãy đặt mật mã trên điện thoại trước: điện thoại hỏi Face ID, vân tay hoặc mật mã đó.
+6. Nhắn cho thuyền phó việc bạn muốn làm và địa chỉ kho mã của dự án.
    Thuyền phó thêm dự án và bắt đầu nhiệm vụ đầu tiên của bạn.
 
 Khi đã kết nối gói đăng ký, điện thoại của bạn gửi tin nhắn, trả lời thẻ, duyệt hợp nhất, theo dõi nhiệm vụ và kết nối các tích hợp như Google, Notion và Slack.
-Những việc này vẫn cần cửa sổ của máy tính: thêm hoặc gia hạn gói đăng ký, đăng nhập GitHub hoặc dịch vụ lưu mã khác, và xác nhận thiết bị đầu tiên được phép duyệt bí mật.
+Những việc này vẫn cần cửa sổ của máy tính: đăng nhập GitHub hoặc dịch vụ lưu mã khác và xác nhận thiết bị đầu tiên được phép duyệt bí mật.
 
 Trên máy Mac hoặc PC Windows không có ai ngồi trước, các lệnh này vẫn dùng được khi thay `infinitary` bằng đường dẫn đầy đủ của ứng dụng:
 

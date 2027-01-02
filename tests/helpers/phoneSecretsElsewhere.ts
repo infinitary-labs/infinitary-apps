@@ -1,6 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
+import type { HostCapabilities } from "@core/host";
 import type { Core } from "@core/index";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
+import { disposableCustody } from "./disposableCustody";
 
 /** The other device set up to approve while the test home cannot confirm the person. */
 const IPAD = { device: "6F2C8A31-4B7E-4D90-9A15-3E8B7C2D1F64", label: "Planning iPad" };
@@ -55,6 +57,22 @@ export const phoneSecretsElsewhere = {
     return undefined;
   },
 };
+
+/**
+ * INF-1109's phone approvals: the test home's real Secrets, over disposable
+ * custody unless its part brings a `store` of its own. This computer's
+ * confirmation counts each ask in `confirmed`.
+ */
+export function phoneHomeSecrets(
+  store: NonNullable<HostCapabilities["secrets"]> = { custody: disposableCustody() },
+) {
+  const counted = { confirmed: 0 };
+  return Object.assign(counted, store, {
+    authentication: phoneSecretsElsewhere.authentication(() => {
+      counted.confirmed += 1;
+    }),
+  });
+}
 
 /** The person's click on the home's own card whose id starts with `card` and offers `label`. */
 async function press(core: Core, card: string, label: string): Promise<void> {

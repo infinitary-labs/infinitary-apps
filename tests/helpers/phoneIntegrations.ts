@@ -2,7 +2,7 @@ import type { Core } from "@core/index";
 import { MCP_OWN_APP_PORT, MCP_SIGN_IN_PICKS, mcpOwnAppReturn } from "@shared/integrations";
 import { portFree } from "./claimedPort";
 import { serveDiscord } from "./discordStandIn";
-import type { DisposableCustody } from "./disposableCustody";
+import { disposableCustody, standInKeyring } from "./disposableCustody";
 import { serveSignInNotes } from "./mcpSignInStandIn";
 import { serveSlack } from "./slackStandIn";
 import { serveX } from "./xStandIn";
@@ -36,7 +36,8 @@ const HEARD = [
 ];
 
 /** Before the core starts, which reads where each service is as its integrations start. */
-export async function startPhoneIntegrations(custody: DisposableCustody) {
+export async function startPhoneIntegrations() {
+  const custody = disposableCustody();
   const notion = await serveSignInNotes("modern");
   const own = await serveSignInNotes("modern");
   const slack = await serveSlack({
@@ -157,6 +158,8 @@ export async function startPhoneIntegrations(custody: DisposableCustody) {
     },
   };
   return {
+    /** A secret store whose keyring takes its password from a phone. */
+    secrets: { custody, keyringPassword: standInKeyring(custody, "") },
     heard: (channel: string): void => {
       if (HEARD.includes(channel)) asked.push(channel);
     },

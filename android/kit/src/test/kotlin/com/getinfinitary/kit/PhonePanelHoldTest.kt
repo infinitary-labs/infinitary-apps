@@ -6,6 +6,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
@@ -215,6 +217,39 @@ class PhonePanelHoldTest {
         turn("tally", emptyList(), listOf("tasks"), mapOf("inf:event" to 30, "inf:quota" to 1, "inf:plugins:db" to 1))
         turn("machines", listOf("computers.resources"), emptyList(), mapOf("inf:computers:resources" to 1, "inf:plugins:db" to 1))
         turn("notes", emptyList(), emptyList(), mapOf("inf:plugins:db" to 1))
+    }
+
+    /**
+     * A card's page is handed what its own script's reads, or the directions its body names, read again on, and nothing
+     * else: a card that counts the quota is not handed a whole card list. Every kind of push, through each grant.
+     */
+    @Test fun aCardsPageIsHandedOnlyWhatItsReadsAndDirectionsHear() {
+        fun handed(reads: List<String>, sql: List<String>, directions: Boolean): List<String> {
+            val grant = JsonObject(buildMap {
+                if (reads.isNotEmpty()) put("reads", JsonArray(reads.map(::JsonPrimitive)))
+                if (sql.isNotEmpty()) put("sql", JsonArray(sql.map(::JsonPrimitive)))
+            })
+            return PhonePanelRequest.pushes.filter { PhonePanelPush(it, JsonNull).serves(grant, directions) }.sorted()
+        }
+        assertEquals(listOf("inf:cards", "inf:tasks", "inf:tasks:delta"), handed(listOf("tasks.board"), emptyList(), false))
+        assertEquals(listOf("inf:event", "inf:quota"), handed(emptyList(), listOf("v_tasks_v1"), false))
+        assertEquals(listOf("inf:computers:resources", "inf:quota"), handed(listOf("quota.snapshot", "computers.resources"), emptyList(), false))
+        assertEquals(listOf("inf:event"), handed(emptyList(), emptyList(), true))
+        assertEquals(listOf("inf:cards", "inf:event", "inf:tasks", "inf:tasks:delta"), handed(listOf("tasks.board"), emptyList(), true))
+        assertEquals(emptyList<String>(), handed(emptyList(), emptyList(), false))
+    }
+
+    /** One update reaches the panels and every open card that reads live as one push, whose text is then written once for them all. */
+    @Test fun anUpdateIsOnePushForEveryPageThatHearsIt() {
+        val none: suspend (String, List<JsonElement>) -> JsonElement = { _, _ -> JsonNull }
+        val panels = PhoneSessionPanels(change = none, read = none)
+        panels.welcomed(setOf(PhonePanelRequest.change), folded = true, reload = false, full = true)
+        val heard = mutableListOf<PhonePanelPush>()
+        panels.onPush = { heard += it }
+        repeat(2) { panels.hearReads(push = { heard += it }, resync = {}) }
+        panels.pushed("inf:cards", JsonArray(List(100) { JsonPrimitive("sounding $it") }), held = null)
+        assertEquals(3, heard.size)
+        assertTrue(heard.all { it.written === heard[0].written })
     }
 
     /** A page is handed its pushes in the order they came, however long each takes to write, and none once it closed. */

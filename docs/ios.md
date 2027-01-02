@@ -303,7 +303,8 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
 - **Answer a page with text.**
   The rule covers what answers a page's ask as well as what arrives:
   a panel's or a card's page is handed the computer's JSON as text made on another thread (`ReadOnlySession.panelAskText`) and parses it in its own process,
-  since WebKit copies each member of a web value on the main thread;
+  since WebKit copies each member of a web value on the main thread,
+  and so is each update it hears, written once for every panel and card that hears it (`PhonePanelHandover`);
   `scripts/page-answers.ts`, in `pnpm check`, refuses an answer converted there and lists each small one that stays with its reason.
 - **Work words out once.**
   Finding a card's saved words searches its whole body,
@@ -424,6 +425,8 @@ four of them with a card arriving under the finger and two begun before the next
 comes back from another app three times,
 and lies idle for two minutes,
 in which an activity line arrives each second and the whole card list every 12 seconds while panels that decide for themselves run out of sight.
+Then the whole card list arrives ten times,
+and ten times more with a card that reads the board live open.
 It reads each swipe in parts by the app's own marks (`PhoneDraws`): the touch, the move, the landing, the next card's preparation and the choice sent.
 For each it prints the longest unbroken hold of the main thread,
 in the thread's own processor time,
@@ -961,7 +964,8 @@ An open card, the crewmate's or the first mate's, reads live app data as on the 
 `CardWebHost.liveReads` grants them only to the body of a card that is neither past nor ended, never to a fact strip or a cover, and when the card ends, whether its body is shown or kept loaded beside the shown card, the page ends each subscription and its script hears `read_not_declared`, keeping what it drew.
 Each read's ask crosses to native code on a read's channel alone (`PhonePanelRequest.cardReads`,
 generated from the panels' reads and the record's `sql` read) and goes through `ReadOnlySession.panelAskText`,
-and the session hands the page the pushes a panel's page hears (`PhonePanelRequest.pagePushes`) and reloads while it grants any read (`hearReads`).
+and while it grants any read the page is handed each push its own reads hear (`PhonePanelPush.serves`) as the text the panels are handed (`PhonePanelHandover`),
+and each reload behind the pushes still being written (`hearReads`).
 An app part the body names by reference takes the phone's own copy of the part's code when the parent page builds the body's markup,
 before it hashes the scripts (`docs/card-authoring.md`,
 "Parts by reference").
@@ -1888,7 +1892,7 @@ one notice for each store change,
 and every event and later board change in order,
 so it ends where it would had it heard each push as it came;
 every push is written as JSON off the main thread,
-once for all the panels that hear it (`PhonePanelHandover`),
+once for all the panels and cards that hear it (`PhonePanelHandover`),
 since writing five card lists of 0.9 MB for each panel on the main thread froze the app for up to half a second once a minute;
 until a panel that decides for itself first says whether it shows,
 it hears each push as it lands.

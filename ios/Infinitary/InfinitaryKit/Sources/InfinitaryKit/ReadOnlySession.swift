@@ -409,7 +409,7 @@ import Observation
     /// catch-up lists its slice over `inf:plugins:db`, which is sent once and refused until then (INF-10410).
     @ObservationIgnored private var resyncOnReach = false
     /// INF-5531 piece 2: each crewmate card's page that reads live (`hearReads`) hears the same pushes and reloads.
-    @ObservationIgnored var readPages: [UUID: (push: (String, PhoneJSON) -> Void, resync: () -> Void)] = [:]
+    @ObservationIgnored var readPages: [UUID: (push: (PhonePanelPush) -> Void, resync: () -> Void)] = [:]
     /// The computer's panels, or a page reading as one, hear its pushes now (`PhoneFrame.decode`'s `panels`).
     private var panelsHear: Bool { (onPanelPush != nil || !readPages.isEmpty) && servesPanels }
     @ObservationIgnored private var homeLeavesClosed = false
@@ -1471,10 +1471,11 @@ import Observation
             }
             if panelsHear, let channel = frame["channel"] as? String, PhonePanelRequest.pushes.contains(channel),
                let payload = frame["payload"], let value = decoded.panelPayload ?? (try? PhoneJSON.read(payload)) {
-                // Each page's reads then run once for the whole replay rather than once a push.
-                if held != nil { held?.panelPushes.append(PhonePanelPush(channel: channel, payload: value)) }
-                else { onPanelPush?([PhonePanelPush(channel: channel, payload: value)]) }
-                if PhonePanelRequest.pagePushes.contains(channel) { for page in readPages.values { page.push(channel, value) } }
+                // One push for every page that hears it, so its text is written once.
+                let push = PhonePanelPush(channel: channel, payload: value)
+                // Each panel's reads then run once for the whole replay rather than once a push.
+                if held != nil { held?.panelPushes.append(push) } else { onPanelPush?([push]) }
+                if PhonePanelRequest.pagePushes.contains(channel) { for page in readPages.values { page.push(push) } }
             }
             if frame["channel"] as? String == "inf:secrets:changed" { onSecretsChanged?() }
             // The look, pushed whole whenever a screen changes it; a computer that lists the change always names its grouping's absence.

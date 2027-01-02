@@ -52,7 +52,7 @@ declare global {
       section(ask: SectionAsk): Promise<SectionShown>; unlight(): void;
       expanded(index: number, state: string): void; textScale(value: number): void; pressMoved(): void; moved(): void;
       fill(answers: unknown): boolean;
-      reads(value: CardReads): void; push(channel: string, payload: unknown): void; resync(): void;
+      reads(value: CardReads): void; pushes(list: { channel: string; payload: unknown }[]): void; resync(): void;
       privateSites(sites: string[]): void;
       votes(value: unknown): void; preview(value: Preview): Promise<void>; stylesheet(): string;
       capture(order: CaptureOrder): Promise<void>;
@@ -737,8 +737,8 @@ window.phoneCard = {
     declaration = declared(value);
     subscriptions.redeclared(before, declaration);
   },
-  // A push from the computer, or a reload of what the phone held, which the card's live reads read again on.
-  push(channel, payload) { reads.push(channel, payload); },
+  // The computer's pushes, in order, or a reload of what the phone held, which the card's live reads read again on.
+  pushes(list) { for (const { channel, payload } of list) reads.push(channel, payload); },
   resync() { reads.resync(); },
   // #660: the list changed at the computer; the body links and unlinks its plain http addresses by it.
   privateSites(sites) {

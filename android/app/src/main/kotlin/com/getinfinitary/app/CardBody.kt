@@ -37,6 +37,8 @@ import com.getinfinitary.kit.PhoneCardWatchdog
 import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhonePanelHandover
+import com.getinfinitary.kit.PhonePanelPush
 import com.getinfinitary.kit.PhonePanelRequest
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneVoiceSection
@@ -191,6 +193,7 @@ class CardBody(
     private var hearing: Any? = null
     /** The page follows the standing directions the body names, which it asks for without a grant of the card's. */
     private var followsDirections = false
+    private val handover = PhonePanelHandover(reads) { list -> if (!closed) evaluateJavascript("window.phoneCard?.pushes($list)", null) }
     /** What the body last told its card page, told again to the page it returns to after it parked. */
     private var drawnHeight: Int? = null
     private var lastReading: JsonElement? = null
@@ -437,18 +440,15 @@ class CardBody(
 
     private fun grants(of: PhoneCard) = if (strip) JsonObject(emptyMap()) else PhoneCardReads.granted(of, cover = covering != null)
 
-    /** While the page reads live, the session hands it each push and reload its reads read again on. */
+    /** While the page reads live, it is handed each push and reload its reads read again on, and no other push. */
     private fun hearReads() {
         val current = hearing
         val reading = granted.isNotEmpty() || followsDirections
         if (reading && current == null) {
             hearing = session.hearReads(
-                push = { push ->
-                    if (mounted && !closed && (granted.isNotEmpty() || push.channel in PhoneCardDirection.pushes)) {
-                        evaluateJavascript("window.phoneCard?.push(${PhoneJson.write(JsonPrimitive(push.channel))}, ${PhoneJson.write(push.payload)})", null)
-                    }
-                },
-                resync = { if (mounted && !closed) evaluateJavascript("window.phoneCard?.resync()", null) },
+                push = { push -> if (mounted && !closed && push.serves(granted, followsDirections)) handover.pushes(listOf(push)) },
+                // Behind the pushes still being written, or one would land on the page's newer answers.
+                resync = { if (mounted && !closed) handover.then { if (!closed) evaluateJavascript("window.phoneCard?.resync()", null) } },
             )
         } else if (!reading && current != null) {
             session.stopHearingReads(current)

@@ -35,6 +35,11 @@ const MOVING_WHY = "its task is moving to another computer";
 // i18n-exempt: a journal line for reading later, never shown in the window
 const CLOSED_WHY = "its task closed or is closing";
 const MIB = 1024 ** 2;
+
+function processorRefusal(cpu: number, limit: number): string {
+  // i18n-exempt: the crewmate's command serves this refusal to a model in English
+  return `This run declares ${cpu} processors, more than the ${round(limit)} processors this computer gives one run beside others. Declare at most ${Math.floor(limit * 100) / 100} processors; nothing started.`;
+}
 /**
  * How long the line keeps a waiting run's repeated claim before answering it
  * unchanged (INF-8835). Waiting runs asked every two seconds, and each answer
@@ -302,6 +307,15 @@ export class LoadClaims {
     const existing = this.host
       .held()
       .find((held) => held.pid === row.pid && held.started === row.started);
+    const empty = this.host.scheduled() ? this.host.empty() : undefined;
+    if (
+      !existing &&
+      !input.container &&
+      empty &&
+      demand.cpu > empty.cpu &&
+      !this.host.options.overridden?.(taskId)
+    )
+      throw new Error(processorRefusal(demand.cpu, empty.cpu));
     let joined: string | undefined;
     // Before `lead`, which would put another's program in a job a cancel ends. A hold already in
     // the line is not asked again, since the shell that showed whose it is may have ended.
@@ -363,6 +377,7 @@ export class LoadClaims {
         pid: row.pid,
         started: row.started,
         state: "waiting",
+        ...(this.host.scheduled() && !empty ? { checkProcessors: true as const } : {}),
         ...(caller ? { caller } : {}),
         joined: place?.joined ?? this.host.wallNow(),
         ...(owners ? { owned: true as const } : {}),
@@ -455,6 +470,31 @@ export class LoadClaims {
     if (granted) return;
     this.leaveForStays();
     throw new Error(words);
+  }
+
+  /** Refuses each waiting run over `limit` whose claim joined with no fresh reading to check it against. */
+  refuseUnchecked(limit: number, overridden: (taskId: string) => boolean): void {
+    const refused: Held[] = [];
+    for (const held of this.host.held()) {
+      if (
+        held.state !== "waiting" ||
+        !held.checkProcessors ||
+        held.container ||
+        held.demand.cpu <= limit ||
+        overridden(held.taskId)
+      )
+        continue;
+      refused.push(held);
+      this.host.left.set(`${held.pid}:${held.started}`, processorRefusal(held.demand.cpu, limit));
+    }
+    if (refused.length)
+      this.host.commit(
+        this.host.held().filter((held) => !refused.includes(held)),
+        // i18n-exempt: a journal line for reading later, never shown in the window
+        "it declares more processors than this computer gives one run beside others",
+        false,
+        "refused",
+      );
   }
 
   /** Takes every moving or closing task's runs that no wrapper was told to start out of the line. */

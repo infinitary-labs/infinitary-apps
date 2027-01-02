@@ -1108,6 +1108,8 @@ export class LoadLine {
     const overridden = oncePerTask((taskId) => this.options.overridden?.(taskId) === true);
     // Off, the line compares nothing: no capacity, pressure, disk or too-big check.
     const off = !this.scheduled();
+    const empty = off ? undefined : this.empty();
+    if (empty) this.claims.refuseUnchecked(empty.cpu, overridden);
     const most = off ? undefined : this.most();
     if (most !== undefined) {
       // Saved before refusals existed, or claimed without a fresh reading: it can never start.
@@ -1304,6 +1306,10 @@ export class LoadLine {
     this.commit(
       this.held.map((held): Held => {
         const admitted = started.get(held.id);
+        if ((off || empty) && held.checkProcessors) {
+          const { checkProcessors: _, ...checked } = held;
+          return admitted === undefined ? checked : { ...checked, state: "running", admitted };
+        }
         return admitted === undefined ? held : { ...held, state: "running", admitted };
       }),
     );

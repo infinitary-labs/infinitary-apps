@@ -1,7 +1,12 @@
 import { spawn } from "node:child_process";
 import { delimiter, join, resolve } from "node:path";
 import { afterEach, beforeAll, vi } from "vitest";
-import { HEAVY_RUN_NEEDS, type HeavyRunKind } from "../../scripts/heavy-run-place";
+import {
+  HEAVY_RUN_NEEDS,
+  type HeavyRunKind,
+  type HeavyRunNeeds,
+  oneRunMostProcessors,
+} from "../../scripts/heavy-run-place";
 import { AxiChannel } from "../../src/core/axi/channel";
 import { hostEnv } from "../../src/core/hostEnv";
 import { LoadLine, loadGroupExists } from "../../src/core/placed/loadLine";
@@ -23,9 +28,17 @@ export const repoRoot = resolve(__dirname, "../..");
 /** The task commands the app puts first on a task shell's PATH. */
 export const axiBin = join(repoRoot, "resources", "axi-bin");
 
-/** What a kind's declaration holds in the line: its default needs, or the needs a run of it asked. */
+export const expectedNeeds = (
+  kind: HeavyRunKind,
+  needs: HeavyRunNeeds = HEAVY_RUN_NEEDS[kind],
+) => ({
+  ...needs,
+  processors: Math.min(needs.processors, oneRunMostProcessors()),
+});
+
+/** What a built-in run's declaration holds in the line. */
 export const declared = (kind: HeavyRunKind, needs = HEAVY_RUN_NEEDS[kind]) => ({
-  cpu: needs.processors,
+  cpu: expectedNeeds(kind, needs).processors,
   memoryBytes: needs.memoryMib * 1024 ** 2,
 });
 

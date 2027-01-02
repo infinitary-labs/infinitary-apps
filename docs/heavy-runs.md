@@ -318,6 +318,12 @@ so admitted runs can still reach the slowing point beside them,
 and the app watches for signs that slowing has failed ([When slowing the crew fails](helper/when-slowing-fails.md)).
 A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.
+A new claim above 80 percent of the computer's logical processors is refused with the most it may declare,
+unless a recorded override passes its task or the claim is for a task's container,
+so it cannot block the line while another run is active.
+An oversized container keeps the previous admission rules, and can still hold up a run behind it.
+A new claim without a fresh capacity reading keeps its place until one arrives, when the line applies the same processor rule before admitting it.
+A run already waiting before this rule keeps its place and is not checked against the new processor limit.
 Further requests need 80 percent of whole-computer observed idle processors, minus the full processor declarations of admitted starts not yet covered by a qualifying aggregate interval.
 There is no admitted-group CPU add-back or persistent maximum-of-declared-and-measured charge after coverage.
 Each admission spends and durably saves its startup declaration before answering, including repeated claims, observation callbacks, timer passes and reconsideration.
@@ -895,8 +901,8 @@ when the run joined the line,
 when it was admitted if known,
 optional verified payload identity,
 optional caller identity,
-whether it was already over (`over`) and whether its group was shown to be its task's (`owned`,
-"Whose group it is") in its own `load/holds.json`,
+whether it was already over (`over`), whether its group was shown to be its task's (`owned`,
+"Whose group it is"), and whether a new waiting claim still needs a fresh-reading processor check (`checkProcessors`) in its own `load/holds.json`,
 under the home or work data folder.
 Beside it, `load/restart-places.json` keeps each place a restart ended: its task id, hold id, declaration, join time, the passing window it had used and when it goes.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.

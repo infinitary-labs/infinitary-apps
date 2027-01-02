@@ -1120,7 +1120,25 @@ Run local Vitest files with `pnpm test <files>` rather than `pnpm exec vitest ru
 Installs keep their wrappers.
 A rebase alone does not make a check light, carry journey proof or waive test repeats; a conflict repair owes no repeats ("A conflict repair's gate").
 
-A local `pnpm test:phone` gate, every local `playwright test` run (repeats included), `pnpm typecheck` (`scripts/typecheck.ts`, `TYPECHECK_NEEDS`), `pnpm build` (`scripts/build.ts`, `BUILD_NEEDS`, after its `prebuild` steps), `pnpm check:changed`, `pnpm test:repeats` (`scripts/unit-repeats.ts --run`), and local `vitest run` take a place before their heavy work (`scripts/heavy-run-place.ts`): the phone gate before it builds, a journey run in the e2e global setup before any test starts, `check:changed` after choosing its scope, `unit-repeats --run` once before its rounds, `pnpm test` (`scripts/vitest-run.ts`) before Vitest starts, sized from the test files its arguments name (any directory, name filter or no filter sizes it at most), and a direct `vitest run` in `tests/helpers/vitestGlobalSetup.ts` before workers start (watch mode is unchanged).
+A local `pnpm test:phone` gate,
+every local `playwright test` run (repeats included),
+`pnpm typecheck` (`scripts/typecheck.ts`,
+`TYPECHECK_NEEDS`),
+`pnpm build` (`scripts/build.ts`,
+`BUILD_NEEDS`,
+after its `prebuild` steps),
+`pnpm check:changed`,
+`pnpm test:repeats` (`scripts/unit-repeats.ts --run`),
+and local `vitest run` take a place before their heavy work (`scripts/heavy-run-place.ts`),
+with the processor declaration capped at the line's one-run ceiling:
+the phone gate before it builds,
+a journey run in the e2e global setup before any test starts,
+`check:changed` after choosing its scope,
+`unit-repeats --run` once before its rounds,
+`pnpm test` (`scripts/vitest-run.ts`) before Vitest starts,
+sized from the test files its arguments name (any directory,
+name filter or no filter sizes it at most),
+and a direct `vitest run` in `tests/helpers/vitestGlobalSetup.ts` before workers start (watch mode is unchanged).
 `check:changed`, `test:repeats`, `typecheck`, `build`, `pnpm test` and a direct `vitest run` ask the line with their own work as the hold's program: the script starts itself again, or `pnpm test` starts Vitest, inside the held process group, and the first process waits for it and exits with its status (`rerun` in `scripts/heavy-run-place.ts`).
 The line then measures the run's real memory there, and the wrapper's last line names its real peak; the program knows the hold is its own by `INFINITARY_HEAVY_RUN_OWN_HOLD`, which it reads once, and says nothing it already said before it waited.
 While such a run waits, its process is a bare Node waiting on the line under the same process number (`waitLean`, through `process.execve`), so it holds none of the memory its sizing took: INF-16298 measured a waiting `unit-repeats --run` at 1357 MiB with its test selection and 99 MiB as the waiter, and a waiting direct `vitest run` at 2854 MiB with its runner and esbuild service and 99 MiB as the waiter.
@@ -1147,15 +1165,25 @@ Where the run's work is the hold's own program (`rerun`, above), the place's gro
 When `infinitary-load-axi cancel` stops the place, that program pauses the gate and every program under it, sends them a termination signal, kills any still running about two seconds later, and ends only once they have, so the line lets the place go only after the work has stopped (INF-11464).
 A hangup, as the gate's own end sends, ends it alone.
 A hold inside a run its caller already declared stays in that run's group, which a cancel stops whole.
-A phone gate still declares 4 processors and 8192 MiB, sized from DOP-113's measured runs on the Mac mini, which include the simulators launchd starts outside the run's process group (INF-1664); it has not been remeasured.
-A journey run declares its resolved Playwright worker count N as N processors and `1536 * N + 512` MiB: two workers ask 3584 MiB (3.5 GiB), four ask 6656 MiB (6.5 GiB).
+A phone gate sizes its declaration at 4 processors and 8192 MiB,
+based on DOP-113's measured runs on the Mac mini,
+which include the simulators launchd starts outside the run's process group (INF-1664);
+it has not been remeasured,
+and its processor declaration is capped at the line's ceiling.
+A journey run sizes its declaration from its resolved Playwright worker count N as N processors and `1536 * N + 512` MiB,
+with the same processor cap:
+two workers ask 3584 MiB (3.5 GiB),
+four ask 6656 MiB (6.5 GiB).
 The local default is two workers; an explicit `--workers` count or percentage wins, and CI keeps its own worker count without asking the local line (`docs/testing/mac-journey-hold.md`).
 The measured basis (INF-2165) is the summed macOS process-tree footprint sampled about twice a second on the Mac mini: one worker peaked near 1.6 GiB, four at 5.7 GiB, and ten at up to 13.7 GiB during ten-repeat journey runs.
 The declaration rounds that to 1.5 GiB per worker plus 0.5 GiB for the runner.
 Footprint includes compressed pages at full size, while short peaks between samples can be missed; these measurements are not a bound on every journey's possible use.
 Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `up-to-four` pick), and Vitest runs for at most 2 (INF-10863, the captain's `vitest-two` pick, so a busy line starts them sooner):
 - `pnpm check:changed` asks nothing when its scope is `none`, 2 processors and 4096 MiB (1 lane) for a rebase `typecheck` (measured 0.71 s at 1.38 avg processors warm on the Mac mini), 2 processors and 4096 MiB (1 lane) for a `full` check that lints at most `FEW_LINT_FILES` (40) files (only the changed files Biome's `files.includes` and a known language admit, plus renderer files for the adherence lint, count: docs, workflows, scripts and images do not), and 4 processors and 5120 MiB (2 lanes, derived from the granted place rather than `jobCores()`) for a `full` check that lints more (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
-  Lint time barely grows with the files linted, and four idle processors were rarely free on the Mac mini beside the runs a batch merge starts, so the smaller place lets a check of a typical branch start beside them; a wide change keeps the second lane for its larger incremental typecheck.
+  Lint time barely grows with the files linted,
+  and four idle processors were rarely free on the Mac mini beside the runs a batch merge starts,
+  so the smaller place lets a check of a typical branch start beside them;
+  a wide change keeps the second lane for its larger incremental typecheck unless the processor ceiling on a computer with four or fewer processors limits it to one lane.
   The memory follows 430 checks the line measured on the Mac mini (`checkChangedNeeds`): a rebase's typecheck alone a median 3.5 GiB and at most 4 GiB, a full check in one lane a median 3 GiB and 3.7 GiB in 19 runs of 20, and one in two lanes a median 3.9 GiB and at most 4.6 GiB; the typecheck holds most of it, and 2 GiB for one lane once let other runs start beside a check of 3.5 GiB.
 - `pnpm typecheck` asks 2 processors and 4096 MiB (`TYPECHECK_NEEDS`), one `check:changed` lane's place, for the same warm incremental `tsrs -b`: 15 bare runs measured a median 2.5 GiB and at most 3.4 GiB on the Mac mini, where 2048 MiB let other runs start beside it, and the same typecheck after a rebase up to 4 GiB.
 - `pnpm test:repeats` (`scripts/unit-repeats.ts --run`) and local `vitest run` size to `min(files, configuredWorkers, 2)` workers, declaring N processors, and bound `--maxWorkers` / project `maxWorkers` to that place.

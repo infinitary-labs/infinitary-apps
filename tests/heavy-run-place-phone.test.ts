@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { heavyRunWords, phoneRunNeeds } from "../scripts/heavy-run-place";
-import { computerLines, declared, start } from "./helpers/heavyRunLine";
+import { computerLines, declared, expectedNeeds, start } from "./helpers/heavyRunLine";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -59,7 +59,9 @@ describe.runIf(process.platform === "darwin")(
         process.kill(group, "SIGKILL");
         await gate.exited;
         await expect.poll(runs).toEqual([]);
-        expect(gate.output()).toContain(heavyRunWords.asking("phone", needs));
+        expect(gate.output()).toContain(
+          heavyRunWords.asking("phone", expectedNeeds("phone", needs)),
+        );
         expect(gate.output()).not.toContain("xcodebuild");
       } finally {
         try {

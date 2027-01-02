@@ -3321,7 +3321,10 @@ A device whose lane takes every place, the Duo on a Mac of two, starts only afte
 A device with one lane runs its parts in the order `scripts/phone-test-plan.ts` lists them.
 A device with several shares them longest first by the recorded part times in `scripts/phone-part-times.json`, a full gate's `part-times.json` copied whole, so its lanes end close together: a free lane takes the device's next part, a part with no recorded time starts first, and a later pass of an edited part starts only after every ordinary one.
 Replace that file with a newer full gate's `part-times.json` when the parts' times move, or with the one a check of every part dealt into jobs joins from its jobs, the phone release's among them (the `phone-part-times` artifact, `docs/testing.md`, "Native phone checks").
-A local gate asks its computer's load line for 4 processors and 8 GiB with one simulator, and 4 processors and 4 GiB more for each further one (`phoneRunNeeds` in `scripts/heavy-run-place.ts`).
+A local gate sizes its load-line request at 4 processors and 8 GiB with one simulator,
+and 4 processors and 4 GiB more for each further one,
+but declares no more processors than the line's one-run ceiling (`phoneRunNeeds` and `oneRunMostProcessors` in `scripts/heavy-run-place.ts`).
+The cap does not reduce simulator count, so its declaration can be below the work's actual processor use.
 Before every part the gate uninstalls the previous part's app and UI test runner,
 resets the simulator's Keychain and permission answers,
 sets light appearance and the default type size,

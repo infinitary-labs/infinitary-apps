@@ -213,6 +213,10 @@ export function cgroupMemoryLimitBytes(read: (path: string) => string | undefine
   return lowest && Math.floor(lowest * HIGH_SHARE);
 }
 
+export function oneRunMostProcessors(logicalCpus = availableParallelism()): number {
+  return Math.floor(emptyCapacity(logicalCpus, totalmem()).cpu * 100) / 100;
+}
+
 /**
  * The most memory this computer's load line gives one run, in whole 256 MiB steps below it: installed memory less the
  * line's margin (`emptyCapacity`), and no more than the control groups above this process leave it
@@ -557,13 +561,14 @@ export async function takeHeavyRunPlace(
   }
   const command = onPath(env);
   if (command && (await lineAnswers(command, env))) {
-    const needs =
+    const requested =
       options.needs ??
       (kind === "journeys" && options.workers !== undefined
         ? journeyRunNeeds(options.workers)
         : kind === "phone" && options.simulators !== undefined
           ? phoneRunNeeds(options.simulators)
           : HEAVY_RUN_NEEDS[kind]);
+    const needs = { ...requested, processors: Math.min(requested.processors, oneRunMostProcessors()) };
     // A payload its line started with no hold, as a listed command, keeps a place beside
     // itself rather than start itself again.
     if (options.rerun && !env[OWN_HOLD_ENV]) {

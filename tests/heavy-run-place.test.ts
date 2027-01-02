@@ -31,7 +31,14 @@ import { LOAD_COMMAND } from "../src/shared/load";
 import type { ResourceObservation } from "../src/shared/resources";
 import { E2E_MAX_WORKERS } from "./e2e/lanes";
 import { MIC_PREFLIGHT } from "./e2e/micPreflight";
-import { axiBin, computerLines, declared, repoRoot, start } from "./helpers/heavyRunLine";
+import {
+  axiBin,
+  computerLines,
+  declared,
+  expectedNeeds,
+  repoRoot,
+  start,
+} from "./helpers/heavyRunLine";
 import { withoutLoadLine } from "./helpers/noLoadLine";
 import { processTable } from "./helpers/processTable";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -163,8 +170,7 @@ function journeyRun(shellEnv: NodeJS.ProcessEnv, args: string[] = []) {
 }
 
 describe("a local heavy run in this computer's load line", () => {
-  // INF-2165 approved piece 2: default two workers and an explicit count each
-  // declare N processors and 1.5 GiB per worker plus 0.5 GiB before work starts.
+  // INF-2165: each journey sizes its place to its workers, subject to the one-run processor ceiling.
   it.each([
     { label: "default two", args: [], workers: 2, memoryMib: 3584 },
     { label: "explicit four", args: ["--workers=4"], workers: 4, memoryMib: 6656 },
@@ -175,7 +181,7 @@ describe("a local heavy run in this computer's load line", () => {
       const run = journeyRun(shell("journeys"), args);
       const needs = journeyRunNeeds(workers);
       expect(needs).toEqual({ processors: workers, memoryMib });
-      const demand = { cpu: workers, memoryBytes: memoryMib * 1024 ** 2 };
+      const demand = declared("journeys", needs);
       try {
         // No reading yet: the line keeps the run waiting, and its global setup every test.
         await expect.poll(runs).toEqual([{ taskId: "journeys", state: "waiting", demand }]);
@@ -194,8 +200,12 @@ describe("a local heavy run in this computer's load line", () => {
         run.release();
         expect(await run.exited).toBe(0);
         await expect.poll(runs).toEqual([]);
-        expect(run.output()).toContain(heavyRunWords.asking("journeys", needs));
-        expect(run.output()).toContain(heavyRunWords.admitted("journeys", needs));
+        expect(run.output()).toContain(
+          heavyRunWords.asking("journeys", expectedNeeds("journeys", needs)),
+        );
+        expect(run.output()).toContain(
+          heavyRunWords.admitted("journeys", expectedNeeds("journeys", needs)),
+        );
         expect(run.output()).not.toContain(heavyRunWords.noLine);
       } finally {
         run.dispose();
@@ -227,7 +237,9 @@ setInterval(() => {}, 60000);
       gate.child.kill("SIGKILL");
       await gate.exited;
       await expect.poll(runs).toEqual([]);
-      expect(gate.output()).not.toContain(heavyRunWords.admitted("journeys"));
+      expect(gate.output()).not.toContain(
+        heavyRunWords.admitted("journeys", expectedNeeds("journeys")),
+      );
     } finally {
       gate.child.kill("SIGKILL");
     }
@@ -250,7 +262,9 @@ setInterval(() => {}, 60000);
       shell("journeys"),
     );
     try {
-      await expect.poll(run.output).toContain(heavyRunWords.admitted("journeys"));
+      await expect
+        .poll(run.output)
+        .toContain(heavyRunWords.admitted("journeys", expectedNeeds("journeys")));
       expect(runs()).toEqual([
         { taskId: "journeys", state: "running", demand: declared("journeys") },
       ]);
@@ -298,7 +312,13 @@ process.stdin.once("end", () => journeys.close());
       expect(answer.journeys).toBe("admitted");
       expect(answer.phone).toContain("outer run declared less");
       // The gate inside added no place of its own.
-      expect(runs()).toEqual([{ taskId: "outer", state: "running", demand: declared("journeys") }]);
+      expect(runs()).toEqual([
+        {
+          taskId: "outer",
+          state: "running",
+          demand: { cpu: processors, memoryBytes: memoryMib * 1024 ** 2 },
+        },
+      ]);
       outer.child.stdin.end();
       expect(await outer.exited).toBe(0);
       await expect.poll(runs).toEqual([]);
@@ -341,7 +361,9 @@ describe("a local heavy run whose shell has no load line", () => {
       run.release();
       expect(await run.exited).toBe(0);
       expect(run.output()).toContain(heavyRunWords.noLine);
-      expect(run.output()).not.toContain(heavyRunWords.asking("journeys"));
+      expect(run.output()).not.toContain(
+        heavyRunWords.asking("journeys", expectedNeeds("journeys")),
+      );
     } finally {
       run.dispose();
     }
@@ -775,7 +797,9 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
           { taskId: "check-typecheck", state: "waiting", demand: declared("check-changed", needs) },
         ]);
       expect(run.output()).toContain("only the typecheck runs");
-      expect(run.output()).toContain(heavyRunWords.asking("check-changed", needs));
+      expect(run.output()).toContain(
+        heavyRunWords.asking("check-changed", expectedNeeds("check-changed", needs)),
+      );
       run.child.kill("SIGKILL");
       await run.exited;
       await expect.poll(runs).toEqual([]);
@@ -806,7 +830,7 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
             demand: declared(kind, HEAVY_RUN_NEEDS[kind]),
           },
         ]);
-        expect(run.output()).toContain(heavyRunWords.asking(kind));
+        expect(run.output()).toContain(heavyRunWords.asking(kind, expectedNeeds(kind)));
         run.child.kill("SIGKILL");
         await run.exited;
         await expect.poll(runs).toEqual([]);
@@ -842,7 +866,9 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
             { taskId: "check-full", state: "waiting", demand: declared("check-changed", needs) },
           ]);
         expect(run.output()).toContain(`check:changed: ${branchFiles} changed file(s)`);
-        expect(run.output()).toContain(heavyRunWords.asking("check-changed", needs));
+        expect(run.output()).toContain(
+          heavyRunWords.asking("check-changed", expectedNeeds("check-changed", needs)),
+        );
         run.child.kill("SIGKILL");
         await run.exited;
         await expect.poll(runs).toEqual([]);
@@ -884,8 +910,12 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
       expect(await run.exited).toBe(0);
       await expect.poll(runs).toEqual([]);
       expect(configRuns.runs()).toBe(2);
-      expect(run.output()).toContain(heavyRunWords.asking("vitest", needs));
-      expect(run.output()).toContain(heavyRunWords.admitted("vitest", needs));
+      expect(run.output()).toContain(
+        heavyRunWords.asking("vitest", expectedNeeds("vitest", needs)),
+      );
+      expect(run.output()).toContain(
+        heavyRunWords.admitted("vitest", expectedNeeds("vitest", needs)),
+      );
     } finally {
       run.child.kill("SIGKILL");
     }
@@ -962,13 +992,17 @@ process.stdin.resume();
       );
       const [held] = line.forTask("own-build").groups();
       expect(held?.state).toBe("running");
-      expect(answer).toEqual({ hold: held?.id, needs: HEAVY_RUN_NEEDS.build, group: held?.pid });
+      expect(answer).toEqual({ hold: held?.id, needs: expectedNeeds("build"), group: held?.pid });
       expect(runs()).toEqual([
         { taskId: "own-build", state: "running", demand: declared("build") },
       ]);
       // The asking process and its payload each say their part once.
-      expect(run.output().split(heavyRunWords.asking("build")).length).toBe(2);
-      expect(run.output().split(heavyRunWords.admitted("build")).length).toBe(2);
+      expect(run.output().split(heavyRunWords.asking("build", expectedNeeds("build"))).length).toBe(
+        2,
+      );
+      expect(
+        run.output().split(heavyRunWords.admitted("build", expectedNeeds("build"))).length,
+      ).toBe(2);
       // Stopping the asking process ends the payload and gives the place back.
       run.child.kill("SIGKILL");
       await run.exited;
@@ -1007,8 +1041,14 @@ console.log("ran with", selection.length);
       expect(await run.exited).toBe(0);
       await expect.poll(runs).toEqual([]);
       expect(run.output()).toContain(`ran with ${sizingMib * 1024 ** 2}`);
-      expect(run.output().split(heavyRunWords.asking("unit-repeats", needs)).length).toBe(2);
-      expect(run.output()).toContain(heavyRunWords.admitted("unit-repeats", needs));
+      expect(
+        run
+          .output()
+          .split(heavyRunWords.asking("unit-repeats", expectedNeeds("unit-repeats", needs))).length,
+      ).toBe(2);
+      expect(run.output()).toContain(
+        heavyRunWords.admitted("unit-repeats", expectedNeeds("unit-repeats", needs)),
+      );
     } finally {
       run.child.kill("SIGKILL");
     }
@@ -1043,7 +1083,9 @@ console.log("ran with", selection.length);
       const [waiting] = line.forTask("pnpm-test").groups();
       // Waiting, the run holds no Vitest: its group has only the waiting wrapper.
       expect(vitestIn(waiting?.pid as number)).toBe(false);
-      expect(run.output()).toContain(heavyRunWords.asking("vitest", needs));
+      expect(run.output()).toContain(
+        heavyRunWords.asking("vitest", expectedNeeds("vitest", needs)),
+      );
       line.observe(reading, null);
       let seen = false;
       await expect
@@ -1059,7 +1101,9 @@ console.log("ran with", selection.length);
       expect(await run.exited).toBe(0);
       expect(seen).toBe(true);
       await expect.poll(runs).toEqual([]);
-      expect(run.output()).toContain(heavyRunWords.admitted("vitest", needs));
+      expect(run.output()).toContain(
+        heavyRunWords.admitted("vitest", expectedNeeds("vitest", needs)),
+      );
     } finally {
       run.child.kill("SIGKILL");
     }

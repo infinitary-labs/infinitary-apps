@@ -73,7 +73,17 @@ const UBUNTU_SOURCES = [
 function install(
   args: string[],
   plan: { output: string; status: number },
-  machine: { microsoftRefuses?: boolean } = {},
+  machine: {
+    microsoftRefuses?: boolean;
+    /** apt-get update prints nothing and never ends. */
+    stallRefresh?: boolean;
+    /** What apt-get update exits with after its one line. */
+    refreshStatus?: number;
+    /** apt-get update closes its output a second before it exits. */
+    closeBeforeExit?: boolean;
+  } = {},
+  /** Changes to the helper's own text, such as shorter waits. */
+  rewrite?: (script: string) => string,
 ) {
   const root = scratchDir("inf-apt-install-");
   const bin = join(root, "bin");
@@ -108,14 +118,24 @@ function install(
       '  *" --simulate "*) printf "%s\\n" "$PLAN"; exit "$PLAN_STATUS" ;;',
       '  *" update "*)',
       '    case "$MICROSOFT_REFUSES $* " in',
-      '      "1 "*" Dir::Etc::SourceParts=- "* | "0 "*) echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease" ;;',
+      '      "1 "*" Dir::Etc::SourceParts=- "* | "0 "*) ;;',
       '      *) printf "%s\\n" "$REFUSED"; exit 100 ;;',
-      "    esac ;;",
+      "    esac",
+      '    if [ "$STALL_REFRESH" = 1 ]; then exec sleep 10; fi',
+      '    echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease"',
+      '    if [ "$CLOSE_BEFORE_EXIT" = 1 ]; then exec 1>&- 2>&-; sleep 1; fi',
+      '    exit "$REFRESH_STATUS" ;;',
       "esac",
     ].join("\n"),
     { mode: 0o755 },
   );
-  const result = spawnSync("bash", ["scripts/apt-install.sh", ...args], {
+  let script = "scripts/apt-install.sh";
+  if (rewrite) {
+    const original = readFileSync(script, "utf8");
+    script = join(root, "apt-install.sh");
+    writeFileSync(script, rewrite(original));
+  }
+  const result = spawnSync("bash", [script, ...args], {
     encoding: "utf8",
     env: {
       ...hostEnv(),
@@ -126,7 +146,11 @@ function install(
       UBUNTU_SOURCES: sources,
       MICROSOFT_REFUSES: machine.microsoftRefuses ? "1" : "0",
       REFUSED: MICROSOFT_REFUSES,
+      STALL_REFRESH: machine.stallRefresh ? "1" : "0",
+      REFRESH_STATUS: String(machine.refreshStatus ?? 0),
+      CLOSE_BEFORE_EXIT: machine.closeBeforeExit ? "1" : "0",
     },
+    timeout: machine.stallRefresh ? 4_000 : undefined,
   });
   return {
     ...result,
@@ -199,4 +223,57 @@ it("refreshes only Ubuntu's own sources, so a source the image's maker added can
     `apt-get -o DPkg::Lock::Timeout=-1 install -y ${deb}`,
   ]);
   expect(result.stdout).not.toContain("starting it again");
+});
+
+/** The helper giving a refresh one try and one second of silence. */
+const quick = (script: string) =>
+  script.replace("quiet=90", "quiet=1").replace("tries=3", "tries=1");
+/** The same, with each read counted as having used its whole second. */
+const atDeadline = (script: string) =>
+  quick(script).replace("started=$SECONDS", "started=$((SECONDS - quiet))");
+const installed = (calls: string[]) =>
+  calls.some((call) => call.startsWith("apt-get -o DPkg::Lock::Timeout=-1 install"));
+
+it("ends a refresh that prints nothing, without installing", () => {
+  const result = install(
+    DESKTOP,
+    { output: XDOTOOL_MISSING, status: 0 },
+    { stallRefresh: true },
+    quick,
+  );
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(124);
+  expect(result.stdout).toContain("the package lists printed nothing for 1 seconds");
+  expect(result.calls).toContain(result.refresh);
+  expect(installed(result.calls)).toBe(false);
+});
+
+// Bash 3.2 answers 1 to both a read that ran out of time and the end of the
+// output, so the helper also reads the clock and whether apt still runs.
+it.for([0, 100])(
+  "keeps refresh status %i when the output ends at the deadline",
+  (refreshStatus) => {
+    const result = install(
+      DESKTOP,
+      { output: XDOTOOL_MISSING, status: 0 },
+      { refreshStatus },
+      atDeadline,
+    );
+    expect(result.status).toBe(refreshStatus);
+    expect(result.stdout).not.toContain("has stalled");
+    expect(installed(result.calls)).toBe(refreshStatus === 0);
+  },
+);
+
+// A newer Bash tells the two apart by itself, so there an apt that closed its
+// output but still runs has not stalled.
+it("waits for a refresh that closes its output before it exits on a newer Bash", () => {
+  const result = install(
+    DESKTOP,
+    { output: XDOTOOL_MISSING, status: 0 },
+    { refreshStatus: 100, closeBeforeExit: true },
+    (script) => atDeadline(script).replace(/"[^"]*BASH_VERSINFO[^"]*" -lt 4/, "5 -lt 4"),
+  );
+  expect(result.status).toBe(100);
+  expect(result.stdout).not.toContain("has stalled");
 });

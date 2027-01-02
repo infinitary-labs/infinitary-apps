@@ -18,7 +18,6 @@ import {
 } from "@shared/ipc";
 import { refusalUnless, refuseUnless } from "@shared/managedPolicy";
 import { panelSettingsNow } from "@shared/panelSettings";
-import { type PanelRead, panelNamed } from "@shared/panelSignIns";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
@@ -62,6 +61,7 @@ import {
   answerBrowserPush,
   pairedBrowserHandlers,
 } from "./dispatcher/pairedBrowserHandlers";
+import { createPanelReadNaming } from "./dispatcher/panelReadNaming";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
 import { createStartAtLogin, presenceHandlers } from "./dispatcher/presenceHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
@@ -295,10 +295,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     stoppable: signInPrompts.stoppable,
     reapplyCustomFile: () => options.customApiFile?.reapply(),
   });
-  // A panel's or a card's read names each Claude account as `v_feed_v1` does,
-  // from the newest reading's names (`panel-read-names.md`).
-  const namedFor = <T>(read: PanelRead | undefined, value: T): T =>
-    read?.panel ? panelNamed(value, services.quota.latest()?.panelSignInNames ?? []) : value;
+  const { namedFor, namedForInTurns } = createPanelReadNaming(
+    () => services.quota.latest()?.panelSignInNames ?? [],
+  );
 
   const handlers: CoreHandlers = {
     "inf:app:healthcheck": () => ({
@@ -734,7 +733,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:tasks:board": (read) => services.taskProtocol.boardRead(read),
 
     "inf:tasks:detail": async (taskId, read) =>
-      namedFor(read, await services.taskProtocol.detailRead(taskId)),
+      namedForInTurns(read, await services.taskProtocol.detailRead(taskId)),
 
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate tab").
     // The window on this computer applies a tail itself; a paired view or phone only once its hello lists it.

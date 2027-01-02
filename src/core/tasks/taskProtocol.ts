@@ -629,7 +629,7 @@ export class TaskProtocol {
   async detailRead(id: string): Promise<TaskDetail> {
     const { step, tasks } = this.options;
     const turns: TurnOptions = {
-      nextTurn: this.nextTurn,
+      ...(this.options.nextTurn ? { nextTurn: this.options.nextTurn } : {}),
       turn: (run) => (step ? step("task-detail", run) : run()),
     };
     const record = tasks.get(id);

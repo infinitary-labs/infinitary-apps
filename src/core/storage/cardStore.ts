@@ -1031,7 +1031,11 @@ export class CardStore {
         });
         continue;
       }
-      const past = this.past(id, ownEvidence(id));
+      const past = this.pastForAgentFromRow(
+        raw as Row & { chosen_action: string | null; answers_json: string | null },
+        card,
+        ownEvidence(id),
+      );
       if (!past) continue;
       const ending = pastCardEndingSaid(past);
       rows.push({
@@ -1116,6 +1120,16 @@ export class CardStore {
     if (!row || row.resolved_at === null) return undefined;
     const card = fromRow(row);
     if (!card) return undefined;
+    return this.pastForAgentFromRow(row, card, evidence);
+  }
+
+  private pastForAgentFromRow(
+    row: Row & { chosen_action: string | null; answers_json: string | null },
+    card: Card,
+    evidence?: readonly CardObservation[],
+  ): AgentPastCard | undefined {
+    if (row.resolved_at === null) return undefined;
+    const cardId = card.id;
     const observations = (evidence ?? this.observations(cardId)).filter(
       (entry) => !row.lifecycle_id || entry.lifecycleId === row.lifecycle_id,
     );

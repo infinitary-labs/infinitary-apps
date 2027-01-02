@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "concurrent-task-detail-freezes",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Opening several large task records at once no longer stalls the app",
+      "body": "When several long task records loaded at the same time, the window could catch for a moment while you typed or scrolled. They now load in small steps, so it keeps up.",
+      "noPicture": "Fixes background main-thread pauses without changing how any screen looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

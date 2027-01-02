@@ -558,6 +558,33 @@ describe("CardStore", () => {
     store.upsert({ ...card, id: "firstmate-only", taskId: "task-3", author: "firstmate" });
     expect(store.answersForTask("task-3")).toEqual([]);
   });
+
+  // forTaskParts passes each already-decoded closed card row into
+  // pastForAgentFromRow so fromRow (Zod safeParse) runs once per card.
+  it("decodes each closed card row once in forTaskParts while preserving closed-card fields", () => {
+    const store = new CardStore(openInMemoryDatabase());
+    store.upsert({ ...card, id: "closed-1", title: "First choice", createdAt: 1000 });
+    store.resolve("closed-1", "go");
+    store.upsert({ ...card, id: "closed-2", title: "Second choice", createdAt: 2000 });
+    store.resolve("closed-2", "close");
+    store.upsert({ ...card, id: "open-1", title: "Still open", createdAt: 3000 });
+
+    const parseSpy = vi.spyOn(cardSchema, "safeParse");
+    try {
+      const rows = store.forTask("task-1");
+      expect(rows.map((r) => ({ id: r.id, state: r.state, title: r.title }))).toEqual([
+        { id: "open-1", state: "open", title: "Still open" },
+        { id: "closed-2", state: "closed", title: "Second choice" },
+        { id: "closed-1", state: "closed", title: "First choice" },
+      ]);
+      expect(rows[1]?.ending).toBe("Closed without choosing");
+      expect(rows[2]?.ending).toBe("You chose Go");
+      // 3 cards total (2 closed + 1 open) => exactly 3 cardSchema.safeParse calls, never 5.
+      expect(parseSpy).toHaveBeenCalledTimes(3);
+    } finally {
+      parseSpy.mockRestore();
+    }
+  });
 });
 
 it("leaves an unreadable revision association unavailable during close-out", () => {

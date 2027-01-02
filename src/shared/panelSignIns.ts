@@ -51,6 +51,121 @@ export function panelNamer(names: readonly PanelSignInName[]): (text: string) =>
   return (text) => text.replace(pattern, (found) => byAddress.get(found.toLowerCase()) ?? found);
 }
 
+const PANEL_NAMED_YIELD_EVERY = 256;
+
+type WalkFrame =
+  | {
+      kind: "array";
+      source: unknown[];
+      copy: unknown[] | undefined;
+      index: number;
+    }
+  | {
+      kind: "object";
+      source: Record<string, unknown>;
+      keys: string[];
+      copy: Record<string, unknown> | undefined;
+      index: number;
+    };
+
+function makeFrame(node: object): WalkFrame {
+  if (Array.isArray(node)) return { kind: "array", source: node, copy: undefined, index: 0 };
+  const source = node as Record<string, unknown>;
+  return { kind: "object", source, keys: Object.keys(source), copy: undefined, index: 0 };
+}
+
+function applyChild(parent: WalkFrame, next: unknown): void {
+  if (parent.kind === "array") {
+    const i = parent.index;
+    const held = parent.source[i];
+    if (parent.copy) {
+      parent.copy[i] = next;
+    } else if (next !== held) {
+      parent.copy = parent.source.slice(0, i);
+      parent.copy.push(next);
+    }
+    parent.index = i + 1;
+    return;
+  }
+  const i = parent.index;
+  const key = parent.keys[i]!;
+  const held = parent.source[key];
+  if (parent.copy) {
+    parent.copy[key] = next;
+  } else if (next !== held) {
+    const copy: Record<string, unknown> = {};
+    for (let j = 0; j < i; j += 1) {
+      const prior = parent.keys[j]!;
+      copy[prior] = parent.source[prior];
+    }
+    copy[key] = next;
+    parent.copy = copy;
+  }
+  parent.index = i + 1;
+}
+
+/**
+ * Copy-on-write traversal of `value` that names every Claude sign-in email
+ * through `panelNamer`, yielding periodically so large reads can share the
+ * main thread's turn budget via `inTurns`. Unchanged objects and arrays keep
+ * their original references.
+ */
+export function* panelNamedParts<T>(
+  value: T,
+  names: readonly PanelSignInName[],
+): Generator<void, T, void> {
+  if (names.length === 0) return value;
+  const name = panelNamer(names);
+  if (typeof value === "string") return (value.includes("@") ? name(value) : value) as T;
+  if (value === null || typeof value !== "object") return value;
+
+  const stack: WalkFrame[] = [makeFrame(value)];
+  let steps = 0;
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1]!;
+    if (frame.kind === "array") {
+      if (frame.index < frame.source.length) {
+        if (++steps >= PANEL_NAMED_YIELD_EVERY) {
+          steps = 0;
+          yield;
+        }
+        const held = frame.source[frame.index];
+        if (typeof held === "string") {
+          applyChild(frame, held.includes("@") ? name(held) : held);
+        } else if (held !== null && typeof held === "object") {
+          stack.push(makeFrame(held));
+        } else {
+          if (frame.copy) frame.copy[frame.index] = held;
+          frame.index += 1;
+        }
+        continue;
+      }
+    } else if (frame.index < frame.keys.length) {
+      if (++steps >= PANEL_NAMED_YIELD_EVERY) {
+        steps = 0;
+        yield;
+      }
+      const key = frame.keys[frame.index]!;
+      const held = frame.source[key];
+      if (typeof held === "string") {
+        applyChild(frame, held.includes("@") ? name(held) : held);
+      } else if (held !== null && typeof held === "object") {
+        stack.push(makeFrame(held));
+      } else {
+        if (frame.copy) frame.copy[key] = held;
+        frame.index += 1;
+      }
+      continue;
+    }
+
+    stack.pop();
+    const result = frame.copy ?? frame.source;
+    if (stack.length === 0) return result as T;
+    applyChild(stack[stack.length - 1]!, result);
+  }
+  return value;
+}
+
 /**
  * A read's answer as a panel or a card is handed it: every string in it, at
  * any depth, named by `panelNamer`. A saved fact's fills (`said`) are named
@@ -58,13 +173,9 @@ export function panelNamer(names: readonly PanelSignInName[]): (text: string) =>
  */
 export function panelNamed<T>(value: T, names: readonly PanelSignInName[]): T {
   if (names.length === 0) return value;
-  const name = panelNamer(names);
-  const walk = (node: unknown): unknown => {
-    if (typeof node === "string") return node.includes("@") ? name(node) : node;
-    if (Array.isArray(node)) return node.map(walk);
-    if (node !== null && typeof node === "object")
-      return Object.fromEntries(Object.entries(node).map(([key, held]) => [key, walk(held)]));
-    return node;
-  };
-  return walk(value) as T;
+  const parts = panelNamedParts(value, names);
+  for (;;) {
+    const part = parts.next();
+    if (part.done) return part.value;
+  }
 }

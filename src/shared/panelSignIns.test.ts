@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { panelNamed, panelNamer } from "./panelSignIns";
+import { panelNamed, panelNamedParts, panelNamer } from "./panelSignIns";
 
 /**
  * The ask: a line a panel reads never holds a Claude account's sign-in
@@ -83,5 +83,46 @@ describe("panelNamed", () => {
   it("names every string at any depth and keeps the rest, in every case up to the bound", () => {
     expect(CASES).toHaveLength(16_751);
     for (const [value, named] of CASES) expect(panelNamed(value, NAMES)).toEqual(named);
+  });
+
+  // Copy-on-write avoids cloning unchanged subtrees, and panelNamedParts yields
+  // over large payloads so callers can share the main thread via inTurns.
+  it("reuses unchanged objects and arrays copy-on-write and clones only changed paths", () => {
+    const untouched = { id: "u1", tags: ["plain", "jsam@example.com"] };
+    const clean = { events: [untouched, { id: "u2", text: "Started" }] };
+    expect(panelNamed(clean, NAMES)).toBe(clean);
+
+    const mixed = {
+      untouched,
+      changed: { text: "Moved from sam@example.com", keep: [1, 2, 3] },
+    };
+    const named = panelNamed(mixed, NAMES);
+    expect(named).not.toBe(mixed);
+    expect(named.untouched).toBe(untouched);
+    expect(named.changed).not.toBe(mixed.changed);
+    expect(named.changed.keep).toBe(mixed.changed.keep);
+    expect(named.changed.text).toBe("Moved from Account 1");
+  });
+
+  it("yields during large traversals in panelNamedParts with identical output and reference sharing", () => {
+    const untouched = { note: "nothing to rename" };
+    const payload = {
+      items: Array.from({ length: 400 }, (_, i) =>
+        i === 350
+          ? { id: i, text: "Switched to sam@work.example.org" }
+          : { id: i, text: `step-${i}`, untouched },
+      ),
+    };
+    const parts = panelNamedParts(payload, NAMES);
+    let yields = 0;
+    let step = parts.next();
+    while (!step.done) {
+      yields += 1;
+      step = parts.next();
+    }
+    expect(yields).toBeGreaterThan(0);
+    expect(step.value).toEqual(panelNamed(payload, NAMES));
+    expect(step.value.items[350]?.text).toBe("Switched to Account 2");
+    expect(step.value.items[0]).toBe(payload.items[0]);
   });
 });

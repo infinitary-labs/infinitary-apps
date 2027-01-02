@@ -1537,7 +1537,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A record's `tasks.detail` reads the same way: the record, the rows its concerning events, standing waits and gate's card name, its parts and every row beneath them, of which it views only the open work and the finished rows on the way to it, since a finished row at any depth passes up the open work under it (INF-13436), the rows at the other ends of their links, and one row on its own for any other task its Activity names, never the whole history, since each open of the Info tab reads it several times (INF-939).
   A window's or a phone's read of a record (`inf:tasks:detail`,
   `TaskProtocol.detailRead`) runs over the main thread's turns,
-  giving each back after about 8 ms (`src/core/turnParts.ts`),
+  giving each back after about 8 ms that reads under way together share (`src/core/turnParts.ts`),
   since a long record's first read after a start took up to 1.5 seconds on one turn:
   its session files are read first,
   then the record.

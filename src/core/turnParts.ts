@@ -1,3 +1,5 @@
+import { TurnStarts } from "./turnStarts";
+
 /**
  * Work that may rest between its parts, so a long answer never holds the
  * main thread for the whole of it: each `yield` is a place it can stop. The
@@ -8,8 +10,9 @@ export type Parts<T> = Generator<void, T, void>;
 
 /**
  * How long the parts work before the turn is given back, in milliseconds.
- * Counted in time, not parts: one part costs a hundred times another. A turn
- * ends at the first rest past it, so it holds this long plus one part.
+ * Counted in time, not parts: one part costs a hundred times another. A reader
+ * may start its own slice while the shared turn still has room, so one turn can
+ * hold up to nearly two slices plus one part, and whatever finished reads do next.
  */
 export const TURN_SLICE_MS = 8;
 
@@ -18,11 +21,19 @@ const MOMENT_READS = 3;
 
 export type TurnOptions = {
   sliceMs?: number;
-  /** Runs what comes next on a later turn of the main thread; `setImmediate` by default. */
+  /** Runs what comes next on a later turn of the main thread; shares the turn queue by default. */
   nextTurn?: (run: () => void) => unknown;
   /** Runs one turn's parts, such as inside a timed step (docs/freeze-recorder.md). */
   turn?: <R>(run: () => R) => R;
 };
+
+// One shared TurnStarts across all default `inTurns` calls so concurrent readers
+// share one `TURN_SLICE_MS` budget per event-loop turn instead of each draining
+// its own slice in the same turn.
+const sharedTurns = new TurnStarts({
+  sliceMs: TURN_SLICE_MS,
+  now: () => performance.now(),
+});
 
 /** Every part now, on this turn. */
 export function atOnce<T>(parts: Parts<T>): T {
@@ -35,18 +46,19 @@ export function atOnce<T>(parts: Parts<T>): T {
 /** The parts over as many turns as they need, giving the turn back after every `sliceMs` of work. */
 export async function inTurns<T>(
   parts: Parts<T>,
-  { sliceMs = TURN_SLICE_MS, nextTurn = setImmediate, turn = (run) => run() }: TurnOptions = {},
+  { sliceMs = TURN_SLICE_MS, nextTurn, turn = (run) => run() }: TurnOptions = {},
 ): Promise<T> {
-  const slice = (): IteratorResult<void, T> => {
-    const since = performance.now();
-    let part = parts.next();
-    while (!part.done && performance.now() - since < sliceMs) part = parts.next();
-    return part;
-  };
+  const runSlice = (): IteratorResult<void, T> =>
+    turn(() => {
+      const since = performance.now();
+      let part = parts.next();
+      while (!part.done && performance.now() - since < sliceMs) part = parts.next();
+      return part;
+    });
   for (;;) {
-    const part = turn(slice);
+    const part = nextTurn ? runSlice() : await sharedTurns.start(async () => runSlice());
     if (part.done) return part.value;
-    await new Promise<void>((resolve) => nextTurn(resolve));
+    if (nextTurn) await new Promise<void>((resolve) => nextTurn(resolve));
   }
 }
 

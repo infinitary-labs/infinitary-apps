@@ -680,7 +680,7 @@ describe("a step's wait in the tasks reader", () => {
     expect(waiting()).toBe("waiting on you");
     // Issue #734: after Not now nothing is ready for the captain, and no wait brings the card back.
     tasks.delivery.deferCaptainAction(step.id);
-    expect(waiting()).toBe("Put off · nothing is set to bring its card back");
+    expect(waiting()).toBe("Put off. Nothing is set to bring its card back");
   });
 });
 

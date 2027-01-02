@@ -118,8 +118,8 @@ export class ReplyWork {
     if (posture.maintainers || posture.outside !== undefined) return false;
     if (this.turnOf(record) === "captain") return false;
     if (posture.reason !== "dependency") return true;
-    const { ladder } = this.core;
-    const waits = [...ladder.unstartedWaits(record), ...ladder.underwayWaits(record)];
+    const { taskWaits } = this.core.ladder;
+    const waits = [...taskWaits.unstartedWaits(record), ...taskWaits.underwayWaits(record)];
     return waits.length === 0 || waits.some((task) => this.atWork(task.id, seen));
   }
 

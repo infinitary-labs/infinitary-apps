@@ -405,7 +405,7 @@ describe("a tile's one dim word", () => {
     expect(wordWhen({ kind: "work", work: ["SCR-12"] })).toMatchObject({ word: "put off" });
     expect(wordWhen({ kind: "none" })).toEqual({
       word: "",
-      reason: "Put off · nothing is set to bring its card back",
+      reason: "Put off. Nothing is set to bring its card back",
     });
   });
 });

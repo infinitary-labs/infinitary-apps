@@ -31,8 +31,8 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | allowance reading (one measurement of an allowance) | lectura | «Sin lectura», «ninguna lectura indica…». |
 | Always allow (secrets approval button) | Permitir siempre | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | «Siempre permitida» | Quoted mid-sentence; the status line writes it bare. |
-| any device (who the web address's switch lets in to the page) | cualquier dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
 | Answering (a card's mark) | Respondiendo | The chip on a card you replied under, while its author works on the answer. |
+| any device (who the web address's switch lets in to the page) | cualquier dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Apariencia | |
 | approval mode (`allowedApprovalModes`) | modo de aprobación | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | pantalla de aprobación | |

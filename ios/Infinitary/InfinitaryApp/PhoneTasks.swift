@@ -705,7 +705,7 @@ struct PhoneTasks: View {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(card.title).foregroundStyle(answering ? PhoneTheme.secondary : PhoneTheme.text).lineLimit(1)
                     // Its own text, so a long title gives way and the word stays.
-                    if answering { Text(" · \(PhoneTaskRowWords.firstmate)").foregroundStyle(PhoneTheme.muted).fixedSize() }
+                    if answering { Text("\(PhoneWords.factGap)\(PhoneTaskRowWords.firstmate)").foregroundStyle(PhoneTheme.muted).fixedSize() }
                 }.font(PhoneFont.body).frame(maxWidth: .infinity, alignment: .leading)
             }.padding(.vertical, PhoneTheme.space3).frame(minHeight: 44)
                 .contentShape(Rectangle())

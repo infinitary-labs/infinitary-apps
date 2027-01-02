@@ -383,7 +383,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                             Spacer(Modifier.width(PhoneTheme.space3))
                             val title = buildAnnotatedString {
                                 append(card.title)
-                                if (answering) withStyle(SpanStyle(color = palette.muted)) { append(" · ${PhoneTaskRowWords.firstmate}") }
+                                if (answering) withStyle(SpanStyle(color = palette.muted)) { append("$FACT_GAP${PhoneTaskRowWords.firstmate}") }
                             }
                             Text(title, style = PhoneFonts.body.ownDirectionFromLeading(), color = if (answering) palette.secondary else palette.text, maxLines = 2)
                         }

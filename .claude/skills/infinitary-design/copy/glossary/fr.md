@@ -31,8 +31,8 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | allowance reading (one measurement of an allowance) | mesure | « Aucune mesure », as the spent-allowance card says. |
 | Always allow (secrets approval button) | Toujours autoriser | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | « Toujours autorisée » | Quoted mid-sentence; the status line writes it bare. |
-| any device (who the web address's switch lets in to the page) | tout appareil | Devices outside the person's own Tailscale network too; never Funnel. |
 | Answering (a card's mark) | Réponse en cours | The chip on a card you replied under, while its author works on the answer. |
+| any device (who the web address's switch lets in to the page) | tout appareil | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Apparence | |
 | approval mode (`allowedApprovalModes`) | mode d’approbation | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | écran d’approbation | |

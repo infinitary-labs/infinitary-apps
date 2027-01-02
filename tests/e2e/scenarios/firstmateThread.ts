@@ -87,6 +87,7 @@ export const firstmateThread: Scenario =
               goal: `Say which reads first on a phone, and ${THREAD_WORKING_SIBLING_MARKER}.`,
               user_words: FM_THREAD_WORK_REPLY,
               leave_merging_to_project: true,
+              constraints: [{ kind: "read-only" }],
               shape: { rigor_ask: "quick" },
             },
           },

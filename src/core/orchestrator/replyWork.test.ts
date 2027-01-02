@@ -81,6 +81,7 @@ describe("a reply under the first mate's own card", () => {
     };
     const startsWork = async () => {
       await tool("spawn_crewmate", {
+        constraints: [{ kind: "read-only" }],
         title: "Try both on a phone",
         goal: "Say which reads first on a phone",
         user_words: "Can you ask a crewmate to try both on a phone first?",
@@ -175,6 +176,7 @@ describe("a reply under the first mate's own card", () => {
     const h = await replied();
     seedTask(h.tasks, { id: "ahead", title: "Print the captions", status: "running" });
     await h.tool("create_task", {
+      constraints: [{ kind: "read-only" }],
       title: "Try both on a phone",
       goal: "Say which reads first on a phone",
       blocked_by: ["ahead"],
@@ -275,6 +277,7 @@ describe("a reply under the first mate's own card", () => {
           blockedBy: waits[step - 1] ?? [],
         });
     await h.tool("create_task", {
+      constraints: [{ kind: "read-only" }],
       title: "Try both on a phone",
       goal: "Say which reads first on a phone",
       blocked_by: waits.at(-1),

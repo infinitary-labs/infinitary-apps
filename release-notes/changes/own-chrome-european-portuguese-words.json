@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "own-chrome-european-portuguese-words",
+      "reason": "Writes in Português (Portugal) the words, help page lines and Chrome Web Store description that changes merging beside that language add, so each stays complete in it. The language's own release note already tells people it is there."
+    }
+  ]
+}

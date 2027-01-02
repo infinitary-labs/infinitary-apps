@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { computerSelectors, homeAttachment } from "../../../tests/helpers/accountSelectors";
 import { startStubApi } from "../../../tests/helpers/anthropicDialect";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { HomeAnswers } from "../../../tests/helpers/homeAnswers";
 import { manualClock } from "../../../tests/helpers/manualClock";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import { homeWorkspace } from "../../../tests/helpers/placedHome";
@@ -391,6 +392,7 @@ function startHome(options: {
     reopened: (taskId) => supervisor.placedReopened(taskId),
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
   });
+  const answers = new HomeAnswers(placed);
   const dispatch = (async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
@@ -443,6 +445,7 @@ function startHome(options: {
       await supervisor.disposeAll();
       signIns.dispose();
       await connection?.close();
+      await answers.finished();
       db.close();
     },
   };

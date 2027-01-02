@@ -208,7 +208,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary a bloqué {site}, un programme sur l’ordinateur du navigateur. Rendez le contrôle, et l’équipier pourra laisser la page l’atteindre.",
   "cardBrowserBlockedPolicy": "Votre organisation a bloqué {site} dans les navigateurs des tâches.",
   "cardBrowserBlockedPrivate": "Infinitary a bloqué {site}, une adresse sur un réseau privé. Un navigateur de tâche n’atteint un site privé que par son nom, une fois que vous autorisez ce nom dans les Réglages.",
-  "cardBrowserChromeAway": "Votre Chrome est ouvert, mais l’extension Infinitary n’y répond pas. Réessayez dans un instant.",
+  "cardBrowserChromeAway": "Votre Chrome est ouvert, mais l’extension Infinitary n’y répond pas. Dès qu’elle répond, demandez à l’équipier de reposer la question.",
   "cardBrowserChromeClosed": "Votre Chrome est fermé.",
   "cardBrowserChromeHeld": "Infinitary a lâché l’onglet : rien de ce que vous y faites n’est entendu ni enregistré.",
   "cardBrowserChromeHeldPage": "Cet onglet est à vous, dans votre Chrome sur {computer}.",

@@ -52,7 +52,7 @@ function windowNow(named: number | undefined): number {
   return waitWindow(named, {
     grades: GRADES_BUDGETS,
     test: test && { timeout: test.timeout, startedAt: test.result?.startTime },
-    now: Date.now(),
+    now: vi.getRealSystemTime(),
   });
 }
 

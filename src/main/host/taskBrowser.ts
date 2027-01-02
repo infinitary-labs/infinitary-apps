@@ -75,11 +75,11 @@ import {
   protocolCommands,
   protocolMessage,
   protocolState,
-  restream,
   screencast,
   streamCapture,
   withinCapture,
 } from "./pageProtocol";
+import { takeSize } from "./pageResize";
 import { besideStill, stillDone } from "./pageStill";
 
 /**
@@ -990,12 +990,12 @@ async function drivePage(
       if (still) await still;
       if (closed || contents.isDestroyed()) return;
       if (next.width === state.size.width && next.height === state.size.height) return;
-      state.size = { width: next.width, height: next.height };
       // The hidden window and the page's own viewport take the size together,
       // and a watched page streams its pictures at it.
-      if (!win.isDestroyed()) win.setContentSize(state.size.width, state.size.height);
-      await layOut(send, state);
-      if (!closed) await restream(send, state);
+      await takeSize(send, state, next, () => {
+        if (!win.isDestroyed()) win.setContentSize(state.size.width, state.size.height);
+        return layOut(send, state);
+      });
     },
     close: () => {
       if (closed) return;
@@ -1207,6 +1207,7 @@ export function createTaskBrowserHost(
       folder: join(app.getPath("userData"), ownChromeFolder),
       keyStore: ownChromeKeyStore,
       packaged: app.isPackaged,
+      version: app.getVersion(),
       platform: hostPlatform(),
       appDir: app.getAppPath(),
       clipboard: systemClipboard,

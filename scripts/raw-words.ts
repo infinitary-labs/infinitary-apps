@@ -586,10 +586,11 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/cardNavigation.ts": 1,
   // Split out of cardActions.ts.
   "src/core/orchestrator/cardReplies.ts": 3,
+  "src/core/orchestrator/cardReplyDisposition.ts": 11,
   "src/core/orchestrator/cardResolutions.ts": 5,
   "src/core/orchestrator/cardService.ts": 3,
   "src/core/orchestrator/cardSignOff.ts": 9,
-  "src/core/orchestrator/cardThreads.ts": 40,
+  "src/core/orchestrator/cardThreads.ts": 29,
   "src/core/orchestrator/cardWriteAsks.ts": 1,
   "src/core/orchestrator/changeChecks.ts": 22,
   "src/core/orchestrator/changeContext.ts": 13,
@@ -614,7 +615,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   // Split out of crewSessions.ts with the words it held.
   "src/core/orchestrator/crewStops.ts": 3,
   "src/core/orchestrator/crewSignIn.ts": 8,
-  "src/core/orchestrator/crewSteer.ts": 13,
+  "src/core/orchestrator/crewSteer.ts": 12,
+  // Split out of crewSteer.ts with the words it held.
+  "src/core/orchestrator/crewSteerFiles.ts": 1,
   "src/core/orchestrator/crewSupervisor.ts": 8,
   // Split out of crewSupervisor.ts.
   "src/core/orchestrator/crewSessionPlacement.ts": 1,
@@ -633,6 +636,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/firstmateQuiet.ts": 2,
   "src/core/orchestrator/firstmateContext.ts": 71,
   "src/core/orchestrator/firstmateLane.ts": 1,
+  "src/core/orchestrator/firstmatePausedSeat.ts": 30,
   "src/core/orchestrator/firstmateSeat.ts": 55,
   "src/core/orchestrator/flagship.ts": 17,
   "src/core/orchestrator/githubGateway.ts": 19,

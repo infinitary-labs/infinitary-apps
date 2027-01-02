@@ -186,7 +186,8 @@ Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en
 
 Las tareas pueden abrir sitios web en el Google Chrome que ya usas, con tu sesión iniciada, en lugar de un navegador propio.
 Cada computadora tiene su propio interruptor, desactivado hasta que lo actives, en **Tu propio Chrome**, en Configuración → **Integraciones**.
-El interruptor se podrá usar cuando la extensión de Infinitary esté en la Chrome Web Store; hasta entonces, el recuadro dice que aún no está disponible.
+En las versiones estables, puedes usar el interruptor cuando la extensión de Infinitary esté en la Chrome Web Store.
+En las versiones alfa, puedes activarlo antes, pero es posible que la página de la tienda aún no permita instalar la extensión.
 
 1. Activa **Usar mi propio Chrome para las tareas** y lee a qué llega y qué no puede garantizar Infinitary.
 2. Presiona **Añadir a Chrome** y añade la extensión en la página que se abre en tu Chrome.

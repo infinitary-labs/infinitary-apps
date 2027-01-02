@@ -4,7 +4,7 @@ import Foundation
 extension ReadOnlySession {
     /// INF-5531 piece 2: a crewmate card's page whose body reads live hears each push a panel's page hears, and each
     /// reload, until `stopHearingReads` with the returned id.
-    public func hearReads(push: @escaping (String, PhoneJSON) -> Void, resync: @escaping () -> Void) -> UUID {
+    public func hearReads(push: @escaping (PhonePanelPush) -> Void, resync: @escaping () -> Void) -> UUID {
         let id = UUID()
         readPages[id] = (push, resync)
         return id

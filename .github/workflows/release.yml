@@ -1013,6 +1013,19 @@ jobs:
           path: ${{ runner.temp }}/share-page-release/
           if-no-files-found: error
           retention-days: 7
+      # An older promoted alpha can predate the Store build. This artifact is for
+      # manual Store review, not the app's downloads or the shared card service.
+      - name: Build the Chrome Web Store upload
+        if: ${{ hashFiles('scripts/package-chrome-extension.ts') != '' }}
+        run: node scripts/package-chrome-extension.ts "$RUNNER_TEMP/infinitary-chrome-extension.zip"
+      - name: Keep the Chrome Web Store upload
+        if: ${{ hashFiles('scripts/package-chrome-extension.ts') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chrome-web-store
+          path: ${{ runner.temp }}/infinitary-chrome-extension.zip
+          if-no-files-found: error
+          retention-days: 90
 
   # The Windows installer of every alpha and stable (docs/windows.md; the
   # captain's picks on INF-4243, "on every alpha", and INF-6684, Windows on

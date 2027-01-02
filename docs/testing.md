@@ -1,7 +1,7 @@
 # Testing and CI rules
 
 The green gate, the CI shape, and the mechanics every test keeps.
-Cohorts and probes are `docs/test-cohorts.md`; the e2e harness is `docs/e2e-contracts.md`; how a change picks the tests it writes and runs is `docs/delivery-rigor.md`.
+Cohorts and probes: `docs/test-cohorts.md`; dates: [the runner calendar](testing/runner-calendar.md); journeys: `docs/e2e-contracts.md`; test selection: `docs/delivery-rigor.md`.
 
 ## This project's rulings on tests
 
@@ -131,6 +131,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   What the Chrome engine and its connection guard import,
   `src/main/host/pageDocument.ts`,
   `src/main/host/pageProtocol.ts`,
+  `src/main/host/pageResize.ts`,
   `src/core/browser/addresses.ts`,
   `src/core/browser/destinations.ts` and `src/shared/envSettings.ts`,
   selects the engine's four probe files,
@@ -1154,10 +1155,7 @@ The measured basis (INF-2165) is the summed macOS process-tree footprint sampled
 The declaration rounds that to 1.5 GiB per worker plus 0.5 GiB for the runner.
 Footprint includes compressed pages at full size, while short peaks between samples can be missed; these measurements are not a bound on every journey's possible use.
 Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `up-to-four` pick), and Vitest runs for at most 2 (INF-10863, the captain's `vitest-two` pick, so a busy line starts them sooner):
-- `pnpm check:changed` asks nothing when its scope is `none`, 2 processors and 4096 MiB (1 lane) for a rebase `typecheck` (measured 0.71 s at 1.38 avg processors warm on the Mac mini), 2 processors and 4096 MiB (1 lane) for a `full` check that lints at most `FEW_LINT_FILES` (40) files (only the changed files Biome's `files.includes` and a known language admit, plus renderer files for the adherence lint, count: docs, workflows, scripts and images do not), and 4 processors and 5120 MiB (2 lanes, derived from the granted place rather than `jobCores()`) for a `full` check that lints more (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
-  Lint time barely grows with the files linted, and four idle processors were rarely free on the Mac mini beside the runs a batch merge starts, so the smaller place lets a check of a typical branch start beside them; a wide change keeps the second lane for its larger incremental typecheck.
-  The memory follows 430 checks the line measured on the Mac mini (`checkChangedNeeds`): a rebase's typecheck alone a median 3.5 GiB and at most 4 GiB, a full check in one lane a median 3 GiB and 3.7 GiB in 19 runs of 20, and one in two lanes a median 3.9 GiB and at most 4.6 GiB; the typecheck holds most of it, and 2 GiB for one lane once let other runs start beside a check of 3.5 GiB.
-- `pnpm typecheck` asks 2 processors and 4096 MiB (`TYPECHECK_NEEDS`), one `check:changed` lane's place, for the same warm incremental `tsrs -b`: 15 bare runs measured a median 2.5 GiB and at most 3.4 GiB on the Mac mini, where 2048 MiB let other runs start beside it, and the same typecheck after a rebase up to 4 GiB.
+- `pnpm check:changed` and `pnpm typecheck` ask what [the memory of the type check](testing/repo-check-memory.md) says, with the measurements behind it.
 - `pnpm test:repeats` (`scripts/unit-repeats.ts --run`) and local `vitest run` size to `min(files, configuredWorkers, 2)` workers, declaring N processors, and bound `--maxWorkers` / project `maxWorkers` to that place.
   Each declares memory sized to its files (`vitestRunNeeds`):
   3 GiB for Vitest's own process and the esbuild service its Vite servers share,
@@ -2034,7 +2032,16 @@ which refuses a call the oldest supported Android lacks (`docs/android-build.md`
 It then runs `node scripts/android-alignment.ts` on the debug APK, which refuses a native library that would not load on a phone with 16 KB pages (`docs/android-build.md`, "Tailscale").
 Wherever it runs journeys, its `release-launch` job calls `android-release-launch.yml`, which builds `:app:bundleRelease` unsigned, installs it on an API 36 emulator as Play would split it, walks the sample's first steps and holds that the app keeps running (`docs/android-build.md`, "The release launch check").
 Every job that builds the app first takes the Tailscale library from `.github/actions/android-tailscale`, which restores main's build of the same sources or builds it with Go and the NDK.
-The pictures are Roborazzi's, each screen in `PICTURED_SCREENS` drawn in light, dark, Arabic, 200% font, a compact phone, a wide tablet and a book-style foldable's inner screen (`android/app/src/test/kotlin/com/getinfinitary/app/pictures/`), and the job keeps them as `android-pictures`, the before and after pictures an Android change's story takes ("Capturing pictures of a change").
+The pictures are Roborazzi's,
+each screen in `PICTURED_SCREENS` drawn in light,
+dark,
+Arabic,
+200% font,
+a compact phone,
+a wide tablet and a book-style foldable's inner screen (`android/app/src/test/kotlin/com/getinfinitary/app/pictures/`),
+and the job keeps them as `android-pictures`,
+the before and after pictures an Android change's story takes ("Capturing pictures of a change";
+[what keeps the job inside its time limit](testing/android-check-time.md)).
 Its `journeys` jobs run the emulator journeys, instrumented test classes under `android/app/src/androidTest/`, each one a part in `ANDROID_PARTS` (`scripts/android-test-plan.ts`), on an API 36 x86_64 emulator that runs at full speed through the hosted image's KVM.
 `scripts/android-journeys.ts` first builds once with `:app:fetchJourneyInputs` and the app's two APKs,
 installs the instrumented test APK,

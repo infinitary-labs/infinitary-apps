@@ -325,9 +325,9 @@ describe.runIf(!windows)("a hook's git", () => {
       helper: "/helper",
       hosts: () => ["github.com"],
       resetHosts: () => ["github.com"],
-      taskKey: (taskId) => `/keys/${taskId}.key`,
+      taskKey: async (taskId) => `/keys/${taskId}.key`,
       fetchKey: () => "/keys/fetch.key",
-      operationKey: () => ({ file: "/keys/operation.key", done: () => {} }),
+      operationKey: async () => ({ file: "/keys/operation.key", done: () => {} }),
     });
     try {
       await expectWent('printf "key %s" "$INFINITARY_GIT_KEY" >&2; exit 1', "key /keys/task-1.key");

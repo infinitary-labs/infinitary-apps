@@ -466,14 +466,16 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
   // INF-16200: check:changed asked 2048 MiB for one lane while a full check of a 4-file change measured 3557 MiB,
   // so the line admitted other runs into memory the check already used; pnpm typecheck asked the same 2048 MiB.
   describe("the memory check:changed and pnpm typecheck ask", () => {
-    // Peaks the line's end line named for bare runs in crew sessions on the Mac mini from 16 to 20 December 2026
-    // (INF-16200): what 19 runs in 20 of each place stayed within.
+    // What 19 runs in 20 of each place stayed within on the Mac mini. The typecheck's two rows are its own peak footprint
+    // on tsrs 7.1.0, after 12 rebases onto main and in those beside 9 runs from zero (INF-26238). The full checks' are
+    // the peaks the line's end line named for bare runs in crew sessions from 16 to 20 December 2026, on the older
+    // checker (INF-16200).
     const measured = [
       {
         run: "a typecheck-only check:changed",
         needs: checkChangedNeeds("typecheck", 0),
-        runs: 22,
-        p95Mib: 3899,
+        runs: 12,
+        p95Mib: 4802,
       },
       {
         run: "a full check:changed linting 4 files",
@@ -487,7 +489,7 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
         runs: 35,
         p95Mib: 4398,
       },
-      { run: "pnpm typecheck", needs: HEAVY_RUN_NEEDS.typecheck, runs: 15, p95Mib: 3510 },
+      { run: "pnpm typecheck", needs: HEAVY_RUN_NEEDS.typecheck, runs: 21, p95Mib: 4784 },
     ];
 
     it.each(measured)(
@@ -502,13 +504,13 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
   it("sizes check:changed scopes within 4 processors and Vitest workers within 2", () => {
     expect(LOCAL_RUN_MAX_PROCESSORS).toBe(4);
     expect(checkChangedNeeds("none", 0)).toBeUndefined();
-    expect(checkChangedNeeds("typecheck", 0)).toEqual({ processors: 2, memoryMib: 4096 });
+    expect(checkChangedNeeds("typecheck", 0)).toEqual({ processors: 2, memoryMib: 5120 });
     // INF-10790 (INF-10719 fix 1): a full check linting few files asks one lane's place, so it
     // fits beside the runs a batch merge starts; a wide change keeps the 2-lane place.
     expect(FEW_LINT_FILES).toBe(40);
-    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 4096 });
-    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 4096 });
-    expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 5120 });
+    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 5120 });
+    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 5120 });
+    expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 6144 });
     expect(checkChangedLanes({ processors: 2, memoryMib: 2048 })).toBe(1);
     expect(checkChangedLanes({ processors: 4, memoryMib: 4096 })).toBe(2);
     expect(vitestRunNeeds(1)).toEqual({

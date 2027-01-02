@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "typecheck-memory-ask",
+      "reason": "How much memory this project's own type check and changed-files check ask of the load line. A rule for working on this repository; nothing in the app changes for people using it."
+    }
+  ]
+}

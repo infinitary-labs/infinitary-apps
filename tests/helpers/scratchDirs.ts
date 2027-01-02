@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { removeFolder } from "./removeFolder.ts";
-import { recordScratchFolder } from "./runScratchFolders.ts";
+import { recordScratchFolder, recordScratchRemoval } from "./runScratchFolders.ts";
 
 /**
  * The one way a test makes a throwaway directory. `scratchDir` is
@@ -37,11 +37,13 @@ function install(): Registry {
 
 function removeAll(dirs: Set<string>): void {
   for (const dir of dirs) {
+    let failed: unknown;
     try {
       removeFolder(dir);
-    } catch {
-      // Left for the run's leak report to name.
+    } catch (error) {
+      failed = error; // For the run's leak report, which names the folder and this error.
     }
+    recordScratchRemoval(dir, failed);
     dirs.delete(dir);
   }
 }

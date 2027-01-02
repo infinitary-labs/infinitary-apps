@@ -31,9 +31,9 @@ async function gitEndpoint(keyFile: string): Promise<Server> {
     helper: "",
     resetHosts: () => ["github.com"],
     hosts: (hosts) => [...hosts],
-    taskKey: () => keyFile,
+    taskKey: async () => keyFile,
     fetchKey: () => keyFile,
-    operationKey: () => ({ file: keyFile, done: () => {} }),
+    operationKey: async () => ({ file: keyFile, done: () => {} }),
   });
   return server;
 }

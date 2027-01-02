@@ -1274,8 +1274,13 @@ After it the field draws the page's host in mono, the rest of its address quiete
 
 The page reaches the view as pictures, never as itself.
 While a view watches (`inf:browser:watch`, a core request every view may ask), the host streams the hidden page's own pictures over the browser's protocol - one when watching starts and one each time the page changes - and sends each to that viewer alone on `inf:browser:frame`; the view draws the newest on a canvas, fitted to its width or at the page's own size.
-Chrome may send a picture at the old size last when a page is resized as it loads,
-so while the newest is not the page's size the host asks for the stream again,
+Around a resize Chrome may send the page as it was before, fitted into the new size and said to be at it, also after a right picture,
+since it encodes up to three at once and sends each as it is done.
+So the host reads each picture's own size from its header and passes over one that was not drawn at the size Chrome says.
+The header tells nothing of an old page that fills the new size: one of the same shape, or one the built-in engine cuts as its window takes the size first.
+So the host also stops the stream before the page takes its size, and starts it once the page has drawn at it (`takeSize`).
+Chrome may also send a picture at the old size last when a page is resized as it loads,
+so while the newest is not the page at its size the host asks for the stream again,
 a quarter second apart and at most eight times (`keepToSize`,
 `src/main/host/pageProtocol.ts`).
 The core keeps each viewer's watches (`BrowserViews`, `src/core/browser/browserViews.ts`): a window on the first mate's computer, or the connection of a computer that controls it, which gets its pictures as `live` frames (`docs/connection.md`, "Live pushes") and hands them to its own windows that watch (`docs/view.md`, "A task's browser on a view").
@@ -2150,7 +2155,11 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
   It also reads a time element's `datetime` and a title tooltip off the page, and the core names them on the outline line, and where each element sits, so the core knows which lines the window shows.
   A whole-page picture is at least as wide as the window, so the scrollbar is not left out of its width.
   A watched page asks for its picture stream again once each new document is in, since a stream asked for while one commits may go with the old one.
-  A watched page given a new size, as a maximized view gives it, stops its stream and asks for it again at that size (`restream` in `src/main/host/pageProtocol.ts`), on both engines: Chrome refuses a second stream while one runs and keeps drawing at the old size.
+  A watched page given a new size,
+  as a maximized view gives it,
+  stops its stream and asks for it again at that size (`takeSize` in `src/main/host/pageResize.ts`),
+  on both engines:
+  Chrome refuses a second stream while one runs and keeps drawing at the old size.
   A same-document move is told to the core, the same as a new document, so a ref from before it is refused.
   The crewmate never sends a protocol command or runs script of its own in the page.
 
@@ -2471,7 +2480,7 @@ Nothing of it crosses to another computer, and moving the home leaves it where i
   The rows show once there are two profiles, or none is on.
 - Until the extension is in the Chrome Web Store (`STORE_LISTED`,
   `src/shared/ownChrome/wire.ts`),
-  a packaged app shows the switch off with that reason;
+  a packaged app other than an alpha shows the switch off with that reason;
   a build of the source can turn it on once `INFINITARY_OWN_CHROME_PROGRAM` names a Chrome to use (`ownChromeWay.ts`).
 - Off is on disk before anything else happens: every task there stops, its tabs stay open as the person's, the extension takes itself out of Chrome and the relay's registration goes.
   With Chrome closed the extension stays in it, where it finds no app, and the row says so.
@@ -2499,8 +2508,10 @@ only a profile that is not on is open;
 no tab opened and answered within 20 seconds (`HostOwnChromeGap`);
 or the person stopped the task there.
 Infinitary never starts Chrome unasked: where a task's request card waits and Chrome is closed, the card offers Open Chrome.
-A Chrome it opened whose extension has not answered within 30 seconds is named as that in the notice and in the Browser tab,
-and the offer comes back once the extension answers.
+A Chrome it opened whose extension has not answered within 30 seconds is named as that in the notice and in the Browser tab.
+The press answered the card, so no button is left to press again, and the page does not move to Chrome by itself when the extension answers later:
+the task's browser stays paused for the person, who may take control of it there.
+The offer comes back on the crewmate's next request card once the extension answers, so the notice says to have the crewmate ask again then.
 
 **On the task's card.**
 Where a card hands the person the browser at a page their Chrome may open, the host adds one button (`cardBrowserActions.ts`): Use the site in my Chrome, or Open Chrome when it is closed.
@@ -2570,11 +2581,14 @@ It holds no rule of where a task may go.
 - When the app goes, it closes every tab it opened but one the person has control of, which stays theirs.
 
 `scripts/build-chrome-extension.ts` builds it as a folder Chrome loads unpacked.
+The desktop release workflow also keeps a Chrome Web Store ZIP for the publisher.
+[The Store handoff](../packaging/chrome-web-store/README.md) explains how to confirm the real Store item ID, enable Add to Chrome, and submit each extension update for Google's review.
 Chrome updates the extension and the app updates on a click, so the two are often of different ages, and they go on together.
 When they join they compare one number,
 `WIRE_VERSION` (`src/shared/ownChrome/wire.ts`),
 which changes only when the commands between them do (the comment beside it says which changes count),
 and an end with another is turned away by name until both have it.
+Settings says the versions differ, and tasks use Infinitary's separate browser without the person's Chrome sign-ins while they do.
 So a changed page script reaches the person's Chrome when its extension updates, and a fix no page may go on without raises the number.
 
 **The relay.**

@@ -1,4 +1,4 @@
-import { appendFileSync, chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
@@ -6,6 +6,7 @@ import { writeMockClaudeClient } from "../../e2e/mockClaudeClient";
 import { scratchDir } from "../../helpers/scratchDirs";
 
 import { leaveProgram } from "./program";
+import { WRITTEN_AGAIN } from "./writeAgain";
 
 it(
   "makes scratch state and intentionally leaves a program only when asked by the approved cleanup regression",
@@ -22,6 +23,13 @@ it(
         writeFileSync(join(stray, "output.txt"), "");
         chmodSync(stray, 0o500);
       }
+    }
+    if (process.env.INFINITARY_FIXTURE_UNREMOVED) {
+      const shut = join(scratchDir("infinitary-fixture-shut-"), "objects");
+      mkdirSync(shut);
+      writeFileSync(join(shut, "pack.tmp"), "packed");
+      chmodSync(shut, 0o500);
+      process.env[WRITTEN_AGAIN] = scratchDir("infinitary-fixture-again-");
     }
 
     await leaveProgram(home);

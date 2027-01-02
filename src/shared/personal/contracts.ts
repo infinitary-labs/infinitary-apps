@@ -182,6 +182,8 @@ export type PanelTaskWait = {
   kind: "dependency" | "checks" | "run" | "job" | "allowance" | "start" | "decision" | "backlog";
   label: string;
   taskKeys?: string[];
+  /** A `checks` wait left with only the change's place in its batch line. Absent on an older home. */
+  line?: true;
   since?: number;
   next?: { kind: "next-read" | "check-back" | "reset" | "start"; at: number };
 };

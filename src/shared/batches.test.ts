@@ -209,6 +209,9 @@ describe("who has a held batch's next step", () => {
     expect(waitsByItself([{ kind: "checks" }])).toBe(true);
     expect(waitsByItself([{ kind: "job" }])).toBe(true);
     expect(waitsByItself([{ kind: "decision" }, { kind: "backlog" }])).toBe(false);
+    // Batch #4073: checks left with only the change's place in the batch line end with a batch.
+    expect(waitsByItself([{ kind: "checks", line: true }])).toBe(false);
+    expect(waitsByItself([{ kind: "checks", line: true }, { kind: "run" }])).toBe(true);
     expect(waitsByItself(undefined)).toBe(false);
   });
 
@@ -372,7 +375,8 @@ describe("who has a held batch's next step", () => {
       "decision",
       "backlog",
     ])
-      boards.push([row({ waits: [{ kind }] as PanelTaskRow["waits"] })]);
+      for (const line of [undefined, true])
+        boards.push([row({ waits: [{ kind, line }] as PanelTaskRow["waits"] })]);
     for (const status of ["active", "open", "done"] as const)
       for (const activity of [null, "running", "idle"] as const)
         for (const waitingCardId of [null, "c-1"])
@@ -393,7 +397,11 @@ describe("who has a held batch's next step", () => {
       "decision",
       "backlog",
     ])
-      boards.push([row({}), row({ id: "t-review", waits: [{ kind }] as PanelTaskRow["waits"] })]);
+      for (const line of [undefined, true])
+        boards.push([
+          row({}),
+          row({ id: "t-review", waits: [{ kind, line }] as PanelTaskRow["waits"] }),
+        ]);
     for (const open of opens)
       for (const rows of boards) {
         const shared = batchHoldFactsOf(open, hold, rows);

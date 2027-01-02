@@ -105,6 +105,19 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     },
   );
 
+  it("calls Chrome closed only where that is the reason read, and not where none is left to read", async () => {
+    const { ownChrome } = person();
+    const host = {
+      ready: () => false,
+      gap: async () => undefined,
+      open: () => Promise.reject(new HostOwnChromeRefused("no-extension")),
+    };
+    const { browsers } = harness({ ownChrome: { ...ownChrome, host } });
+    const { text } = await browsers.forTask("t1").navigate({ url: NEWS });
+    expect(text).toContain("extension is not answering");
+    expect(browsers.fact("t1")).toMatchObject({ chrome: { state: "away" } });
+  });
+
   it("waits once on a Chrome that opens no tab, and tries it again at the next open", async () => {
     const { ownChrome } = person();
     let tries = 0;

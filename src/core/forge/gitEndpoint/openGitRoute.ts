@@ -64,8 +64,8 @@ export type GitRouteHandle = {
     /** The project a request is made for (`signInServing`); absent, none is, and the host's first account serves. */
     accountFor?: AccountFor;
   }) => void;
-  /** Closes the endpoint, deleting its keys, and sets its route aside. */
-  close: () => void;
+  /** Closes the endpoint, deleting its keys, and sets its route aside; resolves once the branches tasks created are kept. */
+  close: () => Promise<void>;
 };
 
 /**
@@ -124,6 +124,7 @@ export async function openGitRoute(options: {
     close: () => {
       clearGitRoute(endpoint.address);
       endpoint.close();
+      return endpoint.saved();
     },
   };
 }

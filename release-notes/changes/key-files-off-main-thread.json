@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "key-files-off-main-thread",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Starting or resuming a task no longer freezes the window while the disk is busy",
+      "body": "When a task started or resumed, and when the app ran git for a task, it wrote the small key files that task's commands and git use on the same thread that handles clicks and typing. While your Mac was short of memory or its disk was busy, one of those writes could hold the window for a fraction of a second or, rarely, several seconds. The files are now written in the background, and only that task's own start waits for them.",
+      "noPicture": "The change removes pauses in responsiveness, which a still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

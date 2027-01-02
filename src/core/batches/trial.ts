@@ -11,6 +11,7 @@ import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge, ForgeChange, ForgeCheck, ForgeChecks, ForgePull } from "../forge";
 import { gitFailure } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
+import { afterReading } from "./checksEnd";
 import { batchVersionIn, combine as combineChanges, pushBatch } from "./combine";
 import { batchCombineInput } from "./combineInput";
 import { sameCommitWords } from "./commitWords";
@@ -476,14 +477,6 @@ async function runTrial(
   // The story can be set aside while the combine runs, as while the start waited.
   if (!owner.stillAt(repo) || !confirmedNow(owner, repoId, fix)) return;
   if (!ready) return notStarted(owner, target, fix, BATCH_WORDS.trialStackMoved, true);
-  await (options.push ?? pushBatch)({
-    repoDir: repo.path,
-    branch: open.branch,
-    ...(repo.origin ? { remote: repo.origin } : {}),
-    head: result.head,
-    expected,
-  });
-  if (!owner.stillAt(repo)) return;
   const trial: BatchTrial = {
     task: fix.taskId,
     version: fix.head,
@@ -491,13 +484,71 @@ async function runTrial(
     base: result.base,
     members: result.members,
     at,
-    pushed: options.now(),
   };
+  // Kept before the push, as a batch's own combine is (`pushingOf`): a push whose answer is lost
+  // can still land, and a branch at a commit the record never kept reads as moved by someone
+  // else, so the next pass would end the hold and push the held changes again without the fix.
+  // `followTrial` reads the branch back and drops a run whose push never landed.
   owner.save(repoId, setTrial(withBases(record, result), repair, trial));
+  try {
+    await (options.push ?? pushBatch)({
+      repoDir: repo.path,
+      branch: open.branch,
+      ...(repo.origin ? { remote: repo.origin } : {}),
+      head: result.head,
+      expected,
+    });
+  } catch (caught) {
+    const there = await owner.pushedHead(forge, open.branch).catch(() => null);
+    if (there !== result.head) {
+      // Unread, the kept run stays for the next pass to read back.
+      if (there !== null) {
+        const now = owner.record(repoId);
+        const back = unpushed(now, record, result.head);
+        if (back !== now) owner.save(repoId, back);
+      }
+      throw caught;
+    }
+  }
+  if (!owner.stillAt(repo)) return;
+  const current = repairTrialOf(owner.record(repoId));
+  if (current?.head === result.head)
+    owner.save(
+      repoId,
+      setTrial(owner.record(repoId), repair, { ...current, pushed: options.now() }),
+    );
   owner.notStarted.delete(trialKey(repoId, fix.taskId));
   const label = owner.label(repo, open);
   options.note(BATCH_WORDS.trial(repo.name, label));
   options.taskNote(fix.taskId, BATCH_WORDS.trialTask(label));
+}
+
+/**
+ * `now` with the early runs, fix refusals and passed rerun of `before` back, once the run at
+ * `head` kept before its push is known never to have landed; one written since is kept.
+ */
+function unpushed(now: BatchRecord, before: BatchRecord, head: string): BatchRecord {
+  const rs = now.repairSet;
+  if (!rs || repairTrialOf(now)?.head !== head) return now;
+  const was = before.repairSet;
+  const { passed, ...rest } = rs;
+  const kept = passed ?? was?.passed;
+  return {
+    ...now,
+    repairSet: {
+      ...rest,
+      ...(kept ? { passed: kept } : {}),
+      fixes: rs.fixes.map(({ trial: _trial, refusal, ...fix }) => {
+        const old = was?.fixes.find((each) => each.taskId === fix.taskId);
+        const refused = refusal ?? old?.refusal;
+        return {
+          ...fix,
+          ...(old?.trial ? { trial: old.trial } : {}),
+          ...(refused ? { refusal: refused } : {}),
+        };
+      }),
+    },
+  };
 }
 
 /**
@@ -513,7 +564,8 @@ async function runTrial(
  *   conflicting, or another fix approved: the run is dropped and the held changes combine
  *   with the approved fixes alone, as without a run; the line forms the next batch.
  * - Failed: the hold stays at its version, approved or not, and the fix's crewmate and the
- *   batch's repair hear it once; an approval meanwhile goes in line, so Try again takes it.
+ *   batch's repair hear it once, and once more when checks that still ran then have ended; an
+ *   approval meanwhile goes in line, so Try again takes it.
  *   Checks that then read otherwise end the failure, as they end a held version's hold.
  * - The project's checks added a generated commit on the run: it is written again and stands
  *   as the run's commit, as on any batch.
@@ -560,7 +612,7 @@ export async function followTrial(
       if (written === null) return record;
       if (written) {
         const taken = { ...trial, head: written, generated: written, pushed: options.now() };
-        const { failed: _failed, passed: _passed, ...run } = taken;
+        const { failed: _failed, passed: _passed, told: _told, everRed: _everRed, ...run } = taken;
         return owner.save(repo.id, {
           ...setTrial(record, repair, run),
           regenerated: options.now(),
@@ -622,25 +674,32 @@ export async function followTrial(
     const { checks: failed, skipped: _skipped, ...found } = heldChecks(items, checks);
     const inLine = approvedFixInLine(options, repo, record);
     const current = inLine === record ? record : owner.save(repo.id, inLine);
-    const { passed: _passed, failed: before, notRun, firstFailed, ...run } = trial;
+    const { passed: _passed, failed: before, notRun, firstFailed, told, everRed, ...run } = trial;
     const kept = before && {
       checks: before,
       ...(notRun ? { notRun } : {}),
       ...(firstFailed !== undefined ? { firstFailed } : {}),
+      ...(told ? { told } : {}),
+      ...(everRed ? { everRed } : {}),
     };
-    if (!trial.passed && kept && sameHeldChecks(kept, { checks: failed, ...found })) return current;
-    const saved = owner.save(repo.id, setTrial(current, repair, { ...run, failed, ...found }));
+    const read = afterReading(kept, { checks: failed, ...found }, items, checks);
+    const now = { ...found, ...read.kept };
+    if (!trial.passed && kept && sameHeldChecks(kept, { checks: failed, ...now })) return current;
+    const failing: BatchTrial = { ...run, failed, ...now };
+    const saved = owner.save(repo.id, setTrial(current, repair, failing));
     if (!trial.failed) {
       options.note(
         BATCH_WORDS.trialFailed(repo.name, owner.label(repo, open), { checks: failed, ...found }),
       );
-      options.trialFailed?.({
+      options.trialFailed?.({ repo, open: saved.open as OpenBatch, trial: failing });
+      if (approved) options.settle([trial.task]);
+    } else if (read.end)
+      options.checksEnded?.({
         repo,
         open: saved.open as OpenBatch,
-        trial: { ...run, failed, ...found },
+        trial: failing,
+        ...read.end,
       });
-      if (approved) options.settle([trial.task]);
-    }
     return saved;
   }
   // A reading where no check ran passes only where the rule above counts it as no checks.
@@ -650,6 +709,8 @@ export async function followTrial(
       failed: _failed,
       notRun: _notRun,
       firstFailed: _first,
+      told: _told,
+      everRed: _everRed,
       passed: _passed,
       ...run
     } = trial;

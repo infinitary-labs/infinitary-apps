@@ -174,6 +174,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/main/host/chrome/chromePage.ts" ||
       path === "src/main/host/pageDocument.ts" ||
       path === "src/main/host/pageProtocol.ts" ||
+      path === "src/main/host/pageResize.ts" ||
       path === "src/shared/envSettings.ts",
     readers: [
       "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
@@ -1205,7 +1206,10 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // A program's parts get their briefs through tests/helpers/crewHarness.ts.
   {
     owns: (path) => path === "src/core/program/programRunner.ts",
-    readers: ["src/core/orchestrator/crewPrograms.test.ts"],
+    readers: [
+      "src/core/orchestrator/crewPrograms.from.git.test.ts",
+      "src/core/orchestrator/crewPrograms.test.ts",
+    ],
   },
   // The Codex setup two placed tests share, tests/helpers/placedCodex.ts, puts
   // real Pi's runtime one import past what the reach counts.

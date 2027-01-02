@@ -987,6 +987,11 @@ export type CrewSupervisorOptions = {
    * means a run watch's wakes name no batch.
    */
   readRunBatch?: (taskId: string, run: WorkflowRun) => RunBatchFacts | undefined;
+  /**
+   * Whether the task repairs the batch its project holds now (`repairsHeldBatch`), so a pass of a
+   * run it watches reaches its crewmate while its own approved change waits. Absent, none does.
+   */
+  repairsHeldBatch?: (taskId: string) => boolean;
   stackDisposition?: import("../batches/batches").Batches["stackDisposition"];
   /** A change's place in its project's batch line (`Batches.standing`); absent, none is read. */
   batchStanding?: import("../batches/batches").Batches["standing"];
@@ -1085,6 +1090,8 @@ export type CrewSupervisorOptions = {
       appTools: readonly import("../session/tools").BoundTool[],
       appHome?: (command: string) => Record<string, unknown> | Promise<Record<string, unknown>>,
     ) => TaskShell;
+    /** Resolves once the task's key file is written (`AxiChannel.written`), and rejects when it could not be. */
+    written?: (taskId: string) => Promise<void>;
   };
   /**
    * A /feedback report's command (docs/feedback.md): every crewmate on this

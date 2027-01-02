@@ -215,7 +215,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary заблокировал {site} — программу на компьютере браузера. Верните управление, и член экипажа сможет открыть странице доступ к ней.",
   "cardBrowserBlockedPolicy": "Ваша организация заблокировала {site} в браузерах задач.",
   "cardBrowserBlockedPrivate": "Infinitary заблокировал {site} — адрес в частной сети. Браузер задачи открывает частный сайт только по имени и только после того, как вы разрешите это имя в Настройках.",
-  "cardBrowserChromeAway": "Ваш Chrome открыт, но расширение Infinitary в нём не отвечает. Повторите попытку чуть позже.",
+  "cardBrowserChromeAway": "Ваш Chrome открыт, но расширение Infinitary в нём не отвечает. Когда оно ответит, попросите члена экипажа спросить снова.",
   "cardBrowserChromeClosed": "Ваш Chrome закрыт.",
   "cardBrowserChromeHeld": "Infinitary отпустил вкладку, поэтому ничего из того, что вы там делаете, не слышно и не записывается.",
   "cardBrowserChromeHeldPage": "Эта вкладка ваша, в вашем Chrome ({computer}).",

@@ -174,6 +174,8 @@ export type SessionHostOptions = {
       appTools: readonly BoundTool[],
       appHome?: (command: string) => Promise<Record<string, unknown>>,
     ) => TaskShell;
+    /** Resolves once the task's key file is written (`AxiChannel.written`), and rejects when it could not be. */
+    written?: (task: string) => Promise<void>;
     close: (task: string) => void;
     /** The keys its task browsers hide, for a bring alone (docs/secrets.md, "Bringing a key a website shows"). */
     pageKeys?: PageKeys;

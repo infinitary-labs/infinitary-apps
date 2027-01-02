@@ -137,6 +137,11 @@ function variants(): Variant[] {
           label: `run-watch:${outcome}`,
           facts: of({ kind, outcome, runId: 1, name: "ci" }),
         });
+      // The task repairs a held batch, which waits for its answer whatever its own fix waits for.
+      rows.push({
+        label: "run-watch:passed-repairs",
+        facts: of({ kind, outcome: "passed", runId: 1, name: "ci", repairs: true }),
+      });
       continue;
     }
     if (kind === "batch-rebuild") {

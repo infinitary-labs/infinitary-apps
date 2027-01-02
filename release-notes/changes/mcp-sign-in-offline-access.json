@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "mcp-sign-in-offline-access",
+      "kind": "fix",
+      "area": "settings",
+      "title": "More MCP servers stay signed in after an hour and after a restart",
+      "body": "Some MCP servers give a sign-in that lasts only to apps that ask for offline access. Infinitary now asks for it wherever a server's sign-in offers it, so the server keeps working with nobody at the computer. The sign-in page may ask you to agree to it. If a server kept asking you to sign in, choose Sign in again once more.",
+      "noPicture": "This changes what a sign-in asks for; no view looks different.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -189,6 +189,7 @@ export type OwnBatchWakeKind =
   | "batch-sent-back"
   | "batch-rebuild"
   | "batch-trial-failed"
+  | "batch-checks-ended"
   | "batch-trial-not-started"
   | "batch-fix-stopped"
   | "approval-left-line"

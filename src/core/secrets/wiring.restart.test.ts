@@ -218,6 +218,11 @@ describe("Secrets cards across a restart", () => {
     h.custody.state = "locked";
     const locked = h.start();
     await locked.secrets.resumeAsks();
+    // A start opens the store in the background. Unlocked before that opening
+    // read it, the store opens for this run too, which then saves the
+    // allowances while the next run reads them.
+    await locked.secrets.resumeUses();
+    expect((await locked.secrets.view()).availability).toBe("locked");
     locked.tasks.close("stream", {
       status: "done",
       reason: "finished",

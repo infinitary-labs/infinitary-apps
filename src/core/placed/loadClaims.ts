@@ -58,6 +58,8 @@ export type LoadClaim = {
   caller?: number;
   /** The group only holds room for the task's open container, and runs no command. */
   container?: true;
+  /** The caller says the run's work happens outside its own programs (`Held.elsewhere`). */
+  elsewhere?: true;
 };
 /**
  * A claim's answer: its run, or, when the process table could not be read
@@ -367,6 +369,7 @@ export class LoadClaims {
         joined: place?.joined ?? this.host.wallNow(),
         ...(owners ? { owned: true as const } : {}),
         ...(input.container ? { container: true as const } : {}),
+        ...(input.elsewhere ? { elsewhere: true as const } : {}),
       };
       const others = this.host.held().filter((held) => held.pid !== row.pid);
       // A kept place rejoins ahead of every run that joined after it.

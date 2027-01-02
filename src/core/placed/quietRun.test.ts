@@ -44,17 +44,29 @@ ${pid}  ${pid - 1}  ${pid} ${cpuTime}  3100 Tue Nov  3 21:25:10 2026
 function fixture() {
   const clock = { now: 0 };
   let rows: ProcessReading[] = [];
-  const line = new LoadLine({
-    stateFile: join(scratchDir("quiet-line-"), "holds.json"),
-    now: () => clock.now,
-    wallClock: () => Date.parse("2026-12-09T21:00:00-08:00") + clock.now,
-    processes: async () => rows,
-    groupExists: () => true,
-  });
-  lines.push(line);
+  const stateFile = join(scratchDir("quiet-line-"), "holds.json");
+  const open = () => {
+    const next = new LoadLine({
+      stateFile,
+      now: () => clock.now,
+      wallClock: () => Date.parse("2026-12-09T21:00:00-08:00") + clock.now,
+      processes: async () => rows,
+      groupExists: () => true,
+    });
+    lines.push(next);
+    return next;
+  };
+  let line = open();
   return {
     clock,
-    line,
+    get line() {
+      return line;
+    },
+    /** Another app start over the same saved holds. */
+    restart: () => {
+      line.dispose();
+      line = open();
+    },
     set: (next: ProcessReading[]) => {
       rows = next;
     },
@@ -209,6 +221,56 @@ describe("a quiet heavy run", () => {
       ],
     });
     expect(steered).toEqual([]);
+  });
+
+  // #1905: the line reads only the run's own group, so a run busy in a container, a simulator or
+  // Xcode's build service read as quiet. Every case of saying so, a second run waiting and a
+  // restart between, over one recorded group that works and then falls silent.
+  it("never tells of a run that said its work happens elsewhere, and still tells of one that did not", async () => {
+    for (const elsewhere of [true, false])
+      for (const waits of [true, false])
+        for (const restarted of [true, false]) {
+          const f = fixture();
+          const steered: string[] = [];
+          const quiet = new QuietRun({
+            open: () => true,
+            woken: () => false,
+            steer: (taskId) => steered.push(taskId),
+          });
+          f.set([...group(5102, "0:00.03"), ...group(5203, "0:00.03")]);
+          f.observe(0);
+          await f.line.forTask("lab").claim({
+            pid: 5102,
+            demand: { cpu: 1, memoryBytes: 2 * gib },
+            ...(elsewhere ? { elsewhere: true as const } : {}),
+          });
+          if (waits)
+            await f.line
+              .forTask("other")
+              .claim({ pid: 5203, demand: { cpu: 7, memoryBytes: gib } });
+          f.observe(2_000);
+          f.set([...group(5102, "0:08.03"), ...group(5203, "0:00.03")]);
+          f.observe(10_000);
+          if (restarted) f.restart();
+          f.observe(12_000);
+          f.observe(12_000 + 10 * minute);
+          const lab = f.run("lab");
+          expect(lab.state).toBe("running");
+          expect(lab.quietMs === undefined).toBe(elsewhere);
+          quiet.observe({
+            computers: [
+              {
+                computerId: null,
+                label: "This computer",
+                reading: { status: "fresh", observation: reading, ageMs: 0 },
+                load: { status: "fresh", ...f.line.snapshot() },
+              },
+            ],
+          });
+          expect(steered, JSON.stringify({ elsewhere, waits, restarted })).toEqual(
+            !elsewhere && waits ? ["lab"] : [],
+          );
+        }
   });
 
   // INF-11500: most runs place themselves, holding their place with `cat` while the work

@@ -23,7 +23,8 @@ A cloud sandbox takes none of the computer's processors, so it has no place in t
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
 A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
 A large download is started with `run --download`, which gives way on the network and, alone, takes no place in the line ([paced-downloads.md](paced-downloads.md)).
-`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
+`infinitary-load-axi run --processors <number> --memory-mib <number> [--work-elsewhere] -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
+`--work-elsewhere` says the run's work happens outside its own programs ("A quiet run").
 The launcher runs `resources/axi-bin/infinitary-load-run` in `/bin/bash` where there is one and otherwise in the bash on the search path, as on NixOS, and answers `NO_BASH` without starting anything when there is none.
 The bare listing reads commands and folders through that wrapper in the same bash, and with no bash it answers with the app's listing alone, without commands and folders.
 The launcher starts its waiting child in a native process group before asking, and the app verifies that group's live process identity.
@@ -664,6 +665,23 @@ The line measures each running run's quiet stretch from its group's processor ti
 A process new since the last table counts all the processor time it ever used, a run whose program exited has no stretch, and a group with a process whose processor time could not be read has none, since not knowing is not quiet.
 A stretch begins only once the group has been seen working: its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in, as after a restart, or used more than `QUIET_CPU` between two tables.
 A run that holds its place with a placeholder program while its work runs in another process group, as a listed command may ("A listed command"), never works in its own group and so is never quiet; nor is a run that used under 5 seconds before the line first read it and nothing since.
+A run started with `--work-elsewhere` has no stretch either, so it is never called quiet:
+its caller says its work happens outside its own programs,
+such as in a container,
+a simulator or Xcode's build service,
+whose processor time the line does not read.
+The hold keeps that as `elsewhere`,
+so it outlasts a restart;
+it changes nothing else about the run,
+and the line never works it out for itself.
+A nested run goes by its outer run's hold,
+so the outermost run is the one that says it.
+A run that is really stuck brings no notice then either,
+so the words that offer the option say to use it only for such work and to check on the run.
+A crewmate on a computer whose app does not list the `heavy-run-work-elsewhere` change is not told of the option,
+since the load command there refuses it.
+An Antigravity crewmate is never told of it,
+since its words stay as they were ("Asking and running").
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
 The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
 It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.
@@ -1341,7 +1359,16 @@ that the line asks the system whether a saved run's group exists only under that
 that a hold on the system's first process leaves as the app opens and keeps no ended run,
 and that no such hold sends a quiet-run notice or credits its task with another program's use.
 `src/core/core.lineOwners.integration.test.ts` starts the home and a computer that runs work and checks that each one's own line refuses a real program until its shells name it as the asking task's.
-`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard.
+`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables,
+beginning again when its processes work and absent while their processor time cannot be read,
+and the crewmate's one wake with what the run holds and how many wait,
+only while another run waits,
+never for a closed task or a run its lane already heard,
+and,
+in every case of a run saying its work happens elsewhere or not,
+a second run waiting or not and an app restart or none,
+that only the run that did not say so is told.
+`src/core/placed/loadRefusedStart.integration.test.ts` also checks that the real wrapper names `--work-elsewhere` in every claim of a run given it, a refused process start between them included.
 `src/core/placed/loadLineScheduler.test.ts` covers a line whose scheduler is off: a claim with no reading, or larger than its computer, starting at its first claim with its id and a `scheduler-off` journal entry, the line's answer and a task's read saying so, the load command's help naming it, and the runs it started counting once it is turned on.
 `src/core/placed/waitAnswers.bounded.test.ts` checks on the real line, in every sequence of 4 events among the first waiting run leaving, room for one run, memory pressure rising or easing, 50 ms and a whole hold passing, that a held claim hears a start or an exit at once and any other wait in its turn, and that in lines of 188 and 600 runs one change spreads the asks that follow.
 `src/core/placed/loadLineScheduler.bounded.test.ts` checks on the real line, in every sequence of 4 events among a new run's claim, every waiting wrapper claiming again, turning the scheduler off or on, a running run ending and a reading under critical pressure, that each running run keeps running and that while it is off every run that claimed is running.

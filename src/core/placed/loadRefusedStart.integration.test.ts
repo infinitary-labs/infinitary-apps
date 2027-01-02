@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildLoadSupervisor } from "../../../scripts/build-load-supervisor";
-import { answering, startAnswering } from "../../../tests/helpers/loadWrapperAnswers";
+import { answering, DECLARED, startAnswering } from "../../../tests/helpers/loadWrapperAnswers";
 
 // INF-19753: on Dec 26, 2026 a full process table refused every new process on a Mac mini twice,
 // about 20 seconds each time (INF-19757), and runs of five tasks that only waited in line ended
@@ -65,6 +65,27 @@ describe("a waiting run whose computer refuses to start a process", () => {
       }),
     );
     expect(wrong).toEqual([]);
+  });
+
+  /**
+   * #1905. Failure: the option that says a run's work happens elsewhere is lost on the way to a
+   * claim, by the wrapper's own group or by the fresh shell a refusal starts, or reaches the program.
+   */
+  it("says in every claim that the run's work happens elsewhere, and only when told", async () => {
+    const start = startAnswering();
+    const program = ["/bin/echo", "ran", "--work-elsewhere"];
+    const option = ["run", "--work-elsewhere", ...DECLARED.slice(1)];
+    const claimed = async (declared: string[]) => {
+      const { run, asked } = start("WFWR", program, declared);
+      expect(await run.ended).toBe(0);
+      expect(run.output()).toBe("ran --work-elsewhere\n");
+      expect(asked()).toHaveLength(3);
+      return asked().map((claim) => claim.split(" ").includes("--work-elsewhere"));
+    };
+    expect(await Promise.all([claimed(option), claimed(DECLARED)])).toEqual([
+      [true, true, true],
+      [false, false, false],
+    ]);
   });
 
   /**

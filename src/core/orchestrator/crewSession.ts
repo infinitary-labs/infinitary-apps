@@ -154,6 +154,12 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * told it has none.
    */
   noAppSearch?: true;
+  /**
+   * The computer it runs on was built before a heavy run could say its work
+   * happens elsewhere (`heavy-run-work-elsewhere.md`), so the load command
+   * there refuses the option and its words leave it out.
+   */
+  noWorkElsewhere?: true;
   browserEligible?: true;
   /**
    * What its words name for web search, from the Web search list as the
@@ -669,6 +675,7 @@ export function crewmateSessionSpec(
       spec.fenced ? undefined : spec.approvalMode,
       held ? toolName : undefined,
       spec.guides !== undefined,
+      spec.noWorkElsewhere,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.images && spec.onGenerateImage ? `\n\n${CREWMATE_PICTURES_LINE}` : "") +

@@ -109,7 +109,8 @@ export const loadRunSchema = z.object({
    * A running run's quiet stretch: milliseconds over which its processes used
    * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
    * absent until its processes have been seen working, when their processor time
-   * could not be read, and from an older computer.
+   * could not be read, for a run that said its work happens elsewhere, and
+   * from an older computer.
    */
   quietMs: z.number().int().nonnegative().optional(),
   /**

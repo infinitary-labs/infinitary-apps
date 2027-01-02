@@ -82,4 +82,10 @@ describe("a crewmate on another computer", () => {
     expect((await reopenedElsewhere())?.procedure?.olderStory).toBe(true);
     expect((await reopenedElsewhere("story-base-measured"))?.procedure?.olderStory).toBe(undefined);
   });
+
+  // #1905: an app before `--work-elsewhere` refuses it, so a heavy run started there with it never runs.
+  it("is served as having no such option where that computer's load command refuses it", async () => {
+    expect((await reopenedElsewhere())?.noWorkElsewhere).toBe(true);
+    expect((await reopenedElsewhere("heavy-run-work-elsewhere"))?.noWorkElsewhere).toBeUndefined();
+  });
 });

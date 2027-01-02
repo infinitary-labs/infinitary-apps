@@ -143,7 +143,7 @@ export type AnsweredRun = {
  */
 export function startAnswering(
   operation: "claim" | "receipt" = "claim",
-): (answers: string, program?: string[]) => AnsweredRun {
+): (answers: string, program?: string[], declared?: string[]) => AnsweredRun {
   const dir = scratchDir("load-run-answers-");
   const packaged = join(dir, "resources/axi-bin");
   mkdirSync(join(packaged, "real"), { recursive: true });
@@ -183,7 +183,7 @@ esac
   const key = join(dir, "key");
   writeFileSync(key, "");
   let count = 0;
-  return (answers, program = ["/bin/echo", "ran"]) => {
+  return (answers, program = ["/bin/echo", "ran"], declared = DECLARED) => {
     count += 1;
     const file = join(dir, `answers-${count}`);
     writeFileSync(file, `${answers}\n`);
@@ -191,7 +191,7 @@ esac
     // The receipt worker as the supervisor starts it; this process stands for its living program.
     const argv =
       operation === "claim"
-        ? [...DECLARED, ...program]
+        ? [...declared, ...program]
         : ["_receipt", "stand-in", String(process.ppid), String(process.pid)];
     const run = startLoadRun("/bin/bash", [join(packaged, "infinitary-load-run"), ...argv], {
       STAND_IN_ANSWERS: file,

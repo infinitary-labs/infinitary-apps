@@ -903,3 +903,35 @@ it.each(["pi", "claude"] as const)(
     expect(open()).not.toContain("committed memory");
   },
 );
+
+it.each(
+  (["pi", "claude", "antigravity"] as const).flatMap((backend) =>
+    [false, true].map((loadOnWindows) => ({ backend, loadOnWindows })),
+  ),
+)(
+  "a $backend session (Windows: $loadOnWindows) reads of --work-elsewhere only where its load command takes it",
+  ({ backend, loadOnWindows }) => {
+    // #1905: the option's sentence is all that an older computer's crewmate reads less;
+    // Antigravity's words stay as they were (docs/heavy-runs.md, "A quiet run").
+    const root = scratchDir("crew-work-elsewhere-");
+    const open = (noWorkElsewhere?: true) =>
+      crewmateSessionSpec(
+        appPathsFor(root),
+        {
+          machineId: "another-computer",
+          taskId: "elsewhere-task",
+          cwd: root,
+          load: true,
+          ...(loadOnWindows ? { loadOnWindows } : {}),
+          ...(noWorkElsewhere ? { noWorkElsewhere } : {}),
+        },
+        backend === "pi" ? fakeBinding("test-account") : { backend, accountId: "test-account" },
+      ).instructions.base;
+    const sentence = / Add `--work-elsewhere`[^.]*\./;
+    if (backend === "antigravity") expect(open()).not.toContain("--work-elsewhere");
+    else expect(open()).toMatch(sentence);
+    expect(open(true)).toContain("infinitary-load-axi run --processors");
+    expect(open(true)).toBe(open().replace(sentence, ""));
+    expect(open(true)).not.toContain("--work-elsewhere");
+  },
+);

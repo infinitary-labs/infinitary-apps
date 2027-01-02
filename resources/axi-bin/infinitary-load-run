@@ -203,8 +203,9 @@ invalid() {
   exit 2
 }
 usage() {
-  printf 'infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\n'
+  printf 'infinitary-load-axi run --processors <number> --memory-mib <number> [--work-elsewhere] -- <program> [arguments]\n'
   printf 'Declare the whole run’s needs, including a simulator, virtual machine or container it starts. It waits in this computer’s line, then runs unchanged.\n'
+  printf 'Add --work-elsewhere only when its work happens outside its own programs, such as in a container or a simulator, since no notice then comes if it gets stuck: check on it yourself.\n'
   printf 'infinitary-load-axi run --download [--processors <number> --memory-mib <number>] -- <program> [arguments]\n'
   printf 'For a download of a few gigabytes: alone it starts at once, and it gives way while someone uses this computer.\n'
   # What Windows counts against its memory ceiling, which refuses a run that passes it.
@@ -292,6 +293,8 @@ shift
 cpu=
 memory=
 download=
+# Holds --work-elsewhere itself when given, so every start of this script and the claim pass it on.
+elsewhere=()
 separator=
 while [ "$#" -gt 0 ]; do
   case $1 in
@@ -305,6 +308,7 @@ while [ "$#" -gt 0 ]; do
     --download)
       [ -z "$download" ] || invalid 'Name --download once.'
       download=1; shift ;;
+    --work-elsewhere) elsewhere=(--work-elsewhere); shift ;;
     --) separator=1; shift; break ;;
     *) invalid 'Name processors and memory, then -- and the program.' ;;
   esac
@@ -374,7 +378,7 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
     eval "exec $spare>&2 2>/dev/null"
   fi
   set -m
-  "$BASH" "$0" _group "$$" "$spare" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
+  "$BASH" "$0" _group "$$" "$spare" run --processors "$cpu" --memory-mib "$memory" "${elsewhere[@]}" -- "$@" <&0 &
   child=$!
   set +m
   [ -z "$spare" ] || eval "exec 2>&$spare $spare>&-"
@@ -491,7 +495,7 @@ ask_again() {
   say_refused
   { read -r -t "${retryDelay:-2}" _ <>/dev/udp/127.0.0.1/9; } 2>/dev/null
   exec "$BASH" "$0" _again "$group" "$outerWrapper" "${retryDelay:-2}" "$lost" \
-    run --processors "$cpu" --memory-mib "$memory" -- "${program[@]}"
+    run --processors "$cpu" --memory-mib "$memory" "${elsewhere[@]}" -- "${program[@]}"
 }
 # An exit trap makes bash catch a hangup or a termination, so one that came as it
 # execs would be lost, and a cancelled run would go on or start its program.
@@ -518,7 +522,7 @@ while :; do
   # and every later one is the launcher's to name.
   starting=1
   { answer=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
-    exec /bin/sh "$launcher" claim --pid "$self" --processors "$cpu" --memory-mib "$memory" "${parent[@]}" "${caller[@]}" 2>&1); } 2>/dev/null
+    exec /bin/sh "$launcher" claim --pid "$self" --processors "$cpu" --memory-mib "$memory" "${elsewhere[@]}" "${parent[@]}" "${caller[@]}" 2>&1); } 2>/dev/null
   code=$?
   starting=
   state=

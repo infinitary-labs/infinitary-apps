@@ -760,6 +760,17 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
       code: "VALIDATION_ERROR",
     });
     expect(claims).toHaveLength(1);
+    // #1905: the option reaches the line as the claim's own fact, and a claim without it carries none.
+    const elsewhere = await load([
+      ...["claim", "--pid", "4242", "--processors", "2", "--memory-mib", "512"],
+      "--work-elsewhere",
+    ]);
+    expect(elsewhere.exitCode).toBe(0);
+    expect(claims[1]).toEqual({
+      pid: 4242,
+      demand: { cpu: 2, memoryBytes: 512 * 1024 ** 2 },
+      elsewhere: true,
+    });
     // INF-10486 run-peak-line: every started run asks for its peak as it ends. The line
     // measures the run's own process group alone, and a simulator the run boots runs
     // outside that group, so the line names what a later declaration must still cover.

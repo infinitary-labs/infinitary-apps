@@ -595,7 +595,15 @@ export function buildCrewmateSystemPrompt(
   commandTool?: string,
   /** It can open the crewmate's guides, so the prompt names each one's moment in place of its text. */
   guides = false,
+  /** Its computer's load command refuses `--work-elsewhere`, so its words leave the option out. */
+  noWorkElsewhere?: boolean,
 ): string {
+  const loadWords =
+    backend === "antigravity"
+      ? ANTIGRAVITY_LOAD_LINE
+      : load === "windows"
+        ? CREWMATE_WINDOWS_LOAD_LINE
+        : CREWMATE_LOAD_LINE;
   const projectSkills = projectSkillsLine(noRepositorySkills);
   const whose = whoseBranch(ownBranch);
   // i18n-exempt: served to a model
@@ -619,13 +627,7 @@ export function buildCrewmateSystemPrompt(
     ...(browser ? [CREWMATE_BROWSER_LINE] : []),
     ...(integrations ? [CREWMATE_INTEGRATIONS_LINE] : []),
     ...(load === true || load === "windows"
-      ? [
-          backend === "antigravity"
-            ? ANTIGRAVITY_LOAD_LINE
-            : load === "windows"
-              ? CREWMATE_WINDOWS_LOAD_LINE
-              : CREWMATE_LOAD_LINE,
-        ]
+      ? [noWorkElsewhere ? loadWords.replace(WORK_ELSEWHERE, "") : loadWords]
       : []),
     ...(stops ? [CREWMATE_STOPS_LINE] : []),
     ...(secrets === "use" ? [crewmateSecretsLine(load !== "off")] : []),
@@ -742,6 +744,11 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
   return "You have no web search tool: to find pages on the web, search with a search engine in this task's browser, and read the pages you find from your shell. When a search engine asks whether you are a person, try another search engine; when none answers, use addresses you know and say in your report what you could not find.";
 }
 
+/** Left out on a computer whose app refuses the option (`heavy-run-work-elsewhere.md`), and never said on Antigravity. */
+const WORK_ELSEWHERE =
+  // i18n-exempt: served to a crewmate model, never shown to a person
+  " Add `--work-elsewhere` before `--` only when its work happens outside its own programs, such as in a container, a simulator or Xcode's build service, which the line cannot see: no notice then comes if the run gets stuck, so check on it yourself.";
+
 /**
  * The caller judges demand; the host only keeps the declared line and live
  * facts. How a declared run waits and what stays reserved is the command's
@@ -752,9 +759,9 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
  * The peak a run's end line names is a report for the crewmate's next
  * declaration; the app never resizes, warns about or refuses one by it.
  */
-function loadLine(start: string, memory = "", download = ""): string {
+function loadLine(start: string, memory = "", download = "", elsewhere = ""): string {
   // i18n-exempt: served to a crewmate model, never shown to a person
-  return `Run directly only when you know before launch that the whole run needs little CPU and memory. Else reserve capacity, even for one process (installs, cold or large checks, chained builds, test suites, commands that may choose heavy work later). Use \`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\`; \`infinitary-load-axi --help\` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess.${memory} ${start} An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was.${download} Stop a run only with \`infinitary-load-axi cancel <id>\` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. On a Mac about to run out of memory, Infinitary stops the largest crew program outside the line or at twice its declared memory, and tells whoever ran it.`;
+  return `Run directly only when you know before launch that the whole run needs little CPU and memory. Else reserve capacity, even for one process (installs, cold or large checks, chained builds, test suites, commands that may choose heavy work later). Use \`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\`; \`infinitary-load-axi --help\` says how a run waits and what stays reserved.${elsewhere} Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess.${memory} ${start} An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was.${download} Stop a run only with \`infinitary-load-axi cancel <id>\` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. On a Mac about to run out of memory, Infinitary stops the largest crew program outside the line or at twice its declared memory, and tells whoever ran it.`;
 }
 
 /**
@@ -770,7 +777,7 @@ const BACKGROUND_START =
 const DOWNLOADS =
   " Start a download of a few gigabytes with `infinitary-load-axi run --download -- <program> [arguments]`: it starts at once, with no needs to declare, and gives way while someone uses this computer.";
 
-export const CREWMATE_LOAD_LINE = loadLine(BACKGROUND_START, "", DOWNLOADS);
+export const CREWMATE_LOAD_LINE = loadLine(BACKGROUND_START, "", DOWNLOADS, WORK_ELSEWHERE);
 
 /** On a Windows computer, whose memory ceiling refuses by committed memory (docs/windows.md, "Task programs under one memory ceiling"). */
 export const CREWMATE_WINDOWS_LOAD_LINE = loadLine(
@@ -778,6 +785,7 @@ export const CREWMATE_WINDOWS_LOAD_LINE = loadLine(
   // i18n-exempt: served to a crewmate model, never shown to a person
   " On this Windows computer the memory you declare is committed memory, all the run allocates, touched or not: Windows refuses memory past a ceiling every task shares, so a run that declares too little can start and lose its result halfway.",
   DOWNLOADS,
+  WORK_ELSEWHERE,
 );
 
 /**

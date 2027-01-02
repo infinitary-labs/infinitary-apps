@@ -21,6 +21,7 @@ import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { mulberry32, pick } from "../../../tests/helpers/generatedCalls";
 import { runInLimit } from "../../../tests/helpers/runInLimit";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { withCrewShell } from "../claude/claudeCrewShell";
 import { startConnection } from "../connection/connection";
 import { readLocalDoor } from "../connection/localDoor";
@@ -969,6 +970,37 @@ describe("infinitary-axi", () => {
       .view()
       .integrations.find((row) => row.id === INBOX_ID)?.door;
     expect(door?.oldName?.cwd).toBe(process.cwd());
+  });
+
+  // #3127: `--limit` kept a task's oldest lines, its Started line before its newest.
+  it("keeps a task's newest activity lines with --limit, oldest first", async () => {
+    const { tasks } = core.services;
+    const { key } = seedTask(tasks, {
+      id: "axi-activity",
+      title: "Log tides",
+      status: "completed",
+    });
+    // A few milliseconds apart, so one line is the newest.
+    for (const number of [1, 2]) {
+      await new Promise((done) => setTimeout(done, 5));
+      seedDelivery(
+        tasks,
+        "axi-activity",
+        { prNumber: number },
+        { kind: "pr_opened", text: `PR #${number}`, feed: true },
+      );
+    }
+    const lines = answer((await run(["activity", "--task", key])).stdout).activity as {
+      when: string;
+    }[];
+    // Oldest first, newest last, so `--limit 1` keeps the latest pull request line, never Started.
+    const when = lines.map((line) => line.when);
+    expect(when).toEqual([...when].sort());
+    expect(lines).toHaveLength(3);
+    const newest = answer((await run(["activity", "--task", key, "--limit", "1"])).stdout);
+    expect(newest).toEqual({ activity: [lines[2]], count: "1 of 3" });
+    const lastTwo = answer((await run(["activity", "--task", key, "--limit", "2"])).stdout);
+    expect(lastTwo).toEqual({ activity: lines.slice(1), count: "2 of 3" });
   });
 
   it("says saved notes stay only while notes are kept, never after they are deleted", async () => {

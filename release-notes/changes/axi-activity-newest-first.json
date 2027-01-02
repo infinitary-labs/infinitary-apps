@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "axi-activity-newest-first",
+      "kind": "fix",
+      "title": "infinitary-axi activity --limit shows the newest lines",
+      "body": "infinitary-axi activity --limit now keeps the newest lines, still listed oldest first, as its help says. Before, it kept the oldest ones: asking a task's activity for one line could show when it started instead of what it did last.",
+      "area": "tasks",
+      "noPicture": "Nothing in the window changes: the fix is in what the terminal command prints.",
+      "noDocsSite": "No page describes the order infinitary-axi activity prints its lines in.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

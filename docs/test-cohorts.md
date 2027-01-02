@@ -588,6 +588,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/core.lastRun.integration.test.ts` | the whole core over a home the last run left without its quit, at the run's own priority | 120 s for its one boot |
 | `src/core/core.freezeWrites.integration.test.ts` | the whole core with the freeze recorder on, its worker thread watching the test hold the main thread 400 ms on the real clock | 60 s, including boot |
 | `src/core/core.connection.test.ts` | the whole core and its connection on loopback, the e2e mock provider | 60 to 120 s on its boots |
+| `src/core/core.connection.phoneDictation.test.ts` | the whole core and its connection on loopback, a stand-in speech helper | 60 s on its boot |
 | `src/core/core.connection.phonePush.test.ts` | the whole core and its connection on loopback, a stand-in relay and a stand-in usage endpoint | 60 to 120 s on its boots |
 | `src/core/core.computersReadingsName.test.ts` | the whole core booted once under a stand-in computer name | 60 s on its boot (Mac 1.7 s) |
 | `src/core/dispatcher.resources.test.ts` | the whole core booted once, read through the real window API, whose Use read starts a resource round with `ps` on a Mac | 60 s on its boot |

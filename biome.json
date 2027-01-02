@@ -491,6 +491,7 @@
         "!src/core/core.secretsAtStart.integration.test.ts",
         "!src/core/core.outsidePlaces.integration.test.ts",
         "!src/core/core.connection.test.ts",
+        "!src/core/core.connection.phoneDictation.test.ts",
         "!src/core/core.connection.phonePush.test.ts",
         "!src/core/core.computersReadingsName.test.ts",
         "!src/core/core.crewReportFiles.test.ts",

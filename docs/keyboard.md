@@ -173,7 +173,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `usage.wrapped`, Open Wrapped | window, run by the shell page | none: chosen by name (wrapped, share, picture, year in review and post find it too) |
 | `allowance.recheck`, Recheck allowance | window, run by the shell page | none: chosen by name (quota, refresh, usage, limit, account and switch find it too) |
 | `allowance.reader`, Set an allowance reader | window, run by the shell page | none: chosen by name (quota, hub, gateway, usage, limit, command and measure find it too) |
-| `allowance.budget`, Set a spending budget | window, run by the shell page | none: chosen by name (budget, spend, cost, dollars, money, limit, pay, OpenRouter and Bedrock find it too) |
+| `allowance.budget`, Set a spending budget | window, run by the shell page | none: chosen by name (budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock and Mistral find it too) |
 | `models.check`, Check for new models | window, run by the shell page | none: chosen by name (models, refresh, new, list, subscription and account find it too) |
 | `terminal.open`, Open terminal | window, run by the shell page | ⌃` (Ctrl+` on Linux and Windows; shell, console, command line, zsh, bash and PowerShell find it too); pressed in the terminal it puts the view away ("In a terminal") |
 | `terminal.new`, New terminal | window, run by the shell page | ⇧⌃` (Ctrl+Shift+` on Linux and Windows); lists where one can open |

@@ -1501,6 +1501,9 @@ export async function startMockProvider(
     res.end(JSON.stringify({ error: "not found" }));
   });
 
+  // Node ends an idle connection after 6 seconds, and a request sent just then
+  // fails with a reset that a client told not to retry reports as an outage.
+  server.keepAliveTimeout = 0;
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("Mock provider failed to bind");

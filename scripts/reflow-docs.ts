@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changeBase } from "./check-changed.ts";
 import { printErrors } from "./github-errors.ts";
@@ -48,7 +48,7 @@ export function sentenceLineFiles(root: string = REPO_ROOT): string[] {
       if (entry.isDirectory()) {
         if (!SKIPPED_FOLDERS.has(entry.name)) walk(path);
       } else if (entry.name.endsWith(".md")) {
-        found.push(relative(root, path));
+        found.push(relative(root, path).split(sep).join("/"));
       }
     }
   };

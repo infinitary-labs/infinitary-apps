@@ -6,6 +6,11 @@ It is not the push's proof: that stays the branch check's code checks on GitHub 
 It runs no typecheck and no test, takes no place in the heavy-run line, and a CI-mode computer runs it too.
 
 Run it bare and on its own, with no `infinitary-load-axi run` around it.
+On Windows the check starts pnpm through the running pnpm's own script or the shell,
+names release-note manifests by their platform basename,
+keys changed docs lines by forward-slash paths,
+and rewrites the phone conversation fixture's temporary folder as `/kept`,
+so a Windows contributor runs the same gate without a preload shim or reverting generated fixtures.
 It asks the line for nothing,
 yet `.infinitary/settings.json` lists it in `ownPlaceCommands`,
 so that a run someone wraps anyway starts at once with no hold instead of waiting in the line for a check that is light.

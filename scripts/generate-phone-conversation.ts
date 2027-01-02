@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stableConversationFixture } from "./conversation-fixture.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
@@ -237,20 +238,7 @@ try {
       // Last, so the stable stand-ins numbered by first appearance above stay as they were.
       notePressed: { before: beforePress, after: afterPress },
     };
-    // The core draws card ids and offer ids at random; each gets a stable stand-in, the same one wherever it recurs.
-    const stable = new Map<string, string>();
-    const files = new Map<string, string>();
-    const text = `${JSON.stringify(reading, null, 2)}\n`
-      .replaceAll(kept, "/kept")
-      .replace(/(\/kept\/overflow\/[a-z-]+-)([0-9a-f]{8})\.txt/g, (_, name, id) => {
-        if (!files.has(id)) files.set(id, String(files.size + 1).padStart(8, "0"));
-        return `${name}${files.get(id)}.txt`;
-      })
-      .replace(/card-fm-(\d+)-[0-9a-f]{6}\b/g, (_, n) => `card-fm-${n}`)
-      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, (id) => {
-        if (!stable.has(id)) stable.set(id, `00000000-0000-4000-8000-${String(stable.size + 1).padStart(12, "0")}`);
-        return stable.get(id)!;
-      });
+    const text = stableConversationFixture(reading, kept);
     writeFileSync(OUT, text);
     // The Android kit's tests replay the same readings (docs/android-build.md, "Generated files").
     keepGenerated(`${ANDROID_KIT_FIXTURES}/PhoneConversation.generated.json`, text);

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { pnpmSpawn } from "../scripts/check-changed.ts";
 import { checkSteps, fixSteps, phoneGenerators } from "../scripts/check-quick.ts";
 import { HOST_MODULES } from "../scripts/phone-card-modules.ts";
 
@@ -37,6 +38,12 @@ describe("check:quick's phone generators", () => {
     expect(
       phoneGenerators(["ios/Infinitary/InfinitaryApp/SettingsWords.generated.js"], modules),
     ).toContain("generate-phone-settings");
+  });
+
+  it("generates the phone conversation fixture when the helper it reads changes", () => {
+    expect(phoneGenerators(["scripts/conversation-fixture.ts"], modules)).toEqual([
+      "generate-phone-conversation",
+    ]);
   });
 });
 
@@ -128,5 +135,43 @@ describe("check:quick's steps", () => {
         ),
       ),
     ).toEqual([]);
+  });
+
+  // Follow-up for Windows check:quick: Node cannot spawn bare pnpm there, since pnpm is pnpm.cmd;
+  // the running pnpm's own script through Node, or the shell fallback, must start it instead.
+  it("chooses pnpm's invocation for the running pnpm's script and each platform", () => {
+    const args = ["exec", "biome", "--version"];
+    const script =
+      "C:\\Users\\someone\\AppData\\Local\\node\\corepack\\pnpm\\11.1.2\\bin\\pnpm.mjs";
+    expect(pnpmSpawn(args, { npm_execpath: script }, "win32")).toEqual({
+      command: process.execPath,
+      args: [script, ...args],
+      shell: false,
+    });
+    expect(pnpmSpawn(args, { npm_execpath: "/usr/local/bin/pnpm.cjs" }, "linux")).toEqual({
+      command: process.execPath,
+      args: ["/usr/local/bin/pnpm.cjs", ...args],
+      shell: false,
+    });
+    expect(pnpmSpawn(args, { npm_execpath: "C:\\nodejs\\pnpm.exe" }, "win32")).toEqual({
+      command: "C:\\nodejs\\pnpm.exe",
+      args: [...args],
+      shell: false,
+    });
+    expect(pnpmSpawn(args, {}, "win32")).toEqual({
+      command: "pnpm exec biome --version",
+      args: [],
+      shell: true,
+    });
+    expect(pnpmSpawn(["exec", "some tool"], {}, "win32")).toEqual({
+      command: 'pnpm exec "some tool"',
+      args: [],
+      shell: true,
+    });
+    expect(pnpmSpawn(args, {}, "darwin")).toEqual({
+      command: "pnpm",
+      args: [...args],
+      shell: false,
+    });
   });
 });

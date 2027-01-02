@@ -37,7 +37,7 @@ const PHONE_GENERATORS: Record<string, RegExp> = {
   "generate-phone-contract": /^(?:docs\/contract\.json$|src\/(?:core|shared|renderer|panels)\/|ios\/Infinitary\/InfinitaryKit\/|android\/kit\/)/,
   "generate-phone-theme": /^(?:\.claude\/skills\/infinitary-design\/tokens\/|src\/shared\/|android\/app\/src\/main\/res\/|ios\/Infinitary\/InfinitaryApp\/Assets\.xcassets\/)/,
   "generate-phone-scene": /^(?:src\/(?:renderer|shared|panels)\/|tests\/helpers\/phoneScene|resources\/runbooks\/)/,
-  "generate-phone-conversation": /^(?:src\/(?:core|shared)\/|tests\/helpers\/|resources\/runbooks\/|packaging\/release-)/,
+  "generate-phone-conversation": /^(?:scripts\/conversation-fixture\.ts$|src\/(?:core|shared)\/|tests\/helpers\/|resources\/runbooks\/|packaging\/release-)/,
   "generate-phone-call-turns": /^(?:src\/(?:core|shared)\/|src\/renderer\/src\/(?:call\/|app\/|design\/core\/wholeWords)|tests\/helpers\/callTurnWorld)/,
   "generate-phone-cards": /^(?:ios\/Infinitary\/CardRuntime\/|src\/shared\/i18n\/|src\/renderer\/src\/(?:design\/assets\/fonts\/|plugins\/frames\/))/,
   "generate-phone-settings": /^(?:ios\/Infinitary\/SettingsRuntime\/|src\/(?:renderer|shared)\/)/,

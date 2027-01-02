@@ -937,8 +937,12 @@ internal fun CardPage(
         if (action["confirmDiscard"].flag) { discard = action; return }
         if (PhoneTheirs.carefulQuestion(card.value, action) != null) { careful = action; return }
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
-        if (subscriptions != null && PhoneSwipeDecision.answersBySigningIn(action, card)) prepareChoice(action)?.let(::pressNow)
-        if (PhoneSwipeDecision.signsIn(action)) { signIn(action); return }
+        if (PhoneSwipeDecision.signsIn(action)) {
+            if (!takesPress()) return
+            if (subscriptions != null && PhoneSwipeDecision.answersBySigningIn(action, card)) prepareChoice(action)?.let(::pressNow)
+            signIn(action)
+            return
+        }
         if (PhoneSwipeDecision.opensBrowser(action)) { openBrowser(action); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.hold?.flush(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.hold?.flush(); bringSecrets(bring); return }

@@ -133,6 +133,34 @@ class CardsReviseJourney : Journey() {
         reveal(choice, "the choice on the revision").tapWhenStill()
         if (!waitForGone(By.res("card-title").text(title))) throw AssertionError("The choice pressed on the revision never went\n${dump()}")
         undoRunsOut(title)
+        signsInThroughARevision()
+    }
+
+    /**
+     * A choice that signs in to a code host opens no steps while a revision waits for the typing to stop.
+     *
+     * Data: the same decision, whose choice signs in to GitHub; the steps are opened and never followed, so nothing is
+     * signed in to. Completion: the press shows the revised body and no steps; pressed again, it opens them.
+     */
+    private fun signsInThroughARevision() {
+        val fixture = home("typed-card-sign-in")
+        val choice = By.text(fixture.getString("choice"))
+        val steps = By.res("sign-in-title")
+        cardTitle(fixture.getString("title"))
+        seeText(fixture.getString("first"))
+        reveal(By.clazz("android.widget.EditText").hasAncestor(By.clazz("android.webkit.WebView")), "the body's text box").tapWhenStill()
+        eventually("The box never took the keyboard") { imeUp() }
+        device.executeShellCommand("input text lamp")
+        val revised = By.text(home("typed-card-revise").getString("revised"))
+        requireVisible(By.res("card-update-waits"), "the bar's word that the card was updated", REVISION_MS)
+        val press = revealOverKeyboard(choice, "the sign-in over the keyboard")
+        assertTrue("The card stopped waiting before the press\n${dump()}", exists(By.res("card-update-waits")))
+        press.tapWhenStill()
+        if (waitFor(steps, 3_000) != null) throw AssertionError("A sign-in pressed on a version that had changed opened its steps\n${dump()}")
+        reveal(revised, "the revision after the refused sign-in", REVISION_MS)
+        picture("8-revision-after-the-sign-in-press")
+        reveal(choice, "the sign-in on the revision").tapWhenStill()
+        requireVisible(steps, "the sign-in's steps", REVISION_MS)
     }
 
     /**

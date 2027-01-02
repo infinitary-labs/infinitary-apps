@@ -7,7 +7,16 @@ const REVISED = "The walk now starts at eight, after the tide turns.";
 const FIELD = "A note for the crew";
 const KEEP = "Keep this start";
 
+const CHOICE = { id: "keep", label: KEEP, default: true };
+const SIGN_IN = {
+  id: "sign-in",
+  label: "Sign in to GitHub",
+  default: true,
+  effect: { kind: "open" as const, target: "projects" as const, signIn: "github.com" },
+};
+
 let opened = 0;
+let main: typeof CHOICE | typeof SIGN_IN = CHOICE;
 
 /** The phone cards-revise part's decision with a text box in its body, which the first mate revises under the typing. */
 function put(core: Core, first: string) {
@@ -15,16 +24,16 @@ function put(core: Core, first: string) {
     id: `phone-typed-card-${opened}`,
     title: TITLE,
     body: `<p>${first}</p><p><label for="crew">${FIELD}</label><br><textarea id="crew" name="crew_note" rows="2"></textarea></p>`,
-    actions: [
-      { id: "later", label: "Not now" },
-      { id: "keep", label: KEEP, default: true },
-    ],
+    actions: [{ id: "later", label: "Not now" }, main],
   });
   core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
   core.services.supervisor.cards.flushBroadcast();
 }
 
-/** The test home's two commands for it: `typed-card` puts it up, `typed-card-revise` revises it. */
+/**
+ * The test home's commands for it: `typed-card` puts it up, `typed-card-sign-in` with a code host's sign-in as its
+ * choice, and `typed-card-revise` revises the one that is up.
+ */
 export async function typedCardCommand(core: Core, command: string | undefined) {
   if (command === "typed-card-revise") {
     put(core, REVISED);
@@ -33,6 +42,7 @@ export async function typedCardCommand(core: Core, command: string | undefined) 
   await clearPhoneCards(core);
   // A card of its own each time: the first mate has not read the answer given on the one before, so its id is refused.
   opened += 1;
+  main = command === "typed-card-sign-in" ? SIGN_IN : CHOICE;
   put(core, FIRST);
-  return { title: TITLE, first: FIRST, field: FIELD, choice: KEEP };
+  return { title: TITLE, first: FIRST, field: FIELD, choice: main.label };
 }

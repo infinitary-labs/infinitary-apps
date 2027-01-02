@@ -459,10 +459,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: family("subscriptions"), files: ["tests/helpers/phoneSignIns.ts"] },
   // INF-24984: signing in to code hosts from the phone, in the same steps.
   { parts: family("code"), files: ["tests/helpers/phoneCodeHosts.ts"] },
-  { parts: [...family("subscriptions"), ...family("code")], files: [
-    "ios/Infinitary/InfinitaryApp/PhoneSubscriptionSheet.swift",
-    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSubscriptions.swift",
-  ] },
+  // The cards-revise part opens the steps from a card that changed while the captain typed in it.
+  { parts: [...family("subscriptions"), ...family("code"), "cards-revise"], files: ["ios/Infinitary/InfinitaryApp/PhoneSubscriptionSheet.swift"] },
+  { parts: [...family("subscriptions"), ...family("code")], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSubscriptions.swift"] },
   // Outside request #1382: a task's browser on the phone. Its page and rules are the kit's own tests' too.
   { parts: ["browser"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneBrowserScreen.swift",

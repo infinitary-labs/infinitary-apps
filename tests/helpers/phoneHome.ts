@@ -1680,6 +1680,7 @@ export async function startPhoneHome(
         }
         // The cards-revise part's decision with a text box, revised while the captain types in it.
         case "POST typed-card":
+        case "POST typed-card-sign-in":
         case "POST typed-card-revise":
           result = await typedCardCommand(core, command);
           break;

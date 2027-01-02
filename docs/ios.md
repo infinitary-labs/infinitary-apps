@@ -1121,8 +1121,8 @@ A note's comment with words in it holds the version too, with or without the car
   Send,
   the minus,
   a throw and a menu pick send nothing,
-  show the new version with the typed words kept,
-  and say it was not sent because the card changed (`ReadOnlySession.takesPress`).
+  and a choice that signs in opens no steps;
+  each shows the new version with the typed words kept and says it was not sent because the card changed (`ReadOnlySession.takesPress`).
   The computer takes a press made on an earlier version of the same opening, so the phone holds this rule itself.
 - **Another screen's answers.**
   An answer that arrives meanwhile for a question only the waiting version asks is kept aside and starts that version.

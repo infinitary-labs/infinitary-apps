@@ -107,6 +107,7 @@ extension PhoneCardPane {
 
     /// The card stays up until the computer sees the account signed in: this only opens the steps.
     private func signIn(_ action: PhoneJSON) {
+        guard takesPress() else { return }
         guard let subscriptions else { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name); return }
         if let (host, device) = PhoneSwipeDecision.codeHost(action) {
             // The app's own card waits for the sign-in; anyone else's is answered by its press, as on the computer.

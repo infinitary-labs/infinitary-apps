@@ -406,7 +406,9 @@ fun PhoneWorkspace(
             else -> openRecord()
         }
     }
-    // A widget tap's place (`PhoneHome.open`): a working task's record in Tasks, Home ready to type, or Home.
+    // A widget tap's place (`PhoneHome.open`): a working task as its key opens it, Home ready to type, or Home. Which card
+    // the task waits with is known once the board is read, so until then the task waits in Tasks, and leaving Tasks drops it.
+    var widgetTask by rememberSaveable { mutableStateOf<String?>(null) }
     val opening by home.opening.collectAsState()
     LaunchedEffect(opening) {
         val asked = opening ?: return@LaunchedEffect
@@ -414,10 +416,16 @@ fun PhoneWorkspace(
         sceneRecord = null
         sheet = PhoneSheet.None
         when (val place = asked.place) {
-            is PhoneHome.GlanceOpening.Place.Task -> { tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = place.id }
+            is PhoneHome.GlanceOpening.Place.Task -> { tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = null; widgetTask = place.id }
             PhoneHome.GlanceOpening.Place.Message -> { record = null; tab = PhoneTab.Home; draft.focusAsked.value = true }
             PhoneHome.GlanceOpening.Place.Home -> { record = null; tab = PhoneTab.Home }
         }
+    }
+    val boardRead by session.taskBoard.collectPart { it != null }
+    LaunchedEffect(widgetTask, boardRead, tab, rail) {
+        val id = widgetTask ?: return@LaunchedEffect
+        if (tab != PhoneTab.Tasks || rail != PhoneTab.Tasks) widgetTask = null
+        else if (boardRead) { widgetTask = null; pressKey(id) { record = it } }
     }
     // Android's Settings has the desktop's sections the iPhone's has (`PhoneSettingsPlace`); any other, a page whose row
     // is hidden, or one of the computer's own pages on the sample, which answers none, opens nothing. One of the
@@ -660,7 +668,7 @@ fun PhoneWorkspace(
         PanelsOutOfSight(panels)
         LaunchedEffect(tab, record, recordShown) { if (!recordShown) runCatching { keys.requestFocus() } }
         LaunchedEffect(holdsFocus, recordShown) { if (!holdsFocus && !recordShown) runCatching { keys.requestFocus() } }
-        // Open task in a crewmate's summary: the sidebar's record on a wide window, else the record over Home.
+        // Open task in a crewmate's summary, when nothing waits: the sidebar's record on a wide window, else the record over Home.
         // A card's task key opens its record where Home opens one from the scene; an asked line's card comes forward on Home.
         // A record in the panel's place restores a maximized card, so the record shows beside it.
         PhoneCapturesInWorkspace(covered = overScene != null)

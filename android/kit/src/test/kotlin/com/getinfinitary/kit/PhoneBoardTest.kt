@@ -327,6 +327,9 @@ class PhoneBoardTest {
         val aside = shown("c-ask", "t-harbour", 1_793_000_003_000, actions = true, extra = ended + ("minimized" to true))
         assertEquals(PhoneRowOpening.card("c-ask"), PhoneBoard.opening(task, listOf(aside), setOf("c-ask"), canChange = true))
         assertEquals(PhoneRowOpening.card("c-ask"), PhoneBoard.openingFromKey(task, listOf(aside), canChange = true))
+        // A question its author asked after ending that one comes up instead.
+        val asked = shown("c-again", "t-harbour", 1_793_000_004_000, actions = true)
+        assertEquals(PhoneRowOpening.card("c-again"), PhoneBoard.opening(row("t-harbour", status = "active", waiting = "c-again"), listOf(aside, asked), setOf("c-ask"), canChange = true))
         // One still on the stack is over, as before.
         val over = shown("c-ask", "t-harbour", 1_793_000_003_000, actions = true, extra = ended)
         assertEquals(PhoneRowOpening.record, PhoneBoard.opening(task, listOf(over), canChange = true))

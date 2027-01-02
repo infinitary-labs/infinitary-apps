@@ -69,7 +69,7 @@ import kotlin.math.min
 /**
  * A crewmate's summary, the desktop's crew summary (src/renderer/src/character/crew/CrewSummary.tsx and
  * design/core/TaskFacts.tsx) in its words and order, as the iPhone's `PhoneCrewSummary`: the board row at once, then the
- * task record's own read, live. A key shows that task here; Open task opens its record. Reasoning, its footnote, the
+ * task record's own read, live. A key shows that task here; Open task opens what it waits on the captain with, or else its record. Reasoning, its footnote, the
  * check counts and a refusal's reason are the record's, so the summary leaves them out.
  */
 @OptIn(ExperimentalLayoutApi::class)

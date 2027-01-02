@@ -8,7 +8,8 @@ These follow `PhoneBoard.openingFromKey`, through `TaskPress.key`, which opens t
 
 - a related task's key in a record;
 - a key in Activity or in a panel;
-- a crewmate's Open task.
+- a crewmate's Open task;
+- a working task's row in the home screen widget, once the board is read.
 
 A card's own key at its head, and a panel's Open record, always open the record.
 A row's long press still offers the record, where Decline and Dismiss are.

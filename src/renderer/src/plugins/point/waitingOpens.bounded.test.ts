@@ -12,12 +12,17 @@ import { openTask, openTaskFromKey } from "./openTask";
  * Intent: "anything waiting on me, when clicked, should bring up what's
  * waiting on me".
  *
+ * What waits is, in this order: the first decision on the stack the captain
+ * can still answer, the card of a required step put off, then the newest other card,
+ * one its author ended only if the captain had put it aside.
+ *
  * The rules:
- * - while a task waits on the captain, its key shows what its row shows,
- *   unless that is the card the key was pressed on, which opens the record;
- * - the key of a task that does not wait opens its record;
- * - a row or key of a task with a card put aside shows a card, never the
- *   record, whether or not the card's author has ended it.
+ * - a row shows what waits, whether or not it was put aside; only a task
+ *   with no card and no such step opens its record;
+ * - while a task waits on the captain, its key shows the same card, unless
+ *   that is the card the key was pressed on, which opens the record;
+ * - the key of a task that does not wait opens its record, and leaves a card
+ *   put aside while its crewmate works where it is.
  */
 
 const screen = vi.hoisted(() => ({ board: undefined as TaskBoard | undefined }));
@@ -138,6 +143,16 @@ it("a key shows what waits on the captain as its row does, in every state of a t
             ...(step ? { requiredAction: { state: step, cardId: "step" } } : {}),
           } as unknown as TaskView;
           const cards = [card("elsewhere", 0, null), ...own.map((one) => one.card)];
+          // Said from the rule above, never from what the code answered.
+          const answerable = live ? decision?.card.id : undefined;
+          const asks = !answerable && kind.status === "open" && step === "deferred";
+          const newest = own.filter(({ shape }) => shape.aside || shape.state !== "ended").at(-1);
+          const expected = answerable ?? (asks ? STEP_CARD.id : newest?.card.id);
+          const shows = {
+            record: expected === undefined,
+            card: expected ?? null,
+            asked: asks ? ["show-card"] : [],
+          };
           for (const on of cards.filter((one) => !one.minimized)) {
             cases += 1;
             const where = JSON.stringify({ kind, step, first, second, on: on.id });
@@ -145,10 +160,10 @@ it("a key shows what waits on the captain as its row does, in every state of a t
             const key = await after(cards, task, on.id, () =>
               openTaskFromKey({ id: "t" }, pressed),
             );
-            if (putAside) expect(row.record, `row: ${where}`).toBe(false);
-            if (!waits || row.card === on.id)
-              expect(key, where).toEqual({ record: true, card: null, asked: [] });
-            else expect(key, where).toEqual(row);
+            expect(row, `row: ${where}`).toEqual(shows);
+            expect(key, `key: ${where}`).toEqual(
+              waits && expected !== on.id ? shows : { record: true, card: null, asked: [] },
+            );
           }
         }
   expect(cases).toBe(3900);

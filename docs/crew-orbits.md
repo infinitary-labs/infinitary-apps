@@ -255,7 +255,7 @@ Previous computers and Next computers are Tab-reachable controls; Previous work 
 Every crew glyph on the page remains keyboard-inspectable even when model names are hidden or unassigned.
 While the crew is browsed from the keyboard, Tab to a crewmate the camera left outside the room moves the scene until it stands inside (`tests/browser/crew-orbit-browse.test.ts`).
 Such a glyph's keyboard target is at least 24 px, which can cover a neighbour drawn closer than that, as a crowded galaxy draws them, so the pointer over one reads, focuses and opens the nearest painted crewmate (`crewHit`), which is the target's own unless a neighbour's target covers it (`tests/browser/crew-galaxy-hover.test.tsx`).
-Enter opens its existing task record; Esc releases the summary.
+Enter opens what its task waits on the captain with, or else its existing task record; Esc releases the summary.
 All clusters and their controls hide with the character frame under cards.
 `computers.test.ts` holds single-computer frame equivalence, local capacities, identity, same-Mac grouping, frozen uncertainty, paging, reviews, directed lifecycle effects, and the stage's rules: the wings' seats and the scene's reach, a seat's glide, the rush boundary, the remote spark's path and trip, the fall home's and a packet's trip, the unit cue, and a late placement.
 `tests/e2e/computer-clusters.spec.ts` drives actual saved placement through boot, keyboard inspection and record opening, minimum-width fitting and overflow paging, with every remote crewmate clear of the home crew and, at the minimum width, inside the window.
@@ -449,7 +449,7 @@ When the parent closes done its rings fold into the mark over the fall home's ti
 A program first draws once one of its parts is underway, and keeps the planes while its next parts are filed.
 Reduced motion paints one settled frame, the rings at their start and the gem still, and the pointer's slowdown and pause apply as to every crewmate.
 Every mark names its task (`marks.ts`, INF-999): the mark is pointed at, summarised and opened as a crewmate is, and has a button of its own (`data-crew-mark`) the keyboard reaches, so nothing painted is a mark without a name.
-A part's summary carries a Part of row naming its program's key, which opens the program's record.
+A part's summary carries a Part of row naming its program's key, which opens what the program waits on the captain with, or else its record.
 The mark's summary carries the program's parts (INF-1037,
 the captain:
 "Add a row such as '20 finished,
@@ -459,7 +459,7 @@ a Parts row with the count of each state (`programProgress`,
 `partsCountWords`),
 one bar with each state's share,
 and a Running row naming each running part by its key,
-which opens its record,
+which opens what it waits on the captain with, or else its record,
 with the computer or cloud sandbox it runs in,
 as a crewmate's Project line says it.
 A dropped part counts in none.
@@ -627,7 +627,13 @@ A label fades in by opacity alone over `--dur-med` with `--ease-out` each time i
 Under reduced motion it keeps an even `--dur-fade`, like the state word; hiding is immediate (captain, FI3-843: "a quick fade in - consistent with our other transitions").
 Labels narrow at the stage's edge and ellipsize, never shrink the type.
 The formation’s fit is countered for the text so it remains 11 px even at the minimum window height.
-A label is part of its crewmate: pointing at it, or focusing it from the keyboard, opens that crewmate's summary - which carries the complete model name and title - and pauses the stage like pointing at the crewmate itself; a click or Enter opens its task record, and Esc lets it go.
+A label is part of its crewmate:
+pointing at it,
+or focusing it from the keyboard,
+opens that crewmate's summary - which carries the complete model name and title - and pauses the stage like pointing at the crewmate itself;
+a click or Enter opens what its task waits on the captain with,
+or else its record,
+and Esc lets it go.
 The separate full-name plate under the formation is gone (captain, FI3-398: "fold it in").
 The formation and choreography do not change for the labels.
 Labels hide with the character’s mounted, inert frame behind cards and do not take focus there.

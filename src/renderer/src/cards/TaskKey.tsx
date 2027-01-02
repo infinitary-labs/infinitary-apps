@@ -243,8 +243,8 @@ export function CardProjectParts({
  * The key in a task's own record's head (#311): its number stays text, since
  * opening it would only bring the same record forward, and its project part
  * links as any key's does - resting opens the project's summary. A click
- * or Enter, which on every key opens the task's record, leaves this one as
- * it is: it is already in front, and opening it again would reset its tab.
+ * or Enter, which on any other key opens the task, leaves this one as it is:
+ * it is already in front, and opening it again would reset its tab.
  */
 export function RecordTaskKey({ task }: { task: Pick<TaskView, "id" | "key" | "projectId"> }) {
   return <SplitKeyLink task={task} look="quiet" numberText open={() => {}} />;

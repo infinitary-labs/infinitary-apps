@@ -5,6 +5,7 @@ import { minimizedRowId } from "@shared/rowIds";
 import type { TaskBoard, TaskDetail } from "@shared/tasks";
 import { presentBoard } from "@shared/taskWaiting";
 import { afterEach, expect, it, vi } from "vitest";
+import { CONVERSATION_ENTRY_ID, shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
 import { openTaskFromKey } from "./openTask";
 
@@ -61,7 +62,13 @@ const rfcTask = { id: "rfc", key: "INF-1", kind: "work", waitingCardId: null } a
 afterEach(() => {
   vi.unstubAllGlobals();
   screen.board = undefined;
-  useShellStore.setState({ cards: [], records: [], cardIndex: 0, cardFocusTarget: null });
+  useShellStore.setState({
+    cards: [],
+    records: [],
+    conversation: null,
+    cardIndex: 0,
+    cardFocusTarget: null,
+  });
 });
 
 it("the row of a done task brings up its put-aside note", async () => {
@@ -74,6 +81,16 @@ it("the key of a done task, pressed in a card's words, brings up its put-aside n
   show(aside("note", { taskId: "rfc" }), [{ ...rfcTask, status: "done" }]);
   await openTaskFromKey({ id: "rfc" });
   expect(broughtUp()).toEqual({ card: "note", records: 0 });
+});
+
+it("a key pressed in the conversation brings its card up in front of it, and Esc comes back", async () => {
+  show(aside("note", { taskId: "rfc" }), [{ ...rfcTask, status: "done" }]);
+  const shown = () => shownEntry(useShellStore.getState())?.id;
+  useShellStore.getState().openConversation();
+  await openTaskFromKey({ id: "rfc" });
+  expect(shown()).toBe("note");
+  useShellStore.getState().returnToConversation();
+  expect(shown()).toBe(CONVERSATION_ENTRY_ID);
 });
 
 it("the row of a put-aside card with no task brings it up, however long the card's id", async () => {

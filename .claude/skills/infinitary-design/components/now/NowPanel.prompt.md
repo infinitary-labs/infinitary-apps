@@ -310,7 +310,7 @@ The row the pointer or the keyboard rests on lights its lines in `--accent`.
 One lane per blocker, at most three.
 Further blockers draw only while one of their rows is inspected, and the summary still names every blocker.
 A folded group, a filtered row, or a row clipped out of the panel draws no line to that end.
-The summary names that key instead, and the key opens the existing record.
+The summary names that key instead, and the key opens what that task waits on the captain with, or else its existing record.
 Order, groups and parent indentation stay as they are.
 Resting on a row still does not slow the stage.
 

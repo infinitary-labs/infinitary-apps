@@ -208,7 +208,7 @@ export type StackSlice = {
    * shown on the stack, a closed one, or one the stack does not show, as a
    * past card. Its Esc, Hide or leaving brings the conversation back.
    */
-  openCardFromConversation: (cardId: string) => void;
+  openCardFromConversation: (cardId: string, since?: number) => boolean;
   /**
    * Opens or focuses one task's browser view at the front (docs/task-browser.md),
    * from a card's live attachment when `from` names it ("From a card").
@@ -742,13 +742,13 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     setConversationView: (view) =>
       set((s) => (s.conversation ? { conversation: { ...s.conversation, view } } : s)),
-    openCardFromConversation: (cardId) => {
+    openCardFromConversation: (cardId, since = pressesSoFar()) => {
       const s = get();
       // Side by side the conversation stands in its own column, opened or
       // not, and a tile shows its card in the card's column.
       const beside = sideBySide(s) && conversationOnScreen(s);
       const from = s.conversation ?? (beside ? {} : null);
-      if (!from || !(conversationShown(s) || beside)) return;
+      if (!from || !(conversationShown(s) || beside)) return false;
       // The list's own state stays with the conversation, given back on return.
       const opening = (opened: string): ConversationEntry => ({
         ...(from.view ? { view: from.view } : {}),
@@ -758,15 +758,15 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const live = s.cards.find((card) => card.id === cardId);
       if (live?.minimized && !changesOff(s.thisMac)) {
         // A card put aside comes back first; the conversation stays in front until it can.
-        restoreCard(get, set, cardId, () => get().openCardFromConversation(cardId));
-        return;
+        restoreCard(get, set, cardId, () => get().openCardFromConversation(cardId, since));
+        return true;
       }
       if (live) {
         set((now) => ({
           conversation: opening(cardId),
           viewMove: moveTo(now, "stack", "depth"),
         }));
-        if (get().focusCard(cardId)) return;
+        if (get().focusCard(cardId, since)) return true;
         set({ conversation: from, listOpen: s.listOpen });
       }
       set((now) => ({
@@ -778,6 +778,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         conversation: opening(`past:${cardId}`),
         viewMove: moveTo(now, "stack", "depth"),
       }));
+      return true;
     },
     openBrowserView: (taskId, from) =>
       set((s) =>

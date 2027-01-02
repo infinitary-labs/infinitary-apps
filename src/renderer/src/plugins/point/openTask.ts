@@ -7,7 +7,13 @@ import { presentTask } from "@shared/taskWaiting";
 import { z } from "zod";
 import { bringForwardHeld } from "../../app/bringForwardHeld";
 import { pressesSoFar } from "../../app/presses";
-import { heldEntryId, isHeldEntry, shownEntry, sideBySide } from "../../app/stack";
+import {
+  conversationShown,
+  heldEntryId,
+  isHeldEntry,
+  shownEntry,
+  sideBySide,
+} from "../../app/stack";
 import { focusedColumn } from "../../app/stage/columnFocus";
 import { useShellStore } from "../../app/store";
 import { boardOnScreen, searchedTask } from "../reads/appExecutor";
@@ -111,12 +117,13 @@ export function putAsideCardOf(taskId: string): string | null {
  * does not wait for a task lookup, and one put aside comes back at the press
  * (primitives/predicted-changes.md), or the window says why it did not. A task key
  * comes here only while its task waits (`openTaskFromKey`), with the row it was
- * drawn from as `known`.
+ * drawn from as `known`, and from the conversation with where its card opens as `target`.
  */
 export async function openTask(
   value: OpenTaskValue,
   since = pressesSoFar(),
   known?: TaskView,
+  target?: OpenTaskTarget,
 ): Promise<void> {
   const shell = useShellStore.getState();
   const standalone = shell.cards.find(
@@ -155,7 +162,7 @@ export async function openTask(
       cardId:
         waitingCardId ?? newestTaskCard(detail, useShellStore.getState().cards, broughtBack)?.id,
     },
-    useShellStore.getState(),
+    target ?? useShellStore.getState(),
     since,
   );
 }
@@ -178,6 +185,19 @@ function newestTaskCard(
   );
 }
 
+/**
+ * Where a key pressed in the conversation opens its card: in front of the
+ * conversation, which Esc and Hide return to, as a card a tile there opens.
+ * One that closed while the card was on its way gets the card alone.
+ */
+const overConversation: OpenTaskTarget = {
+  focusCard: (cardId, since) => {
+    const shell = useShellStore.getState();
+    return shell.openCardFromConversation(cardId, since) || shell.focusCard(cardId, since);
+  },
+  openRecord: (taskId) => useShellStore.getState().openRecord(taskId),
+};
+
 /** What a card, a record or a past card is drawn in on the stage. */
 const CARD_SURFACE = "[data-card-presentation]";
 
@@ -196,20 +216,26 @@ export async function openTaskFromKey(
   const shell = useShellStore.getState();
   const from = shownEntry(shell);
   if (shell.view !== "home") shell.setView("home");
-  const pressedOn = at?.closest(CARD_SURFACE) ? from?.id : undefined;
+  const inColumn = sideBySide(shell) && focusedColumn() === "conversation";
+  const inConversation = inColumn || conversationShown(shell);
+  const pressedOn = !inConversation && at?.closest(CARD_SURFACE) ? from?.id : undefined;
   const row = taskOnScreen(task.id) ?? (task.status === undefined ? undefined : (task as TaskView));
   if (row && waitsOnCaptain(presentTask(row, shell.cards))) {
     const shown = shownByRow(row, shell.cards);
     const waits = shown === "asks" ? (row.requiredAction?.cardId ?? row.awayCardId) : shown?.cardId;
     if (shown && (waits === undefined || waits !== pressedOn))
-      return openTask({ taskId: task.id }, since, row);
+      return openTask(
+        { taskId: task.id },
+        since,
+        row,
+        inConversation ? overConversation : undefined,
+      );
   }
   // A key pressed in the conversation's column leaves the keyboard on the key there; Esc would
   // then close the conversation rather than the record, so the card's column takes it, as it does
   // when a conversation tile opens a card.
-  const inConversation = sideBySide(shell) && focusedColumn() === "conversation";
   shell.openRecord(task.id, from && !isHeldEntry(from) ? { cardId: from.id } : undefined);
-  if (inConversation) useShellStore.getState().focusColumn("stack");
+  if (inColumn) useShellStore.getState().focusColumn("stack");
 }
 
 /**

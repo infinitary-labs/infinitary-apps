@@ -54,8 +54,8 @@ import kotlinx.coroutines.launch
  * Settings → Community on the phone, the iPhone's `PhoneCommunityView` (docs/android/community.md): a switch between Find,
  * what people share, Added, what this person took, and Mine, what they made, each kind its own section with its rows'
  * presses, and the project's pages under Find. A shared item opens on its own page ([CommunityItemPage]). `press` sends a row's press, whose card its owner shows on Home, and `open` opens an
- * item, which takes this page away before the item's files are read. `openTask` leaves for the record of the task a
- * change in Mine names. `changes`
+ * item, which takes this page away before the item's files are read. `openTask` leaves for what the task a
+ * change in Mine names waits on the captain with, or else its record. `changes`
  * is off while this phone may only read or its computer is out of reach.
  */
 @Composable

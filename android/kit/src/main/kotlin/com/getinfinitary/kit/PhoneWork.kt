@@ -1091,7 +1091,7 @@ data class PhoneBoard(
                     (card.awaiting == null || card.sentBackAt != null) && (!card.minimized || card.id in back)
             }
             val waiting = if (task.waitingCardId != null && (task.status == "open" || task.status == "active")) {
-                stack.firstOrNull { it.awaiting == null && it.actions.isNotEmpty() }
+                stack.firstOrNull { it.awaiting == null && it.value["ended"].isNull && it.actions.isNotEmpty() }
             } else null
             val step = task.requiredAction?.state
             if (waiting == null && task.status == "open" && canChange && (step == "ready" || step == "deferred")) {

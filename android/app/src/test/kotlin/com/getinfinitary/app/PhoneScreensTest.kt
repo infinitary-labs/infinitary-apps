@@ -41,6 +41,9 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.input.key.Key
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneConversation
+import com.getinfinitary.kit.PhoneDialer
+import com.getinfinitary.kit.PhoneGlanceLink
+import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneIntent
@@ -68,6 +71,7 @@ import org.junit.Assert.assertTrue
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.app.scene.CrewStage
 import com.getinfinitary.app.scene.SceneLevel
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -1559,8 +1563,8 @@ class PhoneScreensTest : PhoneScreenFixture() {
         assertEquals(mapOf("taskId" to parent["id"].text), hintSent(computer, "How far along is the whole of it?"))
     }
 
-    /** Presses, in a record, the key of its parent in `state`, which has a card put aside. Answers the computer and the parent. */
-    private fun pressKeyOfTaskWithCardAside(state: Map<String, JsonElement>): Pair<StandInComputer, JsonElement> {
+    /** A board and its cards, and on it the parent of a listed task in `state`, which has a card put aside. */
+    private fun taskWithCardAside(state: Map<String, JsonElement>): Triple<JsonElement, JsonElement, JsonElement> {
         val read = reading("several projects")["board"]!!
         val child = read["tasks"].list.first { it["parentId"].text != null && it["waitingCardId"].text == null }
         val tasks = read["tasks"].list.map { task ->
@@ -1570,9 +1574,13 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val chart = StandInComputer.home.list.first { it["id"].text == "c-chart" }.jsonObject
         val aside = JsonObject(chart - setOf("lifecycleId", "offerId", "currentUpdateId") +
             mapOf("id" to JsonPrimitive("c-aside"), "taskId" to parent["id"]!!, "minimized" to JsonPrimitive(true)))
-        val (computer) = recordBesideHome(
-            JsonObject(read.jsonObject + ("tasks" to JsonArray(tasks))), JsonArray(StandInComputer.home.list + aside),
-        )
+        return Triple(JsonObject(read.jsonObject + ("tasks" to JsonArray(tasks))), JsonArray(StandInComputer.home.list + aside), parent)
+    }
+
+    /** Presses, in a record, the key of its parent in `state`, which has a card put aside. Answers the computer and the parent. */
+    private fun pressKeyOfTaskWithCardAside(state: Map<String, JsonElement>): Pair<StandInComputer, JsonElement> {
+        val (board, cards, parent) = taskWithCardAside(state)
+        val (computer) = recordBesideHome(board, cards)
         compose.onNodeWithTag("task-record-key-${parent["key"].text}").performClick()
         compose.waitForIdle()
         return computer to parent
@@ -1591,6 +1599,27 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val (computer, parent) = pressKeyOfTaskWithCardAside(mapOf("status" to JsonPrimitive("active"), "activity" to JsonPrimitive("running")))
         compose.onNodeWithTag("task-record-title").assertTextEquals(parent["title"].text!!)
         assertEquals(emptyList<String?>(), broughtBack(computer))
+    }
+
+    /** The widget names a task that worked when it was drawn; the tap that starts the app finds it waiting. */
+    @Test fun aWidgetTapOnATaskThatCameToWaitBringsBackItsCard() {
+        val (board, cards, task) = taskWithCardAside(mapOf("status" to JsonPrimitive("done"), "activity" to JsonNull))
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
+        JoinedStore(context.noBackupFilesDir).write(PhoneKeptMacs(mac, emptyList()))
+        val home = PhoneHome(context, scope, "1.0.0", dialer = { PhoneDialer { computer } })
+        compose.setContent {
+            val screen by home.screen.collectAsState()
+            PhoneLook(dark = false) { (screen as? PhoneHome.Screen.Joined)?.let { PhoneWorkspace(home, it.session, null) } }
+        }
+        home.open(PhoneGlanceLink.Task(task["id"].text!!, mac.pin))
+        compose.waitForIdle()
+        val session = (home.screen.value as PhoneHome.Screen.Joined).session
+        session.start()
+        until { computer.sent.isNotEmpty() }
+        computer.welcome(seq = 0, catchUp = "reload")
+        until { computer.answer(cards); session.reach.value == PhoneReach.InReach }
+        until { broughtBack(computer) == listOf("c-aside") }
+        compose.onNodeWithTag("task-record").assertDoesNotExist()
     }
 
     @Test @Config(qualifiers = WIDE) fun aMessageAfterTheRecordClosesNamesTheCardOnHome() {

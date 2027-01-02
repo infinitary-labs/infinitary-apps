@@ -813,7 +813,14 @@ Leaving or forgetting the computer shown, showing none at launch and the compute
 A card push or withdrawal that carries the computer's facts writes the push slot when its computer is the one shown and its facts are newer (`PhoneGlanceSlots.keepPushed`), and redraws the widget, so it stays current while the app is closed.
 On its own the widget reads the record again every 30 minutes (`updatePeriodMillis`), the shortest Android allows, and never more often.
 
-Each tap sends the app an explicit intent with a link that carries ids only (`PhoneGlanceLink`): `infinitary://open/card/<id>?computer=<pin>` opens that card on Home as an alert's tap does, `infinitary://open/task/<id>?computer=<pin>` shows its computer and opens that task's record in Tasks, `infinitary://open/message` opens Home with the message box ready to type, and `infinitary://open/home` opens Home.
+Each tap sends the app an explicit intent with a link that carries ids only (`PhoneGlanceLink`):
+`infinitary://open/card/<id>?computer=<pin>` opens that card on Home as an alert's tap does,
+`infinitary://open/task/<id>?computer=<pin>` shows its computer and,
+once its board is read,
+opens that task as its key does,
+its record in Tasks unless it has come to wait on the captain,
+`infinitary://open/message` opens Home with the message box ready to type,
+and `infinitary://open/home` opens Home.
 A link that names a computer the phone does not keep opens nothing of its own: a card stays where it was and a task opens Home.
 The small widget is one tap target, its first waiting card or Home; the medium and large sizes link each row.
 The app's activity is exported, so another app can send it such a link too; it opens nothing more than a tap would, since a link carries ids only and opens only on a kept computer.
@@ -960,7 +967,16 @@ The first mate's state reaches accessibility as the iPhone's does: idle or worki
 The phone drops that state as a connection ends and asks for it on each new one, one that missed nothing included, since a replay says it only when it changed (`PhoneSceneFactsTest`).
 While a call with the first mate is on, the first mate holds its listening pose, and its ember burns while its turn runs, as on the desktop and the iPhone (`CharacterState.of`).
 Each crewmate and program the last frame drew is a part a person can press, this computer's and another's: a tap finds the one the frame on screen drew under the finger as it landed, and while an accessibility service listens each also stands as a button named by its key and title and read with its state (`crew-task-<id>`), refreshed ten times a second; with none listening, no control is laid out per crewmate.
-A press opens the crewmate's summary in a sheet, as the iPhone's `PhoneCrewSummary` (`CrewSummary`): the board row at once, then the task record's own read polled each second and at once each time contact comes back (`PhoneSession.follow`), in the desktop's words, with a program's parts counted; a key in it shows that task in the same sheet, and Open task opens the task's record over Home, or in the sidebar on a wide window.
+A press opens the crewmate's summary in a sheet,
+as the iPhone's `PhoneCrewSummary` (`CrewSummary`):
+the board row at once,
+then the task record's own read polled each second and at once each time contact comes back (`PhoneSession.follow`),
+in the desktop's words,
+with a program's parts counted;
+a key in it shows that task in the same sheet,
+and Open task opens what the task waits on the captain with,
+or else its record over Home,
+or in the sidebar on a wide window.
 In it a person's or a crewmate's words,
 such as a task's title and what it is doing now,
 keep their own direction (`docs/android-build.md`,

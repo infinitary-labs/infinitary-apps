@@ -745,8 +745,8 @@ struct AddressJoin: Equatable {
     var glanceOpening: PhoneGlanceOpening?
 
     /// INF-7417: a widget tap (docs/ios.md, "The Home Screen widget"). A waiting card opens as a notification's tap opens
-    /// it; a working task shows its computer first, as a card does, and opens its record in Tasks; a task of a computer
-    /// no longer kept, the message box and anywhere else open Home.
+    /// it; a working task shows its computer first, as a card does, and opens as its key does, its record in Tasks unless
+    /// it has come to wait on the captain; a task of a computer no longer kept, the message box and anywhere else open Home.
     func open(_ link: PhoneGlanceLink) {
         switch link {
         case .card(let id, let computer): openCard(id, computer: computer)

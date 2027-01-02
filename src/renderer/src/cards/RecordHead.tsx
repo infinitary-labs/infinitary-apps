@@ -247,9 +247,9 @@ function barState(part: TaskView): "done" | "waiting" | "working" | "rest" {
 /**
  * A parent's parts (INF-6805's plan, item 1; the captain: "the parts list
  * should be foldable"): how many closed with a bar of each part's state,
- * folding a row per part in filing order. A row opens that part's record,
- * where its own Start or card is; it carries no button of its own (the
- * captain's answer row_step: open). An older home sends no parts, and the
+ * folding a row per part in filing order. A row opens that part as its
+ * key does, what it waits on the captain with or else its record, where its
+ * own Start is; it carries no button of its own (the captain's answer row_step: open). An older home sends no parts, and the
  * row keeps its count alone.
  */
 function RecordParts({
@@ -315,7 +315,7 @@ function RecordParts({
 /**
  * One part: its status mark, title, key and word. Resting on it or
  * focusing it opens its summary as a key does; a click or Enter - only the
- * captain's own - opens its record.
+ * captain's own - opens what it waits on them with, or else its record.
  */
 function PartRow({ part }: { part: TaskView }) {
   const rest = useKeyRest(part.id);

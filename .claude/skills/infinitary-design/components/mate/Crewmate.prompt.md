@@ -141,7 +141,7 @@ Inside the mark a 10 px icosahedron gem turns slowly in the accent, gaining a wi
 With parts running on several computers, each computer's group draws its own copy of the mark with the crewmates running there, each gem showing the whole program.
 A working or idle part keeps its own solid, heat, label, spark and wait arrows, circling without reserving an invisible main-orbit seat.
 A part's report flies straight to the mark, which lights as it lands, its newest wire white-hot for a moment.
-Pointing at the ring opens its summary with the program's parts under its head: a PARTS row with the counts ("20 finished, 5 running, 0 waiting"), under it a 3 px bar of each state's share (finished `--fg-3`, running `--accent`, waiting a `--line-2` outline, 2 px apart), and a RUNNING row with each running part's key (mono, `--text-xs`, opens its record) and, in `--fg-3`, the computer it runs on.
+Pointing at the ring opens its summary with the program's parts under its head: a PARTS row with the counts ("20 finished, 5 running, 0 waiting"), under it a 3 px bar of each state's share (finished `--fg-3`, running `--accent`, waiting a `--line-2` outline, 2 px apart), and a RUNNING row with each running part's key (mono, `--text-xs`, opens what it waits on the captain with, or else its record) and, in `--fg-3`, the computer it runs on.
 When the parent closes done its rings fold into the mark, the gem whole, and the mark falls home into the first mate as the one result home; a dropped parent fades where it stands.
 A parent with a crewmate of its own keeps today's look.
 Reduced motion paints one settled frame.

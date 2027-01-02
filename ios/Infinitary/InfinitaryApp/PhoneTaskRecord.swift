@@ -253,7 +253,8 @@ struct PhoneTaskRecord: View {
 
     private struct Relation { let label: String, id: String; var keys: [String] = []; var words: String?; var basis: PhoneTask.Basis.Named? }
 
-    /// Part of, Waits on, Holds up and Parts, each only when the task has it; each key opens that task's record in this sheet.
+    /// Part of, Waits on, Holds up and Parts, each only when the task has it; each key opens
+    /// that task's record in this sheet, or on Home what it waits on the captain with.
     private var relations: [Relation] {
         var found: [Relation] = []
         if let parent = task.parentId.flatMap({ id in session.board?.tasks.first { $0.id == id } }) {

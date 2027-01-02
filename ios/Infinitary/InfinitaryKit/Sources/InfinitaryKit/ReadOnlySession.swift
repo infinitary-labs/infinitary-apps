@@ -30,7 +30,7 @@ import Observation
     public var showCardID: String?
     /// A card this phone just had the computer raise, for Home to show once it reaches the stack.
     public var raisedCardID: String?
-    /// A task Settings named and was put away for, whose record the workspace opens.
+    /// A task Settings named and was put away for, which the workspace opens as its key does.
     public var raisedTaskID: String?
     @ObservationIgnored private var threadRevisions: [String: Int] = [:]
     public private(set) var board: PhoneBoard? {

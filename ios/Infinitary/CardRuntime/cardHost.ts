@@ -426,7 +426,7 @@ function heed(message: FrameMessage, held = false) {
       if (isReadableLogSource(message.src) && logSources(input.body).has(message.src))
         onPress(() => void native({ type: "log", src: message.src, name: message.name, bytes: message.bytes }).catch(() => {}));
       break;
-    // INF-1524: a link opens in the phone's own browser, a draft goes to the message box and a key opens its record.
+    // INF-1524: a link opens in the phone's own browser, a draft goes to the message box and a key opens its task.
     case "link":
       if (isSafeCardHref(message.href, privateSites)) onPress(() => void native({ type: "link", href: message.href }).catch(() => {}));
       break;

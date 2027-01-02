@@ -18,7 +18,7 @@ struct PhoneSettingsSheet: View {
     let leave: (ReadOnlySession) -> Void
     let forget: (String) -> Void
     let add: (PhoneAddWay) -> Void
-    /// Opens a task's record once this sheet is away.
+    /// Opens a task as its key does, once this sheet is away.
     let openTask: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(PhoneSecrets.self) private var secrets: PhoneSecrets?

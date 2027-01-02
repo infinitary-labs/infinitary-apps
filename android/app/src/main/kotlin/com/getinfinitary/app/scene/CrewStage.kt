@@ -107,7 +107,7 @@ fun CrewStage(
     focus: String?,
     modifier: Modifier = Modifier,
     frosted: Boolean = false,
-    /** Open task in a crewmate's summary: the workspace opens that task's record. */
+    /** Open task in a crewmate's summary: the workspace opens what that task waits on the captain with, or else its record. */
     openTask: (String) -> Unit = {},
 ) {
     val palette = LocalPalette.current
@@ -398,7 +398,7 @@ fun CrewStage(
         }
     }
 
-    // A crewmate's summary is a sheet over the scene; Open task gives way to the task's record.
+    // A crewmate's summary is a sheet over the scene; Open task gives way to what the task waits on the captain with, or else its record.
     preview?.let { opened -> board?.tasks?.firstOrNull { it.id == opened.task } }?.let { task ->
         PhoneSheet(frosted, onClose = { preview = null }, tall = true) {
             CrewSummary(

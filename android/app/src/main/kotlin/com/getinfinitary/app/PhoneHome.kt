@@ -740,7 +740,7 @@ class PhoneHome(
     /** A place a widget tap opens, until the workspace shown takes it (`took`). */
     val opening: StateFlow<GlanceOpening?> = _opening.asStateFlow()
 
-    /** A widget tap's place in the app other than a card: a working task's record in Tasks, Home ready to type, or Home. */
+    /** A widget tap's place in the app other than a card: a working task, opened as its key opens it, Home ready to type, or Home. */
     class GlanceOpening(val place: Place) {
         sealed interface Place {
             data class Task(val id: String) : Place
@@ -751,9 +751,9 @@ class PhoneHome(
 
     /**
      * A widget tap (docs/android.md, "The home screen widget"). A waiting card opens as an alert's tap opens it; a
-     * working task shows its computer first, as a card does, and opens its record in Tasks; a task of a computer no
-     * longer kept, the message box and anywhere else open Home. Links carry ids only, so a computer the phone does not
-     * keep opens nothing of its own.
+     * working task shows its computer first, as a card does, and opens as its key does, its record in Tasks unless it has
+     * come to wait on the captain; a task of a computer no longer kept, the message box and anywhere else open Home.
+     * Links carry ids only, so a computer the phone does not keep opens nothing of its own.
      */
     fun open(link: PhoneGlanceLink) {
         when (link) {

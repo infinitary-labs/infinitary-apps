@@ -335,7 +335,7 @@ which brings one;
 the phone's frames keep a picture from being dragged or selected so that click comes.
 A phone's host tells the frame `press-moved` when its own scroller or swipe takes the finger, so that press clicks nothing; the frame hears it only from its parent, so a body's script cannot send it, and it can only keep a press from acting.
 The sandbox and the policy are unchanged, the message vocabulary gains only that host-to-frame word, and `FRAME_BRIDGE_SHA256` moved with the bridge.
-A draft only fills the message box, which sends nothing until the captain does, and a task key opens a record only when it names a task the phone was given.
+A draft only fills the message box, which sends nothing until the captain does, and a task key opens a task's waiting card or its record only when it names a task the phone was given.
 A settle card's fact strip is drawn by a second host of the same kind, read-only and with no actions.
 An open card's live reads, the crewmate's or the first mate's (INF-5531 piece 2, INF-16652), cross the same boundary as a panel's on the phone: the sandboxed body still asks only its parent, through bridge v2's `subscribe` and `unsubscribe`, and the parent answers with the Mac's own subscription owner (`FrameSubscriptions`), catalog and `ReadExecutor`, held to the reads and views the card declared.
 The parent's one new native word is `ask`, which native code passes only while the card grants a read and only on a read's channel (`PhonePanelRequest.cardReads`: the panels' reads, the record's `sql` read and the card list its board read is presented against), never a change, a panel's store, files, background work or integrations.

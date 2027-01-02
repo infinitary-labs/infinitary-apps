@@ -862,7 +862,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             guard let opening else { return }
             opening.taken()
             switch opening.place {
-            case .task(let id): messageContext.pointTask = .init(id: id, record: true)
+            case .task(let id): messageContext.pointTask = .init(id: id, record: true, key: true)
             case .message: selection = .home; messageContext.focusComposer = true
             case .home: selection = .home
             }
@@ -1386,7 +1386,8 @@ struct PhoneActivityFeed: View {
 /// at the bottom, and each line is one row: its dot, its key, its words on two lines at most, and its age.
 /// The list opens at its newest line and follows each new one while the reader is at the bottom, as a chat does; once
 /// they scroll up it stays where they read until they come back down. A tap on a line shows the Mac's line summary
-/// (INF-1761); a tap on its key opens the task's record, as a click on a key does on the Mac.
+/// (INF-1761); a tap on its key opens what the task waits on the captain with, or else its record, as a click on a
+/// key does on the Mac.
 struct PhoneActivity: View {
     let lines: [ActivityLine]
     var board: PhoneBoard?

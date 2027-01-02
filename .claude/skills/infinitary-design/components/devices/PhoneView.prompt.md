@@ -198,7 +198,7 @@ Named form answers and reply drafts stay in memory while paging; choosing a form
 Required questions hold the default choice, and a failure keeps the draft with an explanation.
 A failed body with a saved reading says that choices use the last saved answers and offers Retry; a timeout on a press never sends that choice.
 The thread opens below the card, with plain messages labelled you, crew, mate or app with their times, a captain's settings folded on one line and a working line, never message bubbles; it opens when a new message arrives.
-A body's links open in the device's default browser, its task keys open their records and its draft buttons fill the message box, unsent.
+A body's links open in the device's default browser, its task keys open what their tasks wait on the captain with, or else their records, and its draft buttons fill the message box, unsent.
 Past cards show their last-seen body, submitted answers and the chosen button at full contrast with an accent edge, the words sent with it, Hide instead of Close and no reply field or working actions.
 A crewmate's browser shows as a strip naming Browser, the site and who is driving, with Open browser beside it.
 A Settings door says to do it on the named computer and keeps the card open.
@@ -223,7 +223,7 @@ An empty stage shows the native first mate and the desktop's crew formations, ho
 The orbits are drawn a little smaller than the desktop's, so eight crewmates fit the narrowest iPhone held upright; glyphs keep their size.
 Crew ride the desktop's growing two-orbit ring with no orbit outlines (`components/mate/Crewmate.prompt.md`).
 Crew retain their published tier, work posture and computer; programs show their live parts and dependency branches, and an unreachable computer shows frozen, unknown activity.
-A crewmate opens its summary in the system's standard sheet: the desktop's crew summary in its words, order and marks at 14 points, with Open task leading to the existing task record.
+A crewmate opens its summary in the system's standard sheet: the desktop's crew summary in its words, order and marks at 14 points, with Open task leading to what the task waits on the captain with, or else to the existing task record.
 The sheet closes the standard way, with no close mark; while it is open the scene stands still and the crewmate wears the desktop's corner brackets.
 While the sheet is open, or Browse crew selects a crewmate, every crewmate of another project keeps a quarter of its light on every computer, as the desktop's open summary lights it (`components/mate/Crewmate.prompt.md`); nothing moves, and the light eases over `--dur-med`, a cut under Reduce Motion.
 Shift-Command-C, Browse crew, starts browsing, drawing an accent outline around its viewport; arrow keys pan it, Tab selects and reveals a crewmate, and Space opens that crewmate's summary.

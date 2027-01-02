@@ -151,7 +151,7 @@ The session sends a view hello and its current in-memory epoch/sequence cursor, 
 The generated `PhoneRequest` limits the additional requests to the published view channels and derives their read/change distinction and message limits from the contract.
 Activity shows the newest line at the bottom, as on the Mac, and uses the Mac's feed wording, not a second event-to-words implementation.
 Each line is one row: its dot, its task key, its words on two lines at most and its age (INF-1845).
-Tapping a row opens the line's summary with the whole words and its exact time; tapping a key on the board opens that task's record.
+Tapping a row opens the line's summary with the whole words and its exact time; tapping a key on the board opens what that task waits on the captain with, or else its record.
 The list opens at the bottom and follows a new line while the reader is at the bottom, as a chat does; a reader scrolled up stays where they are.
 The native contract constants are generated from `docs/contract.json` with `node scripts/generate-phone-contract.ts`.
 These and the other generated files under `ios/` are not committed,
@@ -1698,7 +1698,12 @@ each wrapping between its words when wider than the row (`PhonePlanProgress`,
 INF-17890).
 `PhoneTaskFacts` in the shared package ports the desktop's facts (`taskFactsOf`, its status, checks and plan), and `PhoneTaskFactsTests` replays the desktop's own readings, recorded by `scripts/generate-phone-scene.ts`.
 The sheet closes the standard way, by a tap beside it, a swipe down or Escape, with no close mark; while it is open the scene stands still where it is, and the crewmate it describes wears the desktop's corner brackets.
-A running part, a blocker, the task a review checks or a part's program shows its own summary in the same sheet, and Open task swaps the sheet for the existing native task record, or on a foldable's pages closes it and opens the record in the Tasks panel's place.
+A running part,
+a blocker,
+the task a review checks or a part's program shows its own summary in the same sheet,
+and Open task brings up on Home what the task waits on the captain with,
+or else swaps the sheet for the existing native task record,
+or on a foldable's pages closes it and opens the record in the Tasks panel's place.
 The computer preview names the computer's work and its state.
 More than ten running parts take the desktop's second ring, turning the other way, keeping the desktop's spacing without shrinking the parts, and a part's report flies to its program's mark.
 A program seen running keeps its ring on each observed computer between stages, without finished, unstarted or remote-placeholder dots.
@@ -2526,11 +2531,16 @@ Each write is stamped with the last time the computer was heard, never later tha
 Leaving or forgetting the computer shown, showing none at launch, and the computer removing the phone write a record that names no computer, and empty the push slot, and the widget then says to open Infinitary and join a computer; a push record kept for a computer the phone let go of no longer matches, so it draws nothing.
 Forgetting a kept computer that is not shown empties the push slot when it names that computer; while the app's record still names it, as when the phone switched to a computer whose board is not read yet, it writes a record that names no computer instead (`PhoneGlanceStore.forgot`).
 While the phone switches between kept computers, the widget keeps the last computer's facts until the next one's board is read.
-A working task's tap that arrives before the board is read, on a cold launch or on another kept computer, waits for the board and then opens the record.
+A working task's tap that arrives before the board is read, on a cold launch or on another kept computer, waits for the board and then opens as the task's key does.
 On its own the widget reads the record again about every 30 minutes, and its time follows the app's rule: the time of day, with the month and day in front when it is not today (`PhoneFormats.since`).
 A record of another version, or one the Keychain cannot read now, draws as none.
 
-Each tap opens a link that carries ids only (`PhoneGlanceLink`): `infinitary://open/card/<id>?computer=<pin>` opens that card on Home as a notification's tap does (`PhoneModel.openCard`), `infinitary://open/task/<id>?computer=<pin>` opens that working task's record in Tasks after showing its computer, `infinitary://open/message` opens Home with the message box ready to type, and `infinitary://open/home` opens Home.
+Each tap opens a link that carries ids only (`PhoneGlanceLink`):
+`infinitary://open/card/<id>?computer=<pin>` opens that card on Home as a notification's tap does (`PhoneModel.openCard`),
+`infinitary://open/task/<id>?computer=<pin>` shows its computer and opens that working task as its key does,
+its record in Tasks unless it has come to wait on the captain,
+`infinitary://open/message` opens Home with the message box ready to type,
+and `infinitary://open/home` opens Home.
 The small widget is one tap target, its first waiting card or Home; the medium and large widgets link each row, and the large one carries the message box (the captain's pick on INF-7404's preview, `{"v":1,"largeMessageBox":true}`), which only opens Home ready to type.
 With no card waiting, the widget shows the first mate in its settled pose, still, with an ember dot for each working task beside it, up to six.
 Card and task titles show while the phone is unlocked and are marked private, so iOS hides them where it hides private facts (the captain's pick on INF-7404's plan, titles and counts, unlocked only).
@@ -2698,7 +2708,7 @@ Its rows and words come from the same script as the pages above (`phoneCommunity
   and a listing no item matches asks which item it belongs to (`docs/listing-share.md`,
   "Linked copies").
   One module words both (`copyWords.ts`), and the phone reads nothing from GitHub: the computer answers what it last read there, then reads again.
-  A task named under What changed opens its record, closing Settings, and a commit opens in the phone's browser.
+  A task named under What changed closes Settings and opens what it waits on the captain with, or else its record, and a commit opens in the phone's browser.
   The side is read again as the board's work changes while it shows.
 
 A press that raises a card closes Settings on that card on Home, unless the person left the page first.

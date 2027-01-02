@@ -6,10 +6,6 @@
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  * A program runs in a real child process.
  */
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { inLanguage } from "@shared/i18n/current";
 import { englishOf, said, wordSaid } from "@shared/i18n/said";
 import { placementSnapshotSchema } from "@shared/placement";
@@ -26,14 +22,15 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { closedCopiesParked } from "../../../tests/helpers/crewHarnessGit";
-import { deferred } from "../../../tests/helpers/deferred";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import {
+  PROGRAM_WAIT,
+  programHarness,
+  programProcess,
+} from "../../../tests/helpers/programHarness";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { REPORT_TOOL } from "../pi/crewmateTaskTools";
 import { modelReasonOf } from "../routing/modelReason";
 import { bindTool } from "../session/tools";
-import { forkChildProcess } from "../sql/forkChildProcess";
 import { CardStore } from "../storage/cardStore";
 import { DecisionStore } from "../storage/decisionStore";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
@@ -53,116 +50,18 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 fakeCrewTimersEachTest();
 
-function gitIn(dir: string, ...args: string[]): string {
-  return execFileSync(
-    "git",
-    ["-C", dir, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
-    { encoding: "utf8" },
-  ).trim();
-}
-
 // INF-799 piece 2, the captain's Approve and build on "Plan task-graph
 // programs, typed results first": the runner files each part as a child
 // task and each part's checked result resolves the script's await; the
 // program returns its branch and typed result; a call past the bound the
 // first mate proposed is held until the captain says so (answer "bounds").
 describe("programs (INF-799 piece 2)", () => {
-  const PROGRAM_WAIT = { timeout: 20_000, interval: 25 };
-  const programProcess = forkChildProcess(
-    fileURLToPath(new URL("../program/programProcess.ts", import.meta.url)),
-  );
   /** What the finder part hands on: the files that render a result. */
   const FILES = {
     type: "object",
     required: ["files"],
     properties: { files: { type: "array", items: { type: "string" } } },
   };
-
-  async function programHarness(
-    script: string,
-    bound: number,
-    options: {
-      startPolicy?: "when-ready" | "on-request";
-      spawns?: { count: number };
-      premium?: boolean;
-      extras?: SetupExtras;
-      /** Where the project lives, so its parts run on Automatic. */
-      remote?: string;
-      /** The model each part's stand-in session reports it runs on. */
-      model?: { provider: string; id: string };
-      /** The model the captain named for the task whose crewmate starts the program. */
-      captainModel?: string;
-      /** Files the project's default branch starts with, committed before it is adopted. */
-      files?: Record<string, string>;
-    } = {},
-  ) {
-    const crewmate = () => fakeCrewmate(options.model ? { model: options.model } : {});
-    const sessions = [crewmate(), crewmate(), crewmate(), crewmate()];
-    const counted = options.spawns;
-    const harness = setup(sessions[0] as FakeCrewmate, {
-      ...options.extras,
-      crewmates: sessions.slice(1),
-      programProcess: counted
-        ? {
-            spawn: () => {
-              counted.count += 1;
-              return programProcess.spawn();
-            },
-          }
-        : programProcess,
-    });
-    const dir = scratchDir("infinitary-program-");
-    execFileSync("git", ["-C", dir, "init", "--initial-branch=main"]);
-    if (options.remote) execFileSync("git", ["-C", dir, "remote", "add", "origin", options.remote]);
-    if (options.files) {
-      for (const [file, text] of Object.entries(options.files))
-        writeFileSync(join(dir, file), text);
-      gitIn(dir, "add", ".");
-      gitIn(dir, "commit", "-m", "chore: the project as it starts");
-    }
-    const { repo } = await harness.repos.setup({ kind: "adopt", path: dir, name: "meterlab" });
-    const starter = options.captainModel
-      ? harness.supervisor.intake.plan({
-          title: "Audit the meter",
-          intent: intentOf("Audit the meter; this should be done by a meter-9 crewmate."),
-          repoId: repo.id,
-          startPolicy: "on-request",
-          shape: { override_model_id: options.captainModel },
-        })
-      : undefined;
-    const program = harness.supervisor.intake.plan(
-      {
-        title: "Cap the meter's rendered results",
-        intent: intentOf("Cap what the meter renders."),
-        repoId: repo.id,
-        startPolicy: options.startPolicy ?? "when-ready",
-        shape: { program: { script, bound }, ...(options.premium ? { premium_ask: true } : {}) },
-      },
-      // Found on the starter's task as start_program links it.
-      (filed) => {
-        if (starter) harness.tasks.graph.link(filed.id, starter.id, "discovered-from", "crewmate");
-      },
-    );
-    harness.supervisor.intake.graphChanged();
-    const part = (call: number) =>
-      vi.waitFor(() => {
-        const found = harness.tasks.graph
-          .children(program.id)
-          .find((child) => child.shape?.program_part?.call === call);
-        if (found?.status !== "active" || !sessions[call]?.promptCalls.length)
-          throw new Error(`part ${call} has not started`);
-        return found;
-      }, PROGRAM_WAIT);
-    const report = async (call: number, text: string, result?: Record<string, unknown>) => {
-      const found = await part(call);
-      const spec = harness.specs[call];
-      await spec?.onReport?.(text, undefined, result ? { result } : undefined);
-      sessions[call]?.emit({ type: "turn_end", taskId: found.id });
-      sessions[call]?.finishPrompt();
-      return found;
-    };
-    return { ...harness, open: harness.sessions.open, sessions, program, part, report, dir };
-  }
 
   // INF-974: the selected level survives filing and the queued dispatch's classification.
   it("persists each script choice through dispatch without changing unchosen parts", async () => {
@@ -1431,271 +1330,6 @@ describe("programs (INF-799 piece 2)", () => {
       }
     });
   });
-
-  // The tests that start a part from other parts' saved work each chain real
-  // git through a program: up to 2.6 s on the Linux check's fastest run, so
-  // five times that rounded up to a whole 5 s (docs/test-cohorts.md, "Budgets").
-  const COMBINE_BUDGET = 15_000;
-
-  // INF-10622 part combine-parts, the captain's Approve and build: a part
-  // from two or more labels waits for each, starts at the branch work goes
-  // into and brings each part's saved work in as one commit of its own,
-  // whichever default-branch version the part began at.
-  it(
-    "combines two parts begun at two default-branch versions into one commit each, leaving out one with nothing saved",
-    async () => {
-      const h = await programHarness(
-        `
-      await task("Cap the meter.", { label: "meter" });
-      await task("Cap the gauge.", { label: "gauge" });
-      await task("Look over the dial.", { label: "dial" });
-      return { combined: await task("Combine the caps.", { label: "both", from: ["meter", "gauge", "dial"] }), branch: "both" };
-      `,
-        4,
-        {
-          extras: { realWorkspace: true },
-          files: {
-            "meter.ts": "export const meter = 1;\n",
-            "gauge.ts": "export const gauge = 1;\n",
-          },
-        },
-      );
-      const meter = await h.part(0);
-      const v1 = gitIn(h.dir, "rev-parse", "main");
-      expect(gitIn(meter.worktreeDir, "rev-parse", "HEAD")).toBe(v1);
-      writeFileSync(join(meter.worktreeDir, "meter.ts"), "export const meter = 2;\n");
-      gitIn(meter.worktreeDir, "commit", "-am", "feat: cap the meter");
-      const meterCap = gitIn(meter.worktreeDir, "rev-parse", "HEAD");
-      // The default branch moves on before the next part begins.
-      writeFileSync(join(h.dir, "readme.md"), "Meter lab.\n");
-      gitIn(h.dir, "add", "readme.md");
-      gitIn(h.dir, "commit", "-m", "docs: name the lab");
-      const v2 = gitIn(h.dir, "rev-parse", "main");
-      await h.report(0, "Capped the meter.");
-      const gauge = await h.part(1);
-      expect(gitIn(gauge.worktreeDir, "rev-parse", "HEAD")).toBe(v2);
-      writeFileSync(join(gauge.worktreeDir, "gauge.ts"), "export const gauge = 2;\n");
-      gitIn(gauge.worktreeDir, "commit", "-am", "feat: cap the gauge");
-      const gaugeCap = gitIn(gauge.worktreeDir, "rev-parse", "HEAD");
-      await h.report(1, "Capped the gauge.");
-      // The dial's part commits nothing, so it saves nothing to bring in.
-      const dial = await h.part(2);
-      // Both caps are saved home on their kept refs before the combining part starts.
-      for (const part of [meter, gauge])
-        await vi.waitFor(
-          () => expect(h.tasks.get(part.id)?.workspaceState).toBe("removed"),
-          PROGRAM_WAIT,
-        );
-      const saved = (part: { id: string }) =>
-        h.tasks
-          .timeline(part.id)
-          .map((event) => (event.data as { saved?: { sha?: string } } | null)?.saved?.sha)
-          .find(Boolean) as string;
-      const [meterSaved, gaugeSaved] = [saved(meter), saved(gauge)];
-      // Each save holds that part's own commit.
-      expect(gitIn(h.dir, "merge-base", "--is-ancestor", meterCap, meterSaved)).toBe("");
-      expect(gitIn(h.dir, "merge-base", "--is-ancestor", gaugeCap, gaugeSaved)).toBe("");
-      await h.report(2, "The dial needs no cap.");
-
-      const both = await h.part(3);
-      expect(both.shape?.merge_from).toEqual([meter.key, gauge.key, dial.key]);
-      expect(both.shape).not.toHaveProperty("branch_from");
-      expect(
-        h.tasks.graph
-          .blockers(both.id)
-          .map((row) => row.id)
-          .sort(),
-      ).toEqual([meter.id, gauge.id, dial.id].sort());
-      // It starts at the branch work goes into as it stands, not at any part's commit.
-      expect(gitIn(both.worktreeDir, "rev-parse", "HEAD")).toBe(v2);
-      const brief = h.sessions[3]?.promptCalls[0] ?? "";
-      expect(brief).toContain(
-        `Bring in each part's work in this order, each as one commit of its own that names the part, for example git merge --squash <commit> and then git commit: 1. ${meter.key} "meter": ${meterSaved}; 2. ${gauge.key} "gauge": ${gaugeSaved}.`,
-      );
-      expect(brief).toContain(
-        `Left out, with nothing to bring in: ${dial.key} "dial" closed with no saved work.`,
-      );
-
-      // What the brief asks, as a crewmate runs it: each part one commit of its own.
-      for (const [commit, subject] of [
-        [meterSaved, "feat: bring in the meter's cap"],
-        [gaugeSaved, "feat: bring in the gauge's cap"],
-      ] as const) {
-        gitIn(both.worktreeDir, "merge", "--squash", commit);
-        gitIn(both.worktreeDir, "commit", "-m", subject);
-      }
-      const changed = (rev: string) =>
-        gitIn(both.worktreeDir, "diff-tree", "--no-commit-id", "--name-only", "-r", rev);
-      expect([changed("HEAD~1"), changed("HEAD")]).toEqual(["meter.ts", "gauge.ts"]);
-      expect(gitIn(both.worktreeDir, "rev-parse", "HEAD~2")).toBe(v2);
-      expect(readFileSync(join(both.worktreeDir, "meter.ts"), "utf8")).toBe(
-        "export const meter = 2;\n",
-      );
-      expect(readFileSync(join(both.worktreeDir, "gauge.ts"), "utf8")).toBe(
-        "export const gauge = 2;\n",
-      );
-      expect(readFileSync(join(both.worktreeDir, "readme.md"), "utf8")).toBe("Meter lab.\n");
-      await h.report(3, "Combined the caps.");
-      await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
-      await closedCopiesParked(h);
-    },
-    COMBINE_BUDGET,
-  );
-
-  // INF-10622 part combine-parts: every label in from is waited on as after
-  // is, a single label included, and a part already dropped when the
-  // combining part is filed holds nothing to wait for and is left out.
-  it(
-    "waits on a single from part, and combines without waiting on a part dropped before it was filed",
-    async () => {
-      const h = await programHarness(
-        `
-      const meter = task("Cap the meter.", { label: "meter" });
-      const polish = task("Polish the meter.", { label: "polish", from: "meter" });
-      await meter;
-      await polish;
-      const gauge = await task("Cap the gauge.", { label: "gauge" });
-      return { gauge, combined: await task("Combine the caps.", { label: "both", from: ["polish", "gauge"] }), branch: "both" };
-      `,
-        4,
-        { extras: { realWorkspace: true }, files: { "meter.ts": "export const meter = 1;\n" } },
-      );
-      const meter = await h.part(0);
-      const polishFiled = await vi.waitFor(() => {
-        const found = h.tasks.graph
-          .children(h.program.id)
-          .find((child) => child.shape?.program_part?.call === 1);
-        if (!found) throw new Error("polish is not filed");
-        return found;
-      }, PROGRAM_WAIT);
-      expect(polishFiled.shape?.branch_from).toBe(meter.key);
-      expect(h.tasks.graph.blockers(polishFiled.id).map((row) => row.id)).toEqual([meter.id]);
-      writeFileSync(join(meter.worktreeDir, "meter.ts"), "export const meter = 2;\n");
-      gitIn(meter.worktreeDir, "commit", "-am", "feat: cap the meter");
-      await h.report(0, "Capped the meter.");
-      const polish = await h.part(1);
-      writeFileSync(join(polish.worktreeDir, "meter.ts"), "export const meter = 3;\n");
-      gitIn(polish.worktreeDir, "commit", "-am", "feat: polish the meter");
-      await h.report(1, "Polished the meter.");
-      const gauge = await h.part(2);
-      // The first mate discards the gauge's part while it runs: the script reads null.
-      expect(
-        (await h.supervisor.settling.settle.settleTaskDetailed(gauge.id, "discard", true)).ok,
-      ).toBe(true);
-      await vi.waitFor(() => expect(h.tasks.get(gauge.id)?.status).toBe("dropped"), PROGRAM_WAIT);
-      await vi.waitFor(
-        () => expect(h.tasks.get(polish.id)?.workspaceState).toBe("removed"),
-        PROGRAM_WAIT,
-      );
-      const both = await h.part(3);
-      expect(both.shape?.merge_from).toEqual([polish.key, gauge.key]);
-      expect(h.tasks.graph.blockers(both.id).map((row) => row.id)).toEqual([polish.id]);
-      const brief = h.sessions[3]?.promptCalls[0] ?? "";
-      expect(brief).toMatch(new RegExp(`git commit: 1\\. ${polish.key} "polish": [0-9a-f]{40}\\.`));
-      expect(brief).toContain(
-        `Left out, with nothing to bring in: ${gauge.key} "gauge" was dropped.`,
-      );
-      await h.report(3, "Combined the caps.");
-      await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
-      expect(h.tasks.latestResult(h.program.id)?.value).toEqual({
-        gauge: null,
-        combined: "Combined the caps.",
-        branch: "both",
-      });
-      await closedCopiesParked(h);
-    },
-    COMBINE_BUDGET,
-  );
-
-  // INF-20218: a retire deletes a part's branch before it records the copy as
-  // removed, and nothing starts a part again whose start failed for reading in
-  // between. The first `parts` retires stay in that gap until a start asks to
-  // wait for them. The answer resolves once each is there; the bell's part keeps
-  // the next one from starting sooner.
-  function heldPastTheirBranch(h: Awaited<ReturnType<typeof programHarness>>, parts: number) {
-    const gaps = new Map<string, ReturnType<typeof deferred<void>>>();
-    const workspace = h.realWorkspace;
-    if (!workspace) throw new Error("these parts need working copies of their own");
-    const retire = workspace.retireTaskWorktree.bind(workspace);
-    vi.spyOn(workspace, "retireTaskWorktree").mockImplementation(async (copy, options) => {
-      const retired = await retire(copy, options);
-      if ((h.tasks.get(copy.taskId)?.shape?.program_part?.call ?? parts) >= parts) return retired;
-      const gap = deferred<void>();
-      gaps.set(copy.taskId, gap);
-      await gap.promise;
-      return retired;
-    });
-    const closing = h.supervisor.settling.closing;
-    const wait = closing.workspaceRetired.bind(closing);
-    vi.spyOn(closing, "workspaceRetired").mockImplementation((taskId) => {
-      gaps.get(taskId)?.resolve();
-      return wait(taskId);
-    });
-    return () => vi.waitFor(() => expect(gaps.size).toBe(parts), PROGRAM_WAIT);
-  }
-
-  it(
-    "combines parts whose branches just went, each at its saved commit or left out with nothing saved",
-    async () => {
-      const h = await programHarness(
-        `
-      await task("Cap the meter.", { label: "meter" });
-      await task("Look over the dial.", { label: "dial" });
-      await task("Ring the bell.", { label: "bell" });
-      return { combined: await task("Combine the caps.", { label: "both", from: ["meter", "dial"] }), branch: "both" };
-      `,
-        4,
-        { extras: { realWorkspace: true }, files: { "meter.ts": "export const meter = 1;\n" } },
-      );
-      const branchesGone = heldPastTheirBranch(h, 2);
-      const meter = await h.part(0);
-      writeFileSync(join(meter.worktreeDir, "meter.ts"), "export const meter = 2;\n");
-      gitIn(meter.worktreeDir, "commit", "-am", "feat: cap the meter");
-      const cap = gitIn(meter.worktreeDir, "rev-parse", "HEAD");
-      await h.report(0, "Capped the meter.");
-      const dial = await h.report(1, "The dial needs no cap.");
-      await branchesGone();
-      await h.report(2, "Rang the bell.");
-      await h.part(3);
-      const brief = h.sessions[3]?.promptCalls[0] ?? "";
-      const saved = new RegExp(`git commit: 1\\. ${meter.key} "meter": ([0-9a-f]{40})\\.`).exec(
-        brief,
-      )?.[1];
-      expect(gitIn(h.dir, "merge-base", "--is-ancestor", cap, saved ?? "none")).toBe("");
-      expect(brief).toContain(
-        `Left out, with nothing to bring in: ${dial.key} "dial" closed with no saved work.`,
-      );
-      await closedCopiesParked(h);
-    },
-    COMBINE_BUDGET,
-  );
-
-  it(
-    "starts a part at the saved commit of an earlier one whose branch just went",
-    async () => {
-      const h = await programHarness(
-        `
-      await task("Cap the meter.", { label: "meter" });
-      await task("Ring the bell.", { label: "bell" });
-      return await task("Polish the meter.", { from: "meter" });
-      `,
-        4,
-        { extras: { realWorkspace: true }, files: { "meter.ts": "export const meter = 1;\n" } },
-      );
-      const branchGone = heldPastTheirBranch(h, 1);
-      const meter = await h.part(0);
-      writeFileSync(join(meter.worktreeDir, "meter.ts"), "export const meter = 2;\n");
-      gitIn(meter.worktreeDir, "commit", "-am", "feat: cap the meter");
-      const cap = gitIn(meter.worktreeDir, "rev-parse", "HEAD");
-      await h.report(0, "Capped the meter.");
-      await branchGone();
-      await h.report(1, "Rang the bell.");
-      const polish = await h.part(2);
-      expect(gitIn(polish.worktreeDir, "merge-base", "--is-ancestor", cap, "HEAD")).toBe("");
-      await closedCopiesParked(h);
-    },
-    COMBINE_BUDGET,
-  );
 
   // Issue #2004's accepted fix: "receipt and sort must agree in every case". A part's
   // checked result is its program's to read, whatever wait it declares beside it.

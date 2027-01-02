@@ -205,10 +205,9 @@ extension PhoneJourney {
         let inBox = app.otherElements["phone-composer"].buttons["dictate"].firstMatch
         XCTAssertTrue(inBox.waitForPresence(timeout: 30), app.debugDescription)
         picture("dictation-small-box")
-        let small = app.otherElements["phone-composer"].firstMatch.frame.width
         tapOnPhone(inBox)
         XCTAssertTrue(dictationRow.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertGreaterThan(dictationRow.frame.width, small, "Listening opens the box to the whole row")
+        XCTAssertGreaterThan(dictationRow.frame.width, app.windows.firstMatch.frame.width * 0.75, "Listening opens the box to the whole row")
         picture("dictation-small-box-listening")
         tapOnPhone(app.buttons["dictation-cancel"].firstMatch)
         XCTAssertTrue(dictationRow.waitForAbsence(timeout: 10), app.debugDescription)

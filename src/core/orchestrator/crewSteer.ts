@@ -63,7 +63,6 @@ import {
   guidanceOf,
   mapGuidance,
   markRefused,
-  passesAgentWords,
   remarkGuidance,
   renderWake,
   replyCrossingOf,
@@ -1184,12 +1183,7 @@ export class CrewSteer {
         }
         this.core.options.inbox.markDelivered([id]);
         this.announceReach(taskId);
-        // The record of the task's open consents stands beside another agent's words as they
-        // are served; the timeline keeps the words as they were sent.
-        const recorded = this.core.options.inbox.get(id);
-        const onRecord =
-          recorded && passesAgentWords(recorded) ? this.core.sessions.onRecord(taskId) : undefined;
-        const text = `${message}${notice}${onRecord ? `\n\n${onRecord}` : ""}`;
+        const text = message + notice + this.core.sessions.recordBeside(taskId, id);
         // Handled when the turn it landed in ends: ack rides turnComplete.
         const steered = this.steerIntoTurn(task, task.session, text, [id], liveImages)
           .then((): SteerDelivery => {

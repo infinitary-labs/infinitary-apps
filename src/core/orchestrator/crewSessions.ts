@@ -801,6 +801,16 @@ export class CrewSessions {
   }
 
   /**
+   * That record as it follows a lane row's words steered into a running turn,
+   * empty when they are no agent's; the timeline keeps the words as sent.
+   */
+  recordBeside(taskId: string, inboxId: number): string {
+    const row = this.core.options.inbox.get(inboxId);
+    const onRecord = row && passesAgentWords(row) ? this.onRecord(taskId) : undefined;
+    return onRecord ? `\n\n${onRecord}` : "";
+  }
+
+  /**
    * A renewed conversation's reason still waiting on the lane, claimed for
    * the turn about to start so it rides that turn and a clean end acks it.
    */

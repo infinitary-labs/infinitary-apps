@@ -7,7 +7,7 @@ or in turn where it acts out of sight or is folded with its header in view:
 only what its own reads and store hear,
 and of each whole list only the newest.
 `PhonePanelHandover` writes it as JSON on a worker thread,
-once for all the panels that hear it,
+once for all the panels and cards that hear it,
 so the UI thread only passes the text to each page.
 A folded panel's page stays in the column under its header with no height,
 and `PanelPage` asks it after each turn whether it drew all it was handed,

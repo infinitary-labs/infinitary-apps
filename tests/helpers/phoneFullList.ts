@@ -15,6 +15,12 @@ const ASIDE = 14;
 const FRONT = 11;
 const LINE = `<p>${"The harbour log and the tide table agree on this reading. ".repeat(16)}</p>\n`;
 
+/** Counts the card lists its own script heard, so a picture of the card shows that it reads live. */
+const LIVE_BODY =
+  "<p>The board, as this card's own script reads it.</p><p data-heard>heard: waiting</p>" +
+  "<script>(function () { var heard = 0; inf.subscribe('tasks.board', {}, function () {" +
+  " document.querySelector('[data-heard]').textContent = 'heard: ' + (++heard); }); })();</script>";
+
 /** The card list of the timed run on request (docs/ios.md, "What may run on the main thread"), and what arrives on it. */
 export function phoneFullList(core: Core) {
   const cards = core.services.supervisor.cards;
@@ -22,13 +28,19 @@ export function phoneFullList(core: Core) {
   // The home's own cards, put aside while the list is up: other checks share the home and read them after this one.
   let own: string[] = [];
   let count = 0;
-  const write = (task: { id: string; title: string }, n: number, body: string) => {
+  const write = (
+    task: { id: string; title: string },
+    n: number,
+    body: string,
+    reads: string[] = [],
+  ) => {
     const card = cards.emitCrewmateCard(
       task.id,
       {
         id: `full-list-${n}`,
         title: `Harbour approach ${n}: pick how the pilots hear of a changed channel`,
         body,
+        reads,
         actions: [
           { id: "later", label: "File it for later" },
           { id: "not-now", label: "Not now" },
@@ -42,14 +54,14 @@ export function phoneFullList(core: Core) {
     cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
     return card;
   };
-  const raise = (body: string) => {
+  const raise = (body: string, reads: string[] = []) => {
     const n = ++count;
     const task = seedTask(core.services.tasks, {
       id: `full-list-${n}`,
       title: `Chart harbour approach ${n} before the storm season`,
       status: "idle",
     });
-    const card = write(task, n, body);
+    const card = write(task, n, body, reads);
     cards.flushBroadcast();
     raised.push({ task: task.id, title: task.title, n, card });
     return card;
@@ -119,6 +131,12 @@ export function phoneFullList(core: Core) {
         }
         case "POST full-list-card":
           return { card: raise(front()) };
+        case "POST full-list-live": {
+          // A card that reads the board live is the one open, with every other card of the list still in it, put aside.
+          for (const card of cards.snapshot())
+            if (!card.minimized) cards.setMinimized(card.id, true);
+          return { card: raise(LIVE_BODY, ["tasks.board"]) };
+        }
         case "POST full-list-again": {
           // The whole list once more: a card put aside is revised, which nothing on the phone's screen shows.
           const { task, title, n } = behind();

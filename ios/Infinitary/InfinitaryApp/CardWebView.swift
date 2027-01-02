@@ -127,6 +127,11 @@ import SwiftUI
     private var grantsReads: Bool { granted != .object([:]) }
     /// The page follows the standing directions the body names, which it asks for without a grant of the card's.
     @ObservationIgnored private var followsDirections = false
+    @ObservationIgnored private lazy var handover = PhonePanelHandover { [weak self] list in
+        guard let self, mounted, let view else { return }
+        // Text, not a value: WebKit copies a value's every member on the main thread.
+        view.callAsyncJavaScript("window.phoneCard?.pushes(JSON.parse(list))", arguments: ["list": list], in: nil, in: .page, completionHandler: nil)
+    }
 
     /// The card changed under the body, as when its author ended it: a read it no longer grants ends at once in the page,
     /// whose body keeps what it drew.
@@ -139,18 +144,17 @@ import SwiftUI
         view.callAsyncJavaScript("window.phoneCard?.reads(value)", arguments: ["value": value], in: nil, in: .page, completionHandler: nil)
     }
 
-    /// While the page reads live, the session hands it each push and reload its reads read again on.
+    /// While the page reads live, it is handed each push and reload its reads read again on, and no other push.
     private func hearReads() {
         let reading = grantsReads || followsDirections
         if reading, hearing == nil {
-            hearing = session.hearReads(push: { [weak self] channel, payload in
-                guard let self, let view = self.view, self.mounted,
-                      self.grantsReads || PhoneCardDirection.pushes.contains(channel), let value = try? payload.foundation else { return }
-                view.callAsyncJavaScript("window.phoneCard?.push(channel, payload)", arguments: ["channel": channel, "payload": value],
-                                         in: nil, in: .page, completionHandler: nil)
+            hearing = session.hearReads(push: { [weak self] push in
+                guard let self, mounted, push.serves(card: granted, followsDirections: followsDirections) else { return }
+                handover.pushes([push])
             }, resync: { [weak self] in
-                guard let self, self.mounted else { return }
-                self.view?.evaluateJavaScript("window.phoneCard?.resync()", completionHandler: nil)
+                guard let self, mounted else { return }
+                // Behind the pushes still being written, or one would land on the page's newer answers.
+                handover.then { [weak self] in self?.view?.evaluateJavaScript("window.phoneCard?.resync()", completionHandler: nil) }
             })
         } else if !reading, let hearing {
             session.stopHearingReads(hearing); self.hearing = nil
@@ -277,6 +281,7 @@ import SwiftUI
         if !on { voteInput = nil }
         guard mounted, let view else { return }
         mounted = false; bodyReady = false; bodyRead = false
+        handover.clear()
         direction = nil
         page = Self.pageHTML
         if view.window != nil { loadOnWindow() }
@@ -314,6 +319,7 @@ import SwiftUI
         view?.stopLoading(); view?.navigationDelegate = nil; view?.uiDelegate = nil; view = nil
         detachDraft?(); detachDraft = nil
         if let hearing { session.stopHearingReads(hearing); self.hearing = nil }
+        handover.clear()
     }
 
     /// INF-5445 piece 2: lets go of the card's draft when the body closes.

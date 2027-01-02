@@ -81,11 +81,11 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     /// Its page can change what the phone shows while nobody sees it: it says whether it shows, or puts a card on Home.
     public var actsOutOfSight: Bool { ownPresence || !(cardViews ?? []).isEmpty }
 
-    /// Whether its page has a use for this push: one of the reads it declares hears it (`PhonePanelRequest.readPushes`),
-    /// or it is a change to the panel's own store. A page is handed no other.
+    /// Whether its page has a use for this push: one of the reads it declares hears it, or it is a change to the panel's
+    /// own store. A page is handed no other.
     public func hears(_ push: PhonePanelPush) -> Bool {
         if push.channel == PhonePanelPush.store { return push.payload["extensionId"].text == id }
-        return (sql.isEmpty ? reads : reads + ["sql"]).contains { PhonePanelRequest.readPushes[$0]?.contains(push.channel) == true }
+        return push.serves(reads: reads, sql: sql)
     }
 
     /// One of the app's own panels, whose files come from `inf:plugins:app-panel-files`.
@@ -355,6 +355,18 @@ public struct PhonePanelPush: Sendable, Equatable {
     public init(channel: String, payload: PhoneJSON) { self.channel = channel; self.payload = payload }
 
     public static func == (one: Self, other: Self) -> Bool { one.channel == other.channel && one.payload == other.payload }
+
+    /// Whether one of these declared reads, or a declared view of the record, hears it (`PhonePanelRequest.readPushes`).
+    public func serves(reads: [String], sql: [String]) -> Bool {
+        (sql.isEmpty ? reads : reads + ["sql"]).contains { PhonePanelRequest.readPushes[$0]?.contains(channel) == true }
+    }
+
+    /// Whether a card's page hears it: `grant` is what its body's script may read now, as the `reads` and `sql` its mount
+    /// carries, and `followsDirections` says the page follows the standing directions the body names.
+    public func serves(card grant: PhoneJSON, followsDirections: Bool) -> Bool {
+        serves(reads: grant["reads"].list.compactMap(\.text), sql: grant["sql"].list.compactMap(\.text))
+            || followsDirections && PhoneCardDirection.pushes.contains(channel)
+    }
 
     /// The push as JSON, written once however many pages are handed it. A card list takes tens of milliseconds, so never
     /// on the main thread (`PhonePanelHandover`).

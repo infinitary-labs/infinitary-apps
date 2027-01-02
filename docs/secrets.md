@@ -2082,6 +2082,7 @@ Pairing, the door's key, a file the home's own user can write and a request from
    The home keeps the offer in memory for ten minutes, one for each paired phone that approves uses and lists `approver-by-terminal`, and draws a random nonce for it after the key is in.
    Eight offers wait at once and twenty codes are drawn in ten minutes, so a program cannot draw codes until two agree.
    A home that kept no secret yet sets its storage up then.
+   On Linux the keyring opens first ("From a phone"): while it is locked or missing, the phone shows its form and no switch.
 2. `inf:secrets:approvals` answers `terminal` to that phone: the line to run and, while its offer waits, the nonce.
    Once approved, the phone shows no code here: the one compared in the terminal also covered the nonce, so the key's own code would read as a mismatch.
    Until then it shows the line and eight digits of SHA-256 over its public key and the nonce (`offerCode`; `ApprovalKey.code` on both phones), which it works out itself.

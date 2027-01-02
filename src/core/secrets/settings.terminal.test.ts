@@ -1,11 +1,16 @@
 import { generateKeyPairSync } from "node:crypto";
-import { describe, expect, it } from "vitest";
-import { disposableCustody } from "../../../tests/helpers/disposableCustody";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { disposableCustody, standInKeyring } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
 import { offerCode } from "./approvals";
-import { SECRET_APPROVER_FROM_CONTROLLER, SIGNED_SECRET_UPKEEP } from "./fromAWindow";
+import {
+  KEYRING_FROM_PHONE,
+  SECRET_APPROVER_FROM_CONTROLLER,
+  SIGNED_SECRET_UPKEEP,
+} from "./fromAWindow";
 import { ProtectedSecrets } from "./protected";
+import { STORE_ANSWER_MS } from "./remoteDecisions";
 import { SecretsSettings } from "./settings";
 import { APPROVER_BY_TERMINAL } from "./terminalEnrollments";
 
@@ -25,20 +30,25 @@ const COMMAND = "infinitary approve-phone";
 function home() {
   const dir = scratchDir("secrets-terminal-");
   const custody = disposableCustody();
+  const keyring = standInKeyring(custody, "invented-keyring-password");
+  let hold: Promise<void> | undefined;
   const cards: string[] = [];
   const told: string[] = [];
   let computer: typeof STUDIO | undefined;
   let file: string | undefined;
   let confirms = false;
   const settings = new SecretsSettings({
-    open: (initialize) =>
-      ProtectedSecrets.open({
+    open: async (initialize) => {
+      await hold;
+      return ProtectedSecrets.open({
         dir,
         custody,
         initialize,
         environment: () => ({}),
         authentication: { available: async () => confirms, confirm: async () => false },
-      }),
+      });
+    },
+    keyringPassword: keyring,
     raise: (card) => {
       cards.push(card.id);
     },
@@ -66,6 +76,10 @@ function home() {
     cards,
     told,
     key,
+    keyring,
+    holdOpening: (until: Promise<void>) => {
+      hold = until;
+    },
     from,
     offer: () => from(() => settings.enroll({ device: PHONE, label: "My phone", key })),
     shown: () => from(() => settings.approvals(PHONE)),
@@ -84,6 +98,10 @@ function home() {
     },
   };
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("a home no computer can confirm for", () => {
   it("shows the phone a line and a code, and approves it on the administrator's statement", async () => {
@@ -158,6 +176,30 @@ describe("a home no computer can confirm for", () => {
     expect(f.told).toEqual([]);
 
     expect((await f.shown()).terminal).toMatchObject({ command: COMMAND });
+  });
+
+  // docs/secrets.md, "From a phone": a keyring that holds nothing of Infinitary's reads the same while it is locked.
+  it("asks for a shut keyring first, then shows the line, also when the store answers slowly", async () => {
+    const f = home();
+    const read = () =>
+      f.from(() => f.settings.approvals(PHONE), PAIRED, [APPROVER_BY_TERMINAL, KEYRING_FROM_PHONE]);
+    f.keyring.locked = async () => true;
+    const shut = await read();
+    expect(shut.store?.state).toBe("locked");
+    expect(shut.terminal).toBeUndefined();
+
+    f.keyring.locked = async () => false;
+    const open = await read();
+    expect(open.store?.state).toBe("empty");
+    expect(open.terminal).toEqual({ command: COMMAND });
+
+    vi.useFakeTimers();
+    let answer = () => {};
+    f.holdOpening(new Promise((resolve) => (answer = resolve)));
+    const slow = read();
+    await vi.advanceTimersByTimeAsync(STORE_ANSWER_MS);
+    answer();
+    expect((await slow).terminal).toEqual({ command: COMMAND });
   });
 
   it("takes no key from anything but a paired approving phone that shows the code", async () => {

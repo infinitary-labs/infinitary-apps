@@ -117,13 +117,15 @@ export class SecretRemoteDecisions {
    * waits, so past `STORE_ANSWER_MS` the phone is told how the store last
    * stood, and hears once the reading settles as something else. Once
    * storage opened, the reading itself is waited for: it carries the uses.
+   * So it is where an administrator confirms a phone on a home that kept
+   * no secret yet: only that phone's own reading holds its line and offer.
    */
   private async soon(reading: Promise<SecretApprovals>): Promise<SecretApprovals> {
     const settled = reading.then((answer) => {
       this.stood = answer;
       return answer;
     });
-    if (this.stood?.availability === "available") return settled;
+    if (this.stood?.availability === "available" || this.stood?.terminal) return settled;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<"late">((resolve) => {
       timer = setTimeout(() => resolve("late"), STORE_ANSWER_MS);
@@ -206,7 +208,9 @@ export class SecretRemoteDecisions {
         ? await storeNeeds(this.host.options, owner.protected, availability)
         : undefined;
     const restart = this.host.restartLock();
-    const terminal = await this.host.terminal.shown(owner?.protected);
+    // A home that kept no secret reads uninitialized behind a shut keyring, which has to open first.
+    const shut = store !== undefined && store.state !== "empty";
+    const terminal = shut ? undefined : await this.host.terminal.shown(owner?.protected);
     return {
       availability,
       ...(store

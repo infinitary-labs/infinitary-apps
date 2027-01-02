@@ -84,7 +84,7 @@ class DictationJourney : TalkJourney() {
         requireVisible(ROW, "the listening row")
     }
     private fun holds(field: BySelector, words: String, why: String, timeout: Long = 20_000) =
-        requireSoon("$why: ${wordsIn(device.findObject(field))}", timeout) { wordsIn(device.findObject(field)).trim() == words }
+        requireSoon("$why: ${runCatching { wordsIn(device.findObject(field)) }.getOrDefault("")}", timeout) { wordsIn(device.findObject(field)).trim() == words }
 
     /** Reads down the card with the finger above the listening row, which floats over the card's foot and takes its own touches. */
     private fun readDownTo(target: BySelector, why: String) {

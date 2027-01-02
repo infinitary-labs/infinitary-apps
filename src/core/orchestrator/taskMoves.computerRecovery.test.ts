@@ -553,14 +553,22 @@ describe("a started task moves to another computer (INF-1713, real git)", {
         waitingFor: ["its independent review reads its live validation"],
         waitingForSaid: [{ m: "crewmateMoveReviewReadsValidation" }],
         messages: "reach",
+        // The record names why it waits for the review, as the answer did.
+        problem:
+          "Its independent review goes with it and cannot run there: Kun's Mac mini has no signed-in account that serves mock-1.",
+        problemSaid: {
+          m: "crewmateMoveReviewCannotFollow",
+          a: { reason: "Kun's Mac mini has no signed-in account that serves mock-1." },
+        },
       },
     });
-    // Asked again, the first mate hears what the move waits for.
+    // Asked again, the first mate hears what the move waits for, and why.
     const again = await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "firstmate");
     expect(again.ok).toBe(false);
     expect(again.text).toContain(
       "is already moving to Kun's Mac mini. It moves once its independent review reads its live validation.",
     );
+    expect(again.text).toContain("cannot run there");
     const closed = await h.supervisor.settling.done.close(reviewId, {
       why: "finished",
       evidence: "The review passed at the builder's head.",

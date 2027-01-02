@@ -1,7 +1,12 @@
-import type { ProjectFileSettings, ProjectSettingChange } from "@shared/projectFiles";
+import {
+  type ProjectFileSettingKey,
+  type ProjectFileSettings,
+  type ProjectSettingChange,
+  sameValue,
+} from "@shared/projectFiles";
 import type { RepoView } from "@shared/repos";
 import { CLOUD } from "@shared/runsIn";
-import { contractChange, listsChange } from "./contractChanges";
+import { type ContractChangeName, contractChange, listsChange } from "./contractChanges";
 import { RUNS_ON_CLOUD } from "./taskAllow";
 
 /**
@@ -28,30 +33,54 @@ const REPO_ANSWERS: Record<
   },
 };
 
-function withoutBranch(settings: ProjectFileSettings): ProjectFileSettings {
-  const { workingBranch: _branch, ...rest } = settings;
-  return rest;
+/**
+ * Ordered local checks from a repository's own settings file
+ * (`project-file-local-checks.md`). A side from before the change reads a
+ * file's settings and a change's setting keys as closed sets, as for the
+ * working branch above.
+ */
+export const PROJECT_FILE_LOCAL_CHECKS = contractChange("project-file-local-checks");
+
+/** Each setting key a side may lack, with the change that brought it. */
+const LATER_KEYS: readonly [ProjectFileSettingKey, ContractChangeName][] = [
+  ["workingBranch", PROJECT_FILE_WORKING_BRANCH],
+  ["localChecks", PROJECT_FILE_LOCAL_CHECKS],
+];
+
+/** The setting keys a side listing `changes` cannot read. */
+function unreadKeys(changes: readonly string[] | null | undefined): ProjectFileSettingKey[] {
+  return LATER_KEYS.filter(([, change]) => !listsChange(changes, change)).map(([key]) => key);
+}
+
+function without(
+  settings: ProjectFileSettings,
+  keys: readonly ProjectFileSettingKey[],
+): ProjectFileSettings {
+  return Object.fromEntries(
+    Object.entries(settings).filter(([key]) => !keys.includes(key as ProjectFileSettingKey)),
+  ) as ProjectFileSettings;
 }
 
 /**
- * A repository as a view from before the change reads it: its effective
+ * A repository as a view from before a change reads it: its effective
  * `workingBranch` stays, which that view shows in its own field and whose
- * edit the home refuses, naming the file. A waiting change that moves the
- * branch is left out, since Apply there would take a value that view never
- * showed; a newer view still applies it.
+ * edit the home refuses, naming the file. A waiting change that moves a key
+ * the view cannot read is left out, since Apply there would take a value
+ * that view never showed; a newer view still applies it.
  */
-function olderRepo(repo: RepoView): RepoView {
+function olderRepo(repo: RepoView, keys: readonly ProjectFileSettingKey[]): RepoView {
   const file = repo?.fileSettings;
   if (!file) return repo;
   const { pending, ...rest } = file;
-  const keepPending = pending && pending.settings.workingBranch === file.settings.workingBranch;
+  const keepPending =
+    pending && keys.every((key) => sameValue(pending.settings[key], file.settings[key]));
   return {
     ...repo,
     fileSettings: {
       ...rest,
-      settings: withoutBranch(file.settings),
+      settings: without(file.settings, keys),
       ...(keepPending
-        ? { pending: { ...pending, settings: withoutBranch(pending.settings) } }
+        ? { pending: { ...pending, settings: without(pending.settings, keys) } }
         : {}),
     },
   };
@@ -64,13 +93,12 @@ export function reposFor(
   changes: readonly string[] | null | undefined,
 ): unknown {
   const shape = REPO_ANSWERS[channel];
-  if (!shape || value == null) return value;
-  const branch = listsChange(changes, PROJECT_FILE_WORKING_BRANCH);
+  const keys = unreadKeys(changes);
   const cloud = listsChange(changes, RUNS_ON_CLOUD);
-  if (branch && cloud) return value;
+  if (!shape || value == null || (keys.length === 0 && cloud)) return value;
   return shape(value, (repo) => {
     const read = cloud ? repo : beforeRunsOnCloud(repo);
-    return branch ? read : olderRepo(read);
+    return keys.length ? olderRepo(read, keys) : read;
   });
 }
 
@@ -97,16 +125,16 @@ export function mayLeaveCloud(
 }
 
 /**
- * A task's revision as `homeChanges`' home reads it: a home from before the
- * change reads a setting's key as a closed set, so the working branch's line
- * is left out and the card names the others.
+ * A task's revision as `homeChanges`' home reads it: a home from before a
+ * change reads a setting's key as a closed set, so the line of each key it
+ * lacks is left out and the card names the others.
  */
 export function revisionFor<T>(answer: T, homeChanges: readonly string[] | null | undefined): T {
   const lines = (answer as { changeLines?: { projectSettings?: ProjectSettingChange[] } })
     ?.changeLines;
-  if (!lines?.projectSettings || listsChange(homeChanges, PROJECT_FILE_WORKING_BRANCH))
-    return answer;
-  const projectSettings = lines.projectSettings.filter((one) => one.key !== "workingBranch");
+  const keys = unreadKeys(homeChanges);
+  if (!lines?.projectSettings || keys.length === 0) return answer;
+  const projectSettings = lines.projectSettings.filter((one) => !keys.includes(one.key));
   const { projectSettings: _all, ...rest } = lines;
   return {
     ...answer,

@@ -233,6 +233,7 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     },
     callback: "onCheckChange",
   },
+  run_local_checks: { params: {}, callback: "onRunLocalChecks" },
 };
 
 describe("the crewmate tool spec", () => {

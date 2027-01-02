@@ -8490,6 +8490,12 @@
                     },
                     "workingBranch": {
                       "type": "string"
+                    },
+                    "localChecks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   }
                 },
@@ -8566,6 +8572,12 @@
                         },
                         "workingBranch": {
                           "type": "string"
+                        },
+                        "localChecks": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       }
                     }
@@ -12595,6 +12607,12 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "localChecks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     }
                   },
@@ -12671,6 +12689,12 @@
                           },
                           "workingBranch": {
                             "type": "string"
+                          },
+                          "localChecks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -17130,6 +17154,12 @@
                   },
                   "workingBranch": {
                     "type": "string"
+                  },
+                  "localChecks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               },
@@ -17206,6 +17236,12 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "localChecks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -21189,6 +21225,12 @@
                   },
                   "workingBranch": {
                     "type": "string"
+                  },
+                  "localChecks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               },
@@ -21265,6 +21307,12 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "localChecks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -38514,6 +38562,12 @@
                   },
                   "workingBranch": {
                     "type": "string"
+                  },
+                  "localChecks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               },
@@ -38590,6 +38644,12 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "localChecks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -256839,7 +256899,7 @@
                   }
                 },
                 "projectSettings": {
-                  "maxItems": 4,
+                  "maxItems": 5,
                   "type": "array",
                   "items": {
                     "oneOf": [
@@ -256852,7 +256912,8 @@
                               "scope",
                               "rigor",
                               "requireChecks",
-                              "workingBranch"
+                              "workingBranch",
+                              "localChecks"
                             ]
                           },
                           "change": {
@@ -256866,6 +256927,12 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
                               }
                             ]
                           }
@@ -256886,7 +256953,8 @@
                               "scope",
                               "rigor",
                               "requireChecks",
-                              "workingBranch"
+                              "workingBranch",
+                              "localChecks"
                             ]
                           },
                           "change": {

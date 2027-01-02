@@ -63,6 +63,9 @@ describe("the project files Learn more link", () => {
     expect(sectionOf(new URL(projectFilesPage("settings", language)))).toContain(
       '"requireChecks": true',
     );
+    expect(sectionOf(new URL(projectFilesPage("local-checks", language)))).toContain(
+      '"localChecks": [',
+    );
     expect(sectionOf(new URL(projectFilesPage("automations", language)))).toContain(
       "project-rule.schema.json",
     );

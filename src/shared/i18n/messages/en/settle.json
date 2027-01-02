@@ -157,6 +157,17 @@
   "settleLinesGenerated": "{lines} generated",
   "settleLinesGeneratedRest": "{lines} in generated files",
   "settleLinesRest": "+{added} added\u2003−{deleted} deleted",
+  "settleLocalChecksAt": "Run by the app at {head}",
+  "settleLocalChecksFailed": "{command} failed",
+  "settleLocalChecksLabel": "Local checks",
+  "settleLocalChecksNotRun": "not run at this version",
+  "settleLocalChecksPassed": {
+    "plural": "count",
+    "one": "{count} passed",
+    "other": "all {count} passed"
+  },
+  "settleLocalChecksRunning": "running at {head}",
+  "settleLocalChecksStepAt": "Step {step} of {total}, run by the app at {head}",
   "settleMerging": "Merging",
   "settleMergingAfterTurn": "Merging once its crewmate finishes what it is doing",
   "settleMergingChange": "Merging {change}",

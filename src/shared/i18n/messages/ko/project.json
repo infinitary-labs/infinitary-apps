@@ -27,11 +27,17 @@
   "projectFilesHeldRunbook": "런북 {runbook}은(는) 마지막으로 적용한 버전을 유지해요.",
   "projectFilesHeldSettings": "설정은 마지막으로 적용한 버전을 유지해요.",
   "projectFilesLearnMore": "자세히 알아보기",
+  "projectFilesLocalChecksNone": "없음",
   "projectFilesMergeAdd": "병합하면 규칙 {rule}이(가) 꺼진 상태로 추가돼요.",
   "projectFilesMergeBoth": "병합하면 규칙 {rule}의 프롬프트와 이름 또는 시간이 바뀌어요.",
   "projectFilesMergeChecksOff": "병합하면 이 저장소에서 끌어오기 요청 검사를 더 이상 요구하지 않습니다.",
   "projectFilesMergeChecksOn": "병합하면 이 저장소에서 끌어오기 요청 검사를 요구합니다.",
   "projectFilesMergeChecksRemoved": "병합하면 '끌어오기 요청 검사 요구'가 앱에 저장된 값으로 돌아갑니다.",
+  "projectFilesMergeLocalChecks": {
+    "plural": "count",
+    "other": "병합하면 이 저장소의 로컬 검사가 순서대로 실행되는 명령 {count}개로 설정됩니다."
+  },
+  "projectFilesMergeLocalChecksRemoved": "병합하면 이 저장소의 로컬 검사가 제거됩니다.",
   "projectFilesMergeOther": "병합하면 {path}이(가) 바뀌어요. 앱은 이 파일을 읽지 않아요.",
   "projectFilesMergePanelAdd": "병합하면 패널 {panel}이(가) 꺼진 상태로 {project}에 추가돼요.",
   "projectFilesMergePanelAddHere": "병합하면 패널 {panel}이(가) 꺼진 상태로 이 프로젝트에 추가돼요.",

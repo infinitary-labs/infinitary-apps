@@ -157,6 +157,17 @@
   "settleLinesGenerated": "{lines} generiert",
   "settleLinesGeneratedRest": "{lines} in generierten Dateien",
   "settleLinesRest": "+{added} hinzugefügt\u2003−{deleted} gelöscht",
+  "settleLocalChecksAt": "Von der App ausgeführt bei {head}",
+  "settleLocalChecksFailed": "{command} fehlgeschlagen",
+  "settleLocalChecksLabel": "Lokale Prüfungen",
+  "settleLocalChecksNotRun": "bei dieser Version nicht gelaufen",
+  "settleLocalChecksPassed": {
+    "plural": "count",
+    "one": "{count} bestanden",
+    "other": "alle {count} bestanden"
+  },
+  "settleLocalChecksRunning": "laufen bei {head}",
+  "settleLocalChecksStepAt": "Schritt {step} von {total}, von der App ausgeführt bei {head}",
   "settleMerging": "Wird zusammengeführt",
   "settleMergingAfterTurn": "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
   "settleMergingChange": "{change} wird zusammengeführt",

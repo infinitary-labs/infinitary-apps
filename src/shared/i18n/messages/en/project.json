@@ -28,11 +28,18 @@
   "projectFilesHeldRunbook": "The {runbook} runbook keeps its last applied version.",
   "projectFilesHeldSettings": "The settings keep their last applied version.",
   "projectFilesLearnMore": "Learn more",
+  "projectFilesLocalChecksNone": "None",
   "projectFilesMergeAdd": "Merging adds the {rule} rule, turned off.",
   "projectFilesMergeBoth": "Merging changes the {rule} rule's prompt and its name or times.",
   "projectFilesMergeChecksOff": "Merging stops requiring pull request checks for this repository.",
   "projectFilesMergeChecksOn": "Merging requires pull request checks for this repository.",
   "projectFilesMergeChecksRemoved": "Merging returns Require pull request checks to the value saved in the app.",
+  "projectFilesMergeLocalChecks": {
+    "plural": "count",
+    "one": "Merging sets this repository's local checks to {count} command.",
+    "other": "Merging sets this repository's local checks to {count} commands, run in order."
+  },
+  "projectFilesMergeLocalChecksRemoved": "Merging removes this repository's local checks.",
   "projectFilesMergeOther": "Merging changes {path}, which the app does not read.",
   "projectFilesMergePanelAdd": "Merging adds the {panel} panel to {project}; it arrives off.",
   "projectFilesMergePanelAddHere": "Merging adds the {panel} panel to this project; it arrives off.",

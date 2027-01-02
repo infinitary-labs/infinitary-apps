@@ -2,8 +2,11 @@ import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { docsPage } from "@shared/sitePages";
 
+/** The Project files page's sections a Learn more link opens: each heading's id on every language's page. */
+export type ProjectFilesSection = "settings" | "local-checks" | "automations";
+
 /** Where a person reads how a repository's `.infinitary` folder works, in their language. */
-export function projectFilesPage(section: "settings" | "automations", language: string): string {
+export function projectFilesPage(section: ProjectFilesSection, language: string): string {
   return docsPage("project-files", section, language);
 }
 
@@ -13,7 +16,7 @@ export function projectFilesPage(section: "settings" | "automations", language: 
  * rather than a button so it reads as part of the sentence, and Tab and
  * Enter reach it like any link.
  */
-export function ProjectFilesLink({ section }: { section: "settings" | "automations" }) {
+export function ProjectFilesLink({ section }: { section: ProjectFilesSection }) {
   const page = projectFilesPage(section, currentLanguage());
   return (
     <a

@@ -18,7 +18,7 @@ import { JobStore } from "../storage/jobStore";
 import { asTaskProgram } from "../taskPrograms";
 import { isExecutable } from "../userBin";
 import { atWorkPriority } from "../workPriority";
-import { killTree } from "./killTree";
+import { killGroup } from "./killTree";
 
 /**
  * Background jobs for the event-driven bash tool (R2): a command that
@@ -837,29 +837,6 @@ export function stillRunning(
 ): number[] {
   const living = new Map(rows.filter((row) => !row.exited).map((row) => [row.pid, row.started]));
   return found.filter((row) => living.get(row.pid) === row.started).map((row) => row.pid);
-}
-
-/**
- * Kill a detached shell and every program in its group. On Windows, the job
- * the shell leads (`led`, the shell's birth `WindowsJobs.lead` answered),
- * and with no such job, its tree.
- */
-export function killGroup(
-  job: { child: ReturnType<typeof spawn>; windows: boolean; led?: string },
-  signal: NodeJS.Signals,
-): void {
-  const pid = job.child.pid;
-  if (!pid) return;
-  if (job.windows) {
-    // Git Bash's exec ends the program that started each script or program,
-    // so the programs the shell starts, a heavy run's wrapper and what it
-    // runs among them, read as having no parent, and taskkill /T, which
-    // walks parents, never reaches them (#2088). The shell's job holds them
-    // all, whatever their parents, and the birth keeps another program that
-    // took the shell's number out of it.
-    if (job.led !== undefined && windowsJobs.end(pid, job.led)) return;
-  }
-  killTree(job, signal);
 }
 
 function renderOutput(output: { text: string; truncated: boolean; overflowFile?: string }): string {

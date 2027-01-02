@@ -87,6 +87,7 @@ import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
+import { LocalChecksRunning, localChecksEndWake, startLocalChecks } from "./localCheckRuns";
 import { unreadableDirectionLine } from "./mergeDirections";
 import { runBatchFacts } from "./ownBatches";
 import { withPlaceQuestion } from "./placeQuestion";
@@ -350,6 +351,10 @@ export function startHomeCrew({
     there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
   });
   const purgedFolders = new PurgedFolderHolds(settings);
+  // The merge card's strip reads a run while it goes, which changes no record.
+  const localChecks = new LocalChecksRunning((taskId) =>
+    supervisor.cards.refreshSettleFacts([taskId]),
+  );
   const watchRound = new WatchRound(
     {
       runPlace: (taskId) => workflowEvidence.runPlace(taskId),
@@ -593,6 +598,7 @@ export function startHomeCrew({
     jobEnds,
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
+      localChecks.has(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
     accountMoved: (taskId) => loadLine.accountMoved(taskId),
     runningJobCount: (taskId) => jobs.runningJobCount(taskId),
@@ -667,6 +673,18 @@ export function startHomeCrew({
     validateLocalStory: (taskId) => changeDelivery.publication.validateLocalStory(taskId),
     checkChange: (taskId, input) =>
       callsByTask(taskId, () => changeDelivery.checkTool.checkForCrew(taskId, input)),
+    runLocalChecks: (taskId) =>
+      startLocalChecks({ tasks, repos, now: ticker.now, running: localChecks }, taskId, (end) => {
+        // A run its task's stop ended tells a task that goes on, such as one whose account
+        // was disconnected; a task that ended hears nothing.
+        if ("stopped" in end && tasks.get(taskId)?.status !== "active") return;
+        supervisor.watch.deliverJobResult(taskId, localChecksEndWake(taskId, end));
+      }),
+    localCheckRunning: (taskId) => localChecks.runningAt(taskId),
+    stopLocalChecks: () =>
+      localChecks
+        .stopAll(ticker.now())
+        .map(({ taskId, end }) => ({ taskId, wake: localChecksEndWake(taskId, end) })),
     readWorkflow: (taskId, input) => workflowEvidence.read(taskId, input),
     downloadArtifact: (taskId, input) =>
       callsByTask(taskId, () => workflowEvidence.download(taskId, input)),
@@ -687,7 +705,10 @@ export function startHomeCrew({
     batchStanding: batches.standing.bind(batches),
     readBatches: (ask) => readBatches({ repos, batches, tasks, board: boardTasks }, ask),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
-    killJobs: (taskId, also) => jobs.killForOwner(taskId, also),
+    killJobs: (taskId, also) => {
+      jobs.killForOwner(taskId, also);
+      localChecks.stop(taskId);
+    },
     purgedFolders,
     leftovers: leftoverPrograms,
     step,

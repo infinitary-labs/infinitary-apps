@@ -61,6 +61,30 @@ Một cài đặt mà tệp nêu ra sẽ hiển thị trên trang của dự án
 Một cài đặt mà tệp bỏ qua vẫn do bạn thay đổi trong Cài đặt, và việc gỡ một cài đặt khỏi tệp sẽ đưa lại giá trị mà Cài đặt đã giữ.
 Trong một dự án gồm nhiều kho lưu trữ, tệp của mỗi kho lưu trữ chỉ đặt các cài đặt của riêng nó.
 
+## Kiểm tra cục bộ {#local-checks}
+
+`settings.json` cũng có thể liệt kê các kiểm tra cục bộ của kho lưu trữ: các lệnh mà thủy thủ của bạn nhờ Infinitary chạy, theo thứ tự, trước khi họ đưa ra một thay đổi.
+
+```json
+{
+  "localChecks": ["pnpm lint", "pnpm test"]
+}
+```
+
+- Infinitary chạy chúng trong bản sao làm việc của tác vụ, tại commit mà thủy thủ đưa ra, và từ chối khi bản sao làm việc còn những thay đổi chưa được commit.
+- Các công việc khác của thủy thủ vẫn tiếp tục trong khi chúng chạy, và kết quả đến với thủy thủ khi lượt chạy kết thúc.
+- Nó dừng ở lệnh đầu tiên thất bại và đưa cho thủy thủ đầu ra cuối cùng của lệnh đó.
+  Không có gì tự chạy lại: thủy thủ sửa nguyên nhân, commit rồi chạy lại danh sách từ lệnh đầu tiên.
+- Một lệnh chạy thành công nhưng thay đổi tệp, chẳng hạn một trình định dạng, được tính là thất bại, vì kết quả của nó sẽ mô tả những tệp mà commit không chứa.
+- Một lệnh kết thúc khi chính nó thoát: những gì nó để lại đang chạy, chẳng hạn một máy chủ được khởi động bằng `&`, sẽ bị dừng lúc đó.
+- Dừng tác vụ hoặc thoát Infinitary sẽ dừng lượt chạy và mọi thứ nó đã khởi động, và lượt chạy bị dừng không được ghi lại.
+- Thẻ gộp hiển thị lần chạy mới nhất ở phiên bản mà nó đưa ra: mọi lệnh đều đạt, lệnh nào thất bại, hoặc không lệnh nào chạy ở phiên bản đó.
+  Trong khi một lần chạy ở phiên bản đó đang diễn ra, thẻ cho biết điều đó thay vào.
+  Không có gì chờ kết quả.
+- Danh sách có tối đa 20 lệnh, mỗi lệnh tối đa 1.000 ký tự, và hiển thị trên trang của dự án trong **Cài đặt → Dự án** khi tệp đặt nó.
+
+Kiểm tra cục bộ chỉ chạy cho những tác vụ có bản sao làm việc nằm trên máy tính của thuyền phó của bạn, và không chạy cho những tác vụ chạy lệnh trong container hoặc máy ảo (**Chạy trong**) hoặc trong sandbox đám mây (**Chạy trên**).
+
 ## Tự động hóa {#automations}
 
 Mỗi tự động hóa là hai tệp cùng tên, là khóa của nó: các từ gồm chữ thường và số, nối với nhau bằng dấu gạch nối, chẳng hạn `weekly-tidy`, tối đa 64 ký tự.

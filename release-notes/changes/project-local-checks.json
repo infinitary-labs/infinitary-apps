@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-local-checks",
+      "kind": "feature",
+      "area": "projects",
+      "title": "A project can list the checks its crewmates run before offering a change",
+      "body": "A repository's .infinitary/settings.json can now list local checks: commands Infinitary runs in order in a crewmate's working copy, at the exact commit it offers. Infinitary records each command's result with that commit, stops at the first that fails and gives the crewmate its output, and the merge card shows whether they passed at the version it offers. A project with no list sees no change, and a change to the list takes effect only after you merge it or choose Apply.",
+      "picture": {
+        "dark": "project-local-checks-dark.webp",
+        "light": "project-local-checks-light.webp",
+        "alt": "A project's page in Settings showing its Local checks row, the commands its settings file lists in order"
+      },
+      "docsSite": ["project-files"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -28,11 +28,18 @@
   "projectFilesHeldRunbook": "Der Leitfaden {runbook} behält seine zuletzt übernommene Version.",
   "projectFilesHeldSettings": "Die Einstellungen behalten ihre zuletzt übernommene Version.",
   "projectFilesLearnMore": "Mehr erfahren",
+  "projectFilesLocalChecksNone": "Keine",
   "projectFilesMergeAdd": "Das Zusammenführen fügt die Regel {rule} hinzu, ausgeschaltet.",
   "projectFilesMergeBoth": "Das Zusammenführen ändert den Prompt der Regel {rule} und ihren Namen oder ihre Zeiten.",
   "projectFilesMergeChecksOff": "Das Zusammenführen hebt die Pflicht zu Überprüfungen für Pull Requests in diesem Repository auf.",
   "projectFilesMergeChecksOn": "Das Zusammenführen macht Überprüfungen für Pull Requests in diesem Repository zur Pflicht.",
   "projectFilesMergeChecksRemoved": "Das Zusammenführen setzt „Überprüfungen für Pull Requests verlangen“ auf den in der App gespeicherten Wert zurück.",
+  "projectFilesMergeLocalChecks": {
+    "plural": "count",
+    "one": "Das Zusammenführen setzt die lokalen Prüfungen dieses Repositorys auf {count} Befehl.",
+    "other": "Das Zusammenführen setzt die lokalen Prüfungen dieses Repositorys auf {count} Befehle, die der Reihe nach laufen."
+  },
+  "projectFilesMergeLocalChecksRemoved": "Das Zusammenführen entfernt die lokalen Prüfungen dieses Repositorys.",
   "projectFilesMergeOther": "Das Zusammenführen ändert {path}, das die App nicht liest.",
   "projectFilesMergePanelAdd": "Das Zusammenführen fügt {project} das Panel {panel} hinzu, ausgeschaltet.",
   "projectFilesMergePanelAddHere": "Das Zusammenführen fügt diesem Projekt das Panel {panel} hinzu, ausgeschaltet.",

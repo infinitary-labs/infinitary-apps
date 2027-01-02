@@ -82,6 +82,8 @@ export function generateForSchema(schema: JsonSchema, rng: () => number, depth =
     const props = (schema.properties ?? {}) as Record<string, JsonSchema>;
     const required = new Set(Array.isArray(schema.required) ? (schema.required as string[]) : []);
     const keys = Object.keys(props);
+    // A tool that takes nothing, such as run_local_checks, closes its object.
+    if (keys.length === 0 && schema.additionalProperties === false) return {};
     if (keys.length === 0) {
       // Free-form object (e.g. `validation`, `result`, `args`, `effect`).
       return { kind: pick(rng, ["a", "b"]), count: Math.floor(rng() * 10) };

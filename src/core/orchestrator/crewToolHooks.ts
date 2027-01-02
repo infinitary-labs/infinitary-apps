@@ -82,6 +82,7 @@ import { hearServedFacts } from "./crewServedFacts";
 import type { CrewmateSpec } from "./crewSession";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
 import { holdsGithubPair } from "./githubPair";
+import { localChecksServed } from "./localCheckRuns";
 import { persistentAskFor, persistentNote, startPersistentBudget } from "./persistentAsk";
 import { READER_HIGH_REFUSED, readerReport, readerReportRefusal } from "./readerData";
 import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./readerResolution";
@@ -890,6 +891,7 @@ export class CrewToolHooks {
     | "onOpenChange"
     | "onShowMergeCard"
     | "onCheckChange"
+    | "onRunLocalChecks"
     | "onReadWorkflow"
     | "onDownloadArtifact"
     | "onGithubRead"
@@ -940,6 +942,7 @@ export class CrewToolHooks {
       openChange,
       mergeCardSteps,
       checkChange,
+      runLocalChecks,
       readWorkflow,
       downloadArtifact,
       githubRead,
@@ -1024,6 +1027,15 @@ export class CrewToolHooks {
                   )
                 : check();
             },
+            // Served only where the app runs them (`localChecksServed`), so no other
+            // crewmate's fixed words grow.
+            ...(runLocalChecks &&
+            machine === LOCAL_MACHINE_ID &&
+            localChecksServed(record, this.core.options)
+              ? {
+                  onRunLocalChecks: () => runLocalChecks(task.id),
+                }
+              : {}),
           }
         : {}),
       // An operation reads and reruns workflow runs with no pull request: its

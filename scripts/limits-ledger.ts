@@ -269,6 +269,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
   "src/shared/projectFiles.ts": {
     FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
+    // Local checks are kept on every task's record with one step per command (docs/project-files.md, "Local checks").
+    LOCAL_CHECKS_MAX: physical(
+      "the settings file is a fault naming the bound and keeps the settings last applied; the project joins steps into one script it lists",
+    ),
+    LOCAL_CHECK_COMMAND_MAX: physical(
+      "the settings file is a fault naming the length and keeps the settings last applied; the project moves a long command line into a script it lists",
+    ),
   },
   // A project panel is shown as its folder's name, a hyphen and an eight-letter mark of its repository, inside a panel id's length.
   "src/shared/projectPanels.ts": {

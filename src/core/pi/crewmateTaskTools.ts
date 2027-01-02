@@ -42,6 +42,7 @@ import {
   OPEN_CHANGE_TOOL,
   PREPARE_CHANGE_TOOL,
   READ_WORKFLOW_TOOL,
+  RUN_LOCAL_CHECKS_TOOL,
   SHOW_MERGE_CARD_TOOL,
 } from "./forgeTools";
 import { GENERATE_IMAGE_TOOL } from "./generateImageTool";
@@ -829,6 +830,7 @@ export const CREWMATE_TOOLS = [
   PREPARE_CHANGE_TOOL,
   OPEN_CHANGE_TOOL,
   CHECK_CHANGE_TOOL,
+  RUN_LOCAL_CHECKS_TOOL,
   READ_WORKFLOW_TOOL,
   DOWNLOAD_ARTIFACT_TOOL,
   GITHUB_READ_TOOL,
@@ -853,6 +855,8 @@ export const HOME_ONLY_TOOLS = {
   lint_panel: "the personal workspace and its live panel are the home's own",
   place_panel: "the personal workspace and its live panel are the home's own",
   capture_panel: "the live panel, and the window that draws a shared one, are the home's own",
+  run_local_checks:
+    "its commands run in the working copy on the home, which records them; a working copy on another computer has no local checks yet",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /**

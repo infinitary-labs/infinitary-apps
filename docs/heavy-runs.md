@@ -17,6 +17,9 @@ and the entry says it is a container (`LoadRun.container`).
 Once admitted it is no command of the task (`runsNoCommand`),
 so it never keeps the task from moving, resting or closing.
 A cloud sandbox takes none of the computer's processors, so it has no place in the line.
+The app's own run of a project's local checks declares nothing yet:
+several at once are neither queued nor counted,
+though each runs under the crew's memory ceiling as a task program ([project-files.md](project-files.md), "Local checks").
 
 ## Asking and running
 

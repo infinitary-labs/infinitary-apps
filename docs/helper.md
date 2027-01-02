@@ -963,7 +963,14 @@ Its order shares the resource feed's cadence and is asked of every computer that
 ### Which programs the system stops first
 
 On Linux, when memory and swap run out, the kernel's out-of-memory killer stops the process with the highest score; the app itself still stops nothing.
-Every program the app starts for a task starts at score 500 (`asTaskProgram`, `src/core/taskPrograms.ts`): a crewmate's shell commands and the first mate's own, a coding Claude client, an Antigravity crewmate's program, a hook and a task page's start, and everything each of them starts after.
+Every program the app starts for a task starts at score 500 (`asTaskProgram`,
+`src/core/taskPrograms.ts`):
+a crewmate's shell commands and the first mate's own,
+a coding Claude client,
+an Antigravity crewmate's program,
+a hook,
+a task page's start and a project's local checks,
+and everything each of them starts after.
 So the killer stops a runaway task program before the app's own processes and the desktop's, which run lower.
 `/bin/sh` raises its own score,
 then execs what comes next,

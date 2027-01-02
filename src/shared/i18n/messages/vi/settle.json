@@ -149,6 +149,16 @@
   "settleLinesGenerated": "{lines} được tạo tự động",
   "settleLinesGeneratedRest": "{lines} trong tệp được tạo tự động",
   "settleLinesRest": "thêm +{added} dòng\u2003xóa −{deleted} dòng",
+  "settleLocalChecksAt": "Ứng dụng đã chạy tại {head}",
+  "settleLocalChecksFailed": "{command} thất bại",
+  "settleLocalChecksLabel": "Kiểm tra cục bộ",
+  "settleLocalChecksNotRun": "chưa chạy ở phiên bản này",
+  "settleLocalChecksPassed": {
+    "plural": "count",
+    "other": "cả {count} đều đạt"
+  },
+  "settleLocalChecksRunning": "đang chạy ở {head}",
+  "settleLocalChecksStepAt": "Bước {step}/{total}, ứng dụng đã chạy tại {head}",
   "settleMerging": "Đang gộp",
   "settleMergingAfterTurn": "Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm",
   "settleMergingChange": "Đang gộp {change}",

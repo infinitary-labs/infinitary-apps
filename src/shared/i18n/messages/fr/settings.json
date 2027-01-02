@@ -2486,6 +2486,8 @@
   "settingsProjectsIntegrationsNone": "Aucune. Son travail n’atteint que les connexions sur Tous les projets.",
   "settingsProjectsIntro": "Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.",
   "settingsProjectsLabel": "Projets",
+  "settingsProjectsLocalChecks": "Vérifications locales",
+  "settingsProjectsLocalChecksNote": "Commandes qu’un membre d’équipage fait exécuter par l’app, dans cet ordre, sur l’ordinateur qui exécute sa tâche, avant de proposer une modification. Chaque résultat est enregistré avec son commit et affiché sur la carte de fusion.",
   "settingsProjectsMergeNotes": "Afficher une note quand un travail fusionne seul",
   "settingsProjectsMergeNotesDescription": "Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.",
   "settingsProjectsMoveChoose": "Choisir un projet",

@@ -7,7 +7,7 @@ import { hostPlatform } from "./platform";
 /**
  * Every program the app starts for a task - a crewmate's shell commands,
  * a coding Claude client, an Antigravity crewmate's program, a hook, a
- * task page's start - goes through `asTaskProgram`, so the system treats
+ * task page's start, a project's local checks - goes through `asTaskProgram`, so the system treats
  * it as the crew's rather than the app's.
  *
  * On Linux, when memory and swap run out, the kernel's out-of-memory

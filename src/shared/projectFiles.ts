@@ -153,9 +153,19 @@ export const projectRuleFileSchema = z.strictObject({
 export type ProjectRuleFile = z.infer<typeof projectRuleFileSchema>;
 
 /**
+ * Bounds on a settings file's `localChecks` (docs/project-files.md,
+ * "Local checks"): each is one command line a shell runs on the person's
+ * computer, and every one runs before the crewmate's offer is recorded, so a
+ * longer list only delays the record.
+ */
+export const LOCAL_CHECKS_MAX = 20;
+export const LOCAL_CHECK_COMMAND_MAX = 1000;
+
+/**
  * The settings file: the repository's own scope, standing rigor, Require
  * pull request checks and working branch, each optional
- * (docs/project-files.md, "Settings"), and the commands that take their own
+ * (docs/project-files.md, "Settings"), its ordered local checks
+ * (docs/project-files.md, "Local checks"), and the commands that take their own
  * place in a computer's load line, which only the load wrapper reads
  * (docs/heavy-runs.md, "A listed command").
  * Tags, delivery and every grant stay in the app, so a file naming one is
@@ -168,6 +178,11 @@ export const projectSettingsFileSchema = z.strictObject({
   requireChecks: z.boolean().optional(),
   workingBranch: workingBranchSchema.optional(),
   ownPlaceCommands: z.array(z.string().trim().min(1)).optional(),
+  localChecks: z
+    .array(z.string().trim().min(1).max(LOCAL_CHECK_COMMAND_MAX))
+    .min(1)
+    .max(LOCAL_CHECKS_MAX)
+    .optional(),
 });
 
 /**
@@ -187,6 +202,7 @@ export const PROJECT_FILE_SETTING_KEYS = [
   "rigor",
   "requireChecks",
   "workingBranch",
+  "localChecks",
 ] as const;
 export type ProjectFileSettingKey = (typeof PROJECT_FILE_SETTING_KEYS)[number];
 
@@ -196,6 +212,7 @@ export const projectFileSettingsSchema = z.strictObject({
   rigor: rigorSchema.optional(),
   requireChecks: z.boolean().optional(),
   workingBranch: z.string().optional(),
+  localChecks: z.array(z.string()).optional(),
 });
 export type ProjectFileSettings = z.infer<typeof projectFileSettingsSchema>;
 
@@ -204,9 +221,23 @@ export function settingKeysOf(settings: ProjectFileSettings): ProjectFileSetting
   return PROJECT_FILE_SETTING_KEYS.filter((key) => settings[key] !== undefined);
 }
 
+type SettingValue = ProjectFileSettings[ProjectFileSettingKey];
+
+/** Whether one setting reads the same in both values; a list is the same only in the same order. */
+export function sameValue(a: SettingValue, b: SettingValue): boolean {
+  if (Array.isArray(a) || Array.isArray(b))
+    return (
+      Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((one, index) => one === b[index])
+    );
+  return a === b;
+}
+
 /** Whether two settings values set the same keys to the same values. */
 export function sameSettings(a: ProjectFileSettings, b: ProjectFileSettings): boolean {
-  return PROJECT_FILE_SETTING_KEYS.every((key) => a[key] === b[key]);
+  return PROJECT_FILE_SETTING_KEYS.every((key) => sameValue(a[key], b[key]));
 }
 
 /**
@@ -230,7 +261,7 @@ export const projectSettingChangeSchema = z.discriminatedUnion("change", [
   z.strictObject({
     key: z.enum(PROJECT_FILE_SETTING_KEYS),
     change: z.literal("set"),
-    to: z.union([z.string(), z.boolean()]),
+    to: z.union([z.string(), z.boolean(), z.array(z.string())]),
   }),
   z.strictObject({ key: z.enum(PROJECT_FILE_SETTING_KEYS), change: z.literal("remove") }),
 ]);
@@ -247,6 +278,7 @@ const REMOVED_SAID = {
   rigor: "projectFilesMergeRigorRemoved",
   requireChecks: "projectFilesMergeChecksRemoved",
   workingBranch: "projectFilesMergeWorkingBranchRemoved",
+  localChecks: "projectFilesMergeLocalChecksRemoved",
 } as const;
 
 /** The merge card's sentence for one setting a change sets or returns to the app's value. */
@@ -257,6 +289,10 @@ export function projectSettingSaid(change: ProjectSettingChange): Said {
     return said("projectFilesMergeWorkingBranch", { branch: String(change.to) });
   if (change.key === "requireChecks")
     return said(change.to === true ? "projectFilesMergeChecksOn" : "projectFilesMergeChecksOff");
+  if (change.key === "localChecks")
+    return Array.isArray(change.to)
+      ? said("projectFilesMergeLocalChecks", { count: change.to.length })
+      : said("projectFilesMergeSettings");
   const rigor = rigorSchema.safeParse(change.to);
   return rigor.success
     ? said("projectFilesMergeRigor", { rigor: RIGOR_SAID[rigor.data] })
@@ -290,7 +326,7 @@ export function projectSettingChanges(
 ): ProjectSettingChange[] {
   return PROJECT_FILE_SETTING_KEYS.flatMap((key): ProjectSettingChange[] => {
     const to = after[key];
-    if (to === before[key]) return [];
+    if (sameValue(to, before[key])) return [];
     return to === undefined ? [{ key, change: "remove" }] : [{ key, change: "set", to }];
   });
 }

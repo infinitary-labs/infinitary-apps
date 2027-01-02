@@ -1,8 +1,8 @@
 import { ownTaskCommand } from "./names.ts";
 
 /**
- * The task commands that carry the crew's app tools: six bridge 22 crewmate
- * app tools onto the task channel (INF-9584 part 1, `command-bridge`), and
+ * The task commands that carry the crew's app tools: six bridge 26 of the 29
+ * crewmate app tools onto the task channel (INF-9584 part 1, `command-bridge`), and
  * `infinitary-app-axi` holds an unsafe data reader's own three (`integrations`,
  * `use_integration`, `web_read`), which only its command tool runs, in the
  * app's own process: a reader has no shell and no channel grant
@@ -185,6 +185,12 @@ export const APP_TOOL_COMMANDS = [
         verb: "merge-card",
         tool: "show_merge_card",
         does: "show merge cards",
+      },
+      {
+        verb: "local-checks",
+        tool: "run_local_checks",
+        does: "run the project's local checks",
+        namedInPrompt: true,
       },
     ],
   },

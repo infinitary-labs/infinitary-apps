@@ -149,6 +149,16 @@
   "settleLinesGenerated": "생성된 파일 {lines}",
   "settleLinesGeneratedRest": "생성된 파일에서 {lines}",
   "settleLinesRest": "+{added}줄 추가\u2003−{deleted}줄 삭제",
+  "settleLocalChecksAt": "{head}에서 앱이 실행함",
+  "settleLocalChecksFailed": "{command} 실패",
+  "settleLocalChecksLabel": "로컬 검사",
+  "settleLocalChecksNotRun": "이 버전에서 실행 안 됨",
+  "settleLocalChecksPassed": {
+    "plural": "count",
+    "other": "{count}개 모두 통과"
+  },
+  "settleLocalChecksRunning": "{head}에서 실행 중",
+  "settleLocalChecksStepAt": "{total}단계 중 {step}단계, {head}에서 앱이 실행함",
   "settleMerging": "병합 중",
   "settleMergingAfterTurn": "선원이 하던 일을 마치면 병합해요",
   "settleMergingChange": "{change} 병합 중",

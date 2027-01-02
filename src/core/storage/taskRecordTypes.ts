@@ -789,6 +789,12 @@ export type TaskDelivery = {
   ciAt?: number;
   /** Current raw check facts; the merge offer itself is the crew's judgment. */
   checks?: CheckSnapshot;
+  /**
+   * The project's local checks as the app ran them for this task, newest
+   * last, at most `LOCAL_CHECK_RUNS_KEPT` (docs/project-files.md, "Local
+   * checks"); written only by `startLocalChecks`.
+   */
+  localChecks?: import("@shared/localChecks").LocalCheckRun[];
   /** A raw reading's durable identity; forwarded by a tool response or the inbox, never a verdict. */
   ciObservation?: { id: string; signature: string; forwarded: boolean; notice?: string };
   /** When the host says the first check on that head started (INF-587). */

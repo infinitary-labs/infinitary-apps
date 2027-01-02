@@ -11,7 +11,7 @@ import { rigorSchema } from "@shared/rigor";
 import { RIGOR_LABELS } from "@shared/vocabulary";
 import type React from "react";
 import { Button } from "../design";
-import { ProjectFilesLink } from "./ProjectFilesLink";
+import { ProjectFilesLink, type ProjectFilesSection } from "./ProjectFilesLink";
 import { fileSettingWords, PROJECT_POLICY_WORDS } from "./projectsWords";
 import { ROW_GAP, SettingError } from "./settingRows";
 
@@ -28,13 +28,36 @@ export function fromFile(repo: RepoView, key: ProjectFileSettingKey): boolean {
 }
 
 /** The line under a setting the file sets: which file and commit, and where to change it. */
-export function FileSettingLine({ repo, setting }: { repo: RepoView; setting: string }) {
+export function FileSettingLine({
+  repo,
+  setting,
+  section = "settings",
+}: {
+  repo: RepoView;
+  setting: string;
+  section?: ProjectFilesSection;
+}) {
   const commit = repo.fileSettings?.commit;
   if (!commit) return null;
   return (
     <span data-file-setting={setting} style={{ display: "block", color: "var(--fg-2)" }}>
-      {fileSettingWords(commit)} <ProjectFilesLink section="settings" />
+      {fileSettingWords(commit)} <ProjectFilesLink section={section} />
     </span>
+  );
+}
+
+/** A file's local checks, in the order they run, each command as written. */
+export function LocalChecksList({ commands }: { commands: readonly string[] }) {
+  return (
+    <ol data-local-checks="" style={{ margin: 0, paddingInlineStart: "1.5em" }}>
+      {commands.map((command, index) => (
+        // A list may name one command twice; its place in the order is what tells them apart.
+        // biome-ignore lint/suspicious/noArrayIndexKey: the order is the identity
+        <li key={index} className="inf-mono" style={{ overflowWrap: "anywhere" }}>
+          {command}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -54,6 +77,7 @@ function settingName(key: ProjectFileSettingKey): string {
   if (key === "scope") return m.settingsProjectsScope();
   if (key === "rigor") return PROJECT_POLICY_WORDS.rigorTitle;
   if (key === "workingBranch") return m.settingsProjectsWorkingBranch();
+  if (key === "localChecks") return m.settingsProjectsLocalChecks();
   return PROJECT_POLICY_WORDS.checksTitle;
 }
 
@@ -81,7 +105,10 @@ function Shown({
   saved: NonNullable<RepoView["fileSettings"]>["saved"];
 }) {
   const value = settings[setting];
+  if (Array.isArray(value)) return <LocalChecksList commands={value} />;
   if (value !== undefined) return <>{valueWords(setting, value)}</>;
+  // The app keeps no local checks of its own: a file that sets none runs none.
+  if (setting === "localChecks") return <>{m.projectFilesLocalChecksNone()}</>;
   return (
     <>
       {valueWords(setting, saved[setting] ?? null)}

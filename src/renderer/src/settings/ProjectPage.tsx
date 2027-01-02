@@ -57,6 +57,7 @@ import {
   FileSettingsWaiting,
   FileSettingValue,
   fromFile,
+  LocalChecksList,
 } from "./ProjectFileSettings";
 import { ProjectIntegrations } from "./ProjectIntegrations";
 import { ProjectTags } from "./ProjectTags";
@@ -879,6 +880,20 @@ function RepositorySettings({
           )
         }
       />
+      {/* Only a repository's own file sets local checks, so the row shows only while one does. */}
+      {repo.fileSettings?.settings.localChecks && (
+        <PolicyRow
+          title={m.settingsProjectsLocalChecks()}
+          note={m.settingsProjectsLocalChecksNote()}
+          line={<FileSettingLine repo={repo} setting="localChecks" section="local-checks" />}
+          wrapsBesideControl
+          control={
+            <FileSettingValue>
+              <LocalChecksList commands={repo.fileSettings.settings.localChecks} />
+            </FileSettingValue>
+          }
+        />
+      )}
       {!personal && repo.host && hasChangeRequests(repo.host.kind) && (
         <ContributorDisclosure
           repo={repo}

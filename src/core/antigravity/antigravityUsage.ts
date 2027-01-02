@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { keepsOneAccount } from "@shared/providers";
 import { hostEnv } from "../hostEnv";
-import { killGroup } from "../jobs/jobManager";
+import { killGroup } from "../jobs/killTree";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { PushedWindow } from "../quota/pushedQuota";

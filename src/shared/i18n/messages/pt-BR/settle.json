@@ -165,6 +165,18 @@
   "settleLinesGenerated": "{lines} geradas",
   "settleLinesGeneratedRest": "{lines} em arquivos gerados",
   "settleLinesRest": "+{added} adicionadas\u2003−{deleted} excluídas",
+  "settleLocalChecksAt": "Executadas pelo app em {head}",
+  "settleLocalChecksFailed": "{command} falhou",
+  "settleLocalChecksLabel": "Verificações locais",
+  "settleLocalChecksNotRun": "não executadas nesta versão",
+  "settleLocalChecksPassed": {
+    "plural": "count",
+    "one": "{count} aprovada",
+    "many": "todas as {count} aprovadas",
+    "other": "todas as {count} aprovadas"
+  },
+  "settleLocalChecksRunning": "em execução em {head}",
+  "settleLocalChecksStepAt": "Etapa {step} de {total}, executada pelo app em {head}",
   "settleMerging": "Mesclando",
   "settleMergingAfterTurn": "Mesclando assim que o tripulante terminar o que está fazendo",
   "settleMergingChange": "Mesclando {change}",

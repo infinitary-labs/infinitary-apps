@@ -149,6 +149,16 @@
   "settleLinesGenerated": "生成ファイル {lines}",
   "settleLinesGeneratedRest": "生成ファイルで {lines}",
   "settleLinesRest": "+{added} 行追加\u2003−{deleted} 行削除",
+  "settleLocalChecksAt": "{head} でアプリが実行",
+  "settleLocalChecksFailed": "{command} が失敗",
+  "settleLocalChecksLabel": "ローカルチェック",
+  "settleLocalChecksNotRun": "このバージョンでは未実行",
+  "settleLocalChecksPassed": {
+    "plural": "count",
+    "other": "{count}件すべて合格"
+  },
+  "settleLocalChecksRunning": "{head} で実行中",
+  "settleLocalChecksStepAt": "{total}件中ステップ{step}、{head} でアプリが実行",
   "settleMerging": "マージ中",
   "settleMergingAfterTurn": "担当の乗組員が今の作業を終えたらマージします",
   "settleMergingChange": "{change} をマージ中",

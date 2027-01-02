@@ -339,6 +339,52 @@ describe("settings from a repository's own files", () => {
     expect(view(repo).fileSettings?.pending).toBeUndefined();
   });
 
+  // Issue 1822, as its maintainer welcomed it: a project lists its commands,
+  // in order, in the file, and a change to the list waits for the captain's
+  // merge or Apply, since the commands run on the person's computer.
+  it("applies local checks in their order only from the captain's merge or Apply", async () => {
+    const repo = repository("harbour");
+    const { read, view, reader } = world([repo]);
+    await read(repo);
+    expect(view(repo).fileSettings).toBeUndefined();
+    repo.captainSquash({ localChecks: ["pnpm lint", "pnpm test"] });
+    await read(repo);
+    expect(view(repo).fileSettings?.settings.localChecks).toEqual(["pnpm lint", "pnpm test"]);
+    // A teammate's push that only reorders the list is a change, and waits.
+    repo.push({ localChecks: ["pnpm test", "pnpm lint"] });
+    await read(repo);
+    expect(view(repo).fileSettings).toMatchObject({
+      settings: { localChecks: ["pnpm lint", "pnpm test"] },
+      pending: { commit: repo.head(), settings: { localChecks: ["pnpm test", "pnpm lint"] } },
+    });
+    await reader.applySettings(repo.id, repo.head());
+    expect(view(repo).fileSettings?.settings.localChecks).toEqual(["pnpm test", "pnpm lint"]);
+    expect(view(repo).fileSettings?.pending).toBeUndefined();
+    // An empty list is a fault, which keeps what was applied.
+    repo.captainSquash({ localChecks: [] });
+    await read(repo);
+    expect(view(repo).fileSettings?.settings.localChecks).toEqual(["pnpm test", "pnpm lint"]);
+  });
+
+  it("says what a change does to the local checks for the merge card", async () => {
+    const repo = repository("harbour");
+    const base = repo.head();
+    repo.push({ localChecks: ["pnpm lint", "pnpm test", "pnpm audit"] });
+    const set = await projectFolderChanges(repo.dir, base, repo.head());
+    expect(set.projectSettings).toEqual([
+      { key: "localChecks", change: "set", to: ["pnpm lint", "pnpm test", "pnpm audit"] },
+    ]);
+    expect(set.projectSettings?.map((change) => englishOf(projectSettingSaid(change)))).toEqual([
+      "Merging sets this repository's local checks to 3 commands, run in order.",
+    ]);
+    const listed = repo.head();
+    repo.push({});
+    const removed = await projectFolderChanges(repo.dir, listed, repo.head());
+    expect(removed.projectSettings?.map((change) => englishOf(projectSettingSaid(change)))).toEqual(
+      ["Merging removes this repository's local checks."],
+    );
+  });
+
   // The merge card's line reads what a change does to each setting from git.
   it("reads what a change does to each setting, and only the file when a version is faulty", async () => {
     const repo = repository("harbour");

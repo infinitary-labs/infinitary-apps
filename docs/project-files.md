@@ -10,7 +10,7 @@ Everything the app grants stays in the app; a file can declare a rule but never 
 
 ```
 .infinitary/
-  settings.json         the repository's scope, rigor, requireChecks, workingBranch and ownPlaceCommands
+  settings.json         the repository's scope, rigor, requireChecks, workingBranch, localChecks and ownPlaceCommands
   rules/
     outside-intake.json  the rule's name and when it runs
     outside-intake.md    its prompt, as the first mate gets it
@@ -46,7 +46,7 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
 
 ## Settings
 
-`settings.json` may set four of its own repository's settings, each optional, and an optional `$schema`:
+`settings.json` may set five of its own repository's settings, each optional, and an optional `$schema`:
 
 ```json
 {
@@ -55,6 +55,7 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
   "rigor": "reviewed",
   "requireChecks": true,
   "workingBranch": "staging",
+  "localChecks": ["pnpm lint", "pnpm test"],
   "ownPlaceCommands": ["pnpm check:changed", "pnpm test:repeats"]
 }
 ```
@@ -64,6 +65,8 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
 - `requireChecks`: Require pull request checks; `false` reads as the record that the repository runs none, so its changes merge without waiting for checks.
 - `workingBranch`: its Working branch, the branch new work starts from, is brought up to date with, and is offered onto (`docs/forge.md`, "The working branch"); a git branch name of at most 250 characters.
   The file itself is still read from the default branch, and the name is not checked against where the project lives until work starts from it, which a missing branch refuses.
+- `localChecks`: the repository's local checks, the commands a crewmate has the app run in order at the commit it offers ("Local checks"); one to 20 command lines of at most 1,000 characters each.
+  The app keeps no value of its own beneath it, so a file that leaves it out runs none, and Settings shows the row only while the file sets it.
 
 It may also list `ownPlaceCommands`: the commands that take their own place in a computer's load line, each the program and its leading arguments.
 The list is no setting the app lays over its own, so Settings shows nothing for it and no Apply waits on it: only `infinitary-load-axi run` reads it, from the working copy it runs in, and starts a listed command at once, with no hold (`docs/heavy-runs.md`, "A listed command").
@@ -81,6 +84,65 @@ While a recorded no-checks finding would change Require pull request checks, a f
 A faulty `settings.json` keeps the settings last applied and clears a waiting change.
 Each applied or waiting change is an Activity line on the project.
 A push that leaves a waiting change's settings as they were moves the commit Apply takes to the new head, and Settings reads it again, with no further line.
+
+## Local checks
+
+A repository whose applied `settings.json` lists `localChecks` asks its crewmates to run them before they offer a change.
+They run on the computer that runs the task,
+so a change to the list applies only by the captain's merge or Apply,
+as every setting here does ("Which text runs");
+a branch's own copy of the file is never read for them.
+
+A crewmate runs them with `infinitary-change-axi local-checks` (`run_local_checks`),
+from its working copy on the computer that holds the project;
+a task whose working copy is on another computer,
+or whose commands run in a container, virtual machine or cloud sandbox,
+has no local checks yet (`localChecksRunHere`):
+there a listed command would run outside the isolation the person chose,
+so neither the tool, its brief line nor the merge card's state is served.
+The app refuses while the working copy holds uncommitted changes, since a result is recorded against a commit and must mean the files that commit holds,
+and while the task's previous run is still going, since each run saves onto the task's record.
+Otherwise it starts the run and answers at once,
+so the crewmate's other commands, opening its change and showing its merge card among them, go on while the checks run;
+the result reaches the crewmate as a background job's end does (`localChecksEndWake`).
+The run runs each command in a shell,
+in the working copy,
+in the list's order,
+with the environment every child process gets (`hostEnv()`),
+as one of the task's programs (`runBoundedCommand`'s `owner`:
+under the crew's memory ceiling, and stopped with everything it started when the task stops or the app quits),
+each for at most 30 minutes.
+A command ends when its own shell exits (`endOnExit`):
+what it left running, such as a server started with `&` that still holds its output open, is stopped then,
+and the output written so far is kept.
+A run that its task's stop or the quit ended records nothing, since no command failed;
+a task that goes on, such as one whose account was disconnected, hears that it was stopped,
+and a run the quit cut is kept on its task's lane and told at the next start as a job the quit stopped.
+The run stops at the first command that does not pass,
+since a fix changes the commit every later command would run at.
+A command that exits 0 but leaves the working copy changed or moved off the commit,
+such as a formatter, or an edit or commit made while it ran,
+fails as having changed files:
+its pass would name files the commit does not hold.
+Each command's exit status,
+how long it took and the commit are recorded on the task's delivery (`TaskDelivery.localChecks`,
+its last 20 runs,
+written only by `startLocalChecks`,
+`src/core/orchestrator/localCheckRuns.ts`),
+and the result the crewmate hears quotes the failed command's last lines of output.
+Nothing retries: a crewmate that fixes the cause commits and runs the list again from the first command.
+No push or merge waits on the result.
+A run declares nothing to the heavy-run line yet (docs/heavy-runs.md),
+so several crewmates running a large list at once are neither queued nor counted.
+
+The merge card names the newest run at the version it offers,
+in projects that live only on the computer too:
+that all of them passed,
+which command failed and at which step,
+or that none ran at this version,
+each with the commit the app ran them at;
+while a run at that version goes on, it says so instead (`LocalChecksRunning.runningAt`),
+since the crewmate may show the card mid-run.
 
 ## What stays in the app
 

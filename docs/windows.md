@@ -88,7 +88,14 @@ Every start of `agy.exe` passes `windowsHide: true` (`acpConnection.ts`, `antigr
 
 Windows has no out-of-memory killer: a program that commits memory up to the commit limit, installed memory plus the page file, makes every other program's next allocation fail, and the app's window, which cannot allocate, crashes and stays blank (#480).
 So each shell command the app leads a job for ("On Windows" in [heavy-runs.md](heavy-runs.md)) first joins one crew job, which makes its own job a child of the crew job, and the crew job limits the private memory of every program in it together (`JOB_OBJECT_LIMIT_JOB_MEMORY`; `WindowsJobs.openCrew` and `lead`, `src/core/placed/windowsProcesses.ts`).
-Those are a Pi crewmate's and the first mate's shell commands from their start, and a Claude crewmate's command from when its shell names itself to the app (`claimShellGroup`, `src/core/placed/shellGroups.ts`); every program such a command starts is in its job too.
+Those are a Pi crewmate's and the first mate's shell commands from their start,
+a Claude crewmate's command from when its shell names itself to the app (`claimShellGroup`,
+`src/core/placed/shellGroups.ts`),
+and each command of a project's local checks the app runs for a task (`runBoundedCommand` with an owner,
+[project-files.md](project-files.md),
+"Local checks"),
+whose job ends when the command closes;
+every program such a command starts is in its job too.
 
 - **The ceiling.**
   Part 2's rule on Linux, unchanged ([helper.md](helper.md), "Task programs in groups of their own"): installed memory less a reserve of the largest of 1.5 GiB, a fifth of memory, and the most private memory the app's own programs have held with 1 GiB beside it, that last never past half of memory (`crewCeiling`).

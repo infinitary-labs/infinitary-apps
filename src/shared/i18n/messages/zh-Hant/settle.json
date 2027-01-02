@@ -149,6 +149,16 @@
   "settleLinesGenerated": "產生的檔案 {lines}",
   "settleLinesGeneratedRest": "產生的檔案中 {lines}",
   "settleLinesRest": "新增 +{added} 行\u2003刪除 −{deleted} 行",
+  "settleLocalChecksAt": "由應用程式在 {head} 執行",
+  "settleLocalChecksFailed": "{command} 失敗",
+  "settleLocalChecksLabel": "本機檢查",
+  "settleLocalChecksNotRun": "此版本未執行",
+  "settleLocalChecksPassed": {
+    "plural": "count",
+    "other": "全部 {count} 項通過"
+  },
+  "settleLocalChecksRunning": "正在 {head} 上執行",
+  "settleLocalChecksStepAt": "第 {step} 步（共 {total} 步），由應用程式在 {head} 執行",
   "settleMerging": "正在合併",
   "settleMergingAfterTurn": "等負責的船員做完手邊的事，就會合併",
   "settleMergingChange": "正在合併 {change}",

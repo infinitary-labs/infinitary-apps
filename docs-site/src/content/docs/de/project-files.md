@@ -61,6 +61,30 @@ Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts mit der 
 Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.
 In einem Projekt mit mehreren Repositorys legt die Datei jedes Repositorys nur dessen eigene Einstellungen fest.
 
+## Lokale Prüfungen {#local-checks}
+
+`settings.json` kann auch die lokalen Prüfungen des Repositorys auflisten: Befehle, die deine Crewmitglieder von Infinitary der Reihe nach ausführen lassen, bevor sie eine Änderung anbieten.
+
+```json
+{
+  "localChecks": ["pnpm lint", "pnpm test"]
+}
+```
+
+- Infinitary führt sie in der Arbeitskopie der Aufgabe aus, bei dem Commit, den das Crewmitglied anbietet, und lehnt ab, solange die Arbeitskopie Änderungen enthält, die nicht committet sind.
+- Die übrige Arbeit des Crewmitglieds geht weiter, während sie laufen, und das Ergebnis erreicht es, wenn der Lauf endet.
+- Es hält beim ersten Befehl an, der fehlschlägt, und gibt dem Crewmitglied die letzte Ausgabe dieses Befehls.
+  Nichts läuft von selbst erneut: Das Crewmitglied behebt die Ursache, committet und führt die Liste erneut ab dem ersten Befehl aus.
+- Ein Befehl, der gelingt, aber Dateien ändert, etwa ein Formatierer, gilt als fehlgeschlagen, denn sein Ergebnis würde Dateien beschreiben, die der Commit nicht enthält.
+- Ein Befehl endet, wenn er sich beendet: Was er weiterlaufen ließ, etwa ein mit `&` gestarteter Server, wird dann gestoppt.
+- Wenn du die Aufgabe stoppst oder Infinitary beendest, stoppt der Lauf mit allem, was er gestartet hat, und ein gestoppter Lauf wird nicht festgehalten.
+- Die Karte zum Zusammenführen zeigt den neuesten Lauf bei der Version, die sie anbietet: dass jeder Befehl bestanden hat, welcher fehlgeschlagen ist oder dass bei dieser Version keiner gelaufen ist.
+  Solange ein Lauf bei dieser Version läuft, zeigt sie stattdessen das.
+  Nichts wartet auf das Ergebnis.
+- Die Liste enthält höchstens 20 Befehle mit jeweils höchstens 1.000 Zeichen und steht auf der Seite des Projekts unter **Einstellungen → Projekte**, solange die Datei sie festlegt.
+
+Lokale Prüfungen laufen nur für Aufgaben, deren Arbeitskopie auf dem Computer deines ersten Offiziers liegt, und nicht für Aufgaben, deren Befehle in einem Container oder einer virtuellen Maschine (**Läuft in**) oder in einer Cloud-Sandbox (**Läuft auf**) laufen.
+
 ## Automatisierungen {#automations}
 
 Jede Automatisierung besteht aus zwei Dateien mit demselben Namen, ihrem Schlüssel: Kleinbuchstaben und Ziffern in Wörtern, die mit Bindestrichen verbunden sind, wie `weekly-tidy`, höchstens 64 Zeichen.

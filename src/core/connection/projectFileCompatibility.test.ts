@@ -154,3 +154,77 @@ it("shows an older view a project's cloud sandbox in Runs in, and lets its next 
   await older.close();
   await current.close();
 });
+
+// Ordered local checks (`project-file-local-checks`, outside request #1822):
+// a side that knows the working branch but not the local checks reads
+// settings with the four earlier keys as a closed set.
+const checksSettings = z.strictObject({
+  ...olderSettings.shape,
+  workingBranch: z.string().optional(),
+});
+const checksRepo = z.looseObject({
+  fileSettings: z
+    .looseObject({
+      settings: checksSettings,
+      pending: z.looseObject({ commit: z.string(), settings: checksSettings }).optional(),
+    })
+    .optional(),
+});
+/** A repository whose settings.json applied two local checks, with a change waiting that only adds a third. */
+const tides: RepoView = repoViewSchema.parse({
+  ...harbour,
+  id: "repo-tides",
+  fileSettings: {
+    commit,
+    settings: { rigor: "reviewed", localChecks: ["pnpm lint", "pnpm test"] },
+    saved: { scope: null, rigor: "quick", requireChecks: true, workingBranch: null },
+    pending: {
+      commit: "d".repeat(40),
+      settings: { rigor: "reviewed", localChecks: ["pnpm lint", "pnpm test", "pnpm build"] },
+    },
+  },
+});
+
+it("hands a view without local checks a repository it reads, and one with them the whole repository", async () => {
+  const grant = await (
+    await home({
+      dispatch: (async (channel) => {
+        if (channel === "inf:repos:list") return [tides];
+        throw new Error("Unexpected request");
+      }) as CoreDispatch,
+    })
+  ).join();
+  const older = await connectClient(grant, { changes: ["project-file-working-branch"] });
+  const current = await connectClient(grant, {
+    changes: ["project-file-working-branch", "project-file-local-checks"],
+  });
+  expect(checksRepo.safeParse(tides).success).toBe(false);
+  const [listed] = (await older.invoke("inf:repos:list", [])) as RepoView[];
+  expect(checksRepo.safeParse(listed).success).toBe(true);
+  expect(listed?.fileSettings?.settings).toEqual({ rigor: "reviewed" });
+  // The waiting change moves only the list, which that view could never show before its Apply.
+  expect(listed?.fileSettings?.pending).toBeUndefined();
+  expect(await current.invoke("inf:repos:list", [])).toEqual([tides]);
+  await older.close();
+  await current.close();
+});
+
+it("leaves a local checks line out of a revision for a home without the change", () => {
+  const withChecks = {
+    ...revision,
+    changeLines: {
+      ...revision.changeLines,
+      projectSettings: [
+        ...revision.changeLines.projectSettings,
+        { key: "localChecks", change: "set", to: ["pnpm lint", "pnpm test"] },
+      ],
+    },
+  };
+  const both = ["project-file-working-branch", "project-file-local-checks"];
+  expect(revisionFor(withChecks, both)).toEqual(withChecks);
+  expect(
+    revisionFor(withChecks, ["project-file-working-branch"]).changeLines.projectSettings.map(
+      (one) => one.key,
+    ),
+  ).toEqual(["scope", "rigor", "requireChecks", "workingBranch"]);
+});

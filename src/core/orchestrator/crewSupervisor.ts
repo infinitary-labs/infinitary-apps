@@ -1681,6 +1681,10 @@ export class CrewSupervisor {
     this.organizationWaits.dispose();
     // Each program runs again from its record at the next start.
     this.programs.dispose();
+    // A local check's process group is not the job runner's and would outlive
+    // the quit; its crewmate waits for its end, told at the next start.
+    for (const { taskId, wake } of this.options.stopLocalChecks?.() ?? [])
+      this.options.inbox.enqueueOnce(taskId, wake);
     this.watch.stopWatchdog();
     for (const task of this.tasks.values()) {
       // A Claude client's background tasks end with it here: their rows say

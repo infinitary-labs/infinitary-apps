@@ -66,6 +66,13 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the conversation opens with what was read, the crewmate is told to read the rest itself and the task's timeline names where the reads stopped; the next open reads them again",
     ),
   },
+  // A project's local check that never exits would hold the crewmate's call
+  // forever (docs/project-files.md, "Local checks").
+  "src/core/orchestrator/localCheckRuns.ts": {
+    LOCAL_CHECK_TIME_LIMIT_MS: physical(
+      "the command is stopped, the run records it as stopped at its time limit and the crewmate is told so; the project splits a longer step or leaves it to its own CI",
+    ),
+  },
   // Windows' process service can hang, and a run that let the work folder go
   // waits for it (docs/helper/a-start-windows-holds-back.md).
   "src/core/helper/windowsCopy.ts": {

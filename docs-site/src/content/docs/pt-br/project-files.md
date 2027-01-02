@@ -61,6 +61,30 @@ Um ajuste que o arquivo nomeia aparece na página do projeto com o arquivo e a v
 Um ajuste que o arquivo deixa de fora continua sendo seu para mudar em Ajustes, e remover um ajuste do arquivo traz de volta o valor que Ajustes guardou.
 Num projeto de vários repositórios, o arquivo de cada repositório define só os ajustes dele.
 
+## Verificações locais {#local-checks}
+
+`settings.json` também pode listar as verificações locais do repositório: comandos que os seus tripulantes fazem o Infinitary executar, em ordem, antes de oferecerem uma alteração.
+
+```json
+{
+  "localChecks": ["pnpm lint", "pnpm test"]
+}
+```
+
+- O Infinitary os executa na cópia de trabalho da tarefa, no commit que o tripulante oferece, e se recusa enquanto a cópia de trabalho tiver alterações sem commit.
+- O restante do trabalho do tripulante continua enquanto eles são executados, e o resultado chega a ele quando a execução termina.
+- Ele para no primeiro comando que falha e dá ao tripulante a última saída desse comando.
+  Nada roda de novo sozinho: o tripulante corrige a causa, faz o commit e roda a lista de novo a partir do primeiro comando.
+- Um comando que dá certo mas altera arquivos, como um formatador, conta como falha, já que o resultado dele descreveria arquivos que o commit não contém.
+- Um comando termina quando sai: o que ele deixou rodando, como um servidor iniciado com `&`, é parado nesse momento.
+- Parar a tarefa ou sair do Infinitary para a execução e tudo o que ela iniciou, e uma execução parada não é registrada.
+- O cartão de mesclagem mostra a execução mais recente na versão que oferece: que todos os comandos passaram, qual falhou ou que nenhum rodou nessa versão.
+  Enquanto uma execução nessa versão estiver em andamento, ele mostra isso no lugar.
+  Nada espera pelo resultado.
+- A lista tem no máximo 20 comandos de no máximo 1.000 caracteres cada, e aparece na página do projeto em **Ajustes → Projetos** enquanto o arquivo a definir.
+
+As verificações locais só rodam para tarefas cuja cópia de trabalho está no computador do seu imediato, e não para tarefas cujos comandos rodam em um contêiner ou máquina virtual (**Roda dentro de**) ou em um sandbox na nuvem (**Roda em**).
+
 ## Automações {#automations}
 
 Cada automação são dois arquivos com o mesmo nome, a sua chave: letras minúsculas e números em palavras unidas por hífens, como `weekly-tidy`, com no máximo 64 caracteres.

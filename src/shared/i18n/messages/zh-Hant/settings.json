@@ -2368,6 +2368,8 @@
   "settingsProjectsIntegrationsNone": "沒有。它的工作只能使用「用於」為所有專案的連線。",
   "settingsProjectsIntro": "在這裡加入專案或請你的大副加入，開啟專案就能更改它的運作方式。每一列只顯示和新專案不同的設定；新專案預設在專案所在處以 pull request 提出、合併前等你同意、使用預設謹慎度，並在自動選擇的電腦上執行。",
   "settingsProjectsLabel": "專案",
+  "settingsProjectsLocalChecks": "本機檢查",
+  "settingsProjectsLocalChecksNote": "船員在提出變更前，讓應用程式在執行其任務的電腦上依此順序執行的指令。每個結果都會連同其提交記錄下來，並顯示在合併卡片上。",
   "settingsProjectsMergeNotes": "工作自行合併時顯示便箋",
   "settingsProjectsMergeNotesDescription": "開啟時，自行合併的工作會留一張便箋，告訴你改了什麼。關閉時不留便箋，合併會顯示在動態和它的任務中。失敗的事或需要你處理的事，無論開關都會以卡片送達。",
   "settingsProjectsMoveChoose": "選擇專案",

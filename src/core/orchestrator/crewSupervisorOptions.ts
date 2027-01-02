@@ -913,6 +913,18 @@ export type CrewSupervisorOptions = {
   >;
   validateLocalStory?: (taskId: string) => Promise<string>;
   checkChange?: (taskId: string, input?: CheckChangeInput) => Promise<string>;
+  /** run_local_checks: starts the task's run and answers at once; its end comes as a job's end (`startLocalChecks`). */
+  runLocalChecks?: (taskId: string) => Promise<string>;
+  /** The commit the task's local check run is at while one goes (`LocalChecksRunning.runningAt`). */
+  localCheckRunning?: (taskId: string) => string | undefined;
+  /**
+   * The quit's stop of every running local check (`LocalChecksRunning.stopAll`):
+   * each stopped run's end, for its task's lane to tell at the next start.
+   */
+  stopLocalChecks?: () => readonly {
+    taskId: string;
+    wake: import("./wakes").TypedWake & { once: string };
+  }[];
   readWorkflow?: (taskId: string, input: ReadWorkflowInput) => Promise<string>;
   downloadArtifact?: (taskId: string, input: DownloadArtifactInput) => Promise<string>;
   githubRead?: (taskId: string, input: GithubReadInput) => Promise<string>;

@@ -27,11 +27,17 @@
   "projectFilesHeldRunbook": "Quy trình {runbook} giữ nguyên phiên bản được áp dụng gần nhất.",
   "projectFilesHeldSettings": "Cài đặt giữ nguyên phiên bản được áp dụng gần nhất.",
   "projectFilesLearnMore": "Tìm hiểu thêm",
+  "projectFilesLocalChecksNone": "Không có",
   "projectFilesMergeAdd": "Gộp sẽ thêm quy tắc {rule} ở trạng thái tắt.",
   "projectFilesMergeBoth": "Gộp sẽ thay đổi yêu cầu cũng như tên hoặc thời gian của quy tắc {rule}.",
   "projectFilesMergeChecksOff": "Gộp sẽ ngừng yêu cầu các kiểm tra pull request cho kho lưu trữ này.",
   "projectFilesMergeChecksOn": "Gộp sẽ yêu cầu các kiểm tra pull request cho kho lưu trữ này.",
   "projectFilesMergeChecksRemoved": "Gộp sẽ đưa mục Yêu cầu các kiểm tra pull request về giá trị đã lưu trong ứng dụng.",
+  "projectFilesMergeLocalChecks": {
+    "plural": "count",
+    "other": "Hợp nhất sẽ đặt các kiểm tra cục bộ của kho này thành {count} lệnh, chạy theo thứ tự."
+  },
+  "projectFilesMergeLocalChecksRemoved": "Hợp nhất sẽ gỡ các kiểm tra cục bộ của kho này.",
   "projectFilesMergeOther": "Gộp sẽ thay đổi {path}, tệp mà ứng dụng không đọc.",
   "projectFilesMergePanelAdd": "Gộp sẽ thêm bảng {panel} vào {project} ở trạng thái tắt.",
   "projectFilesMergePanelAddHere": "Gộp sẽ thêm bảng {panel} vào dự án này ở trạng thái tắt.",

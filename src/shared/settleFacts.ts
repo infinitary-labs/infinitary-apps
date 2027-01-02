@@ -8,7 +8,7 @@ import { SPELLINGS } from "./codeNames.ts";
 /**
  * The facts the host writes on a settle card's fact strip (`SettleFacts.strip`);
  * each carries its fact in `data-fact`, present only when the host holds that fact.
- * The first seven are the task's states, one item each on the strip's status
+ * The first eight are the task's states, one item each on the strip's status
  * line, sorted there by what needs the captain first; the last five are its
  * reference, at the line's far end in this order. `into` names the branch the
  * change goes into, the project's own included.
@@ -16,6 +16,7 @@ import { SPELLINGS } from "./codeNames.ts";
 export const SETTLE_FACTS = [
   "checks",
   "run",
+  "localChecks",
   "batch",
   "review",
   "approval",

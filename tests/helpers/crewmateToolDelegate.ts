@@ -149,6 +149,7 @@ export function crewmateToolDelegate(): Required<
     onOpenChange: async (input) => answer("onOpenChange", "change opened")(input),
     onShowMergeCard: async (input) => answer("onShowMergeCard", "merge card shown")(input),
     onCheckChange: async () => answer("onCheckChange", "overall: green")(),
+    onRunLocalChecks: async () => answer("onRunLocalChecks", "Started your 2 local checks")(),
     browser: {
       navigate: async (input) => ({ text: answer("browser.navigate", "page opened")(input) }),
       inspect: async (input) => ({ text: answer("browser.inspect", "page read")(input) }),

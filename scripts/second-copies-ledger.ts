@@ -31,6 +31,8 @@ const OLD_HOME_RAN = "the task record names the tasks the lost home itself ran, 
 const DEVICES = "Settings, Devices acts on one named computer: its setup, update or move";
 const HAND_OVER = "a first mate arriving on a computer takes over the work its work service ran there, so it names that service and the folders of its working copies";
 
+const LOCAL_CHECKS_HOME = "a project's local checks run in a working copy on the home, which holds the record each run is written to; a task on another computer is offered no local checks until its runs can be reported home";
+
 const JOIN_HERE = "a first mate started beside its own computer's work service takes that work over before its record opens, so it names that service by the device list's pin of its grant";
 
 export const LEDGER: Ledger = {
@@ -129,7 +131,9 @@ export const LEDGER: Ledger = {
       stands("older", "a computer takes knowledge tools, merge-card calls and record queries only where its contract lists the change that adds them", 3),
       stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
       stands("owns", FILES_THERE, 1),
+      stands("one record", LOCAL_CHECKS_HOME, 1),
     ],
+    "src/core/orchestrator/localCheckRuns.ts": [stands("one record", LOCAL_CHECKS_HOME, 1)],
     "src/core/orchestrator/crewTurns.ts": [
       stands("owns", "a computer that runs a task installs its dependencies in the working copy it holds", 1),
       stands("link", "a turn on another computer is confirmed by asking that computer, which answers over the connection", 1),
@@ -594,6 +598,7 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/crewSupervisor.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/orchestrator/turnCommits.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/crewWatch.ts": [merges("copy-shape", 2)],
+        "src/core/orchestrator/localCheckRuns.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/crewmateCards.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/githubGateway.ts": [stands("one record", FOLDER_RECORD, 3)],

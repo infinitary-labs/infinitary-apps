@@ -310,7 +310,7 @@ export function practicedOn(
 }
 
 function snapshotOf(
-  { open, trial }: Pick<Plan, "open" | "trial">,
+  { open, trial }: Pick<AnsweredPlan, "open" | "trial">,
   entries: BatchPracticeSnapshot["entries"],
 ): BatchPracticeSnapshot {
   return trial

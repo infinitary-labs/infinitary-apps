@@ -49,6 +49,7 @@ An exclusion's `reason` and a `noPicture` reason never reach a screen, so the ru
   Kimi Code,
   Copilot,
   OpenCode Go,
+  Muse,
   Antigravity,
   OpenRouter,
   or a custom provider the person names),

@@ -380,6 +380,9 @@ The home turns the period's estimated spend into a reading in an allowance reade
   `budgetRows.test.ts` and `homeQuota.budget.integration.test.ts` check the row,
   its copies and the hold a recorded reply sets.
 
+Muse has no sensor either: no usage endpoint is known for a Muse sign-in, so the account's allowance stays unknown until its own sessions report one, and the row comes pushed (`pushedProviderViews`) with whatever readings those sessions recorded.
+Routing reads unknown quota as unknown, never zero: the slot alone admits Muse Spark 1.3 in the unknown band.
+
 ## Typed cut-offs
 
 Before a Claude value read, the child checks that the store is unlocked and reads that one item's access rules (`SecKeychainItemCopyAccess`, `src/main/host/darwinKeychain.ts`).

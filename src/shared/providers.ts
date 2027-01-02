@@ -5,7 +5,7 @@ import { CLOUD, type EnvironmentKind, isWindowsRuntime } from "./runsIn.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
- * Copilot and OpenCode Go are subscriptions; OpenRouter connects with an API key. API-key
+ * Copilot, OpenCode Go and Muse are subscriptions; OpenRouter connects with an API key. API-key
  * providers are allowed (D-6) with UI emphasis on subscriptions. A supported
  * subscription is one that runs through Pi; Claude and Antigravity are the
  * two exceptions (captain, 2026-09-24 and 2026-11-11). Cursor was removed; stored accounts for its id are
@@ -360,6 +360,18 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     accountMode: "spread",
     keySignIn: { site: "OpenCode Console" }, // i18n-exempt: a product's own page name
     crewSearch: null,
+  },
+  {
+    // Meta offers both ways in: a Muse subscription through Pi's device
+    // code, or a pasted Meta Model API key. With neither codeSignIn nor
+    // keySignIn the chip asks which first, the xai pattern, and the account
+    // row reads whatever allowance the account's own sessions report, since
+    // no usage endpoint is known.
+    id: "meta",
+    name: "Muse", // i18n-exempt: a product's own name
+    tier: "subscription",
+    backend: "pi",
+    roles: ["firstmate", "crewmate"],
   },
   {
     // Google's own installed Antigravity program, in its mode for other

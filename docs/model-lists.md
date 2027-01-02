@@ -34,7 +34,7 @@ work waits for a model in their levels (`docs/routing.md`,
 Families are data, beside `STARTER_SLOTS` in `src/shared/modelSlots.ts`:
 
 - **`TRACKED_FAMILIES`**
-  - Claude, Codex, Grok, Copilot and OpenCode Go track `"every"` family.
+  - Claude, Codex, Grok, Copilot, OpenCode Go and Muse track `"every"` family.
     They serve a handful of families, and a new one there is news.
   - Kimi Code lists `k3` and `kimi-for-coding` only, its two starters (captain, 2026-10-19: "k3 high, kimi-for-coding medium only"); `k3-256k` and the highspeed row stay reachable by name.
   - OpenRouter's rows are its own `~vendor/family-latest` aliases for Infinitary's families.
@@ -75,6 +75,7 @@ Each computer refreshes it on its own clock.
 | Kimi Code | Pi's catalog (Kimi serves no list of its own) | - |
 | Copilot | Pi's catalog, which Pi itself narrows at sign-in to the models the account may use (it stores their ids with the sign-in), and keeps narrowed while the catalog refreshes | - |
 | OpenCode Go | Pi's catalog; OpenCode publishes its own list at `opencode.ai/inference/go/v1/models`, which pi.dev's overlay follows and the app does not read itself | - |
+| Muse | Pi's catalog (Meta serves no list of its own) | - |
 | OpenRouter | Pi's catalog | - |
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
@@ -83,6 +84,7 @@ Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 p
 Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.10.0 bundles Fable 5.2 there, which lists in no level, and moving the premium starter to it is a captain call.
 Copilot's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK` too: pi.dev's overlay serves Opus 5.6 and Sonnet 5.6 there, which list in no level, and moving the high and medium starters to them is a captain call.
 OpenCode Go's starters (INF-6873) are Kimi K3 high, Grok 4.7 medium, and GPT-6 Luna and Claude Haiku 5.5 low, with nothing in premium; its other families get a row in no level, by the listing rule above.
+Muse's starter is Muse Spark 1.3 high, with nothing in premium for a new provider; the Contributor and Wonder rows get a row in no level, by the listing rule above.
 Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: Pi 1.10.0 bundles GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra for Codex, which list in no level.
 Moving any of these starters is a captain call, through the served starter list or a release.
 Antigravity's starters (captain, INF-9032: "hydrogen on simple, neon on normal, carbon on hard") are Gemini 4 Hydrogen low, Gemini 4 Neon medium and Gemini 4 Carbon high; the Claude and GPT models a plan offers list in no level (captain, #982: "default assignments from antigravity should be just the gemini models"); Orchestrator models are left out everywhere because the app can neither choose nor show their parts, and a plan that offers only Hydrogen seeds only that row.

@@ -185,6 +185,7 @@ Die Karte, über die du ihn hinzufügst, sagt dir, wenn er gezählt wird.
 Das Diktat verwandelt deine Stimme auf deinem Computer in Worte.
 Bei der ersten Nutzung fragt es, bevor es einmalig sein Sprachmodell herunterlädt.
 Auch wenn dein erster Offizier auf einem anderen Computer läuft, bleibt der Ton auf dem Computer, in den du sprichst.
+Wenn du mit dem Mikrofon in der App auf dem Telefon oder Tablet sprichst, geht der Ton über deren eigene Verbindung an den Computer, auf dem dein erster Offizier läuft; der schreibt die Worte selbst und behält keine Kopie des Tons.
 Jeder Computer hat seine eigene Diktattaste, seinen eigenen Schalter und sein eigenes Sprachmodell.
 
 ## Eine Karte, die deine Kamera oder dein Mikrofon verwendet {#a-card-that-uses-your-camera-or-microphone}

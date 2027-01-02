@@ -185,6 +185,7 @@ La tarjeta desde la que lo agregas dice cuándo se contará.
 El dictado convierte tu voz en palabras en tu computadora.
 La primera vez que lo usas, pregunta antes de una descarga única de su modelo de voz.
 Aunque tu primer oficial se ejecute en otra computadora, el audio no sale de la computadora en la que dictas.
+Cuando hablas con el micrófono en la app del teléfono o la tableta, el audio va por la conexión de la propia app a la computadora donde se ejecuta tu primer oficial, que escribe las palabras ella misma y no guarda ninguna copia del audio.
 Cada computadora tiene su propia tecla de dictado, su propio interruptor y su propio modelo de voz.
 
 ## Una tarjeta que usa tu cámara o tu micrófono {#a-card-that-uses-your-camera-or-microphone}

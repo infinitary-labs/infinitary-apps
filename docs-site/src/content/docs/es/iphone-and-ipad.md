@@ -155,7 +155,8 @@ También vuelve cuando la ventana se ensancha lo suficiente.
 ## Hablar con tu primer oficial {#talk-to-your-first-mate}
 
 El cuadro de mensaje está al pie de **Inicio**.
-Escribe, o usa el dictado de tu propio teclado, y adjunta fotos de tu biblioteca.
+Escribe, o presiona el micrófono y habla, y adjunta fotos de tu biblioteca.
+El micrófono sigue escuchando mientras te desplazas y lees, también en la respuesta a una tarjeta, y tus palabras esperan en el cuadro hasta que presionas **Enviar**.
 Un mensaje lleva fotos de hasta 25 MB en total; desde una computadora con una versión anterior de Infinitary, lleva cuatro.
 En el registro de una tarea, el cuadro al pie de su pestaña **Tripulante** también lleva fotos y las envía aunque no escribas nada.
 Toca una foto que espera a enviarse para verla a pantalla completa y recorrer ahí las demás.

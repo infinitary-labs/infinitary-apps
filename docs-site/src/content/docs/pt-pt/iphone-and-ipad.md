@@ -155,7 +155,8 @@ Também volta quando a janela fica suficientemente larga.
 ## Falar com o seu imediato {#talk-to-your-first-mate}
 
 A caixa de mensagem fica no fundo de **Início**.
-Escreva, ou use o ditado do próprio teclado, e anexe fotografias da sua fototeca.
+Escreva, ou prima o microfone e fale, e anexe fotografias da sua fototeca.
+O microfone continua a ouvir enquanto se desloca e lê, também na resposta a um cartão, e as suas palavras esperam na caixa até premir **Enviar**.
 Uma mensagem leva fotografias até 25 MB no total; com um computador que tenha uma versão mais antiga do Infinitary, leva quatro.
 No registo de uma tarefa, a caixa no fundo do separador **Tripulante** também leva fotografias e envia-as mesmo sem nada escrito.
 Toque numa fotografia à espera de ser enviada para a ver em ecrã inteiro e percorrer ali as outras.

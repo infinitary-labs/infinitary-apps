@@ -185,6 +185,7 @@ The card you add it from says when it will be counted.
 Dictation turns your voice into words on your computer.
 The first time you use it, it asks before a one-time download of its speech model.
 Even when your first mate runs on another computer, the computer you speak into keeps the audio to itself.
+When you speak with the microphone in the phone or tablet app, the sound goes over its own connection to the computer your first mate runs on, which writes the words itself and keeps no copy of the sound.
 Each computer has its own dictation key, switch and speech model.
 
 ## A card that uses your camera or microphone

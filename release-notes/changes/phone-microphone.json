@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "phone-microphone",
+      "kind": "feature",
+      "area": "devices",
+      "title": "Speak an answer on your phone while you scroll",
+      "body": "The iPhone, iPad and Android apps have a microphone in a card's reply, its notes, Home's message box and a task's message box. It shows while the keyboard is down and goes on listening while you scroll the card or turn it over. Your first mate's computer writes the words, and they wait in the field for you to edit or send. If the connection drops, the phone keeps what you said until the computer has written it. The microphone follows the Dictation switch on that computer.",
+      "picture": {
+        "dark": "phone-microphone-dark.webp",
+        "light": "phone-microphone-light.webp",
+        "alt": "A card on an iPhone while it listens: the reply shows cancel, a moving waveform and a check, and the card's choices below it are drawn quiet"
+      },
+      "docsSite": [
+        "iphone-and-ipad",
+        "what-leaves-your-computer"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

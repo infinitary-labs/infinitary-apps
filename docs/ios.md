@@ -2005,7 +2005,8 @@ unless a call's voice brought another card forward.
 Reading the Conversation sends nothing; with a computer that refuses the read it shows the last turn's two messages and says only those could be read.
 Its component owns messages and photos; the shared shell places it at the foot of Home, or at the top while Apple Pencil is in use on an iPad (the Pencil paragraph under "Native shell").
 A send carries the visible entry’s `visibleCardId`, `pastCardId` or `taskId` through the published conversation request as a hint, never as the message’s topic.
-The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model, and asks for the microphone only for a call with the first mate or a card's own ask.
+The native multiline field keeps the keyboard’s own dictation while the keyboard is up.
+With the keyboard down the app offers its own microphone ("Dictation that keeps listening"), and it asks for the microphone only for that, a call with the first mate or a card's own ask.
 While the box is empty, Send's place holds Call (`call-start`, ⌥⌘C) for a computer whose build offers calls, and during a call the box grows by the call's row, with ⌥⌘C to end it and ⌥⌘U to mute (`docs/live-voice.md`, "From a phone"; `PhoneCallViews.swift`).
 Both keys are UIKit key commands on the window's root view controller that never repeat (`PhoneCallKeys`), as the pager's are, because a SwiftUI shortcut on one of the box's buttons reaches the keyboard only while the box holds focus.
 Both stay registered while the workspace shows and do nothing when there is no call to start, end or mute, because a chord added after the app's commands were last published can stay unknown to the keyboard.
@@ -2229,6 +2230,43 @@ Stop ends a running turn and keeps its task steerable; Continue is offered only 
 Unlike the Mac's, the record stays open after Start, Start again, Drop task and Stop, since it already shows their result.
 Tool results open on demand through their published read.
 Tags shows the tags the task carries, or No tags, once its project has tags or it carries one, as the Mac's record does; the phone offers no Edit tags.
+### Dictation that keeps listening
+
+Scrolling closes the keyboard, and the keyboard's dictation ends with it.
+So while the keyboard is down, four fields offer the phone's own microphone (`PhoneDictationViews.swift`):
+a card's reply,
+a note on a card,
+Home's message box and a task's message box.
+An empty field holds it in the dim Send's place, and a field with words just before Send;
+in the message boxes it stands before Call too, and while the first mate works the order is Interrupt, microphone, Call.
+The small box beside a card's pager has room for one button, Call, or this microphone where no Call is offered, and pressing it opens the box to the whole row.
+A hint too long for what is left takes its shorter form.
+
+A press listens, and the field's row becomes cancel, a waveform and a check, with Send after them in the message boxes.
+The row stays on screen while the card scrolls or turns over, the bars stay, the screen stays awake, and a card's choices draw quiet as while typing: a tap on one only ends the listening.
+⌥⌘D starts and finishes it, and Escape cancels.
+The check keeps what was said, cancel drops what has no words yet and keeps the words already in the field, and that row's Send sends once the last words are in.
+Another card in front, leaving the app, a lock, or a phone call ends it as the check does, and the words stay with the field they were spoken for;
+words whose field is gone go to Home's message box.
+
+`PhoneRecordingPieces` cuts the recording at the first pause after 20 seconds, or at 30 seconds with none, and one recording lasts at most 20 minutes.
+The first mate's computer writes each piece's words (`docs/composer.md`, "Words spoken on a phone"), and `PhoneDictation` puts them in at the cursor, moved by whatever was typed meanwhile.
+They never send themselves, and no speech model runs on the phone.
+`PhoneSpokenPieces` keeps each piece's sound until its words arrive:
+one piece is on its way at a time,
+one that a lost connection or a failure left unanswered goes again,
+and a piece the computer cannot write stops the line under the field with Try again and Leave it out.
+Send waits for every piece of its field, and a choice or a reply for every piece of its card, and its notes.
+`PhoneDictationTests` walks every order of pieces, answers, lost connections, refusals and presses up to its bound and holds the rule:
+each piece gives its words once, in order, and Send never goes out while spoken words are missing.
+The sound is in memory alone, so a phone that ends the app loses what the computer had not written yet.
+
+The capture is the calls' (`PhoneCallSound.swift`), with none of their dropping of late speech, and the two never listen together:
+a call on this phone hides the microphone, and Call goes while the microphone listens.
+The microphone hides where the computer cannot dictate, which covers an older computer, one whose Dictation switch is off and a phone that may only look.
+Opening it asks the computer to get its speech model ready.
+A reply typed beside a task's browser has no microphone of its own.
+
 ### Your asks
 
 On a computer whose welcome lists `task-asks-read`,
@@ -3312,6 +3350,13 @@ INF-19387),
 then Reach it at another address out of reach,
 refused at another key and a closed port and kept where the home answers,
 on the iPhone and the iPad),
+`dictation` (the microphone in all four fields, over the test home's stand-in for the computer's speech,
+`tests/helpers/phoneDictation.ts`:
+speech that goes on while the card scrolls and turns over,
+a piece sent again after a lost connection,
+each way the listening ends,
+a call hiding the microphone,
+and the computer's switch hiding it),
 `call` (a call with the first mate on the test home's stand-in voice,
 `tests/helpers/phoneCall.ts`:
 the phone's test tone heard there,
@@ -3772,7 +3817,7 @@ The fixture's display controls only change the launcher-owned simulator, never a
 App-hosted shell tests render each native character's still pose, play the greeting, every held reply and every fidget through the character's machine, and read Activity from the real test home; the native journey also verifies the computer-authored task key.
 The empty-stage character consumes the Mac's `firstmate_state.busy` event, the same conversation-state owner as the desktop, and the journey holds and completes a real first-mate turn through the mock provider to verify working and idle.
 A stopped or lost connection clears the busy reading; a home on major 12 or later, or one advertising `native-scene-observations`, supplies an initial busy snapshot, while an older home stays unobserved until a busy event arrives.
-Native keyboard dictation exposes no listening signal: the phone never infers listening from focus or typing.
+Native keyboard dictation exposes no listening signal: the phone never infers listening from focus or typing, and its own microphone in a field moves no pose either.
 A call with the first mate is the one thing that holds the listening pose: it lasts as long as the call, and the ember burns in it while the first mate's turn runs, as on the desktop (`PhoneCharacter.State.of`).
 Native hero pictures use the same crop in both themes from the simulator's full-resolution attachments; the desktop-only `heroShot` cannot capture a SwiftUI view.
 

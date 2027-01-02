@@ -185,6 +185,7 @@ O cartão pelo qual você adiciona o item diz quando ele será contado.
 O Ditado transforma sua voz em palavras no seu computador.
 Na primeira vez que você o usa, ele pergunta antes de baixar, uma única vez, o modelo de fala dele.
 Mesmo quando o imediato roda em outro computador, o áudio não sai do computador em que você dita.
+Quando você fala com o microfone no app do celular ou do tablet, o áudio vai pela conexão do próprio app até o computador em que o imediato roda, que escreve as palavras ele mesmo e não guarda nenhuma cópia do áudio.
 Cada computador tem sua própria tecla de ditado, seu próprio botão para ativá-lo e seu próprio modelo de fala.
 
 ## Um cartão que usa sua câmera ou seu microfone {#a-card-that-uses-your-camera-or-microphone}

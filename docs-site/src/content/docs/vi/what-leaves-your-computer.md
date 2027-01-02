@@ -185,6 +185,7 @@ Thẻ mà bạn dùng để thêm mục cho biết khi nào lượt thêm đư�
 Đọc chính tả chuyển giọng nói của bạn thành chữ ngay trên máy tính của bạn.
 Lần đầu bạn dùng, tính năng này hỏi trước khi tải xuống một lần mô hình giọng nói của nó.
 Ngay cả khi thuyền phó chạy trên máy tính khác, âm thanh vẫn không rời khỏi máy tính bạn dùng để đọc chính tả.
+Khi bạn nói bằng micrô trong ứng dụng trên điện thoại hoặc máy tính bảng, âm thanh đi qua kết nối của chính ứng dụng đến máy tính đang chạy thuyền phó; máy tính đó tự viết ra lời nói và không giữ bản sao âm thanh nào.
 Mỗi máy tính có phím đọc chính tả, công tắc và mô hình giọng nói riêng.
 
 ## Thẻ dùng camera hoặc micro của bạn {#a-card-that-uses-your-camera-or-microphone}

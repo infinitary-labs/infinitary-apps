@@ -581,7 +581,11 @@ A piece that cannot be written is answered with the reason.
 One sent before the Dictation switch went off is answered as off, even when the switch is on again by then.
 A silent piece, or one where the model wrote only a stock phrase it makes from noise, has empty words, as in a window.
 
+The iPhone, iPad and Android apps cut at the first pause after 20 seconds, or at 30 seconds with none.
+`inf:phone-dictation:start` gets the model ready as a phone's microphone opens, before there is any sound.
+
 The sound and the words are in memory only until the answer, and reach no file and no log.
+On the phone too the sound is in memory alone, so a phone that ends the app loses the pieces still waiting for their words (`docs/ios.md`, "Dictation that keeps listening").
 
 ## Recall and a failed send
 

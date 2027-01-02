@@ -490,7 +490,8 @@ While a stylus is in use, the message box moves to the top of Home's column with
 A field a stylus took for writing keeps the box where it is until the writing ends, and the box moves in one column and beside a tablet's sidebar, never while the layout heeds a fold or a card is maximized (`PhonePages.composerOnTop`).
 On Android 14 and later every text field takes handwriting, the message box, a card's reply and fields, the steer box and the Tasks search among them; a stylus stroke over Home's stage no longer puts the keyboard down, so a stroke that starts writing keeps its field (`KeyboardDown.kt`).
 It sends the words and up to the picture budget's photos, from the system Photo Picker or pasted, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
-The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; dictation is the keyboard's own.
+The app asks for Android's large heap, since encoding such a frame holds several copies of it at once.
+The keyboard's own dictation works while the keyboard is up, and with it down the app offers its own microphone ("Dictation that keeps listening").
 While the box is empty,
 Send's place holds Call for a computer whose build offers calls,
 and the call reads and behaves as the iPhone's (`docs/live-voice.md`,
@@ -498,7 +499,7 @@ and the call reads and behaves as the iPhone's (`docs/live-voice.md`,
 `PhoneCallTurnViews.kt`,
 `PhoneCallViews.kt`,
 `PhoneCallSound.kt`):
-the app asks for the microphone at the first call,
+the app asks for the microphone at the first call or the first dictation,
 and ends a call when it leaves the screen,
 but not when Android makes the window again for a turn on its side.
 During a call the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons,
@@ -556,6 +557,15 @@ and a press on the rounds opens it afresh on Everything.
 While it is open it reads its newest page again each time the session reads a newest page for the message area unlike the one it held (`PhoneSession.conversationRevision`, the iPhone's `conversationRevision`), so a card answered meanwhile shows there.
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
 The pictures and files the captain sent show under their words in the Conversation, a card's thread and a steer (`SentRows`, `docs/composer.md`, "Pictures you sent" and "Files you sent"): each picture is read small with `inf:pictures:sent` once its row draws, and again each time contact comes back In reach (`PhoneSession.follow`) for a picture whose read failed; a read a reconnect cuts off is asked again on the next reach, as a card's own files are, even when the reach line never left In reach; a press opens the picture viewer titled Pictures you sent, which reads each picture in full only while it is open and pages the pictures read when it opened, so one read later joins the next time it opens; a copy that is gone draws a dashed tile that says so once the viewer closes, and a paste is a row named Pasted text with its size, never its words.
+
+### Dictation that keeps listening
+
+A card's reply, its notes, Home's message box and a task's message box offer the iPhone's microphone under its rules (`docs/ios.md`, "Dictation that keeps listening"):
+where it stands, what its row holds, how the recording is cut, what ends it, and that Send waits for every spoken word.
+`PhoneDictationViews.kt` draws it, `PhoneDictation.kt` and `PhoneRecordingPieces.kt` in the shared kit hold the recording, and `PhoneCallSound.kt` captures it.
+Ctrl+Alt+D starts and finishes it, and Escape cancels.
+`PhoneDictationTest` runs the iPhone's bounded check on the Kotlin code, and the `dictation` part runs the same journey.
+Leaving the app ends it, and so does a change that has Android make the window again; the words stay.
 
 ### Reporting a model's words
 
@@ -916,6 +926,7 @@ The `move-reach` part (`MoveReachJourney`) has the test home's computers a move 
 | Ctrl+Enter | Send the message box or the Steer box |
 | Ctrl+Alt+C | Call the first mate while the message box shows; during a call, end it from anywhere |
 | Ctrl+Alt+U | Mute or unmute yourself during a call |
+| Ctrl+Alt+D | Dictate into the field in front while the on-screen keyboard is down, and finish; Escape cancels |
 | Ctrl+backslash | Turn the shown card over to its thread, or back to its face |
 | Ctrl+Z on Home | Undo the choice that waits |
 | Ctrl+C | Stop in the Crewmate tab, and Interrupt in the message box with nothing selected (`docs/android/interrupt.md`) |

@@ -560,6 +560,8 @@ The main process's own commands, the size keys, are never refused by the page.
   On Android Tab goes from the button's words to its chevron, and Enter or Space opens the menu there.
 - On an iPad ⌥⌘1 opens the settings menu of the shown plan card's approval, with the same keys in it (`docs/ios.md`, "The approval's settings menu").
   On Android Tab reaches its arrow, and Enter or Space opens it.
+- On the iPhone and iPad, ⌥⌘D starts the microphone in the field in front while the on-screen keyboard is down, and finishes it, and Escape cancels (`docs/ios.md`, "Dictation that keeps listening").
+  On Android the keys are Ctrl+Alt+D and Escape.
 - On the iPhone and iPad, Report this card and Report this reply are View menu commands with no key, since a long press has no key; in the Report sheet the arrows move through the reasons, Return or Space picks, ⌘Return sends and Escape closes (`docs/ios.md`, "Reporting a model's words").
   Android opens the reply's Report with the context-menu key or Shift+F10 on the strip's round (`docs/android.md`, "Reporting a model's words").
 - On the iPhone and iPad, Share a new version of what this card changed is a View menu command with no key, which presses the shown note's Share new version.

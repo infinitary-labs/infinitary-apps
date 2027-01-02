@@ -185,6 +185,7 @@ La carte depuis laquelle vous l’ajoutez précise quand il sera compté.
 La dictée transforme votre voix en mots sur votre ordinateur.
 La première fois que vous l’utilisez, elle demande avant de télécharger une fois son modèle vocal.
 Même si votre second fonctionne sur un autre ordinateur, le son ne quitte pas celui sur lequel vous dictez.
+Quand vous parlez avec le micro dans l’app du téléphone ou de la tablette, le son passe par la connexion de l’app jusqu’à l’ordinateur où fonctionne votre second, qui écrit les mots lui-même et ne garde aucune copie du son.
 Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son propre modèle vocal.
 
 ## Une carte qui utilise votre caméra ou votre micro {#a-card-that-uses-your-camera-or-microphone}

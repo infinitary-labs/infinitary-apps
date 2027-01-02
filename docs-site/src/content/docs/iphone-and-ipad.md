@@ -155,7 +155,8 @@ It also returns when the window widens enough.
 ## Talk to your first mate
 
 The message box sits at the foot of **Home**.
-Type, or use your keyboard's own dictation, and attach photos from your library.
+Type, or press the microphone and speak, and attach photos from your library.
+The microphone goes on listening while you scroll and read, in a card's reply too, and your words wait in the box until you press **Send**.
 A message takes photos up to 25 MB together; from a computer with an older version of Infinitary, it takes four.
 In a task's record, the box at the foot of its **Crewmate** tab takes photos too, and sends them even with nothing typed.
 Tap a photo waiting to be sent to see it full screen and go through the others there.

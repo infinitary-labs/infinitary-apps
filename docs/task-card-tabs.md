@@ -104,6 +104,13 @@ The prompt grows to six lines or to the room the card has left (`useFootRoom`), 
 It reads three things and stores nothing:
 
 - `tasks.crewmate` (`inf:tasks:crewmate`) is the transcript: `CrewTranscripts` (`src/core/tasks/crewTranscript.ts`) reads every session in `crewmates/<task>/sessions/` through the one session reader, following each as it grows (`SessionFollower`, `src/core/storage/sessionReader.ts`), with the Claude client's own file standing in for the app's copy while it holds a turn's tail, as Activity does (`docs/task-record.md`, "A crewmate's actions").
+  Before each read,
+  the sessions are taken in half a megabyte at a time (`SessionFollower.readAhead`),
+  even after other tasks' reads let their followers go,
+  and each entry's lines are built and kept a few milliseconds' worth at a time (`transcriptLineSteps`),
+  the event loop turning between parts (`CrewTranscripts.ahead`),
+  so the read itself parses only what was written since and walks kept lines;
+  the action gate's reviewer reads the transcript the same way.
   Each session entry's built lines are kept beside the entry the follower holds (`EntryLines`),
   so a read of a grown session builds and redacts only the entries that are new or changed (it still walks the older ones,
   and comparing a tail still scans the lines before it),

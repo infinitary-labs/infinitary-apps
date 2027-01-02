@@ -675,6 +675,28 @@ export class TaskProtocol {
     return (takesTails && this.options.transcript?.tail(transcript, held)) || transcript;
   }
 
+  /**
+   * `crewmateRead` for the Crewmate tab, its sessions read and its lines
+   * built ahead in parts first, so no turn of the main thread takes a long
+   * session whole.
+   */
+  async crewmateReadAhead(
+    id: string,
+    held?: string,
+    takesTails = false,
+  ): Promise<CrewTranscriptRead> {
+    const { tasks } = this.options;
+    const record = tasks.get(id);
+    if (record)
+      await this.options.transcript?.ahead?.(
+        record,
+        tasks.timeline(id),
+        TaskService.isClosed(record),
+        (receipt) => tasks.servedBrief(receipt),
+      );
+    return this.crewmateRead(id, held, takesTails);
+  }
+
   /** One call's whole result in the task's crewmate's session; null when it is gone. */
   crewmateResult(id: string, ref: string): CrewResultText | null {
     const record = this.options.tasks.get(id);

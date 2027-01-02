@@ -2,6 +2,7 @@ import type { CutOffClass } from "@shared/authFailure";
 import type { AccountBudget } from "@shared/budget";
 import { budgetWords } from "@shared/budgetWords";
 import type { GatewayRefusal } from "@shared/claudeAccess";
+import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import { gatewayRefusalText } from "@shared/gatewayRefusal";
@@ -127,9 +128,39 @@ export function firstmateTimeLimitCut(error: string): TurnTimeLimit | undefined 
  * the seat's thinking inside it (decision D5, measured 2026-09-27: the
  * Firstmate's 366 real replies on Pi ran at most 571 output tokens, and
  * the client asks the model to carry on three times before it fails a
- * turn whose answer runs past the cap).
+ * turn whose answer runs past the cap). A Pi seat on a custom-API
+ * connection instead honors the model's configured `maxTokens`
+ * (`firstmateMaxOutputTokens`), where reasoning counts inside the budget.
  */
 export const FIRSTMATE_MAX_OUTPUT_TOKENS = 8192;
+
+/**
+ * The output cap a seat turn runs under. A custom-API connection's model
+ * carries the output limit the connection was configured with (its
+ * `maxTokens`), and on those connections reasoning tokens count inside
+ * the request's output budget, so clamping the seat to the 8,192-token
+ * runaway cap cut reasoning-heavy turns short with stop reason `length`
+ * before any answer was recorded. A Pi seat on a custom-API provider
+ * therefore honors the model's configured `maxTokens`; every other seat
+ * keeps the 8,192-token cap, which still bounds the subscription models
+ * whose reasoning the cap does not reach and the Claude client's
+ * `max_tokens`. A custom model whose configured limit the runtime does
+ * not know keeps the cap too.
+ */
+export function firstmateMaxOutputTokens(
+  binding: SeatBinding,
+  model: { provider: string; id: string },
+): number {
+  if (binding.backend === "pi" && isCustomApiProvider(model.provider)) {
+    const getModel = binding.runtime?.getModel;
+    if (typeof getModel === "function") {
+      const configured = getModel.call(binding.runtime, model.provider, model.id)?.maxTokens;
+      if (typeof configured === "number" && Number.isFinite(configured) && configured > 0)
+        return configured;
+    }
+  }
+  return FIRSTMATE_MAX_OUTPUT_TOKENS;
+}
 
 /**
  * How many model round trips one prompt may take. A Firstmate turn is a
@@ -476,7 +507,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
         ...(input.waitingOn ? { waitingOn: input.waitingOn } : {}),
       },
       request: {
-        maxOutputTokens: FIRSTMATE_MAX_OUTPUT_TOKENS,
+        maxOutputTokens: firstmateMaxOutputTokens(binding, input.model),
         maxModelTurns: FIRSTMATE_MAX_MODEL_TURNS,
         retries: FIRSTMATE_RETRIES,
       },

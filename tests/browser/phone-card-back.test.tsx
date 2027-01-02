@@ -424,6 +424,7 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   await expect.poll(() => document.activeElement).toBe(face().querySelector("iframe"));
 
   // Section: Run here opens its terminal on the face, with the keyboard in it.
+  bridge.answer("inf:keyboard:terminal", { ok: true });
   const step = { task: "step", generation: 1, command: "true" };
   const computers = [{ id: TERMINAL_HOME_ID, name: "This Mac" }];
   const arg = JSON.stringify({ ...step, computers });

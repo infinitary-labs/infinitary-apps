@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "sign-in-offer-covers-site",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A saved sign-in is offered only where it works",
+      "body": "When a task's browser stops on a sign-in page that several sites share, its card now offers your saved sign-in only if it covers the site the browser came from. Otherwise it asks you to sign in right away, instead of offering one that leaves the page signed out. It also asks when a link from another site your sign-in does not cover brought the browser there.",
+      "noPicture": "The card looks as any sign-in request does; what changes is a choice that is no longer there when it could not work.",
+      "docsSite": ["the-crews-browser"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

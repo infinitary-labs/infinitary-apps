@@ -135194,6 +135194,14 @@
                       "savedAt"
                     ]
                   },
+                  "withheld": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      }
+                    }
+                  },
                   "ask": {
                     "type": "object",
                     "properties": {
@@ -223207,6 +223215,14 @@
                               "savedAt"
                             ]
                           },
+                          "withheld": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "string"
+                              }
+                            }
+                          },
                           "ask": {
                             "type": "object",
                             "properties": {
@@ -268736,6 +268752,14 @@
                               "site",
                               "savedAt"
                             ]
+                          },
+                          "withheld": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "string"
+                              }
+                            }
                           },
                           "ask": {
                             "type": "object",

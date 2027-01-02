@@ -13,6 +13,7 @@ import {
   toldApp,
   withoutFragment,
 } from "./browserRecord";
+import { movedTo } from "./cameFrom";
 import { attachPick } from "./captainFiles";
 import { browserCommand } from "./commandWords";
 import { decideRequest } from "./destinations";
@@ -83,7 +84,7 @@ export class PageEvents {
     const live = (): boolean => this.core.browsers.get(taskId) === browser;
     const notices = browser.notices;
     return {
-      onNavigated: (url, sameDocument) => {
+      onNavigated: (url, sameDocument, sentThrough = []) => {
         const address = withoutFragment(url);
         if (sameDocument) {
           // The hidden key may still be on the page, now at this address.
@@ -98,6 +99,8 @@ export class PageEvents {
         entry.captainChooser = undefined;
         entry.chooser = undefined;
         entry.lastUrl = url;
+        for (const one of sentThrough) movedTo(browser, entry, one, true);
+        movedTo(browser, entry, url);
         if (!entry.loading && browser.control !== "captain") entry.moved = url;
         if (browser.own && this.core.ownChrome.arrived(taskId, browser, url))
           entry.hidden = "leaving";
@@ -106,7 +109,7 @@ export class PageEvents {
         if (browser.kept) this.core.grants.shownKept({ url, topLevel: true });
         // A sign-in page the captain passes through in the kept profile is the task's to open too.
         if (browser.kept && browser.control === "captain") {
-          this.core.grants.passedThrough(browser, url);
+          this.core.grants.passedThrough(browser, url, sentThrough);
           void this.core.grants.readKeepAs(taskId, browser);
         }
         if (live()) this.core.options.onChange?.(taskId);
@@ -139,7 +142,7 @@ export class PageEvents {
             ? `print: this browser never prints; photograph the page with ${browserCommand("screenshot")} instead`
             : "color picker: this browser never shows one",
         ),
-      onPopup: (url) => this.popup(taskId, browser, url),
+      onPopup: (url) => this.popup(taskId, browser, entry, url),
       onPageError: (text) => {
         // A refused request or connection logs its own error; the summary already says it.
         // A signed-out site's own navigation payload 404 is noise, not the page's.
@@ -174,7 +177,12 @@ export class PageEvents {
    * page while there is room and it goes somewhere a page may, and the
    * crewmate's commands move to it; otherwise it is refused and said so.
    */
-  private popup(taskId: string, browser: Browser, url: string): HostPopup | undefined {
+  private popup(
+    taskId: string,
+    browser: Browser,
+    opener: PageEntry,
+    url: string,
+  ): HostPopup | undefined {
     if (this.core.browsers.get(taskId) !== browser) return undefined;
     if (browser.pages.length >= TASK_BROWSER_PAGES_MAX) {
       browser.notices.keep("popups", url ? shown(browser, url) : "a blank page");
@@ -204,7 +212,9 @@ export class PageEvents {
       refs: this.core.newBook(taskId),
       loading: false,
       ...(url && url !== "about:blank" ? { lastUrl: url } : {}),
+      ...(opener.through ? { through: opener.through } : {}),
     };
+    movedTo(browser, entry, url);
     const viewport = { ...browser.size };
     const held = browser.control === "captain";
     return {

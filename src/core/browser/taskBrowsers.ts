@@ -1184,6 +1184,8 @@ export class TaskBrowsers {
     from?: PageEntry,
   ): Promise<HostLoadOutcome | undefined> {
     const entry = this.newEntry(taskId);
+    // The same page in another profile: it came from where it did.
+    if (browser.current.through) entry.through = browser.current.through;
     const viewport = { ...browser.size };
     const page = await this.openPageIn(taskId, browser, entry, place, viewport, undefined, from);
     if (!page || "refused" in page) return undefined;

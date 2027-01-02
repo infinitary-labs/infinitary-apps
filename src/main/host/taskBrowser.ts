@@ -732,7 +732,10 @@ async function drivePage(
   // where it goes. A frame's commit ends its load, and the page's ends the
   // old document's frames, so a load that failed is kept no longer.
   const loading = new Map<number, string>();
+  // The addresses the page's own unfinished load was redirected from.
+  let sentThrough: string[] = [];
   contents.on("did-start-navigation", (event) => {
+    if (event.isMainFrame && !event.isSameDocument) sentThrough = [];
     if (!event.isSameDocument && event.frame) loading.set(event.frame.frameTreeNodeId, event.url);
   });
   contents.on(
@@ -761,6 +764,7 @@ async function drivePage(
     const node = event.frame?.frameTreeNodeId;
     const from = node === undefined ? undefined : loading.get(node);
     if (node !== undefined) loading.set(node, event.url);
+    if (event.isMainFrame && from !== undefined) sentThrough.push(from);
     refuse(event, event.url, event.isMainFrame, from);
   });
   // The page's own move fires both events; it is asked once, as `will-navigate`,
@@ -877,7 +881,8 @@ async function drivePage(
     // A full load is a new document even at the same address, so refs from
     // before a reload are gone.
     lastNav = url;
-    events.onNavigated(url);
+    events.onNavigated(url, undefined, sentThrough);
+    sentThrough = [];
     watchAgain();
   });
   // A same-document move (history.pushState, a site's own navigation) does

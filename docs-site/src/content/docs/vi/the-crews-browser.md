@@ -147,6 +147,7 @@ Khi bạn nhấn **Trả lại quyền điều khiển**, một câu hỏi phía
   Quy tắc này không bao giờ áp dụng cho một lần thanh toán hay một lần gửi cuối cùng.
 - **Hỏi tôi mỗi lần** khiến một tác vụ sau cần trang đó phải hỏi trên thẻ của nó, thẻ này thêm **Dùng đăng nhập example.com của tôi** bên cạnh **Tôi tự đăng nhập**.
   Một cú nhấp cho phép trình duyệt của tác vụ đó dùng trang, ở trạng thái đã đăng nhập, và bạn không phải gõ gì.
+  Thay vào đó, thẻ yêu cầu bạn đăng nhập khi trình duyệt đến đó từ một trang khác mà đăng nhập của bạn không bao gồm, chẳng hạn qua một liên kết.
 
 Một quy tắc áp dụng cho các tác vụ thuộc mọi dự án trên máy tính đó.
 Một trình duyệt dùng một trang đã đăng nhập chỉ mở trang đó và các trang đăng nhập mà nó đã đi qua; mọi trang khác mở ở trạng thái chưa đăng nhập.

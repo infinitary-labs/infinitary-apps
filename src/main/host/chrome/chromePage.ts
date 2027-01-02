@@ -364,6 +364,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   );
   const documents = new Set<string>();
   const requestUrls = new Map<string, string>();
+  /** The page's newest document request, and the addresses it was redirected from. */
+  let sentThrough: { id: string; urls: string[] } | undefined;
   /** Every request with no answer yet, of the page and each frame and worker under it, by its session and id. */
   const unanswered = new Map<string, { url: string; from: string }>();
   const loadWaits = new Set<LoadWait>();
@@ -825,8 +827,13 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       if (method === "Network.requestWillBeSent") {
         const request = params.request as { url: string };
         const id = String(params.requestId);
+        if (params.type === "Document" && params.frameId === targetId) {
+          const from = params.redirectResponse ? requestUrls.get(id) : undefined;
+          if (from === undefined) sentThrough = { id, urls: [] };
+          else if (sentThrough?.id === id) sentThrough.urls.push(from);
+          documents.add(id);
+        }
         requestUrls.set(id, request.url);
-        if (params.type === "Document" && params.frameId === targetId) documents.add(id);
       } else if (method === "Network.responseReceived") {
         const id = String(params.requestId);
         if (documents.has(id)) {
@@ -893,7 +900,9 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       // A full load is a new document even at the same address, so refs from
       // before a reload are gone.
       lastNav = url;
-      events.onNavigated(url);
+      const sent = sentThrough?.id === frame.loaderId ? sentThrough?.urls : undefined;
+      sentThrough = undefined;
+      events.onNavigated(url, undefined, sent);
       watchAgain();
       return;
     }

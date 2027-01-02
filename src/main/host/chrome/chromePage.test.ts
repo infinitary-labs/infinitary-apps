@@ -13,11 +13,14 @@ const SESSION = "session";
  * move within the document it answers with no loader, then tells of the
  * move and its stop in a later read of the pipe: the order a bare Chrome
  * showed in five rounds of five (INF-17783's move-then-open probe).
+ * `redirects` answers a load of each address with a redirect to the next.
  */
 async function chromeWithPage(
   quietMoves = false,
-): Promise<{ page: ChromePage; navigated: string[] }> {
+  redirects: Record<string, string> = {},
+): Promise<{ page: ChromePage; navigated: string[]; sentThrough: (readonly string[])[] }> {
   const navigated: string[] = [];
+  const sentThrough: (readonly string[])[] = [];
   let chrome: ChromePage | undefined;
   const event = (method: string, params: Record<string, unknown>) =>
     chrome?.message(method, params, SESSION);
@@ -38,16 +41,39 @@ async function chromeWithPage(
         }, 5);
         return { frameId: TARGET };
       }
+      const loaderId = `loader-${++loaders}`;
+      let at = url;
+      const asked = (redirected: boolean) =>
+        event("Network.requestWillBeSent", {
+          requestId: loaderId,
+          loaderId,
+          type: "Document",
+          frameId: TARGET,
+          request: { url: at, method: "GET", headers: {} },
+          ...(redirected ? { redirectResponse: { status: 302 } } : {}),
+        });
+      asked(false);
+      for (let next = redirects[at]; next; next = redirects[at]) {
+        at = next;
+        asked(true);
+      }
       setTimeout(() => {
-        event("Page.frameNavigated", { frame: { id: TARGET, url, securityOrigin: url } });
+        event("Page.frameNavigated", {
+          frame: { id: TARGET, loaderId, url: at, securityOrigin: at },
+        });
         event("Page.loadEventFired", {});
         event("Page.frameStoppedLoading", { frameId: TARGET });
       }, 40);
-      return { frameId: TARGET, loaderId: `loader-${++loaders}` };
+      return { frameId: TARGET, loaderId };
     },
   } as unknown as CdpPipe;
   const events = new Proxy(
-    { onNavigated: (url: string) => navigated.push(url) },
+    {
+      onNavigated: (url: string, _same?: true, sent: readonly string[] = []) => {
+        navigated.push(url);
+        sentThrough.push(sent);
+      },
+    },
     { get: (own, name) => Reflect.get(own, name) ?? (() => undefined) },
   ) as unknown as HostPageEvents;
   chrome = await driveChromePage({
@@ -63,7 +89,7 @@ async function chromeWithPage(
     showWindow: async () => undefined,
     close: () => undefined,
   } as unknown as ChromePageInput);
-  return { page: chrome, navigated };
+  return { page: chrome, navigated, sentThrough };
 }
 
 describe("a Chrome page's load", () => {
@@ -75,6 +101,17 @@ describe("a Chrome page's load", () => {
     expect(await page.page.load("https://b.test/")).toEqual({ ok: true });
     expect(page.page.url()).toBe("https://b.test/");
     expect(navigated).toEqual(["https://a.test/", "https://a.test/#moved", "https://b.test/"]);
+  });
+
+  it("names every address a page was redirected through, and none for one that came straight", async () => {
+    const { page, navigated, sentThrough } = await chromeWithPage(false, {
+      "https://a.test/": "https://hop.test/",
+      "https://hop.test/": "https://b.test/",
+    });
+    await page.page.load("https://a.test/");
+    await page.page.load("https://c.test/");
+    expect(navigated).toEqual(["https://b.test/", "https://c.test/"]);
+    expect(sentThrough).toEqual([["https://a.test/", "https://hop.test/"], []]);
   });
 
   it("ends a move's wait at once when Chrome starts no load for it", async () => {

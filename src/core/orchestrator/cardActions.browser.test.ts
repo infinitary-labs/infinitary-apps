@@ -635,6 +635,28 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
     expect(h.saved()).toBeUndefined();
   });
 
+  it("tells the crewmate why no saved sign-in was offered when none covers the site its browser came from", async () => {
+    const h = await crewmateWithBrowser();
+    const open = h.shown.fact;
+    if (open?.state !== "open") throw new Error("the browser is open");
+    h.shown.fact = { ...open, withheld: { from: "forum.example" } };
+    expect((await h.emitCard.run(REQUEST)).text).toContain(
+      "No saved sign-in was offered: your browser came to aurora.example from forum.example, which none kept for aurora.example covers",
+    );
+    expect(h.saved()?.actions.map((action) => action.id)).toEqual(["leave", "sign-in"]);
+  });
+
+  it("says no saved sign-in was offered without sending the crewmate's page to the captain where the card offers their own Chrome", async () => {
+    const h = await crewmateWithBrowser();
+    const open = h.shown.fact;
+    if (open?.state !== "open") throw new Error("the browser is open");
+    const chrome = { state: "asks", offer: { site: open.site, act: "use" } } as const;
+    h.shown.fact = { ...open, withheld: { from: "forum.example" }, chrome };
+    const { text } = await h.emitCard.run(REQUEST);
+    expect(text).toContain("No saved sign-in was offered");
+    expect(text).not.toContain("takes the page over instead");
+  });
+
   // INF-1849, the captain's answer: after a save fails, keep it as a second
   // choice that says it did not work last time; Sign in myself is the default.
   it("leads with Sign in myself and keeps a save a crewmate marked as a second choice that says it did not work", async () => {

@@ -622,6 +622,20 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     driven.close();
   }, 60_000);
 
+  it("names every address a page was redirected through, and none for a page that came straight", async () => {
+    const { open, recorded } = await opening();
+    const page = await engine().open(open);
+    await page.load(local("/second"));
+    await page.load(local("/hop-twice"));
+    await page.load(local("/"));
+    const hopped = `http://localhost:${site.port}/hopped`;
+    expect(recorded.navigated).toEqual([local("/second"), hopped, local("/")]);
+    expect(recorded.sentThrough).toEqual([
+      { url: hopped, sentThrough: [local("/hop-twice"), local("/hop-elsewhere")] },
+    ]);
+    page.close();
+  });
+
   it("opens a second page the core lets in, and never one it refuses", async () => {
     secondPages.length = 0;
     const { open, recorded } = await opening({ popups: true });

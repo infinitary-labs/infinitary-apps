@@ -4,8 +4,9 @@ import {
   type TaskBrowserInput,
   type TaskBrowserInputResult,
 } from "@shared/taskBrowser";
-import { FORM_RESEND } from "../host";
+import { FORM_RESEND, LOAD_ABORTED } from "../host";
 import { type Browser, type BrowsersCore, loadOwn } from "./browserRecord";
+import { goingThrough, opening } from "./cameFrom";
 import { captainAddress, captainHttp } from "./destinations";
 
 /**
@@ -14,9 +15,6 @@ import { captainAddress, captainHttp } from "./destinations";
  */
 export const FORM_RESEND_CAPTAIN_WORDS =
   "This page is the answer to a form that was sent, so reloading it would send the form again. The browser never sends a form twice: use the site's own links to see what became of it.";
-
-/** Both engines' name for a load a newer move replaced before it finished. */
-const LOAD_ABORTED = "ERR_ABORTED";
 
 const NOT_YOURS: TaskBrowserInputResult = {
   ok: false,
@@ -53,7 +51,10 @@ export class CaptainInput {
       if (input.kind === "http") return await this.openHttp(taskId, browser, input.url);
       const page = browser.current.page;
       if (input.kind === "go") {
-        const outcome = await (input.go === "reload" ? page.reload() : page.history(input.go));
+        const go = input.go;
+        const outcome = await (go === "reload"
+          ? page.reload()
+          : goingThrough(browser.current, go, () => page.history(go)));
         if (!outcome.ok && outcome.code === FORM_RESEND) {
           return { ok: false, text: FORM_RESEND_CAPTAIN_WORDS };
         }
@@ -86,7 +87,10 @@ export class CaptainInput {
     if (browser.control !== "captain") return NOT_YOURS;
     if (read.origin) browser.reached.add(read.origin);
     browser.heldPrivate.delete(read.url.hostname);
-    const outcome = await loadOwn(browser.current, browser.current.page.load(read.url.href));
+    const entry = browser.current;
+    const outcome = await opening(browser, entry, read.url.href, () =>
+      loadOwn(entry, entry.page.load(read.url.href)),
+    );
     if (browser.heldPrivate.has(read.url.hostname)) return privateName(read.url);
     // A public site the reading sent to https that did not answer there may be
     // offered over http; a load another move cut short (`ERR_ABORTED`), such as
@@ -123,7 +127,10 @@ export class CaptainInput {
     if (read.origin) browser.insecure.add(read.origin);
     if (read.reach) browser.reached.add(read.reach);
     browser.heldPrivate.delete(read.url.hostname);
-    await loadOwn(browser.current, browser.current.page.load(read.url.href));
+    const entry = browser.current;
+    await opening(browser, entry, read.url.href, () =>
+      loadOwn(entry, entry.page.load(read.url.href)),
+    );
     // The guard answers plain http for such a name with a refusal the engine may show as a page.
     if (browser.heldPrivate.has(read.url.hostname)) return privateName(read.url);
     return { ok: true };

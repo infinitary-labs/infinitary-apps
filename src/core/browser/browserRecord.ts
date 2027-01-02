@@ -21,6 +21,7 @@ import type {
   HostOwnChromeGap,
 } from "../host";
 import type { BrowserControl } from "./browserControl";
+import type { CameThrough, Step } from "./cameFrom";
 import type { CertificateAsker } from "./certificateAsk";
 import type { ConnectionGuardHandle, GuardRefusal } from "./connectionGuard";
 import type { CrewmateCommands } from "./crewmateCommands";
@@ -58,6 +59,10 @@ export type PageEntry = {
   moved?: string;
   /** The last address it showed, kept for when its window has gone. */
   lastUrl?: string;
+  /** The sites it came through since an address was last opened in it (`cameFrom.ts`). */
+  through?: CameThrough;
+  /** Back or Forward is on its way, until the page's first move. */
+  going?: "back" | "forward";
   /** The page's request for a file that its crewmate has not answered yet. */
   chooser?: HostFileChooser;
   captainChooser?: HostFileChooser;
@@ -259,6 +264,10 @@ export type Browser = {
    * They go when it leaves the kept profile.
    */
   passed?: Set<string>;
+  /** The sites its page came through before the captain took it to sign in, until Return control. */
+  takenThrough?: readonly Step[];
+  /** The sites its pages were redirected through while the captain held it in the kept profile, until Return control. */
+  sentThrough?: Set<string>;
   /**
    * While the captain holds it in the kept profile, the site Return control
    * would keep the page's sign-in under (`signedInSiteOf`), read from its

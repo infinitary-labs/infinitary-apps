@@ -288,6 +288,11 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     response.end();
     return;
   }
+  if (path === "/hop-twice") {
+    response.writeHead(302, { location: "/hop-elsewhere" });
+    response.end();
+    return;
+  }
   // A picture of this site that redirects to another one.
   if (path === "/hop-elsewhere") {
     response.writeHead(302, { location: `http://localhost:${site.port}/hopped` });
@@ -458,6 +463,8 @@ type Recorded = {
   choosers: number;
   popups: string[];
   navigated: string[];
+  /** Each page that was redirected on its way, and the addresses it came through. */
+  sentThrough: { url: string; sentThrough: readonly string[] }[];
   downloads: HostDownloadOutcome[];
   blocked: string[];
   /** How each page that went ended: closed itself, or gone with a reason. */
@@ -510,6 +517,7 @@ export async function opening(
     choosers: 0,
     popups: [],
     navigated: [],
+    sentThrough: [],
     downloads: [],
     blocked: [],
     ended: [],
@@ -532,7 +540,10 @@ export async function opening(
   });
   guards.push(guard);
   const events = (sink: string[]) => ({
-    onNavigated: (url: string) => sink.push(url),
+    onNavigated: (url: string, _same?: true, sentThrough?: readonly string[]) => {
+      sink.push(url);
+      if (sentThrough?.length) recorded.sentThrough.push({ url, sentThrough });
+    },
     onLoadFailed: () => undefined,
     onDialog: async (dialog: HostPageDialog): Promise<HostDialogAnswer> => {
       recorded.dialogs.push(`${dialog.kind}: ${dialog.message}`);

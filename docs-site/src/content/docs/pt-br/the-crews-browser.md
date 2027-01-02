@@ -147,6 +147,7 @@ Quando você aperta **Devolver o controle**, uma pergunta acima da página pede 
   Isso nunca vale para um pagamento ou um envio final.
 - Com **Perguntar toda vez**, uma próxima tarefa que precise do site pergunta no cartão dela, que adiciona **Usar meu login em example.com** ao lado de **Fazer login eu mesmo**.
   Um clique deixa o navegador dessa tarefa usar o site, com login feito, sem você digitar nada.
+  Quando o navegador chegou ali a partir de outro site que o seu login não cobre, por exemplo, por um link, o cartão pede que você faça login.
 
 Uma regra vale para as tarefas de todos os projetos nesse computador.
 Um navegador que usa um site com login feito abre com login só esse site e as páginas de login pelas quais ele passou; qualquer outro site abre sem login.

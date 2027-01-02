@@ -147,6 +147,7 @@ Quand vous appuyez sur **Rendre le contrôle**, une question au-dessus de la pag
   Cela ne couvre jamais un paiement ni un envoi final.
 - Avec **Me demander à chaque fois**, une tâche suivante qui a besoin du site le demande sur sa carte, qui ajoute **Utiliser ma connexion à example.com** à côté de **Me connecter moi-même**.
   Un clic permet au navigateur de cette tâche d’utiliser le site, connecté, sans que vous ne tapiez rien.
+  La carte vous demande plutôt de vous connecter quand le navigateur y est arrivé depuis un autre site que votre connexion ne couvre pas, par exemple par un lien.
 
 Une règle s’applique aux tâches de tous les projets sur cet ordinateur.
 Un navigateur qui utilise un site connecté n’ouvre que ce site et les pages de connexion par lesquelles il est passé ; tout autre site s’ouvre déconnecté.

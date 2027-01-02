@@ -212,6 +212,13 @@ export type HostLoadOutcome = { ok: true; status?: number } | { ok: false; code:
 export const FORM_RESEND = "form-resend";
 
 /**
+ * Chromium's own code for a load cut short: by a download, which leaves the
+ * page where it was, or by another move, such as the opened page's own script
+ * sending it on, once it may already have shown.
+ */
+export const LOAD_ABORTED = "ERR_ABORTED";
+
+/**
  * Chromium's own code for a load a site ended over its client certificate,
  * which an installed browser's page answers too once its question is refused.
  */
@@ -252,9 +259,11 @@ export type HostPageEvents = {
   /**
    * The top frame committed a new document (a link, a redirect, a script),
    * or with `sameDocument` only its address changed (a fragment, the site's
-   * own history), so what the page showed may still be there.
+   * own history), so what the page showed may still be there. `sentThrough`
+   * names each address whose answer redirected that load on its way there, in
+   * order; none of them showed anything.
    */
-  onNavigated: (url: string, sameDocument?: true) => void;
+  onNavigated: (url: string, sameDocument?: true, sentThrough?: readonly string[]) => void;
   /**
    * The top frame's load of `url` failed, and the page now shows the
    * browser's own error page at that address, such as its refusal of an

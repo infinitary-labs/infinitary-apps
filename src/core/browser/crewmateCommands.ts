@@ -23,6 +23,7 @@ import {
   TASK_BROWSER_COMMAND_MS,
   titleOf,
 } from "./browserRecord";
+import { goingThrough, opening } from "./cameFrom";
 import { changesOf } from "./changes";
 import { browserCommand } from "./commandWords";
 import { checkOpenable } from "./destinations";
@@ -611,7 +612,9 @@ export class CrewmateCommands {
         entry.reloading = go === "reload" || undefined;
         const outcome = await loadOwn(
           entry,
-          go === "reload" ? entry.page.reload() : entry.page.history(go),
+          go === "reload"
+            ? entry.page.reload()
+            : goingThrough(entry, go, () => entry.page.history(go)),
         ).finally(() => {
           entry.reloading = undefined;
         });
@@ -684,23 +687,31 @@ export class CrewmateCommands {
     const opened = browser;
     const href = check.url.href;
     return this.guarded(taskId, opened, "load the page", async () => {
-      // A site its task may use in the kept profile opens there; any other opens outside it.
-      const inChrome = await this.core.ownChrome.openIn(taskId, opened, href, started);
-      if (cancelled()) return browserPolicyRefusal();
-      const inProfile =
-        inChrome.outcome ??
-        (opened.own && !inChrome.leaves
-          ? undefined
-          : ((await this.core.grants.openIn(taskId, opened, href)) ??
-            (opened.own ? await this.core.moveProfile(taskId, opened, "fresh", href) : undefined)));
-      // A page that could not leave the captain's Chrome opens nowhere rather than there.
-      if (!inProfile && opened.own && inChrome.leaves) {
+      let stranded = false;
+      const outcome = await opening(opened, opened.current, href, async () => {
+        // A site its task may use in the kept profile opens there; any other opens outside it.
+        const inChrome = await this.core.ownChrome.openIn(taskId, opened, href, started);
+        if (cancelled()) return undefined;
+        const inProfile =
+          inChrome.outcome ??
+          (opened.own && !inChrome.leaves
+            ? undefined
+            : ((await this.core.grants.openIn(taskId, opened, href)) ??
+              (opened.own
+                ? await this.core.moveProfile(taskId, opened, "fresh", href)
+                : undefined)));
+        // A page that could not leave the captain's Chrome opens nowhere rather than there.
+        stranded = !inProfile && opened.own === true && inChrome.leaves;
+        if (stranded) return undefined;
+        this.core.ownChrome.openedHere(opened, inChrome.why);
+        if (cancelled()) return undefined;
+        return inProfile ?? (await loadOwn(opened.current, opened.current.page.load(href)));
+      });
+      if (stranded) {
         // i18n-exempt: a command answer served to the crewmate, not shown to a person
         return refused(`${HERE.This} could not open a browser for this page right now.`);
       }
-      this.core.ownChrome.openedHere(opened, inChrome.why);
-      if (cancelled()) return browserPolicyRefusal();
-      const outcome = inProfile ?? (await loadOwn(opened.current, opened.current.page.load(href)));
+      if (!outcome) return browserPolicyRefusal();
       // A browser that stopped ends its load, which can read as one that finished.
       if (this.core.browsers.get(taskId) !== opened) return this.noBrowser(taskId);
       return answer(opened, () => `${fresh}${loadLead(opened, outcome, `Opened ${href}.`, href)}`);

@@ -49,6 +49,13 @@ export type SignedInSite = {
   /** The sign-in pages the captain passed through on the way, by site. */
   via?: string[];
   /**
+   * Those of `via` the browser crossed before the captain took it over, or was
+   * redirected through since, none of which the captain went to: one that is
+   * another entry's own site is that sign-in's, so this entry names it no more
+   * (`records`).
+   */
+  crossed?: string[];
+  /**
    * Other names under the site that task browsers opened with this sign-in,
    * in an entry written before the kept profile's own list (`shown`) held
    * them. Nothing adds to it; Remove still reads it.
@@ -65,6 +72,7 @@ const recordSchema = z.object({
   id: z.string().min(1),
   automatic: z.boolean().optional(),
   via: z.array(z.string().min(1)).optional(),
+  crossed: z.array(z.string().min(1)).optional(),
   opened: z.array(z.string().min(1)).optional(),
   failedAt: z.number().optional(),
 });
@@ -207,6 +215,35 @@ export function coversSite(record: SignedInSite, site: string): boolean {
 }
 
 /**
+ * Whether a grant of an entry opens a page at `site` in the kept profile
+ * (`SavedSignInGrants.allows`): its own site or a sign-in page it passed
+ * through, by a name under or above either.
+ */
+export function opensSite(record: SignedInSite, site: string): boolean {
+  return [record.site, ...(record.via ?? [])].some((one) => sameSignInSite(one, site));
+}
+
+/**
+ * The sites an entry must open beside the page it is offered on
+ * (docs/task-browser.md, "Where the browser came from"), nearest first, out
+ * of those the browser came through (`before`, oldest first): back to the
+ * nearest one that is no shared sign-in page, or the first where all are. A
+ * shared sign-in page is known by what this computer keeps, never by its
+ * name: another site's kept sign-in passed through it.
+ */
+function sitesCameFrom(records: readonly SignedInSite[], before: readonly string[]): string[] {
+  const shared = (site: string): boolean =>
+    records.some(
+      (record) =>
+        !sameSignInSite(site, record.site) &&
+        (record.via ?? []).some((via) => atOrUnder(site, via)),
+    );
+  const nearest = before.toReversed();
+  const source = nearest.findIndex((site) => !shared(site));
+  return source === -1 ? nearest : nearest.slice(0, source + 1);
+}
+
+/**
  * A file of the sites shown. Each computer's has a name of its own, so where
  * a first mate's move brings one beside another both stay and both are read.
  */
@@ -234,8 +271,20 @@ export class WebSignIns {
       .sort((a, b) => a.site.localeCompare(b.site));
   }
 
-  /** Every signed-in site, whole. */
+  /** Every signed-in site, whole, a page it crossed left out while another entry keeps that site. */
   records(): SignedInSite[] {
+    const entries = this.entries();
+    return entries.map((record) => {
+      if (!record.crossed || !record.via) return record;
+      const anothers = (one: string): boolean =>
+        entries.some((other) => other.id !== record.id && sameSignInSite(other.site, one));
+      const gone = record.crossed.filter(anothers);
+      return { ...record, via: record.via.filter((one) => !gone.includes(one)) };
+    });
+  }
+
+  /** Every entry as its file holds it. */
+  private entries(): SignedInSite[] {
     if (!existsSync(this.root)) return [];
     return readdirSync(this.root)
       .filter((name) => name.endsWith(".json"))
@@ -249,32 +298,66 @@ export class WebSignIns {
   }
 
   /**
-   * The entry a page at `site` may be signed in by: one whose site is the
+   * The entries a page at `site` may be signed in by: those whose site is the
    * page's or a name above it, or whose sign-in pages passed through hold
    * the page's site. One that also covers `prefer` (the browser's first
    * address) comes first, then one the page lies under, then the newest.
    */
-  find(site: string, prefer?: string): SignedInSite | undefined {
+  private covering(
+    records: readonly SignedInSite[],
+    site: string,
+    prefer?: string,
+  ): SignedInSite[] {
     const rank = (record: SignedInSite): number =>
       (prefer && coversSite(record, prefer) ? 2 : 0) + (atOrUnder(site, record.site) ? 1 : 0);
-    return this.records()
+    return records
       .filter((record) => coversSite(record, site))
-      .sort((a, b) => rank(b) - rank(a) || b.savedAt - a.savedAt)[0];
+      .sort((a, b) => rank(b) - rank(a) || b.savedAt - a.savedAt);
+  }
+
+  /** The first of the entries a page at `site` may be signed in by. */
+  find(site: string, prefer?: string): SignedInSite | undefined {
+    return this.covering(this.records(), site, prefer)[0];
+  }
+
+  /**
+   * What a request card may offer on a page at `site` the browser came to
+   * through `before` (docs/task-browser.md, "Where the browser came from"),
+   * from one read of the list: `fits`, the entries `find` ranks that also
+   * open where it came from; `kept`, its first whatever that was; and
+   * `uncovered`, the nearest site it came from that none of them opens.
+   */
+  offerable(
+    site: string,
+    prefer: string | undefined,
+    before: readonly string[],
+  ): { fits: SignedInSite[]; kept?: SignedInSite; uncovered?: string } {
+    const records = this.records();
+    const kept = this.covering(records, site, prefer);
+    const sites = sitesCameFrom(records, before);
+    return {
+      fits: kept.filter((record) => sites.every((one) => opensSite(record, one))),
+      kept: kept[0],
+      uncovered: sites.find((one) => !kept.some((record) => opensSite(record, one))),
+    };
   }
 
   /**
    * The captain signed in to a site in the kept profile and handed the
    * browser back: its entry, with the captain's rule and the sign-in pages
-   * passed through. An entry already there keeps its id and the pages it named;
-   * a crewmate's mark that it failed goes, since the captain signed in again.
+   * passed through, and those its browser only crossed. An entry already there
+   * keeps its id and the pages it named; a crewmate's mark that it failed goes, since the captain signed in again.
    * Entries for names under the site (an older `developer.apple.com` once
    * `apple.com` is kept) fold into it, their id, pages and opened names with them, so a
    * task allowed the narrower one keeps its allowance.
    */
-  record(site: string, rule: { automatic: boolean; via?: readonly string[] }): SignedInSite {
+  record(
+    site: string,
+    rule: { automatic: boolean; via?: readonly string[]; crossed?: readonly string[] },
+  ): SignedInSite {
     const key = signInSite(site);
     const before = this.get(key);
-    const under = this.records().filter(
+    const under = this.entries().filter(
       (record) => record.site !== key && atOrUnder(record.site, key),
     );
     const via = [
@@ -283,9 +366,20 @@ export class WebSignIns {
           ...(before?.via ?? []),
           ...under.flatMap((one) => [one.site, ...(one.via ?? [])]),
           ...(rule.via ?? []),
+          ...(rule.crossed ?? []),
         ].map(signInSite),
       ),
     ].filter((one) => one !== key);
+    const was = before ? [before, ...under] : under;
+    const wentTo = new Set([
+      ...(rule.via ?? []).map(signInSite),
+      ...was.flatMap((one) => (one.via ?? []).filter((page) => !one.crossed?.includes(page))),
+    ]);
+    const crossed = via.filter(
+      (one) =>
+        !wentTo.has(one) &&
+        [...(rule.crossed ?? []), ...was.flatMap((entry) => entry.crossed ?? [])].includes(one),
+    );
     const opened = [
       ...new Set([...(before?.opened ?? []), ...under.flatMap((one) => one.opened ?? [])]),
     ].filter((one) => one !== key && !via.includes(one));
@@ -295,6 +389,7 @@ export class WebSignIns {
       id: before?.id ?? under[0]?.id ?? randomUUID(),
       ...(rule.automatic ? { automatic: true } : {}),
       ...(via.length > 0 ? { via } : {}),
+      ...(crossed.length > 0 ? { crossed } : {}),
       ...(opened.length > 0 ? { opened } : {}),
     };
     this.write(record);
@@ -324,8 +419,9 @@ export class WebSignIns {
   }
 
   remove(site: string): SignedInSite | undefined {
-    const record = this.get(site);
-    rmSync(this.fileFor(signInSite(site)), { force: true });
+    const key = signInSite(site);
+    const record = this.records().find((one) => one.site === key);
+    rmSync(this.fileFor(key), { force: true });
     return record;
   }
 

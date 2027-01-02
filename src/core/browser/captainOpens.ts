@@ -10,6 +10,7 @@ import {
   browserCountWord,
   loadWithinBound,
 } from "./browserRecord";
+import { openedIn } from "./cameFrom";
 import { checkOpenable, originKey } from "./destinations";
 import type { EndedBrowsers } from "./endedBrowsers";
 import { captainEngineRefusal } from "./engineRefusal";
@@ -140,6 +141,7 @@ export class CaptainOpens {
     const url = `${server.origin}/${page.path}`;
     browser.firstUrl = url;
     const entry = browser.current;
+    openedIn(browser, entry, url);
     await loadWithinBound(this.core.timer, entry, entry.page.load(url));
     if (cancelled()) return browserPolicyResult();
     if (stopped()) return stoppedResult;
@@ -238,6 +240,7 @@ export class CaptainOpens {
     browser.notices.notice = `${why ? `Your earlier browser ${why}. ` : ""}The captain opened this task's browser again at ${check.url.href}: a fresh one, ${browser.saved.size > 0 ? "where the captain's sign-ins this task may use stay" : "with nothing signed in"}.`;
     this.core.touch(taskId, browser);
     const entry = browser.current;
+    openedIn(browser, entry, check.url.href);
     const outcome = await loadWithinBound(this.core.timer, entry, entry.page.load(check.url.href));
     if (!outcome.ok) entry.moved = undefined;
     this.core.options.onChange?.(taskId);

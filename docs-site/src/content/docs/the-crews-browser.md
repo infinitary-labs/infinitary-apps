@@ -147,6 +147,7 @@ When you press **Return control**, a question above the page asks what later tas
   It never covers a payment or a final submission.
 - **Ask me each time** has a later task that needs the site ask on its card, which adds **Use my example.com sign-in** beside **Sign in myself**.
   One click lets that task's browser use the site, signed in, and you type nothing.
+  The card asks you to sign in instead when the browser came there from another site your sign-in does not cover, such as by a link.
 
 A rule applies to tasks across all projects on that computer.
 A browser using a signed-in site opens only that site and the sign-in pages it passed through; any other site opens signed out.

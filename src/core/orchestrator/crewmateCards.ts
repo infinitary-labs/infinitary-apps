@@ -1045,6 +1045,8 @@ export class CrewmateCards {
           actions: this.browser.withOffers(task.id, handoff, finished.actions),
         }
       : finished;
+    // Read before the card pauses the browser, as the offer is.
+    const withheld = handoff ? this.browser.withheldWords(task.id, handoff.site) : "";
     // What the click sends, drawn by the host from its own record after the
     // lint (FI3-1571): the author words why, never the call itself.
     const strip =
@@ -1323,7 +1325,7 @@ export class CrewmateCards {
     const placeWords = captainPlaceWords(this.options.captainPlaces?.latest(), this.host.now());
     const startLine = this.browser.startReminder(task.id, attachment);
     const answer = (text: string) =>
-      `${text}${advisory}${unmarked}${pausedWords}${placeWords}${startLine}`;
+      `${text}${advisory}${unmarked}${withheld}${pausedWords}${placeWords}${startLine}`;
     // A revision that went up while the checks run says what still holds
     // the merge, and what to do once they pass.
     const decideThenPublish = (

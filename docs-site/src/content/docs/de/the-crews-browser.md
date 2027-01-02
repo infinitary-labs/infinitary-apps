@@ -147,6 +147,7 @@ Wenn du **Kontrolle zurückgeben** drückst, fragt dich eine Zeile über der Sei
   Eine Zahlung oder eine endgültige Übermittlung deckt das nie ab.
 - Bei **Jedes Mal fragen** fragt eine spätere Aufgabe, die die Website braucht, auf ihrer Karte, die neben **Selbst anmelden** zusätzlich **Meine Anmeldung bei example.com nutzen** zeigt.
   Ein Klick lässt den Browser dieser Aufgabe die Website angemeldet nutzen, und du tippst nichts.
+  Kam der Browser von einer anderen Website dorthin, die deine Anmeldung nicht abdeckt, etwa über einen Link, bittet dich die Karte stattdessen, dich anzumelden.
 
 Eine Regel gilt für Aufgaben aus allen Projekten auf diesem Computer.
 Ein Browser, der eine angemeldete Website nutzt, öffnet nur diese Website und die Anmeldeseiten, über die er gekommen ist; jede andere Website öffnet sich abgemeldet.

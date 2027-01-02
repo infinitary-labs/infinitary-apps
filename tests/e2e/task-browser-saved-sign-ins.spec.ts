@@ -210,7 +210,20 @@ test("a sign-in kept in this computer's profile signs in a later task on the cap
   const shoot = async (target: Locator, name: string): Promise<void> => {
     if (evidence) await target.screenshot({ path: join(evidence, name) });
   };
+  // Once set, the club's own address is redirected through a second site and back.
+  let checksElsewhere = false;
+  const elsewhere = createServer((_request, response) => {
+    response.writeHead(302, { location: `${clubUrl}checked` });
+    response.end();
+  });
+  await new Promise<void>((resolve) => elsewhere.listen(0, "127.0.0.1", resolve));
+  const elsewhereUrl = `http://127.0.0.1:${(elsewhere.address() as AddressInfo).port}/`;
   const club = createServer((request, response) => {
+    if (checksElsewhere && request.url === "/") {
+      response.writeHead(302, { location: elsewhereUrl });
+      response.end();
+      return;
+    }
     const cookies = new Map(
       (request.headers.cookie ?? "")
         .split(/;\s*/)
@@ -395,6 +408,27 @@ test("a sign-in kept in this computer's profile signs in a later task on the cap
       ]);
     });
 
+    await test.step("a task whose browser was redirected to the club through a site the sign-in does not cover is not offered it", async () => {
+      checksElsewhere = true;
+      const third = titled("the third task");
+      const task = await askToSignIn(third);
+      checksElsewhere = false;
+      expect(task.browser).toMatchObject({ state: "open", site });
+      expect((await savedCardOf(task.id))?.actions.map((action) => action.label)).toEqual([
+        MOCK_LEAVE_WAITING,
+        MOCK_SAVED_ACTION,
+        DECLINE_LABEL,
+      ]);
+      // Declined, or the next journey would answer this request, which has its title, for its own.
+      await showCard(page, MOCK_SAVED_CARD_TITLE);
+      await savedCardRegion().getByRole("button", { name: DECLINE_LABEL }).click();
+      await expect.poll(() => savedCardOf(task.id)).toBeUndefined();
+      expect(await page.evaluate((id) => window.infinitary.browser.stop(id), task.id)).toEqual({
+        ok: true,
+      });
+      await expect.poll(async () => (await detailTitled(third))?.browser?.state).toBe("stopped");
+    });
+
     await test.step("Remove in Settings signs the kept profile out of the site, and the browser using it with it", async () => {
       const section = await openSignedInSites();
       await (await openSite(section, site)).getByRole("button", { name: "Remove" }).click();
@@ -420,6 +454,7 @@ test("a sign-in kept in this computer's profile signs in a later task on the cap
     });
   } finally {
     await closeSite(club);
+    await closeSite(elsewhere);
   }
 });
 

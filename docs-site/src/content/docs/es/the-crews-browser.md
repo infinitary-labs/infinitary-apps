@@ -147,6 +147,7 @@ Cuando presionas **Devolver el control**, una pregunta sobre la página te pide 
   Nunca cubre un pago ni un envío final.
 - Con **Preguntarme cada vez**, una tarea posterior que necesita el sitio pregunta en su tarjeta, que agrega **Usar mi sesión de example.com** al lado de **Iniciar sesión yo**.
   Un clic permite que el navegador de esa tarea use el sitio, con la sesión iniciada, y no escribes nada.
+  En cambio, la tarjeta te pide iniciar sesión cuando el navegador llegó ahí desde otro sitio que tu sesión no cubre, por ejemplo, por un enlace.
 
 Una regla se aplica a las tareas de todos los proyectos en esa computadora.
 Un navegador que usa un sitio con sesión iniciada solo abre ese sitio y las páginas de inicio de sesión por las que pasó; cualquier otro sitio se abre sin sesión iniciada.

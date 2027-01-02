@@ -23,7 +23,9 @@ import {
   insideOnly,
   type PageEntry,
   siteOf,
+  withoutFragment,
 } from "./browserRecord";
+import { openedIn } from "./cameFrom";
 import { isLoopbackHost, type PageRequest } from "./destinations";
 
 /**
@@ -356,6 +358,9 @@ export class OwnChromeUse {
     const at = await entry.page.own?.takeBack().catch(() => undefined);
     if (this.core.browsers.get(taskId) !== browser) return;
     const url = at && /^https?:/.test(at) ? at : before;
+    // Nothing tells where they went with it, so what led to another page is unknown.
+    const told = entry.lastUrl ?? before;
+    if (withoutFragment(url) !== withoutFragment(told)) openedIn(browser, entry, url);
     const { chrome: stays, gone } = this.placeOf(taskId, browser, url);
     if (gone) browser.ownGap = await this.gapNow();
     if (this.core.browsers.get(taskId) !== browser) return;

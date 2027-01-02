@@ -139,6 +139,14 @@ export const taskBrowserChromeSchema = z.object({
 });
 export type TaskBrowserChrome = z.infer<typeof taskBrowserChromeSchema>;
 
+/**
+ * Why a request card offers no signed-in site although one is kept for the
+ * browser's page: none covers the site the browser came from, named here
+ * unless only the captain saw it there.
+ */
+export const withheldSignInSchema = z.object({ from: z.string().optional() });
+export type WithheldSignIn = z.infer<typeof withheldSignInSchema>;
+
 /** One page of an open browser, as the page selector names it: its own site and title. */
 export const taskBrowserPageSchema = z.object({ site: z.string(), title: z.string() });
 export type TaskBrowserPage = z.infer<typeof taskBrowserPageSchema>;
@@ -359,6 +367,8 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
      * absent when it keeps none the browser does not already use.
      */
     offer: offeredSignInSchema.optional(),
+    /** With no `offer`: one is kept for the page's site, but none for where the browser came from. */
+    withheld: withheldSignInSchema.optional(),
     /** While the captain holds it, what its page asks the captain now (docs/task-browser.md, "A site's asks"). */
     ask: taskBrowserAskSchema.optional(),
     /** While the captain holds it, the dialog its page waits on the captain to answer (docs/task-browser.md, "A page's dialog"). */

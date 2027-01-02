@@ -16,6 +16,7 @@ import {
 } from "@shared/taskBrowser";
 import { browserCommand } from "../browser/commandWords";
 import { startWords } from "../browser/pageStartSteps";
+import { withheldSignIn } from "../browser/savedSignInGrants";
 import type { DeclaredAction, EmittedAction, EmittedCardInput } from "../session/tools";
 import { projectPageFile } from "../workspace/projectPage";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -176,6 +177,22 @@ export class CardBrowserActions {
         effect: { kind: "open", target: "browser", savedSignIn: true, savedSite: saved.site },
       },
     ];
+  }
+
+  /**
+   * What the card tool answers a request for the captain's help on a page a
+   * kept sign-in covers, when none was offered (docs/task-browser.md, "Where
+   * the browser came from"): the site the browser came from, never a kept
+   * one. Empty for every other card.
+   */
+  withheldWords(taskId: string, site: string): string {
+    const fact = this.options.browsers?.fact(taskId);
+    const withheld = withheldSignIn(fact, site);
+    if (!withheld) return "";
+    const chrome = fact?.state === "open" && fact.chrome?.offer;
+    const from = withheld.from ?? "another site"; // i18n-exempt: served only to a model
+    // i18n-exempt: the crewmate's tool answer, served only to a model
+    return ` No saved sign-in was offered: your browser came to ${site} from ${from}, which none kept for ${site} covers, so it would open signed out there.${chrome ? "" : " The captain takes the page over instead."}`;
   }
 
   /**

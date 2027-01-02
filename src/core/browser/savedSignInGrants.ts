@@ -9,6 +9,7 @@ import {
   type TaskBrowserCommandResult,
   type TaskBrowserFact,
   type TaskBrowserHandle,
+  type WithheldSignIn,
 } from "@shared/taskBrowser";
 import { FORM_RESEND, type HostLoadOutcome } from "../host";
 import {
@@ -20,13 +21,14 @@ import {
   siteNamed,
   siteOf,
 } from "./browserRecord";
+import { cameThrough, type Step } from "./cameFrom";
 import { browserCommand } from "./commandWords";
 import type { PageRequest } from "./destinations";
 import {
   cookiesOfSite,
-  coversSite,
   nameAtOrUnder,
   namesPage,
+  opensSite,
   type SignedInSite,
   sameSignInSite,
   signedInSiteOf,
@@ -44,8 +46,8 @@ export type SignInStore = Pick<
   WebSignIns,
   | "list"
   | "records"
-  | "get"
   | "find"
+  | "offerable"
   | "record"
   | "remove"
   | "markFailed"
@@ -72,6 +74,19 @@ export function offeredSignIn(
 ): OfferedSignIn | undefined {
   if (fact?.state !== "open" || !fact.offer) return undefined;
   return siteNamed(site) === fact.site.toLowerCase() ? fact.offer : undefined;
+}
+
+/**
+ * Why that card offers no kept sign-in although one covers the browser's page:
+ * none covers the site the browser came from. Nothing where one is offered,
+ * none is kept for the page, or its computer predates the fact.
+ */
+export function withheldSignIn(
+  fact: TaskBrowserFact | undefined,
+  site: string,
+): WithheldSignIn | undefined {
+  if (fact?.state !== "open" || fact.offer || !fact.withheld) return undefined;
+  return siteNamed(site) === fact.site.toLowerCase() ? fact.withheld : undefined;
 }
 
 /** Whether the page a kept sign-in opened on goes by the sign-in's own name. */
@@ -126,17 +141,29 @@ export class SavedSignInGrants {
 
   /**
    * The signed-in site a request card may offer, as the browser's fact
-   * carries it while its crewmate holds it: the one kept for the page's site,
-   * unless the browser may use it already - then the kept sign-in has ended
-   * and the captain signs in - or the captain's own click opened it.
+   * carries it while its crewmate holds it: the one kept for the page's site
+   * that also covers where the browser came from, unless the browser may use
+   * it already - then the kept sign-in has ended and the captain signs in -
+   * or the captain's own click opened it. `withheld` when one is kept for the
+   * page and none covers where it came from.
    */
-  offerOf(browser: Browser): { offer?: OfferedSignIn } {
+  offerOf(browser: Browser): { offer?: OfferedSignIn; withheld?: WithheldSignIn } {
     // In the person's own Chrome the page already has their sign-in, kept nowhere else.
     if (browser.captains || browser.own) return {};
     const address = addressOf(browser, browser.current);
     if (!isWebAddress(address)) return {};
-    const record = this.find(browser, siteOf(address));
-    if (!record || [...browser.saved.values()].includes(record.id)) return {};
+    const site = siteOf(address);
+    const used = [...browser.saved.values()];
+    const { fits, kept, uncovered } = this.offerable(browser, site);
+    const record = fits[0];
+    if (!record) {
+      if (!kept || used.includes(kept.id)) return {};
+      const crewmates = cameThrough(browser.current, site).some(
+        (one) => one.site === uncovered && !one.captains,
+      );
+      return { withheld: uncovered && crewmates ? { from: uncovered } : {} };
+    }
+    if (used.includes(record.id)) return {};
     return {
       offer: {
         site: record.site,
@@ -201,13 +228,19 @@ export class SavedSignInGrants {
     }
   }
 
-  /** The entry a card's button named, while this computer keeps it and it still covers the page at `site`. */
-  private offeredEntry(offered: string, site: string): SignedInSite | undefined {
+  /**
+   * What a card may offer on the browser's page at `site`, which the offer,
+   * the click and the crewmate's reason all read (`WebSignIns.offerable`);
+   * nothing when this computer keeps none or its list cannot be read.
+   */
+  private offerable(browser: Browser, site: string): ReturnType<WebSignIns["offerable"]> {
+    const before = cameThrough(browser.current, site).map((one) => one.site);
     try {
-      const record = this.core.options.signIns?.get(offered);
-      return record && coversSite(record, site) ? record : undefined;
+      return (
+        this.core.options.signIns?.offerable(site, siteOf(browser.firstUrl), before) ?? { fits: [] }
+      );
     } catch {
-      return undefined;
+      return { fits: [] };
     }
   }
 
@@ -242,17 +275,14 @@ export class SavedSignInGrants {
       return false;
     }
     const first = siteOf(browser.firstUrl);
-    const covers = (record: SignedInSite, one: string): boolean =>
-      sameSignInSite(record.site, one) ||
-      (record.via ?? []).some((via) => sameSignInSite(via, one));
     const given = [...browser.saved.values()]
       .map((id, order) => ({ record: records.find((one) => one.id === id), order }))
       .filter(
         (entry): entry is { record: SignedInSite; order: number } =>
-          entry.record !== undefined && covers(entry.record, key),
+          entry.record !== undefined && opensSite(entry.record, key),
       );
     const rank = ({ record }: { record: SignedInSite }): number =>
-      (sameSignInSite(record.site, key) ? 2 : 0) + (first && covers(record, first) ? 1 : 0);
+      (sameSignInSite(record.site, key) ? 2 : 0) + (first && opensSite(record, first) ? 1 : 0);
     const chosen = given.sort((a, b) => rank(b) - rank(a) || b.order - a.order)[0]?.record;
     if (!chosen || !store.markFailed(chosen.site, chosen.id)) return false;
     this.core.options.note?.(taskId, failedSignInSaid(chosen.site, key));
@@ -282,7 +312,11 @@ export class SavedSignInGrants {
   }
 
   /** The captain went to a page while signing in, in the kept profile: the task may open its site too. */
-  passedThrough(browser: Browser, url: string): void {
+  passedThrough(browser: Browser, url: string, sentThrough: readonly string[]): void {
+    for (const one of sentThrough.filter(isWebAddress)) {
+      browser.sentThrough ??= new Set();
+      browser.sentThrough.add(signInSite(siteOf(one)));
+    }
     if (!isWebAddress(url)) return;
     browser.passed ??= new Set();
     browser.passed.add(signInSite(siteOf(url)));
@@ -384,7 +418,10 @@ export class SavedSignInGrants {
       ready();
       return;
     }
+    const site = signInSite(siteOf(url));
+    const through = [...cameThrough(browser.current, site), { site }];
     const moved = await this.move(taskId, browser, true, url, ready);
+    if (moved) browser.takenThrough = through;
     // A stop ends the move too, and says nothing of the kept profile.
     if (!moved && this.core.browsers.get(taskId) === browser) {
       ready();
@@ -399,6 +436,10 @@ export class SavedSignInGrants {
    */
   async keep(browser: Browser, shownSite: string, automatic: boolean): Promise<string | undefined> {
     const store = this.core.options.signIns;
+    const taken = browser.takenThrough ?? [];
+    const sent = [...(browser.sentThrough ?? [])];
+    browser.takenThrough = undefined;
+    browser.sentThrough = undefined;
     if (!store) return "Control returned, but this computer keeps no sign-ins.";
     const pageSite = signInSite(siteOf(addressOf(browser, browser.current)));
     const shown = signInSite(shownSite);
@@ -418,8 +459,26 @@ export class SavedSignInGrants {
       // clears its page storage too.
       const wide = signedInSiteOf(pageSite, cookies);
       const site = wide === shown ? wide : pageSite;
+      // The pages after the site, up to the one the captain took over on,
+      // which the browser crossed while its crewmate drove it, and those that
+      // only redirected it on: all the way from one of the site's own pages to
+      // the next, as its check for a sign-in elsewhere does, or since the
+      // captain took over. A way back that showed any page names nothing.
+      let trip: Step[] | undefined;
+      const between: Step[] = [];
+      for (const one of taken) {
+        if (!sameSignInSite(one.site, site)) trip?.push(one);
+        else {
+          if (trip?.every((step) => step.sentOn)) between.push(...trip);
+          trip = [];
+        }
+      }
+      const crossed = [...between, ...(trip ?? [])]
+        .map((one) => one.site)
+        .concat(sent)
+        .filter((one) => !sameSignInSite(one, site));
       const via = [...(browser.passed ?? []), pageSite].filter((one) => signInSite(one) !== site);
-      const record = store.record(site, { automatic, via });
+      const record = store.record(site, { automatic, via, crossed });
       browser.saved.set(record.site, record.id);
       return undefined;
     } catch {
@@ -455,8 +514,9 @@ export class SavedSignInGrants {
       }
       const address = addressOf(browser, browser.current);
       const site = siteOf(address);
+      const { fits } = this.offerable(browser, site);
       const record =
-        offered === undefined ? this.find(browser, site) : this.offeredEntry(offered, site);
+        offered === undefined ? fits[0] : fits.find((one) => one.site === signInSite(offered));
       if (!record && offered !== undefined)
         return { ok: false, text: m.cardBrowserSignInChanged() };
       if (!record) return { ok: false, text: `No sign-in for ${site} is kept on ${HERE.this}.` };
@@ -605,10 +665,13 @@ export class SavedSignInGrants {
         this.core.serial(taskId, () => this.reconcileKept(taskId, browser)),
       ),
     );
+    // A page of the removed site that another entry's browser only crossed is still the removed site's.
+    const onlyCrossed = (record: SignedInSite, one: string): boolean =>
+      sameSignInSite(one, key) && record.crossed?.includes(one) === true;
     const others = new Set(
       (store?.records() ?? []).flatMap((record) => [
         record.site,
-        ...(record.via ?? []),
+        ...(record.via ?? []).filter((one) => !onlyCrossed(record, one)),
         ...(record.opened ?? []),
       ]),
     );

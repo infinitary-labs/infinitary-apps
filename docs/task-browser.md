@@ -1893,7 +1893,8 @@ holding the site,
 when the captain signed in there,
 which entry it is (`id`),
 its optional `automatic` rule,
-the sign-in pages passed through (`via`) and its optional `failedAt`.
+the sign-in pages passed through (`via`),
+those of them its browser only crossed (`crossed`) and its optional `failedAt`.
 An entry from before also names what task browsers opened under its site (`opened`), which Remove still reads and nothing adds to.
 It holds no cookie and no page storage.
 Beside them,
@@ -1921,6 +1922,11 @@ a public name at every port and a local page (`localhost`,
 a name under it,
 `127.0.0.0/8` or `[::1]`) only at the exact port it was kept for.
 While the captain holds it, every page the captain passes through joins them until Return control.
+A sign-in kept then also names the pages its browser crossed after that site,
+up to and with the page the captain took over on (`takenThrough`,
+`crossed`),
+and those that only redirected it on, all the way from one of the site's own pages to the next or while the captain held it (`sentThrough`); a way back that showed any page names none.
+One of those that is another kept sign-in's own site, kept before or after, is left out, so allowing one site never opens another signed in, and Remove of that other site signs it out too.
 The crewmate's own open of any other site, a link, a redirect or a second page that leaves for one, reopens in an empty context of its own, signed out, and the crewmate's next answer says so (`keptMayOpen`, `openIn`).
 A browser that was allowed nothing never opens the kept profile.
 
@@ -1942,6 +1948,7 @@ A task's own empty context still ends at every stop, since the engine keeps it o
 **A later task.**
 When a crewmate asks for help on a site the computer lists and its browser may not use it yet, its fact carries the offer (`offer`), and the host adds `Use my <site> sign-in` to the request card as its default, last in the row, and relabels the crewmate's open-browser action `Sign in myself` (`CardBrowserActions.withSavedSignIn`, `offeredSignIn`).
 The offer reads the entry `WebSignIns.find` names, so a page on a sign-in page or a sibling of a kept site is offered it too.
+It must also cover where the browser came from ("Where the browser came from").
 The crewmate never learns which sites are listed,
 and only the host adds that action:
 its effect is `{ kind: "open", target: "browser", savedSignIn: true, savedSite }`,
@@ -1949,7 +1956,7 @@ whose `savedSite` is the kept site the button named,
 which the crewmate's tool cannot declare and the supervisor refuses from any other author.
 The host adds it after the card lint, so the 2 or 3 actions a decision gives are counted over the crewmate's own (`docs/card-authoring.md`, "The shape lint").
 The captain's click is the grant: `SavedSignInGrants.grant` lets the browser the card names use that one site, reopens its page at its address in the kept profile, signed in, hands the browser back to its crewmate - refusing every older ref, as a return does - and writes one line on the task's timeline, `you let it use your sign-in at <site>`.
-It uses the kept sign-in the button named (`savedSite`) while that one is still kept and still covers the page,
+It uses the kept sign-in the button named (`savedSite`) while that one is still kept and still covers the page and where the browser came from,
 even when another would now be offered first,
 and otherwise none,
 so the button,
@@ -1961,11 +1968,39 @@ The crewmate is woken once on its durable lane, the `browser-returned` wake with
 A kept site offered on a page under another name, such as the shared sign-in page it passed through, is named with that page wherever the grant speaks: the crewmate's notice, the timeline line (`you let it use your sign-in at <site> on its page at <page>`) and the wake, whose `kept` names the kept site beside the page's `site`.
 The shell opens the view, where the foot line reads `signed in on <site> kept on this computer`; the captain never takes control and types nothing.
 A grant that cannot be made - the browser no longer waits,
-the sign-in the button named is no longer listed or no longer covers the page,
+the sign-in the button named is no longer listed or no longer covers the page or where the browser came from,
 or the kept profile could not open - leaves it paused for the captain,
 and the feed says why.
 A grant whose browser is gone tells its crewmate as the open-browser action's click does ("Asking for help").
 A browser using a signed-in site keeps what "A signed-in page" keeps: a picture needs the crewmate's reason.
+
+**Where the browser came from.**
+Sites that share one sign-in service send their browsers to the same page, which a sign-in kept for any of them passed through, yet a grant opens only the sites its own entry names.
+So a request card offers a kept sign-in only when its entry covers both the page and the site the browser came from, and the grant holds the click to the same rule.
+Each page keeps the sites it came through since an address was last opened in it, that address's own site first even when the site redirected at once (`through`, `src/core/browser/cameFrom.ts`).
+A site that only redirected the page on, and showed nothing, counts as one it came through: each engine names those addresses when the page opens (`onNavigated`, `sentThrough`, `src/core/host.ts`).
+An entry kept before its own way was redirected through a page it does not name is not offered until the captain signs in there again, which names that page.
+A window a page opens starts from its opener's, a move between profiles carries them, and Back and Forward return to where that page came from; past an opened address, that is unknown.
+A page that leaves the person's own Chrome takes them too,
+but where the person had its tab and gave it back at another address nothing tells where they went,
+so that is unknown ("The person's own Chrome").
+An open that leaves the page where it was, as a download does, changes nothing.
+The site it came from is the nearest one before the page that is no shared sign-in page, and the entry must cover the shared pages between them too (`sitesCameFrom`, `webSignIns.ts`).
+It covers them as a grant opens them, by a name under or above the kept site or a page passed through (`opensSite`).
+The offer, the click and the reason read one answer (`WebSignIns.offerable`).
+A shared sign-in page is known by what the computer keeps, never by a list of names: another site's kept sign-in passed through it.
+This holds for a link as for a sign-in: a kept site reached by a link from a site its entry does not cover is not offered, since a site's own sign-in page may serve others.
+When none covers it,
+the card keeps only the crewmate's own open-browser action,
+the browser's fact says so (`withheld`),
+and the card tool's answer tells the crewmate no saved sign-in was offered and names the site the browser came from,
+never a kept one (`CardBrowserActions.withheldWords`).
+A site only the captain opened while holding the browser decides the offer the same way and is never named to the crewmate.
+Where it came from is unknown when the page's own address was opened,
+by its crewmate or by Open again after a stop or a restart, or Back or Forward went past an opened address:
+the page alone then decides,
+and a kept sign-in that passed through it is offered.
+`taskBrowsers.cameFrom.bounded.test.ts` checks this on the real store and browsers over every set of three kept sign-ins, three sites and thirteen ways to the shared page.
 
 **Use it without asking.**
 A site whose rule is `Use it without asking` needs no card: the crewmate's own open of that site reopens its browser in the kept profile, signed in, its next answer says the captain's rule allowed it, and the task's timeline gets `used your sign-in at <site>, as your rule for it allows`.
@@ -3261,7 +3296,18 @@ a restart and the captain's page from the project,
 until Stop browser,
 Remove or its close.
 `cardActions.browser.test.ts` holds the request card's added default and relabeled action, a card left as declared with nothing listed, a crewmate's declared signed-in site never carried, the sign-in mark carried to the request, the click's grant and its feed line when refused, and the saved wake; `wakes.test.ts` its words, `taskBrowser.test.ts` the foot line, `WebsiteSignInsSection.test.tsx` the Settings rows per computer with the rule, and `core.boot.test.ts` the gate.
-The first journey in `tests/e2e/task-browser-saved-sign-ins.spec.ts` has a crewmate's sign-in request open a club page whose server keeps its sign-in in a cookie in the kept profile, the captain sign in, keep `Ask me each time` while returning control, and find the site in Settings with its rule while the list holds no cookie and no file the password; a second task's own browser then reads the page signed out, its request offers `Use my <site> sign-in` as its default beside `Sign in myself`, and that one click signs the page in with nothing copied and wakes the crewmate, which reads it signed in while no model call holds the password; Remove in Settings then signs that browser out.
+The first journey in `tests/e2e/task-browser-saved-sign-ins.spec.ts` has a crewmate's sign-in request open a club page whose server keeps its sign-in in a cookie in the kept profile,
+the captain sign in,
+keep `Ask me each time` while returning control,
+and find the site in Settings with its rule while the list holds no cookie and no file the password;
+a second task's own browser then reads the page signed out,
+its request offers `Use my <site> sign-in` as its default beside `Sign in myself`,
+and that one click signs the page in with nothing copied and wakes the crewmate,
+which reads it signed in while no model call holds the password;
+a third task,
+whose browser the club's address redirects through a site that sign-in does not cover and back,
+is not offered it;
+Remove in Settings then signs the second task's browser out.
 A journey beside it has a club page that keeps its sign-in in local storage kept under `Use it without asking`,
 so a second task's own open is signed in with no card,
 and Remove clears that storage on its own page and inside a shop's page,

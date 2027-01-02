@@ -45,7 +45,6 @@ import {
 } from "@core/storage/savedDataCompatibility";
 import {
   keepTemporaryFolderUsable,
-  type PathFault,
   pathFaultRefusal,
   SavedDataCopyError,
   temporarySettings,
@@ -56,7 +55,7 @@ import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
-import { handOverHold, heldOpen, installerHold } from "@core/update/windowsInstalling";
+import { updateInstalling } from "@core/update/windowsInstalling";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
@@ -177,7 +176,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
-import { readyStartFailed } from "./startFailed";
+import { startEndings } from "./startEndings";
 import { keepThroughShippedProgram } from "./taskKeeper";
 import { showTrayIcon } from "./trayIcon";
 import {
@@ -496,22 +495,7 @@ export async function startApp(
 
   const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.
   let ownDisplay = false;
-  // Started again with its reason alone, which says it; the folder's lock goes with this process.
-  const windowStopped = (error: unknown) =>
-    readyStartFailed(error, {
-      hidden: hideWindow,
-      relaunch: relaunchWith,
-      exit: (code) => app.exit(code),
-    });
-  const showFolderFault = (fault: PathFault) => {
-    // Never awaited by this start: readiness waits for the main module, which awaits it.
-    const shown = app.whenReady().then(async () => {
-      const override = languageOverride(process.env, app.isPackaged);
-      await startLanguage(app.getPreferredSystemLanguages(), override);
-      await showDataRefusal(hideWindow, pathFaultRefusal(fault));
-    });
-    shown.catch(windowStopped);
-  };
+  const { windowStopped, showFolderFault } = startEndings(hideWindow, relaunchWith);
   // Where no folder takes files, both say so before the lock, which a full folder may still grant,
   // before a run's own display, which would fail with no word of which folder, and before a window
   // starts a run that would only end the same way. One already open here still answers.
@@ -1283,11 +1267,7 @@ export async function startApp(
                 resetAsked: resets.resetWaiting,
                 welcomed: resets.welcomed,
                 ...(onWindows
-                  ? {
-                      updateInstalling: async () =>
-                        (await heldOpen(handOverHold(dataDir))) ||
-                        (await heldOpen(installerHold(process.execPath))),
-                    }
+                  ? { updateInstalling: () => updateInstalling(dataDir, process.execPath) }
                   : {}),
                 // The agent this window set up starts the command again too.
                 startEntry: () =>

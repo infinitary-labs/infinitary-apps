@@ -42,3 +42,8 @@ export async function heldOpen(file: string, opened: typeof open = open): Promis
     return (error as NodeJS.ErrnoException).code === "EBUSY";
   }
 }
+
+/** Whether an update is being installed over the program at `executable`, by its hand-over or its installer. */
+export async function updateInstalling(dataRoot: string, executable: string): Promise<boolean> {
+  return (await heldOpen(handOverHold(dataRoot))) || (await heldOpen(installerHold(executable)));
+}

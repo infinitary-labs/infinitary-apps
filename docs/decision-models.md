@@ -380,6 +380,7 @@ The listed uses are:
   A possible restriction requires a click.
   The direction’s words and existence stay private.
   The home also names the destination and how the change would merge, including possible methods, the sign-in and what is unknown about whose account it is.
+  Unknown account ownership requires a click only when a direction limits accounts, sign-ins or who merges.
   The author must consider every restriction, not combine partial permissions, and leave the merge to the person when unsure.
   A ban, a request to ask first or an exception wins even in a project that merges on its own.
   The author answers the same card call with `auto_merge` and, for a yes, `merge_source` citing the facts and one authorizing direction or the project setting.

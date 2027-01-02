@@ -376,62 +376,81 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
   /** sudo's prompt as the real one writes it from `-p`, with `%%` as `%`. */
   const SUDO_PROMPT = `printf '%s' "$(printf '%s' "$3" | sed 's/%%/%/g')" >&2`;
 
-  it("updates an already joined Ubuntu worker in place after checking its address and identity", {
-    timeout: 35_000,
-  }, async () => {
-    const worker = await joinedWorker("update");
-    const { sshd, them, record, deb, at, grant, joined, installedWhenSaved, pause, options, cuts } =
-      worker;
-    const { confirm, caughtUp, wholeSent } = worker;
-    // One brought to this Mac's version meanwhile is asked nothing and refused nothing.
-    const stillNeeded = () => {
-      throw caughtUp;
-    };
-    await expect(at.remote.update(grant.deviceId, { ...options, stillNeeded })).rejects.toBe(
-      caughtUp,
-    );
-    const confirmed = await confirm();
-    expect(pause).not.toHaveBeenCalled();
-    expect(readdirSync(record)).toEqual([]);
-    joined.join({ ...grant, deviceId: "other-worker" }, Date.now());
-    const heard = at.said.length;
-    await expect(at.remote.update(grant.deviceId, { ...confirmed, stillNeeded })).rejects.toBe(
-      caughtUp,
-    );
-    expect(at.said.slice(heard).filter((event) => event.stage === "refused")).toEqual([]);
-    await expect(at.remote.update(grant.deviceId, confirmed)).rejects.toMatchObject({
-      refusal: "another-computer",
-    });
-    expect(pause).not.toHaveBeenCalled();
-    expect(readdirSync(record)).not.toContain("installed.deb");
-    joined.join(grant, Date.now());
-    writeInstalled(them.work, { app: join(them.work, "Infinitary.AppImage"), service: null });
-    await expect(at.remote.update(grant.deviceId, confirmed)).rejects.toMatchObject({
-      lines: expect.arrayContaining([expect.stringContaining("does not reach the Ubuntu package")]),
-    });
-    expect(readdirSync(record)).not.toContain("installed.deb");
-    writeInstalled(them.work, { app: null, service: null });
-    const sentBefore = wholeSent();
-    expect(await at.remote.update(grant.deviceId, confirmed)).toMatchObject({ id: grant.deviceId });
-    expect(installedWhenSaved).toEqual([false]);
-    // The save there is asked again over the connection while the package moves, so it ends only
-    // once the package arrived; the package replaces the program the controller there runs from,
-    // so it ends before the install.
-    const atCut = JSON.parse(cuts.at(-1) ?? "{}") as {
-      wholeSent?: number;
-      installed?: boolean;
-      started?: string;
-    };
-    expect(atCut.wholeSent).toBe(sentBefore + 1);
-    expect(atCut.installed).toBe(false);
-    expect(atCut.started ?? "").not.toContain("work update --from-home");
-    expect(readFileSync(join(record, "installed.deb"))).toEqual(deb);
-    expect(readFileSync(join(record, "started"), "utf8")).toContain("work update --from-home");
-    expect(joined.read()?.grant).toEqual(grant);
-    expect(at.pairing.list()).toEqual([expect.objectContaining({ id: grant.deviceId })]);
-    expect(at.pairing.list()[0]?.remoteLogin).toBeUndefined();
-    expect(at.pairing.list()[0]?.packageUpdateAt).toBe(sshd.address);
-  });
+  it(
+    "updates an already joined Ubuntu worker in place after checking its address and identity",
+    {
+      timeout: 35_000,
+    },
+    async () => {
+      const worker = await joinedWorker("update");
+      const {
+        sshd,
+        them,
+        record,
+        deb,
+        at,
+        grant,
+        joined,
+        installedWhenSaved,
+        pause,
+        options,
+        cuts,
+      } = worker;
+      const { confirm, caughtUp, wholeSent } = worker;
+      // One brought to this Mac's version meanwhile is asked nothing and refused nothing.
+      const stillNeeded = () => {
+        throw caughtUp;
+      };
+      await expect(at.remote.update(grant.deviceId, { ...options, stillNeeded })).rejects.toBe(
+        caughtUp,
+      );
+      const confirmed = await confirm();
+      expect(pause).not.toHaveBeenCalled();
+      expect(readdirSync(record)).toEqual([]);
+      joined.join({ ...grant, deviceId: "other-worker" }, Date.now());
+      const heard = at.said.length;
+      await expect(at.remote.update(grant.deviceId, { ...confirmed, stillNeeded })).rejects.toBe(
+        caughtUp,
+      );
+      expect(at.said.slice(heard).filter((event) => event.stage === "refused")).toEqual([]);
+      await expect(at.remote.update(grant.deviceId, confirmed)).rejects.toMatchObject({
+        refusal: "another-computer",
+      });
+      expect(pause).not.toHaveBeenCalled();
+      expect(readdirSync(record)).not.toContain("installed.deb");
+      joined.join(grant, Date.now());
+      writeInstalled(them.work, { app: join(them.work, "Infinitary.AppImage"), service: null });
+      await expect(at.remote.update(grant.deviceId, confirmed)).rejects.toMatchObject({
+        lines: expect.arrayContaining([
+          expect.stringContaining("does not reach the Ubuntu package"),
+        ]),
+      });
+      expect(readdirSync(record)).not.toContain("installed.deb");
+      writeInstalled(them.work, { app: null, service: null });
+      const sentBefore = wholeSent();
+      expect(await at.remote.update(grant.deviceId, confirmed)).toMatchObject({
+        id: grant.deviceId,
+      });
+      expect(installedWhenSaved).toEqual([false]);
+      // The save there is asked again over the connection while the package moves, so it ends only
+      // once the package arrived; the package replaces the program the controller there runs from,
+      // so it ends before the install.
+      const atCut = JSON.parse(cuts.at(-1) ?? "{}") as {
+        wholeSent?: number;
+        installed?: boolean;
+        started?: string;
+      };
+      expect(atCut.wholeSent).toBe(sentBefore + 1);
+      expect(atCut.installed).toBe(false);
+      expect(atCut.started ?? "").not.toContain("work update --from-home");
+      expect(readFileSync(join(record, "installed.deb"))).toEqual(deb);
+      expect(readFileSync(join(record, "started"), "utf8")).toContain("work update --from-home");
+      expect(joined.read()?.grant).toEqual(grant);
+      expect(at.pairing.list()).toEqual([expect.objectContaining({ id: grant.deviceId })]);
+      expect(at.pairing.list()[0]?.remoteLogin).toBeUndefined();
+      expect(at.pairing.list()[0]?.packageUpdateAt).toBe(sshd.address);
+    },
+  );
 
   // A yes on that computer (docs/managed-policy.md, "A yes on this computer";
   // INF-10846's approved plan: another device drives no update there until the
@@ -481,70 +500,76 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     await worker.releaseAsk();
   });
 
-  it("sends nothing to a joined Ubuntu worker brought to this Mac's version while its package was looked up or before it arrived whole", {
-    timeout: 35_000,
-  }, async () => {
-    const worker = await joinedWorker("caught-up-early");
-    const { at, grant, record, there, caughtUp, caughtUpOnce, refusedSince } = worker;
-    const confirmed = await worker.confirm();
-    const staging = watchStaging(worker);
-    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
-    onTestFinished(() => warned.mockRestore());
-    const sinceThisPause = (paused: number) => () => worker.pause.mock.calls.length > paused;
-    const sendingSince = (heard: number) =>
-      at.said.slice(heard).filter((event) => event.copy?.state === "sending");
-    // Brought there after its pause, while its package was looked up: the
-    // lookup's own refusal is not said.
-    const lookup = vi.spyOn(worker.builds, "for").mockResolvedValueOnce({ refusal: "no-build" });
-    let heardNow = at.said.length;
-    const afterPause = caughtUpOnce(sinceThisPause(worker.pause.mock.calls.length));
-    await expect(
-      at.remote.update(grant.deviceId, { ...confirmed, stillNeeded: afterPause }),
-    ).rejects.toBe(caughtUp);
-    expect(lookup).toHaveBeenCalledTimes(1);
-    expect(refusedSince(heardNow)).toEqual([]);
-    // Brought there while its package was looked up: nothing is sent.
-    heardNow = at.said.length;
-    const lookedUp = caughtUpOnce(sinceThisPause(worker.pause.mock.calls.length));
-    await expect(
-      at.remote.update(grant.deviceId, { ...confirmed, stillNeeded: lookedUp }),
-    ).rejects.toBe(caughtUp);
-    expect(lookup).toHaveBeenCalledTimes(2);
-    expect(sendingSince(heardNow)).toEqual([]);
-    expect(staging.stagingFolders()).toEqual([]);
-    // Brought there while sudo let root's step run: nothing is sent, and root's
-    // step removes its empty folder.
-    heardNow = at.said.length;
-    await expect(
-      at.remote.update(grant.deviceId, {
-        ...confirmed,
-        stillNeeded: caughtUpOnce(() => staging.stagingFolders().length > 0),
-      }),
-    ).rejects.toBe(caughtUp);
-    expect(sendingSince(heardNow)).toEqual([]);
-    await expect.poll(() => staging.stagingFolders().filter((dir) => existsSync(dir))).toEqual([]);
-    staging.forget();
-    // Brought there while its package did not arrive whole: nothing was
-    // installed, so the failure is not said.
-    const headFailed = join(record, "head-failed");
-    writeFileSync(
-      join(there.bin, "head"),
-      `#!/bin/sh\nif [ "$1" = -c ]; then touch ${shellWord(headFailed)}; exit 1; fi\nexec /usr/bin/head "$@"\n`,
-      { mode: 0o755 },
-    );
-    heardNow = at.said.length;
-    await expect(
-      at.remote.update(grant.deviceId, {
-        ...confirmed,
-        stillNeeded: caughtUpOnce(() => existsSync(headFailed)),
-      }),
-    ).rejects.toBe(caughtUp);
-    expect(refusedSince(heardNow)).toEqual([]);
-    expect(readdirSync(record)).not.toContain("installed.deb");
-    expect(staging.cacheNow()).toEqual(staging.cacheBefore);
-    expect(warned).not.toHaveBeenCalled();
-    expect(worker.installedWhenSaved).toEqual([false, false, false, false]);
-  });
+  it(
+    "sends nothing to a joined Ubuntu worker brought to this Mac's version while its package was looked up or before it arrived whole",
+    {
+      timeout: 35_000,
+    },
+    async () => {
+      const worker = await joinedWorker("caught-up-early");
+      const { at, grant, record, there, caughtUp, caughtUpOnce, refusedSince } = worker;
+      const confirmed = await worker.confirm();
+      const staging = watchStaging(worker);
+      const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+      onTestFinished(() => warned.mockRestore());
+      const sinceThisPause = (paused: number) => () => worker.pause.mock.calls.length > paused;
+      const sendingSince = (heard: number) =>
+        at.said.slice(heard).filter((event) => event.copy?.state === "sending");
+      // Brought there after its pause, while its package was looked up: the
+      // lookup's own refusal is not said.
+      const lookup = vi.spyOn(worker.builds, "for").mockResolvedValueOnce({ refusal: "no-build" });
+      let heardNow = at.said.length;
+      const afterPause = caughtUpOnce(sinceThisPause(worker.pause.mock.calls.length));
+      await expect(
+        at.remote.update(grant.deviceId, { ...confirmed, stillNeeded: afterPause }),
+      ).rejects.toBe(caughtUp);
+      expect(lookup).toHaveBeenCalledTimes(1);
+      expect(refusedSince(heardNow)).toEqual([]);
+      // Brought there while its package was looked up: nothing is sent.
+      heardNow = at.said.length;
+      const lookedUp = caughtUpOnce(sinceThisPause(worker.pause.mock.calls.length));
+      await expect(
+        at.remote.update(grant.deviceId, { ...confirmed, stillNeeded: lookedUp }),
+      ).rejects.toBe(caughtUp);
+      expect(lookup).toHaveBeenCalledTimes(2);
+      expect(sendingSince(heardNow)).toEqual([]);
+      expect(staging.stagingFolders()).toEqual([]);
+      // Brought there while sudo let root's step run: nothing is sent, and root's
+      // step removes its empty folder.
+      heardNow = at.said.length;
+      await expect(
+        at.remote.update(grant.deviceId, {
+          ...confirmed,
+          stillNeeded: caughtUpOnce(() => staging.stagingFolders().length > 0),
+        }),
+      ).rejects.toBe(caughtUp);
+      expect(sendingSince(heardNow)).toEqual([]);
+      await expect
+        .poll(() => staging.stagingFolders().filter((dir) => existsSync(dir)))
+        .toEqual([]);
+      staging.forget();
+      // Brought there while its package did not arrive whole: nothing was
+      // installed, so the failure is not said.
+      const headFailed = join(record, "head-failed");
+      writeFileSync(
+        join(there.bin, "head"),
+        `#!/bin/sh\nif [ "$1" = -c ]; then touch ${shellWord(headFailed)}; exit 1; fi\nexec /usr/bin/head "$@"\n`,
+        { mode: 0o755 },
+      );
+      heardNow = at.said.length;
+      await expect(
+        at.remote.update(grant.deviceId, {
+          ...confirmed,
+          stillNeeded: caughtUpOnce(() => existsSync(headFailed)),
+        }),
+      ).rejects.toBe(caughtUp);
+      expect(refusedSince(heardNow)).toEqual([]);
+      expect(readdirSync(record)).not.toContain("installed.deb");
+      expect(staging.cacheNow()).toEqual(staging.cacheBefore);
+      expect(warned).not.toHaveBeenCalled();
+      expect(worker.installedWhenSaved).toEqual([false, false, false, false]);
+    },
+  );
 
   it("installs nothing on a joined Ubuntu worker brought to this Mac's version once its package arrived, and logs a staging folder root could not remove", async () => {
     const worker = await joinedWorker("caught-up-staged");

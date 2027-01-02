@@ -35,16 +35,14 @@ const lines = (length: number): LoadRun["state"][][] =>
 const EVERY_LINE = Array.from({ length: RUNS + 1 }, (_, length) => lines(length)).flat();
 
 async function waitOf(states: LoadRun["state"][], how: (typeof HOW)[number]) {
-  const runs = states.map(
-    (state, at): LoadRun => ({
-      id: `ca5b9ada-aff3-452b-a4ce-a7cd9232423${at}`,
-      taskId: `task-${at}`,
-      demand: { cpu: 1, memoryBytes: 1024 },
-      state,
-      ahead: at,
-      priority: NORMAL_PRIORITY,
-    }),
-  );
+  const runs = states.map((state, at): LoadRun => ({
+    id: `ca5b9ada-aff3-452b-a4ce-a7cd9232423${at}`,
+    taskId: `task-${at}`,
+    demand: { cpu: 1, memoryBytes: 1024 },
+    state,
+    ahead: at,
+    priority: NORMAL_PRIORITY,
+  }));
   const snapshot: LoadSnapshot = {
     runs,
     ...(how === "stopped" ? { stopped: { cause: "disk-full", since: 0 } } : {}),

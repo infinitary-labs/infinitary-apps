@@ -59,7 +59,7 @@ const small = (text: string) => text.replace(/[A-Z]+/g, (run) => run.toLowerCase
 function unescaped(text: string): { text: string; at: number[] } {
   let read = "";
   const at: number[] = [];
-  for (let index = 0; index < text.length; ) {
+  for (let index = 0; index < text.length;) {
     const code = ESCAPE.test(text.slice(index, index + 3));
     read += code
       ? String.fromCharCode(Number.parseInt(text.slice(index + 1, index + 3), 16))

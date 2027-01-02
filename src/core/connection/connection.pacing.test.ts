@@ -489,41 +489,45 @@ describe("pacing and liveness", () => {
   // The device pings the home a third of a heartbeat apart, as a Mac's link and the phone do every 10 s against the
   // home's 30 s, and its pings travel the other way at once. At 32 KiB a second the 96 KiB push takes about three
   // seconds, six of these heartbeats, and pieces measured on the fast link are longer than two of them.
-  it("keeps a device that pings it while a link that slowed after a fast spell drains what went ahead", {
-    timeout: 20_000,
-  }, async () => {
-    const heartbeatMs = 500;
-    const at = await home({ heartbeatMs });
-    const grant = await at.join();
-    const link = await slowLink(at.at, 256 * 1024 * 1024);
-    try {
-      const heard: ViewDeviceContact[] = [];
-      at.connection.onViewDevice((contact) => heard.push(contact));
-      const device = await connectClient(grant, { dial: link.dial, pingMs: heartbeatMs / 3 });
-      const cardsPushed = (card: ReturnType<typeof heavyCard>) => {
-        const after = device.pushes.at(-1)?.seq ?? 0;
-        at.events.emit("inf:cards", [card]);
-        return Promise.race([
-          device.push((push) => push.channel === "inf:cards" && push.seq > after),
-          device.closed.then((code) => {
-            throw new Error(`The home cut the device (${code}) before the push arrived`);
-          }),
-        ]);
-      };
-      // As long as the card list #1487's readings measured, one at a time: a newer card list replaces one still
-      // waiting, and measures nothing.
-      for (let n = 0; n < 3; n++) await cardsPushed(heavyCard(1_001_035));
-      link.slowTo(32 * 1024);
-      const card = heavyCard(96 * 1024);
-      const push = await cardsPushed(card);
-      const [received] = push.payload as { body: string }[];
-      expect(received?.body).toBe(card.body);
-      expect(heard).toEqual([{ deviceId: grant.deviceId, contact: "in-reach" }]);
-      await device.close();
-    } finally {
-      await link.close();
-    }
-  });
+  it(
+    "keeps a device that pings it while a link that slowed after a fast spell drains what went ahead",
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      const heartbeatMs = 500;
+      const at = await home({ heartbeatMs });
+      const grant = await at.join();
+      const link = await slowLink(at.at, 256 * 1024 * 1024);
+      try {
+        const heard: ViewDeviceContact[] = [];
+        at.connection.onViewDevice((contact) => heard.push(contact));
+        const device = await connectClient(grant, { dial: link.dial, pingMs: heartbeatMs / 3 });
+        const cardsPushed = (card: ReturnType<typeof heavyCard>) => {
+          const after = device.pushes.at(-1)?.seq ?? 0;
+          at.events.emit("inf:cards", [card]);
+          return Promise.race([
+            device.push((push) => push.channel === "inf:cards" && push.seq > after),
+            device.closed.then((code) => {
+              throw new Error(`The home cut the device (${code}) before the push arrived`);
+            }),
+          ]);
+        };
+        // As long as the card list #1487's readings measured, one at a time: a newer card list replaces one still
+        // waiting, and measures nothing.
+        for (let n = 0; n < 3; n++) await cardsPushed(heavyCard(1_001_035));
+        link.slowTo(32 * 1024);
+        const card = heavyCard(96 * 1024);
+        const push = await cardsPushed(card);
+        const [received] = push.payload as { body: string }[];
+        expect(received?.body).toBe(card.body);
+        expect(heard).toEqual([{ deviceId: grant.deviceId, contact: "in-reach" }]);
+        await device.close();
+      } finally {
+        await link.close();
+      }
+    },
+  );
 
   // INF-14357's report: after the home's process is held for a whole heartbeat, the beat that comes as it wakes ran
   // before the home read what its devices sent while it was held, so it cut a device whose answer was waiting there.

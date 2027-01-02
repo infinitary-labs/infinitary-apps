@@ -226,7 +226,7 @@ export class ShellJoins {
     signal?: AbortSignal,
   ): Promise<SetUpJoinOutcome> {
     // A switch that settled and was not let go is never waited for twice: the join is refused below.
-    for (let under = this.host.switching; under; ) {
+    for (let under = this.host.switching; under;) {
       await under.catch(() => undefined);
       under = this.host.switching === under ? null : this.host.switching;
     }

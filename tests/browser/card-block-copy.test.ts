@@ -370,33 +370,37 @@ function generated(next: () => number): Block {
   };
 }
 
-test("Copy gives back exactly the block's shown text, for any generated block", {
-  timeout: 50_000,
-}, async () => {
-  await mount();
-  await expect.poll(copies).toHaveLength(2);
-  const next = random(SEED);
-  for (let at = 0; at < CASES; at++) {
-    const block = generated(next);
-    // #email is a <div>, so a raw block written into it has no <pre> to keep its lines.
-    const target = block.kind === "pre" ? "#command" : "#email";
-    await commands.evaluateInFrame(
-      FRAME,
-      "(({ target, html }) => { document.querySelector(target).innerHTML = html; })",
-      { target, html: block.html },
-    );
-    await expect
-      .poll(() =>
-        commands.evaluateInFrame(
-          FRAME,
-          "((target) => !!document.querySelector(target + ' > [data-inf-copy-button]'))",
-          target,
-        ),
-      )
-      .toBe(true);
-    await commands.clickInFrame(FRAME, `${target} > [data-inf-copy-button]`, { x: 0.5, y: 0.5 });
-    expect((await clipboard()).plain, `case ${at}: ${JSON.stringify(block.html)}`).toBe(
-      block.shown,
-    );
-  }
-});
+test(
+  "Copy gives back exactly the block's shown text, for any generated block",
+  {
+    timeout: 50_000,
+  },
+  async () => {
+    await mount();
+    await expect.poll(copies).toHaveLength(2);
+    const next = random(SEED);
+    for (let at = 0; at < CASES; at++) {
+      const block = generated(next);
+      // #email is a <div>, so a raw block written into it has no <pre> to keep its lines.
+      const target = block.kind === "pre" ? "#command" : "#email";
+      await commands.evaluateInFrame(
+        FRAME,
+        "(({ target, html }) => { document.querySelector(target).innerHTML = html; })",
+        { target, html: block.html },
+      );
+      await expect
+        .poll(() =>
+          commands.evaluateInFrame(
+            FRAME,
+            "((target) => !!document.querySelector(target + ' > [data-inf-copy-button]'))",
+            target,
+          ),
+        )
+        .toBe(true);
+      await commands.clickInFrame(FRAME, `${target} > [data-inf-copy-button]`, { x: 0.5, y: 0.5 });
+      expect((await clipboard()).plain, `case ${at}: ${JSON.stringify(block.html)}`).toBe(
+        block.shown,
+      );
+    }
+  },
+);

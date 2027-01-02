@@ -29,21 +29,25 @@ function wordsBox(el: Element): DOMRect {
   return range.getBoundingClientRect();
 }
 
-test("six tags wrap inside the crewmate's summary instead of running past its edge", {
-  timeout: 40_000,
-}, async () => {
-  const bridge = fakeBridge(subscribed(await seededHome({ tags: TAGS })));
-  await openSize();
-  await openWindow(bridge);
-  const { id } = await pointAtCrewmate();
-  await expect.poll(() => crewSummary()?.getAttribute("data-crew-summary")).toBe(id);
-  const tags = () => crewSummary()?.querySelector<HTMLElement>('[data-task-fact="tags"]');
-  await expect.poll(() => tags()?.textContent).toBe(TAGS.join(", "));
-  const summary = crewSummary() as HTMLElement;
-  const line = tags() as HTMLElement;
-  expect(within(wordsBox(line), summary.getBoundingClientRect())).toEqual([]);
-  expect(line.scrollWidth, "nothing in the Tags line is cut").toBeLessThanOrEqual(
-    line.clientWidth + 1,
-  );
-  expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
+test(
+  "six tags wrap inside the crewmate's summary instead of running past its edge",
+  {
+    timeout: 40_000,
+  },
+  async () => {
+    const bridge = fakeBridge(subscribed(await seededHome({ tags: TAGS })));
+    await openSize();
+    await openWindow(bridge);
+    const { id } = await pointAtCrewmate();
+    await expect.poll(() => crewSummary()?.getAttribute("data-crew-summary")).toBe(id);
+    const tags = () => crewSummary()?.querySelector<HTMLElement>('[data-task-fact="tags"]');
+    await expect.poll(() => tags()?.textContent).toBe(TAGS.join(", "));
+    const summary = crewSummary() as HTMLElement;
+    const line = tags() as HTMLElement;
+    expect(within(wordsBox(line), summary.getBoundingClientRect())).toEqual([]);
+    expect(line.scrollWidth, "nothing in the Tags line is cut").toBeLessThanOrEqual(
+      line.clientWidth + 1,
+    );
+    expect([...new Set(bridge.unanswered)]).toEqual([]);
+  },
+);

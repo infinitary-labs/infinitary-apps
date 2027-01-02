@@ -491,26 +491,33 @@ test("a drag released on the box past a label under a heading keeps exactly the 
  * double- or triple-click on a diagram's words selects them and leaves the
  * viewer shut, in SVG text and in a text box's list.
  */
-test("a double- or triple-click on a diagram's words selects them and leaves the viewer shut", {
-  timeout: 45_000,
-}, async () => {
-  for (const annotations of [false, true]) {
-    const heard = await mounted(annotations, GROUPED_LIST);
-    for (const [selector, word, clicks, words] of [
-      ["#review", "Review", 2, "Review"],
-      ["#review", "Review", 3, REVIEW],
-      ["#docs", "Docs", 2, "Docs"],
-      ["#docs", "Docs", 3, DOCS],
-    ] as const) {
-      await unselect();
-      await commands.wordGesturesInFrame(FRAME, [{ selector, words: word, clicks }]);
-      await pastTheWait(heard);
-      expect({ annotations, clicks, words: await selected(), opens: opened(heard).length }).toEqual(
-        { annotations, clicks, words, opens: 0 },
-      );
+test(
+  "a double- or triple-click on a diagram's words selects them and leaves the viewer shut",
+  {
+    timeout: 45_000,
+  },
+  async () => {
+    for (const annotations of [false, true]) {
+      const heard = await mounted(annotations, GROUPED_LIST);
+      for (const [selector, word, clicks, words] of [
+        ["#review", "Review", 2, "Review"],
+        ["#review", "Review", 3, REVIEW],
+        ["#docs", "Docs", 2, "Docs"],
+        ["#docs", "Docs", 3, DOCS],
+      ] as const) {
+        await unselect();
+        await commands.wordGesturesInFrame(FRAME, [{ selector, words: word, clicks }]);
+        await pastTheWait(heard);
+        expect({
+          annotations,
+          clicks,
+          words: await selected(),
+          opens: opened(heard).length,
+        }).toEqual({ annotations, clicks, words, opens: 0 });
+      }
     }
-  }
-});
+  },
+);
 
 /** Intent: the same choice: a drag that selects words just after a click on words is no click to open. */
 test("a drag just after a click on a diagram's words keeps the drag's words and opens nothing", async () => {

@@ -621,147 +621,155 @@ const timing =
     console.log(`[press] ${name}: ${ms.toFixed(1)} ms`);
   };
 
-test("the last presses are drawn within a tenth of a second on a distant link", {
-  tag: PERF_TAG,
-}, async () => {
-  test.setTimeout(600_000);
-  const rounds = Array.from({ length: ROUNDS }, (_, index) => index);
-  const two = await harbour(
-    rounds.map((round) => `leg-${round}`),
-    { link: DISTANT, voice: true },
-  );
-  const { page, key } = two;
-  const atPress: number[] = [];
-  const asWorking: number[] = [];
-  const time = timing(page);
-  try {
-    await threadsRead(page);
-    await expandDock(page, "now");
-    for (const round of rounds) {
-      const leg = `leg-${round}`;
-      // The keyboard reaches the row before it presses it, which prepares its card.
-      const row = nowRow(page, key(leg));
-      await focusOn(row, { focusVisible: true });
-      await preparedCard(page, `card-${leg}`);
-      await time(
-        atPress,
-        "Tasks row of a card put aside",
-        { selector: shownId(`card-${leg}`) },
-        () => pressKey(row, "Enter"),
-        nowFrame(page).locator(":root"),
-      );
-      await heldByCard(page, `card-${leg}`);
-    }
-
-    const url = await share(page);
-    const taken = await changesTaken(page);
-    for (const round of rounds) {
-      const on = round % 2 === 0;
-      await expect(decisionSwitch(page)).toBeChecked({ checked: !on });
-      await time(
-        atPress,
-        "share decision switch",
-        { selector: switchNamed(m.cardShareShowDecision(), on) },
-        () =>
-          round === 1 ? pressKey(decisionSwitch(page), "Enter") : decisionSwitch(page).click(),
-      );
-      await time(
-        atPress,
-        "share posts switch",
-        { selector: switchNamed(m.cardSharePosts(), !on) },
-        () => (round === 1 ? pressKey(postSwitch(page), "Enter") : postSwitch(page).click()),
-      );
-    }
-    await taken({
-      "inf:card-links:show-decision": ROUNDS,
-      "inf:card-links:post-switch": ROUNDS,
-    });
-    expect(await homeLink(two)).toBe(true);
-    await closeShare(page);
-
-    const reader = await shareViewer(two.share.address, url, "Ana");
-    for (const round of rounds) await reader.note(`${NOTE} ${round}`);
-    await openNotes(page, ROUNDS);
-    for (const round of rounds) {
-      const id = await notes(page).first().getAttribute("data-link-note");
-      await time(
-        atPress,
-        "remove a note",
-        { selector: `[data-link-note="${id}"]`, gone: true },
-        () => (round === 1 ? pressKey(removeNote(page), "Enter") : removeNote(page).click()),
-      );
-    }
-    await expect.poll(() => homeNotes(two)).toBe(0);
-    reader.close();
-    await page.keyboard.press("Escape");
-
-    await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible({ timeout: 30_000 });
-    for (const round of rounds) {
-      await time(
-        asWorking,
-        "panel button",
-        { selector: PANEL_WORKING },
-        () => pressKey(tally(page, "Add one"), "Enter"),
-        panelBody(page, PANEL).locator(":root"),
-      );
-      await expect(panelBody(page, PANEL).getByText(`Tally ${round + 1}`)).toBeVisible();
-      await expect(page.locator(PANEL_WORKING)).toHaveCount(0);
-    }
-
-    for (const round of rounds) {
-      await callAtHome(two);
-      const end = page.locator(`${CALL} [data-call-end]`);
-      await time(
-        asWorking,
-        "end another device's call",
-        { selector: `${CALL} [aria-busy="true"]` },
-        () => (round === 1 ? end.click() : pressKey(end, "Enter")),
-      );
-      await expect(page.locator(CALL)).toHaveCount(0);
-    }
-
-    measured("last press shown at the press, at 190 ms and 2% loss", atPress, PRESS_BUDGET_MS);
-    measured("last press reading as working, at 190 ms and 2% loss", asWorking, PRESS_BUDGET_MS);
-  } finally {
-    await two.close();
-  }
-});
-
-test("a task browser's buttons read as working within a tenth of a second on a distant link", {
-  tag: PERF_TAG,
-}, async () => {
-  test.setTimeout(400_000);
-  const two = await harbour([], { link: DISTANT });
-  const { page } = two;
-  const site = await servePage();
-  const asWorking: number[] = [];
-  const time = timing(page);
-  try {
-    const browser = await holdBrowser(two, site.url);
-    const mark = { selector: `${SHOWN_ENTRY} [data-task-browser] [data-working]` };
-    for (const round of new Array(ROUNDS).keys()) {
-      await time(asWorking, "browser reload", mark, () =>
-        round === 1 ? pressKey(reload(browser), "Enter") : reload(browser).click(),
-      );
-      await expect(working(browser)).toHaveCount(0);
-    }
-    const stop = await openStop(page, browser);
-    await time(asWorking, "browser stop", mark, () => stop.click());
-    await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
-    await time(
-      asWorking,
-      "browser open again",
-      { selector: `${SHOWN_ENTRY} [data-browser-open-again] [aria-busy="true"]` },
-      () => pressKey(openAgain(browser), "Enter"),
+test(
+  "the last presses are drawn within a tenth of a second on a distant link",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    test.setTimeout(600_000);
+    const rounds = Array.from({ length: ROUNDS }, (_, index) => index);
+    const two = await harbour(
+      rounds.map((round) => `leg-${round}`),
+      { link: DISTANT, voice: true },
     );
-    await expect(browser.view).not.toHaveAttribute("data-browser-state", "stopped");
+    const { page, key } = two;
+    const atPress: number[] = [];
+    const asWorking: number[] = [];
+    const time = timing(page);
+    try {
+      await threadsRead(page);
+      await expandDock(page, "now");
+      for (const round of rounds) {
+        const leg = `leg-${round}`;
+        // The keyboard reaches the row before it presses it, which prepares its card.
+        const row = nowRow(page, key(leg));
+        await focusOn(row, { focusVisible: true });
+        await preparedCard(page, `card-${leg}`);
+        await time(
+          atPress,
+          "Tasks row of a card put aside",
+          { selector: shownId(`card-${leg}`) },
+          () => pressKey(row, "Enter"),
+          nowFrame(page).locator(":root"),
+        );
+        await heldByCard(page, `card-${leg}`);
+      }
 
-    measured("browser button reading as working, at 190 ms", asWorking, PRESS_BUDGET_MS);
-  } finally {
-    await two.close();
-    site.close();
-  }
-});
+      const url = await share(page);
+      const taken = await changesTaken(page);
+      for (const round of rounds) {
+        const on = round % 2 === 0;
+        await expect(decisionSwitch(page)).toBeChecked({ checked: !on });
+        await time(
+          atPress,
+          "share decision switch",
+          { selector: switchNamed(m.cardShareShowDecision(), on) },
+          () =>
+            round === 1 ? pressKey(decisionSwitch(page), "Enter") : decisionSwitch(page).click(),
+        );
+        await time(
+          atPress,
+          "share posts switch",
+          { selector: switchNamed(m.cardSharePosts(), !on) },
+          () => (round === 1 ? pressKey(postSwitch(page), "Enter") : postSwitch(page).click()),
+        );
+      }
+      await taken({
+        "inf:card-links:show-decision": ROUNDS,
+        "inf:card-links:post-switch": ROUNDS,
+      });
+      expect(await homeLink(two)).toBe(true);
+      await closeShare(page);
+
+      const reader = await shareViewer(two.share.address, url, "Ana");
+      for (const round of rounds) await reader.note(`${NOTE} ${round}`);
+      await openNotes(page, ROUNDS);
+      for (const round of rounds) {
+        const id = await notes(page).first().getAttribute("data-link-note");
+        await time(
+          atPress,
+          "remove a note",
+          { selector: `[data-link-note="${id}"]`, gone: true },
+          () => (round === 1 ? pressKey(removeNote(page), "Enter") : removeNote(page).click()),
+        );
+      }
+      await expect.poll(() => homeNotes(two)).toBe(0);
+      reader.close();
+      await page.keyboard.press("Escape");
+
+      await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible({ timeout: 30_000 });
+      for (const round of rounds) {
+        await time(
+          asWorking,
+          "panel button",
+          { selector: PANEL_WORKING },
+          () => pressKey(tally(page, "Add one"), "Enter"),
+          panelBody(page, PANEL).locator(":root"),
+        );
+        await expect(panelBody(page, PANEL).getByText(`Tally ${round + 1}`)).toBeVisible();
+        await expect(page.locator(PANEL_WORKING)).toHaveCount(0);
+      }
+
+      for (const round of rounds) {
+        await callAtHome(two);
+        const end = page.locator(`${CALL} [data-call-end]`);
+        await time(
+          asWorking,
+          "end another device's call",
+          { selector: `${CALL} [aria-busy="true"]` },
+          () => (round === 1 ? end.click() : pressKey(end, "Enter")),
+        );
+        await expect(page.locator(CALL)).toHaveCount(0);
+      }
+
+      measured("last press shown at the press, at 190 ms and 2% loss", atPress, PRESS_BUDGET_MS);
+      measured("last press reading as working, at 190 ms and 2% loss", asWorking, PRESS_BUDGET_MS);
+    } finally {
+      await two.close();
+    }
+  },
+);
+
+test(
+  "a task browser's buttons read as working within a tenth of a second on a distant link",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    test.setTimeout(400_000);
+    const two = await harbour([], { link: DISTANT });
+    const { page } = two;
+    const site = await servePage();
+    const asWorking: number[] = [];
+    const time = timing(page);
+    try {
+      const browser = await holdBrowser(two, site.url);
+      const mark = { selector: `${SHOWN_ENTRY} [data-task-browser] [data-working]` };
+      for (const round of new Array(ROUNDS).keys()) {
+        await time(asWorking, "browser reload", mark, () =>
+          round === 1 ? pressKey(reload(browser), "Enter") : reload(browser).click(),
+        );
+        await expect(working(browser)).toHaveCount(0);
+      }
+      const stop = await openStop(page, browser);
+      await time(asWorking, "browser stop", mark, () => stop.click());
+      await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
+      await time(
+        asWorking,
+        "browser open again",
+        { selector: `${SHOWN_ENTRY} [data-browser-open-again] [aria-busy="true"]` },
+        () => pressKey(openAgain(browser), "Enter"),
+      );
+      await expect(browser.view).not.toHaveAttribute("data-browser-state", "stopped");
+
+      measured("browser button reading as working, at 190 ms", asWorking, PRESS_BUDGET_MS);
+    } finally {
+      await two.close();
+      site.close();
+    }
+  },
+);
 
 // Not by the card layer's own mark, which it carries only while a card is shown.
 const anyPrepared = (page: Page) => page.locator('[data-stage-entry="warm"]');
@@ -798,68 +806,72 @@ async function backAside(two: Two, page: Page, leg: string, stage: PressedOver) 
  * stage and from a tile of the task board. The pointer comes to rest first,
  * as a person's does before a press.
  */
-test("a put-aside card opens within a tenth of a second of the press on its task", {
-  tag: PERF_TAG,
-}, async () => {
-  test.setTimeout(600_000);
-  const legs = Array.from({ length: ROUNDS }, (_, index) => `leg-${index}`);
-  const over = {
-    full: "from its row over another card",
-    empty: "from its row on an empty stage",
-    board: "from its tile on the task board",
-  };
-  const two = await harbour(legs, { link: DISTANT, realPointer: true });
-  try {
-    await resizeWindow(two.home.app, two.home.page, { width: 1600, height: 900 });
-    for (const [where, page] of [
-      ["the first mate's window", two.home.page],
-      ["a controlling window", two.page],
-    ] as const) {
-      await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", false));
-      await threadsRead(page);
-      await expandDock(page, "now");
-      for (const stage of ["full", "empty", "board"] as const) {
-        if (stage === "empty")
-          await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", true));
-        if (stage === "board") await openBoardButton(page).click();
-        for (const hand of ["mouse", "keyboard"] as const) {
-          const times: number[] = [];
-          for (const leg of legs) {
-            const row = (stage === "board" ? boardTile : nowRow)(page, two.key(leg));
-            const id = `card-${leg}`;
-            await backAside(two, page, leg, stage);
-            await atRest(page, row);
-            if (hand === "mouse") {
-              const box = await row.boundingBox();
-              if (!box) throw new Error("The row is not on screen");
-              const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-              await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
-            } else await focusOn(row, { focusVisible: true });
-            await preparedCard(page, id);
-            await timing(page)(
+test(
+  "a put-aside card opens within a tenth of a second of the press on its task",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    test.setTimeout(600_000);
+    const legs = Array.from({ length: ROUNDS }, (_, index) => `leg-${index}`);
+    const over = {
+      full: "from its row over another card",
+      empty: "from its row on an empty stage",
+      board: "from its tile on the task board",
+    };
+    const two = await harbour(legs, { link: DISTANT, realPointer: true });
+    try {
+      await resizeWindow(two.home.app, two.home.page, { width: 1600, height: 900 });
+      for (const [where, page] of [
+        ["the first mate's window", two.home.page],
+        ["a controlling window", two.page],
+      ] as const) {
+        await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", false));
+        await threadsRead(page);
+        await expandDock(page, "now");
+        for (const stage of ["full", "empty", "board"] as const) {
+          if (stage === "empty")
+            await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", true));
+          if (stage === "board") await openBoardButton(page).click();
+          for (const hand of ["mouse", "keyboard"] as const) {
+            const times: number[] = [];
+            for (const leg of legs) {
+              const row = (stage === "board" ? boardTile : nowRow)(page, two.key(leg));
+              const id = `card-${leg}`;
+              await backAside(two, page, leg, stage);
+              await atRest(page, row);
+              if (hand === "mouse") {
+                const box = await row.boundingBox();
+                if (!box) throw new Error("The row is not on screen");
+                const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+                await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
+              } else await focusOn(row, { focusVisible: true });
+              await preparedCard(page, id);
+              await timing(page)(
+                times,
+                `${hand}, ${over[stage]}, in ${where}`,
+                { selector: shownId(id) },
+                () => (hand === "mouse" ? pressPointer(page, row) : pressKey(row, "Enter")),
+                (stage === "board" ? boardPage(page) : nowFrame(page)).locator(":root"),
+              );
+              await heldByCard(page, id);
+              // The window shows the card before the link has carried its press.
+              await expect.poll(() => asideAtHome(two, id)).toBe(false);
+              await backAside(two, page, leg, stage);
+            }
+            measured(
+              `put-aside card shown by ${hand} ${over[stage]} in ${where}`,
               times,
-              `${hand}, ${over[stage]}, in ${where}`,
-              { selector: shownId(id) },
-              () => (hand === "mouse" ? pressPointer(page, row) : pressKey(row, "Enter")),
-              (stage === "board" ? boardPage(page) : nowFrame(page)).locator(":root"),
+              PRESS_BUDGET_MS,
             );
-            await heldByCard(page, id);
-            // The window shows the card before the link has carried its press.
-            await expect.poll(() => asideAtHome(two, id)).toBe(false);
-            await backAside(two, page, leg, stage);
           }
-          measured(
-            `put-aside card shown by ${hand} ${over[stage]} in ${where}`,
-            times,
-            PRESS_BUDGET_MS,
-          );
         }
       }
+    } finally {
+      await two.close();
     }
-  } finally {
-    await two.close();
-  }
-});
+  },
+);
 
 /** Every entry the stage prepares from here on, and the most it had prepared at once. */
 const watchPrepared = (page: Page) =>

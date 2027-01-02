@@ -94,32 +94,36 @@ console.log(JSON.stringify({ runners: runners.length, tasks: 0, listeners: 0, cl
     expect(result.stderr).toBe("");
   });
 
-  it("exports and imports task records through the real command while the shared port is occupied", {
-    timeout: 45_000,
-  }, async ({ signal }) => {
-    const home = scratchDir("infinitary-module-command-");
-    const releasePort = await occupyWebSocketPort();
-    const script = join(REPO_ROOT, "scripts/export-tasks.ts");
-    const out = join(home, "tasks.jsonl");
-    try {
-      const exported = await run(
-        process.execPath,
-        [script, "--user-data", join(home, "source"), "--out", out],
-        { env: offlineEnv(home), signal },
-      );
-      expect(exported.stdout).toMatch(/^wrote \d+ lines to /);
-      expect(exported.stderr).toBe("");
-      const lines = readFileSync(out, "utf8").trim().split("\n");
-      expect(JSON.parse(lines[0] as string)).toMatchObject({ format: "infinitary-tasks/1" });
-      const imported = await run(
-        process.execPath,
-        [script, "--user-data", join(home, "target"), "--import", out],
-        { env: offlineEnv(home), signal },
-      );
-      expect(imported.stdout).toMatch(/^imported 0 tasks/);
-      expect(imported.stderr).toBe("");
-    } finally {
-      await releasePort();
-    }
-  });
+  it(
+    "exports and imports task records through the real command while the shared port is occupied",
+    {
+      timeout: 45_000,
+    },
+    async ({ signal }) => {
+      const home = scratchDir("infinitary-module-command-");
+      const releasePort = await occupyWebSocketPort();
+      const script = join(REPO_ROOT, "scripts/export-tasks.ts");
+      const out = join(home, "tasks.jsonl");
+      try {
+        const exported = await run(
+          process.execPath,
+          [script, "--user-data", join(home, "source"), "--out", out],
+          { env: offlineEnv(home), signal },
+        );
+        expect(exported.stdout).toMatch(/^wrote \d+ lines to /);
+        expect(exported.stderr).toBe("");
+        const lines = readFileSync(out, "utf8").trim().split("\n");
+        expect(JSON.parse(lines[0] as string)).toMatchObject({ format: "infinitary-tasks/1" });
+        const imported = await run(
+          process.execPath,
+          [script, "--user-data", join(home, "target"), "--import", out],
+          { env: offlineEnv(home), signal },
+        );
+        expect(imported.stdout).toMatch(/^imported 0 tasks/);
+        expect(imported.stderr).toBe("");
+      } finally {
+        await releasePort();
+      }
+    },
+  );
 });

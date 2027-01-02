@@ -41,81 +41,87 @@ async function frames(count: number) {
 }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-test("a reader's small upward scroll steps in the Crewmate tab stay, and a new line follows only at the end", {
-  timeout: 40_000,
-}, async () => {
-  const bridge = fakeBridge(subscribed(await seededHome()));
-  let lines = Array.from({ length: LINES }, (_, i) => saidOf(i + 1));
-  bridge.answer("inf:tasks:crewmate", () => ({
-    taskId: TASK_ID,
-    earlier: 0,
-    revision: `${lines.length}`,
-    lines,
-  }));
-  await openSize();
-  await openWindow(bridge);
-  const { useShellStore } = await import("../../src/renderer/src/app/store");
-  useShellStore.getState().openCrewmateView(TASK_ID);
-  await expect.element(page.getByRole("textbox", { name: CREWMATE_WORDS.field })).toBeVisible();
-  await stageAtRest();
+test(
+  "a reader's small upward scroll steps in the Crewmate tab stay, and a new line follows only at the end",
+  {
+    timeout: 40_000,
+  },
+  async () => {
+    const bridge = fakeBridge(subscribed(await seededHome()));
+    let lines = Array.from({ length: LINES }, (_, i) => saidOf(i + 1));
+    bridge.answer("inf:tasks:crewmate", () => ({
+      taskId: TASK_ID,
+      earlier: 0,
+      revision: `${lines.length}`,
+      lines,
+    }));
+    await openSize();
+    await openWindow(bridge);
+    const { useShellStore } = await import("../../src/renderer/src/app/store");
+    useShellStore.getState().openCrewmateView(TASK_ID);
+    await expect.element(page.getByRole("textbox", { name: CREWMATE_WORDS.field })).toBeVisible();
+    await stageAtRest();
 
-  const log = () => {
-    const box = document.querySelector<HTMLElement>("[data-task-crewmate] [data-crew-log]");
-    if (!box) throw new Error("No transcript box");
-    return box;
-  };
-  const linesRead = () =>
-    Number(log().querySelector("[data-crew-rows]")?.getAttribute("data-crew-rows") ?? 0);
-  const fromEnd = () => log().scrollHeight - log().scrollTop - log().clientHeight;
-  /** The first drawn line whose top is in the box, and where it stands in the box. */
-  const anchor = () => {
-    const box = log().getBoundingClientRect();
-    const line = [...log().querySelectorAll<HTMLElement>("[data-crew-id]")].find(
-      (drawn) => drawn.getBoundingClientRect().top >= box.top,
-    );
-    if (!line) throw new Error("No line in the box");
-    return { id: line.dataset.crewId ?? "", top: line.getBoundingClientRect().top - box.top };
-  };
-  /** A new line at the end, as the crewmate's session gains one: the tab reads it on its next read. */
-  const newLine = async () => {
-    lines = [...lines, saidOf(lines.length + 1)];
-    await expect.poll(linesRead).toBe(lines.length);
+    const log = () => {
+      const box = document.querySelector<HTMLElement>("[data-task-crewmate] [data-crew-log]");
+      if (!box) throw new Error("No transcript box");
+      return box;
+    };
+    const linesRead = () =>
+      Number(log().querySelector("[data-crew-rows]")?.getAttribute("data-crew-rows") ?? 0);
+    const fromEnd = () => log().scrollHeight - log().scrollTop - log().clientHeight;
+    /** The first drawn line whose top is in the box, and where it stands in the box. */
+    const anchor = () => {
+      const box = log().getBoundingClientRect();
+      const line = [...log().querySelectorAll<HTMLElement>("[data-crew-id]")].find(
+        (drawn) => drawn.getBoundingClientRect().top >= box.top,
+      );
+      if (!line) throw new Error("No line in the box");
+      return { id: line.dataset.crewId ?? "", top: line.getBoundingClientRect().top - box.top };
+    };
+    /** A new line at the end, as the crewmate's session gains one: the tab reads it on its next read. */
+    const newLine = async () => {
+      lines = [...lines, saidOf(lines.length + 1)];
+      await expect.poll(linesRead).toBe(lines.length);
+      await frames(6);
+    };
+
+    await expect.poll(() => log().querySelector(`[data-crew-id="l${LINES}"]`) !== null).toBe(true);
     await frames(6);
-  };
+    expect(fromEnd(), "the transcript opens at its end").toBeLessThanOrEqual(1);
 
-  await expect.poll(() => log().querySelector(`[data-crew-id="l${LINES}"]`) !== null).toBe(true);
-  await frames(6);
-  expect(fromEnd(), "the transcript opens at its end").toBeLessThanOrEqual(1);
+    // The stroke: every step leaves the reader a little further from the end.
+    for (let step = 0; step < STEPS; step += 1) {
+      await userEvent.wheel(log(), { delta: { y: -STEP_PX } });
+      await frame();
+    }
+    await frames(6);
+    expect(fromEnd(), `${STEPS} steps of ${STEP_PX} px up`).toBeGreaterThan(STROKE_PX - 2);
+    expect(fromEnd()).toBeLessThan(STROKE_PX + 2);
 
-  // The stroke: every step leaves the reader a little further from the end.
-  for (let step = 0; step < STEPS; step += 1) {
-    await userEvent.wheel(log(), { delta: { y: -STEP_PX } });
-    await frame();
-  }
-  await frames(6);
-  expect(fromEnd(), `${STEPS} steps of ${STEP_PX} px up`).toBeGreaterThan(STROKE_PX - 2);
-  expect(fromEnd()).toBeLessThan(STROKE_PX + 2);
+    // The place holds past a second of the tab's own reads.
+    const read = anchor();
+    await wait(1_500);
+    await frames(2);
+    expect(anchor(), "the reader's place after a second and a half").toEqual(read);
 
-  // The place holds past a second of the tab's own reads.
-  const read = anchor();
-  await wait(1_500);
-  await frames(2);
-  expect(anchor(), "the reader's place after a second and a half").toEqual(read);
+    // A new line arrives below the reader, who stays where they read.
+    await newLine();
+    const after = anchor();
+    expect(after.id).toBe(read.id);
+    expect(Math.abs(after.top - read.top), "the reader's line moved").toBeLessThan(2);
+    expect(fromEnd()).toBeGreaterThan(STROKE_PX);
 
-  // A new line arrives below the reader, who stays where they read.
-  await newLine();
-  const after = anchor();
-  expect(after.id).toBe(read.id);
-  expect(Math.abs(after.top - read.top), "the reader's line moved").toBeLessThan(2);
-  expect(fromEnd()).toBeGreaterThan(STROKE_PX);
-
-  // Back at the end, the next new line keeps the reader at the end.
-  await userEvent.wheel(log(), { delta: { y: fromEnd() + 200 } });
-  await frames(6);
-  expect(fromEnd(), "scrolled back to the end").toBeLessThanOrEqual(1);
-  await newLine();
-  expect(fromEnd(), "a new line at the end").toBeLessThanOrEqual(1);
-  const box = log().getBoundingClientRect();
-  const arrived = log().querySelector(`[data-crew-id="l${lines.length}"]`)?.getBoundingClientRect();
-  expect(arrived && arrived.bottom <= box.bottom + 1, "the new line is in view").toBe(true);
-});
+    // Back at the end, the next new line keeps the reader at the end.
+    await userEvent.wheel(log(), { delta: { y: fromEnd() + 200 } });
+    await frames(6);
+    expect(fromEnd(), "scrolled back to the end").toBeLessThanOrEqual(1);
+    await newLine();
+    expect(fromEnd(), "a new line at the end").toBeLessThanOrEqual(1);
+    const box = log().getBoundingClientRect();
+    const arrived = log()
+      .querySelector(`[data-crew-id="l${lines.length}"]`)
+      ?.getBoundingClientRect();
+    expect(arrived && arrived.bottom <= box.bottom + 1, "the new line is in view").toBe(true);
+  },
+);

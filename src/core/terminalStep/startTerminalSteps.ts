@@ -48,18 +48,16 @@ export function startTerminalSteps({
     ...devices
       .list()
       .filter((device) => deviceRunsWork(device.kind) && !isPhone(device))
-      .map(
-        (device): TerminalStepComputer => ({
-          id: device.id,
-          name: device.name,
-          opens: listsChange(workDevices.version(device.id)?.changes, TERMINAL_STEP),
-          terminals: !workDevices.inReach(device.id)
-            ? "away"
-            : listsChange(workDevices.version(device.id)?.changes, STEP_TERMINAL_HERE)
-              ? "here"
-              : "older",
-        }),
-      ),
+      .map((device): TerminalStepComputer => ({
+        id: device.id,
+        name: device.name,
+        opens: listsChange(workDevices.version(device.id)?.changes, TERMINAL_STEP),
+        terminals: !workDevices.inReach(device.id)
+          ? "away"
+          : listsChange(workDevices.version(device.id)?.changes, STEP_TERMINAL_HERE)
+            ? "here"
+            : "older",
+      })),
   ];
   tasks.delivery.terminalComputers.set(computers);
   const steps = new TerminalSteps({

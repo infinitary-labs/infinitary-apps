@@ -89,7 +89,7 @@ test("a message sent at launch goes once the first mate is ready, though its sta
   // Holds the run from the moment it notes its first step, before its door opens.
   const held = (async () => {
     const marker = join(userDataDir, RUN_MARKER);
-    for (const until = Date.now() + 60_000; Date.now() < until; ) {
+    for (const until = Date.now() + 60_000; Date.now() < until;) {
       const pid = manager.runs(label).at(-1);
       const noted = existsSync(marker)
         ? RunMarkerSchema.safeParse(JSON.parse(readFileSync(marker, "utf8")))

@@ -91,7 +91,7 @@ const COMMIT_PAUSE_MS = 200;
 app.on("web-contents-created", (_created, contents) => {
   contents.on("did-create-window", (child) => {
     child.webContents.on("did-navigate", () => {
-      for (const end = Date.now() + COMMIT_PAUSE_MS; Date.now() < end; );
+      for (const end = Date.now() + COMMIT_PAUSE_MS; Date.now() < end;);
     });
   });
 });

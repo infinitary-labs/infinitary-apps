@@ -73,60 +73,66 @@ async function planShown() {
   return { bridge, card, waits };
 }
 
-test("the menu opens with every row before any wait is answered, and each wait fills in where it stands", {
-  timeout: 90_000,
-}, async () => {
-  const { bridge, card, waits } = await planShown();
+test(
+  "the menu opens with every row before any wait is answered, and each wait fills in where it stands",
+  {
+    timeout: 90_000,
+  },
+  async () => {
+    const { bridge, card, waits } = await planShown();
 
-  // Section: with no wait answered, every row is there and each computer's wait reads as unknown.
-  expect(waits.request()).toEqual([card.id, "approve"]);
-  expect(elsewhere()).toBeNull();
-  await userEvent.click(inShown("[data-build-menu]"));
-  await shown("merging");
-  await userEvent.hover(await shown("computer"));
-  await shown("computer:cloud");
-  const unknown = m.buildMenuWaitUnknown();
-  expect(["this-mac", "dev-mini", "cloud"].map(wait)).toEqual([unknown, unknown, unknown]);
-  const tops = () =>
-    ["this-mac", "dev-mini", "cloud"].map(
-      (id) => found(`computer:${id}`)?.getBoundingClientRect().top,
-    );
-  const before = tops();
+    // Section: with no wait answered, every row is there and each computer's wait reads as unknown.
+    expect(waits.request()).toEqual([card.id, "approve"]);
+    expect(elsewhere()).toBeNull();
+    await userEvent.click(inShown("[data-build-menu]"));
+    await shown("merging");
+    await userEvent.hover(await shown("computer"));
+    await shown("computer:cloud");
+    const unknown = m.buildMenuWaitUnknown();
+    expect(["this-mac", "dev-mini", "cloud"].map(wait)).toEqual([unknown, unknown, unknown]);
+    const tops = () =>
+      ["this-mac", "dev-mini", "cloud"].map(
+        (id) => found(`computer:${id}`)?.getBoundingClientRect().top,
+      );
+    const before = tops();
 
-  /** Until the window has asked `more` times again, so the newest request is one no test answered. */
-  const askedAgain = async (more = 1) => {
-    const from = waits.count();
-    await expect.poll(() => waits.count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(from + more);
-  };
+    /** Until the window has asked `more` times again, so the newest request is one no test answered. */
+    const askedAgain = async (more = 1) => {
+      const from = waits.count();
+      await expect
+        .poll(() => waits.count(), { timeout: 15_000 })
+        .toBeGreaterThanOrEqual(from + more);
+    };
 
-  // Section: the counts fill in on the open menu, one with no reading stays unknown, and no row moves.
-  waits.answer(waitsOf(67, ["this-mac"]));
-  await expect.poll(() => wait("this-mac")).toBe(runs(67));
-  expect([wait("dev-mini"), wait("cloud")]).toEqual([unknown, runs(0)]);
-  expect(tops()).toEqual(before);
-  await expect.poll(elsewhere).toBe(onKestrel(runs(67), unknownInLine));
+    // Section: the counts fill in on the open menu, one with no reading stays unknown, and no row moves.
+    waits.answer(waitsOf(67, ["this-mac"]));
+    await expect.poll(() => wait("this-mac")).toBe(runs(67));
+    expect([wait("dev-mini"), wait("cloud")]).toEqual([unknown, runs(0)]);
+    expect(tops()).toEqual(before);
+    await expect.poll(elsewhere).toBe(onKestrel(runs(67), unknownInLine));
 
-  // Section: an unknown wait is read again by itself.
-  await askedAgain();
-  waits.answer(waitsOf(67, ["this-mac"], 0));
-  await expect.poll(() => wait("dev-mini")).toBe(runs(0));
+    // Section: an unknown wait is read again by itself.
+    await askedAgain();
+    waits.answer(waitsOf(67, ["this-mac"], 0));
+    await expect.poll(() => wait("dev-mini")).toBe(runs(0));
 
-  // Section: on a connection slower than the window asks, an answer still counts once a later request is out.
-  await askedAgain(2);
-  waits.answer(waitsOf(67, ["this-mac"], 3), -2);
-  await expect.poll(() => wait("dev-mini")).toBe(runs(3));
+    // Section: on a connection slower than the window asks, an answer still counts once a later request is out.
+    await askedAgain(2);
+    waits.answer(waitsOf(67, ["this-mac"], 3), -2);
+    await expect.poll(() => wait("dev-mini")).toBe(runs(3));
 
-  // Section: picking the plan's own computer takes the line away, and nothing was pressed.
-  await userEvent.click(await shown("computer:dev-mini"));
-  await expect.poll(elsewhere).toBeNull();
-  expect(bridge.requests("inf:cards:act")).toEqual([]);
+    // Section: picking the plan's own computer takes the line away, and nothing was pressed.
+    await userEvent.click(await shown("computer:dev-mini"));
+    await expect.poll(elsewhere).toBeNull();
+    expect(bridge.requests("inf:cards:act")).toEqual([]);
 
-  // Section: a read that fails leaves no old count standing for the wait now.
-  await askedAgain();
-  waits.fail("The connection went.");
-  await drawnAgain();
-  await userEvent.click(inShown("[data-build-menu]"));
-  await userEvent.hover(await shown("computer"));
-  await shown("computer:cloud");
-  expect(wait("this-mac")).toBe(unknown);
-});
+    // Section: a read that fails leaves no old count standing for the wait now.
+    await askedAgain();
+    waits.fail("The connection went.");
+    await drawnAgain();
+    await userEvent.click(inShown("[data-build-menu]"));
+    await userEvent.hover(await shown("computer"));
+    await shown("computer:cloud");
+    expect(wait("this-mac")).toBe(unknown);
+  },
+);

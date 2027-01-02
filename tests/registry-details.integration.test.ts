@@ -308,23 +308,27 @@ describe("a picture a maintainer looks at", () => {
     expect(details(hub)[0]?.pictures).toEqual([pictured("preview-light.png", fixed)]);
   });
 
-  it("comes down by the workflow's own start, which fails when it takes nothing down", {
-    timeout: 75_000,
-  }, async () => {
-    const hub = await listed();
-    const workflow = loadYamlFile(".github/workflows/registry.yml") as Parameters<
-      typeof startByHand
-    >[1];
-    const start = (id: string) => startByHand(hub, workflow, { PICTURES_DOWN: id });
-    const kept = hub.refs.registry;
-    const mistyped = await start("tokyo-clok");
-    expect(mistyped).toMatchObject({ ok: false });
-    expect(mistyped.said).toContain('no listing has the id "tokyo-clok"');
-    expect(hub.refs.registry).toBe(kept);
-    expect(await start("tokyo-clock")).toEqual({ ok: true, said: "written" });
-    expect(details(hub)[0]?.pictures).toEqual([]);
-    expect(await start("tokyo-clock")).toEqual({ ok: true, said: "nothing to change" });
-  });
+  it(
+    "comes down by the workflow's own start, which fails when it takes nothing down",
+    {
+      timeout: 75_000,
+    },
+    async () => {
+      const hub = await listed();
+      const workflow = loadYamlFile(".github/workflows/registry.yml") as Parameters<
+        typeof startByHand
+      >[1];
+      const start = (id: string) => startByHand(hub, workflow, { PICTURES_DOWN: id });
+      const kept = hub.refs.registry;
+      const mistyped = await start("tokyo-clok");
+      expect(mistyped).toMatchObject({ ok: false });
+      expect(mistyped.said).toContain('no listing has the id "tokyo-clok"');
+      expect(hub.refs.registry).toBe(kept);
+      expect(await start("tokyo-clock")).toEqual({ ok: true, said: "written" });
+      expect(details(hub)[0]?.pictures).toEqual([]);
+      expect(await start("tokyo-clock")).toEqual({ ok: true, said: "nothing to change" });
+    },
+  );
 
   it("is not said to be down while the listed version is unread, or when there never was one", async () => {
     const down = { action: "pictures-down" as const, id: "tokyo-clock" };

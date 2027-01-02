@@ -68,35 +68,39 @@ afterEach(() => {
 });
 
 // The review of the line above the buttons: a lost count leaves it standing and says the wait is unknown.
-test("the line above the buttons stays with its waits unknown when a read fails or the window was long out of sight", {
-  timeout: 60_000,
-}, async () => {
-  const waits = lineShown();
-  const known = onKestrel(runs(67), runs(3));
-  const lost = onKestrel(unknownInLine, unknownInLine);
-  waits.answer(waitsOf(67, ["this-mac"], 3));
-  await expect.poll(elsewhere).toBe(known);
+test(
+  "the line above the buttons stays with its waits unknown when a read fails or the window was long out of sight",
+  {
+    timeout: 60_000,
+  },
+  async () => {
+    const waits = lineShown();
+    const known = onKestrel(runs(67), runs(3));
+    const lost = onKestrel(unknownInLine, unknownInLine);
+    waits.answer(waitsOf(67, ["this-mac"], 3));
+    await expect.poll(elsewhere).toBe(known);
 
-  // Section: a failed read, after which an unknown wait is read once more soon, not at the next round.
-  const asked = waits.count();
-  await expect.poll(() => waits.count(), { timeout: 10_000 }).toBeGreaterThan(asked);
-  waits.fail("The connection went.");
-  await expect.poll(elsewhere).toBe(lost);
-  const failed = waits.count();
-  await expect.poll(() => waits.count(), { timeout: 10_000 }).toBeGreaterThan(failed);
-  const answered = waits.count();
-  waits.answer(waitsOf(67, ["this-mac"]));
-  await expect.poll(elsewhere).toBe(onKestrel(runs(67), unknownInLine));
-  await expect.poll(() => waits.count(), { timeout: 2_500 }).toBeGreaterThan(answered);
-  waits.answer(waitsOf(67, ["this-mac"], 3));
-  await expect.poll(elsewhere).toBe(known);
+    // Section: a failed read, after which an unknown wait is read once more soon, not at the next round.
+    const asked = waits.count();
+    await expect.poll(() => waits.count(), { timeout: 10_000 }).toBeGreaterThan(asked);
+    waits.fail("The connection went.");
+    await expect.poll(elsewhere).toBe(lost);
+    const failed = waits.count();
+    await expect.poll(() => waits.count(), { timeout: 10_000 }).toBeGreaterThan(failed);
+    const answered = waits.count();
+    waits.answer(waitsOf(67, ["this-mac"]));
+    await expect.poll(elsewhere).toBe(onKestrel(runs(67), unknownInLine));
+    await expect.poll(() => waits.count(), { timeout: 2_500 }).toBeGreaterThan(answered);
+    waits.answer(waitsOf(67, ["this-mac"], 3));
+    await expect.poll(elsewhere).toBe(known);
 
-  // Section: back after longer than a count holds, the line stands before any answer.
-  const clock = performance.now.bind(performance);
-  vi.spyOn(performance, "now").mockImplementation(() => clock() + RESOURCE_MAX_AGE_MS + 1);
-  seenAgain();
-  await expect.poll(elsewhere).toBe(lost);
-});
+    // Section: back after longer than a count holds, the line stands before any answer.
+    const clock = performance.now.bind(performance);
+    vi.spyOn(performance, "now").mockImplementation(() => clock() + RESOURCE_MAX_AGE_MS + 1);
+    seenAgain();
+    await expect.poll(elsewhere).toBe(lost);
+  },
+);
 
 test("the sandbox is named in this window's words, whatever the home called it", async () => {
   const waits = lineShown();

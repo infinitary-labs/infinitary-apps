@@ -596,10 +596,9 @@ export class KnowledgeStore {
    * waits on their click for.
    */
   directions(): MarkedDirection[] {
-    return (
-      this.db
-        // i18n-exempt: SQL, never shown to a person
-        .prepare(`SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired,
+    return this.db
+      // i18n-exempt: SQL, never shown to a person
+      .prepare(`SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired,
       d.created_at AS createdAt, d.updated_at AS updatedAt,
       h.revision AS marked, h.heard AS heard, h.heard_at AS heardAt,
       u.task_id AS untilTask, u.task_key AS untilKey,
@@ -611,39 +610,37 @@ export class KnowledgeStore {
       LEFT JOIN direction_confirmed c ON c.id = d.id AND c.revision = d.revision
       LEFT JOIN direction_waiting w ON w.id = d.id
       ORDER BY d.created_at, d.id`)
-        .all()
-        .map((found) => {
-          const row = found as Omit<DirectionRow, "retired"> &
-            MarkColumns &
-            UntilColumns &
-            ConfirmedColumns &
-            AskColumns & { retired: number; heardAt: number | null };
-          const { id, scope, text, origin, revision, createdAt, updatedAt } = row;
-          return {
-            id,
-            scope,
-            text,
-            origin,
-            revision,
-            createdAt,
-            updatedAt,
-            retired: Boolean(row.retired),
-            heard: markOf(row),
-            ...(row.heardAt === null ? {} : { heardAt: row.heardAt }),
-            ...untilOf(row),
-            ...confirmedOf(row),
-            ...(row.pausedAt === null ? {} : { paused: row.pausedAt }),
-            ...askOf(row),
-          };
-        })
-    );
+      .all()
+      .map((found) => {
+        const row = found as Omit<DirectionRow, "retired"> &
+          MarkColumns &
+          UntilColumns &
+          ConfirmedColumns &
+          AskColumns & { retired: number; heardAt: number | null };
+        const { id, scope, text, origin, revision, createdAt, updatedAt } = row;
+        return {
+          id,
+          scope,
+          text,
+          origin,
+          revision,
+          createdAt,
+          updatedAt,
+          retired: Boolean(row.retired),
+          heard: markOf(row),
+          ...(row.heardAt === null ? {} : { heardAt: row.heardAt }),
+          ...untilOf(row),
+          ...confirmedOf(row),
+          ...(row.pausedAt === null ? {} : { paused: row.pausedAt }),
+          ...askOf(row),
+        };
+      });
   }
 
   directionHistory(id: string): DirectionRevision[] {
-    return (
-      this.db
-        // i18n-exempt: SQL, never shown to a person
-        .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
+    return this.db
+      // i18n-exempt: SQL, never shown to a person
+      .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
       h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
       c.by AS confirmedBy, c.card AS confirmedCard, c.title AS confirmedTitle, c.at AS confirmedAt,
       c.paused_at AS pausedAt
@@ -651,28 +648,27 @@ export class KnowledgeStore {
       LEFT JOIN direction_until u ON u.id = r.id AND u.revision = r.revision
       LEFT JOIN direction_confirmed c ON c.id = r.id AND c.revision = r.revision
       WHERE r.id = ? ORDER BY r.revision DESC`)
-        .all(id)
-        .map((found) => {
-          const row = found as Omit<DirectionRevision, "heard" | "until" | "confirmed" | "paused"> &
-            MarkColumns &
-            UntilColumns &
-            ConfirmedColumns;
-          const { revision, text, origin, scope, op, evidence, at } = row;
-          return {
-            revision,
-            text,
-            origin,
-            scope,
-            op,
-            evidence,
-            at,
-            heard: markOf(row),
-            ...untilOf(row),
-            ...confirmedOf(row),
-            ...(row.pausedAt === null ? {} : { paused: row.pausedAt }),
-          };
-        })
-    );
+      .all(id)
+      .map((found) => {
+        const row = found as Omit<DirectionRevision, "heard" | "until" | "confirmed" | "paused"> &
+          MarkColumns &
+          UntilColumns &
+          ConfirmedColumns;
+        const { revision, text, origin, scope, op, evidence, at } = row;
+        return {
+          revision,
+          text,
+          origin,
+          scope,
+          op,
+          evidence,
+          at,
+          heard: markOf(row),
+          ...untilOf(row),
+          ...confirmedOf(row),
+          ...(row.pausedAt === null ? {} : { paused: row.pausedAt }),
+        };
+      });
   }
 
   /** Mark a direction's revision as the person's yes, or its paused yes as resumed. */

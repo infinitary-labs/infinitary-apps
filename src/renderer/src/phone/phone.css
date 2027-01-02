@@ -394,10 +394,8 @@ html[data-phone-reading][data-phone-bar-stays]
 }
 .phone-shell [data-card-foot]:not([data-card-foot-follows]) {
   bottom: calc(
-    (1 - var(--foot-away)) *
-    (var(--bars-room-foot) - var(--foot-sinks, 0px)) -
-    var(--foot-away) *
-    var(--foot-height, 0px)
+    (1 - var(--foot-away)) * (var(--bars-room-foot) - var(--foot-sinks, 0px)) - var(--foot-away) *
+      var(--foot-height, 0px)
   );
 }
 /* The ring of a card reached by the keyboard stands around the card as it is drawn. */

@@ -295,7 +295,10 @@ describe("a trial over past versions", () => {
             const made = (sha: string) => MOMENT + git.commits.get(sha)!.minutes * 60_000;
             return (
               git
-                .held(args.find((arg) => git.commits.has(arg))!, along)
+                .held(
+                  args.find((arg) => git.commits.has(arg))!,
+                  along,
+                )
                 .filter((sha) => !without.has(sha) && made(sha) <= before)
                 .toSorted((one, two) => made(two) - made(one))[0] ?? ""
             );

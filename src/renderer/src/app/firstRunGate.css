@@ -276,10 +276,10 @@
 .fm-stage-greeting {
   top: calc(
     min(
-      calc(50% + 56px),
-      calc(100% - var(--gate-floor) - var(--prompt-height) - var(--space-2) - var(--space-9))
-    ) -
-    var(--stage-greeting-lift, 0px)
+        calc(50% + 56px),
+        calc(100% - var(--gate-floor) - var(--prompt-height) - var(--space-2) - var(--space-9))
+      ) -
+      var(--stage-greeting-lift, 0px)
   );
   bottom: calc(var(--prompt-floor) + var(--prompt-height) + var(--space-3));
 }

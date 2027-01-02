@@ -553,34 +553,38 @@ async function e2bAnswering(status: number, body: object, after: object[]) {
 }
 
 // Found at E2B with a free account, which refuses a size of the machine's own.
-it("makes a machine of any size at an E2B account that may not resize one, and builds each size once", {
-  timeout: 15_000,
-}, async () => {
-  const standIn = new CloudStandIn("true");
-  const api = await standIn.open(scratchDir("e2b-sizes-"));
-  over.push(() => standIn.close());
-  const e2b = () => new E2b((use) => use(KEY), { api, machines: api });
-  const make = async (from: E2b, memoryMiB: number) => {
-    const size = { cpus: 2, memoryMiB };
-    const key = `${memoryMiB}-${standIn.machines.size}`;
-    const machine = { key, template: "base", size, leaseSeconds: 60, tags: {} };
-    return (await from.create(machine)).size;
-  };
-  const one = e2b();
-  expect(await Promise.all([make(one, 4096), make(one, 8192), make(one, 512)])).toEqual([
-    { cpus: 2, memoryMiB: 4096 },
-    { cpus: 2, memoryMiB: 8192 },
-    { cpus: 2, memoryMiB: 512 },
-  ]);
-  expect(await make(one, 4096)).toEqual({ cpus: 2, memoryMiB: 4096 });
-  expect(await make(e2b(), 4096)).toEqual({ cpus: 2, memoryMiB: 4096 });
-  const built = () => standIn.calls.filter((call) => call === "POST /v3/templates").length;
-  expect(built()).toBe(2);
-  // Found in review: a size whose template the person deleted failed until the app restarted.
-  expect(standIn.deleteTemplate("workenv-base-2x4096")).toBe(true);
-  expect(await make(one, 4096)).toEqual({ cpus: 2, memoryMiB: 4096 });
-  expect(built()).toBe(3);
-});
+it(
+  "makes a machine of any size at an E2B account that may not resize one, and builds each size once",
+  {
+    timeout: 15_000,
+  },
+  async () => {
+    const standIn = new CloudStandIn("true");
+    const api = await standIn.open(scratchDir("e2b-sizes-"));
+    over.push(() => standIn.close());
+    const e2b = () => new E2b((use) => use(KEY), { api, machines: api });
+    const make = async (from: E2b, memoryMiB: number) => {
+      const size = { cpus: 2, memoryMiB };
+      const key = `${memoryMiB}-${standIn.machines.size}`;
+      const machine = { key, template: "base", size, leaseSeconds: 60, tags: {} };
+      return (await from.create(machine)).size;
+    };
+    const one = e2b();
+    expect(await Promise.all([make(one, 4096), make(one, 8192), make(one, 512)])).toEqual([
+      { cpus: 2, memoryMiB: 4096 },
+      { cpus: 2, memoryMiB: 8192 },
+      { cpus: 2, memoryMiB: 512 },
+    ]);
+    expect(await make(one, 4096)).toEqual({ cpus: 2, memoryMiB: 4096 });
+    expect(await make(e2b(), 4096)).toEqual({ cpus: 2, memoryMiB: 4096 });
+    const built = () => standIn.calls.filter((call) => call === "POST /v3/templates").length;
+    expect(built()).toBe(2);
+    // Found in review: a size whose template the person deleted failed until the app restarted.
+    expect(standIn.deleteTemplate("workenv-base-2x4096")).toBe(true);
+    expect(await make(one, 4096)).toEqual({ cpus: 2, memoryMiB: 4096 });
+    expect(built()).toBe(3);
+  },
+);
 
 // "The task's browser reaches a page inside over the stream, never through a provider's public address" (INF-18980).
 it("leaves no page inside an E2B machine open to whoever has its address", async () => {

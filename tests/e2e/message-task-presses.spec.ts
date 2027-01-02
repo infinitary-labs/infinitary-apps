@@ -581,68 +581,72 @@ test("a task press is drawn on the row, the record and the board before the link
   }
 });
 
-test("Start now on a task that waits for room is drawn before the link carries it", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
-  test.setTimeout(300_000);
-  const two = await distantHome(() =>
-    launchShortOnMemory("infinitary-start-now-presses-", "warning", [heldCrewReport], (dir) => {
-      const crew = seedGrokCrew(dir);
-      return { ...crew, env: { ...crew.env, ...HOME } };
-    }),
-  );
-  const { home, view, page, link } = two;
-  const ask = (name: string) =>
-    askForRead(home, `${name}: ${HELD_CREW_PROMPT_MARKER} in ${SHORT_PROJECT}`);
-  const waitsForRoom = async (task: Awaited<ReturnType<typeof ask>>) => {
-    await expect
-      .poll(async () => (await task.detail()).queueWait?.startNow?.short, { timeout: 90_000 })
-      .toBe("warning");
-    return task.detail();
-  };
-  try {
-    await resizeWindow(view.app, page, { width: 1440, height: 900 });
-    const first = await ask("First");
-    await expectState(first, "started");
-    const second = await ask("Second");
-    await waitsForRoom(second);
+test(
+  "Start now on a task that waits for room is drawn before the link carries it",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+    test.setTimeout(300_000);
+    const two = await distantHome(() =>
+      launchShortOnMemory("infinitary-start-now-presses-", "warning", [heldCrewReport], (dir) => {
+        const crew = seedGrokCrew(dir);
+        return { ...crew, env: { ...crew.env, ...HOME } };
+      }),
+    );
+    const { home, view, page, link } = two;
+    const ask = (name: string) =>
+      askForRead(home, `${name}: ${HELD_CREW_PROMPT_MARKER} in ${SHORT_PROJECT}`);
+    const waitsForRoom = async (task: Awaited<ReturnType<typeof ask>>) => {
+      await expect
+        .poll(async () => (await task.detail()).queueWait?.startNow?.short, { timeout: 90_000 })
+        .toBe("warning");
+      return task.detail();
+    };
+    try {
+      await resizeWindow(view.app, page, { width: 1440, height: 900 });
+      const first = await ask("First");
+      await expectState(first, "started");
+      const second = await ask("Second");
+      await waitsForRoom(second);
 
-    await test.step("from the board's menu, by keys", async () => {
-      await openBoard(view.app, page);
-      await pressInBoard(boardViewTab(page, "board"));
-      const tile = boardTile(page, second.key);
-      await expect(tile).toHaveAttribute("data-board-lane", "queued");
-      await expect(tile).not.toHaveAccessibleName(/, Starting/);
-      await boardMove(page, second.key, "start");
-      await page.keyboard.press("Enter");
-      const asking = boardConfirm(page, second.key);
-      await expect(asking.card).toHaveAttribute("data-board-confirm", "start-anyway");
-      link.hold("to the home");
-      await pressKey(asking.go, "Enter");
-      await expect(tile).toHaveAccessibleName(/, Starting/);
-      expect((await second.detail()).startAttempt).toBeUndefined();
-      link.release();
-      await expectState(second, "started");
-    });
+      await test.step("from the board's menu, by keys", async () => {
+        await openBoard(view.app, page);
+        await pressInBoard(boardViewTab(page, "board"));
+        const tile = boardTile(page, second.key);
+        await expect(tile).toHaveAttribute("data-board-lane", "queued");
+        await expect(tile).not.toHaveAccessibleName(/, Starting/);
+        await boardMove(page, second.key, "start");
+        await page.keyboard.press("Enter");
+        const asking = boardConfirm(page, second.key);
+        await expect(asking.card).toHaveAttribute("data-board-confirm", "start-anyway");
+        link.hold("to the home");
+        await pressKey(asking.go, "Enter");
+        await expect(tile).toHaveAccessibleName(/, Starting/);
+        expect((await second.detail()).startAttempt).toBeUndefined();
+        link.release();
+        await expectState(second, "started");
+      });
 
-    const third = await ask("Third");
-    const { id } = await waitsForRoom(third);
-    await test.step("from the record, by the pointer", async () => {
-      await openRecord(page, third.key, id);
-      await recordBarButton(page, "next").click();
-      link.hold("to the home");
-      await recordCard(page).locator("[data-record-start-anyway-confirm]").click();
-      await expect(recordBar(page)).toHaveAttribute("data-record-next", "starting");
-      expect((await third.detail()).startAttempt).toBeUndefined();
-      link.release();
-      await expectState(third, "started");
-    });
-    for (const _started of [first, second, third]) await endOneTurn(home);
-  } finally {
-    await two.close();
-  }
-});
+      const third = await ask("Third");
+      const { id } = await waitsForRoom(third);
+      await test.step("from the record, by the pointer", async () => {
+        await openRecord(page, third.key, id);
+        await recordBarButton(page, "next").click();
+        link.hold("to the home");
+        await recordCard(page).locator("[data-record-start-anyway-confirm]").click();
+        await expect(recordBar(page)).toHaveAttribute("data-record-next", "starting");
+        expect((await third.detail()).startAttempt).toBeUndefined();
+        link.release();
+        await expectState(third, "started");
+      });
+      for (const _started of [first, second, third]) await endOneTurn(home);
+    } finally {
+      await two.close();
+    }
+  },
+);
 
 test("a message or task press that was not made goes back with the reason, and none is made twice", async () => {
   test.setTimeout(240_000);
@@ -734,206 +738,220 @@ const PRESS_BUDGET_MS = 100;
 const ROUNDS = 3;
 const SENDING = '[data-last-turn] [data-state="sending"]';
 
-test("a message or task press is drawn within a tenth of a second on a distant link", {
-  tag: PERF_TAG,
-}, async () => {
-  test.setTimeout(600_000);
-  const rounds = Array.from({ length: ROUNDS }, (_, index) => index);
-  const two = await harbour(
-    [
-      // First, since a lane draws only its first tiles and each of these is dragged on the board.
-      ...rounds.map((round) => waiting(`move-${round}`, `Sound leg ${round}`)),
-      held("crew", "Survey the reef"),
-      held("crew-2", "Survey the bay"),
-      ...rounds.flatMap((round) => [
-        planned(`start-${round}`, `Chart leg ${round}`),
-        planned(`beside-${round}`, `Buoy leg ${round}`),
-        planned(`begun-${round}`, `Light leg ${round}`),
-        idle(`close-${round}`, `Fold leg ${round}`),
-        planned(`drop-${round}`, `Coil leg ${round}`),
-        { id: `resume-${round}`, title: `Mend leg ${round}`, status: "interrupted" as const },
-      ]),
-    ],
-    { roundTripMs: 190, loss: 0.02 },
-  );
-  const { home, view, page, key } = two;
-  const times: number[] = [];
-  const time = async (
-    name: string,
-    root: Parameters<typeof drawnAfter>[0],
-    drawn: Parameters<typeof drawnAfter>[1],
-    press: () => Promise<void>,
-    hears?: "press" | "release",
-  ) => {
-    const ms = await drawnAfter(root, drawn, press, hears);
-    times.push(ms);
-    test.info().annotations.push({ type: name, description: `${ms.toFixed(1)} ms` });
-  };
-  const shell = page.locator(":root");
-  const list = nowFrame(page).locator(":root");
-  const prompt = promptInput(page);
-  const answered = () =>
-    expect(mateBubble(page)).toHaveAttribute("data-state", "reply", { timeout: 60_000 });
-  try {
-    await openGroup(page, "backlog");
-    for (const round of rounds) {
-      const sending = { selector: SENDING };
-      await prompt.fill(`${WORDS} ${round}`);
-      await time("send", shell, sending, () => prompt.press("Enter"));
-      await answered();
-      const mark = { selector: "[data-last-turn] [data-last-turn-reverted]" };
-      if (round === 0) {
-        await yourBubble(page).hover();
-        await time("take back by pointer", shell, mark, () => revert(page).click());
-      } else if (round === 1) {
+test(
+  "a message or task press is drawn within a tenth of a second on a distant link",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    test.setTimeout(600_000);
+    const rounds = Array.from({ length: ROUNDS }, (_, index) => index);
+    const two = await harbour(
+      [
+        // First, since a lane draws only its first tiles and each of these is dragged on the board.
+        ...rounds.map((round) => waiting(`move-${round}`, `Sound leg ${round}`)),
+        held("crew", "Survey the reef"),
+        held("crew-2", "Survey the bay"),
+        ...rounds.flatMap((round) => [
+          planned(`start-${round}`, `Chart leg ${round}`),
+          planned(`beside-${round}`, `Buoy leg ${round}`),
+          planned(`begun-${round}`, `Light leg ${round}`),
+          idle(`close-${round}`, `Fold leg ${round}`),
+          planned(`drop-${round}`, `Coil leg ${round}`),
+          { id: `resume-${round}`, title: `Mend leg ${round}`, status: "interrupted" as const },
+        ]),
+      ],
+      { roundTripMs: 190, loss: 0.02 },
+    );
+    const { home, view, page, key } = two;
+    const times: number[] = [];
+    const time = async (
+      name: string,
+      root: Parameters<typeof drawnAfter>[0],
+      drawn: Parameters<typeof drawnAfter>[1],
+      press: () => Promise<void>,
+      hears?: "press" | "release",
+    ) => {
+      const ms = await drawnAfter(root, drawn, press, hears);
+      times.push(ms);
+      test.info().annotations.push({ type: name, description: `${ms.toFixed(1)} ms` });
+    };
+    const shell = page.locator(":root");
+    const list = nowFrame(page).locator(":root");
+    const prompt = promptInput(page);
+    const answered = () =>
+      expect(mateBubble(page)).toHaveAttribute("data-state", "reply", { timeout: 60_000 });
+    try {
+      await openGroup(page, "backlog");
+      for (const round of rounds) {
+        const sending = { selector: SENDING };
+        await prompt.fill(`${WORDS} ${round}`);
+        await time("send", shell, sending, () => prompt.press("Enter"));
+        await answered();
+        const mark = { selector: "[data-last-turn] [data-last-turn-reverted]" };
+        if (round === 0) {
+          await yourBubble(page).hover();
+          await time("take back by pointer", shell, mark, () => revert(page).click());
+        } else if (round === 1) {
+          await time(
+            "take back by key",
+            shell,
+            { selector: "[data-last-turn-revert]", gone: true },
+            () => pressKey(revert(page), "Enter"),
+          );
+        }
+        await prompt.fill(`${MORE} ${round}`);
+        await time("send again", shell, sending, () => prompt.press("Enter"));
+        await answered();
+
+        const row = (id: string, group: string) => ({
+          selector: `[data-now-group="${group}"] [data-now-row="${id}"]`,
+        });
+        const move = `move-${round}`;
+        await time("row pin", list, row(move, "pinned"), () => pressInPanel(pin(page, move)));
+        const first = `start-${round}`;
+        await time("row start", list, { ...row(first, "backlog"), gone: true }, () =>
+          pressKey(start(page, first), "Enter"),
+        );
+
+        await openRecord(page, key(move), move);
+        const unpinned = { selector: '[data-record-pin="unpinned"]' };
+        await expect(recordPin(page)).toHaveAttribute("data-record-pin", "pinned");
+        await time("record pin", shell, unpinned, () => recordPin(page).click());
+        await openTags(page);
         await time(
-          "take back by key",
+          "record tag",
           shell,
-          { selector: "[data-last-turn-revert]", gone: true },
-          () => pressKey(revert(page), "Enter"),
+          { selector: '[role="menuitemcheckbox"][aria-checked="true"]' },
+          () => pressKey(tagItem(page), "Enter"),
+        );
+        await page.keyboard.press("Escape");
+
+        const resume = `resume-${round}`;
+        await openRecord(page, key(resume), resume);
+        await time("continue", shell, { selector: '[data-record-next="starting"]' }, () =>
+          recordBarButton(page, "next").click(),
+        );
+        const close = `close-${round}`;
+        await openRecord(page, key(close), close);
+        await recordCard(page).locator("[data-record-close-done]").click();
+        const footer = {
+          selector: `[data-task-record="${close}"] [data-record-footer]`,
+          gone: true,
+        };
+        await time("close as done", shell, { ...footer, gone: true }, () =>
+          pressKey(recordCard(page).locator("[data-record-close-done-confirm]"), "Enter"),
+        );
+        const drop = `drop-${round}`;
+        await openRecord(page, key(drop), drop);
+        await recordBarButton(page, "end").click();
+        await time(
+          "drop",
+          shell,
+          { selector: `[data-task-record="${drop}"] [data-record-confirm]`, gone: true },
+          () => recordBarButton(page, "next").click(),
+        );
+
+        await openBoard(view.app, page);
+        await pressInBoard(boardViewTab(page, "board"));
+        const board = boardEntry(page).locator("xpath=ancestor::html");
+        const lane = (at: string) => ({
+          selector: `[data-board-key="${key(move)}"][data-board-lane="${at}"]`,
+        });
+        await expect.poll(() => laneKeys(page, "backlog")).toContain(key(move));
+        await time(
+          "board drag",
+          board,
+          lane("queued"),
+          () => dragTile(page, key(move), "queued"),
+          "release",
+        );
+        await expect.poll(async () => (await detail(home, move)).startPolicy).toBe("when-ready");
+        await boardMove(page, key(move), "unqueue");
+        await time("unqueue by key", board, lane("backlog"), () => page.keyboard.press("Enter"));
+        // The board stands open beside the panel, and its last press is answered as these are made.
+        const beside = `beside-${round}`;
+        await time("row pin beside the board", list, row(beside, "pinned"), () =>
+          pressKey(pin(page, beside), "Enter"),
+        );
+        const begun = `begun-${round}`;
+        await time(
+          "row start beside the board",
+          list,
+          { ...row(begun, "backlog"), gone: true },
+          () => pressInPanel(start(page, begun)),
         );
       }
-      await prompt.fill(`${MORE} ${round}`);
-      await time("send again", shell, sending, () => prompt.press("Enter"));
-      await answered();
 
-      const row = (id: string, group: string) => ({
-        selector: `[data-now-group="${group}"] [data-now-row="${id}"]`,
-      });
-      const move = `move-${round}`;
-      await time("row pin", list, row(move, "pinned"), () => pressInPanel(pin(page, move)));
-      const first = `start-${round}`;
-      await time("row start", list, { ...row(first, "backlog"), gone: true }, () =>
-        pressKey(start(page, first), "Enter"),
+      // Last of the messages, since the first mate answers nothing else while one hangs.
+      for (const round of rounds) {
+        await prompt.fill(`${HANGS_ONCE_WORDS} ${round}`);
+        await time("send before an interrupt", shell, { selector: SENDING }, () =>
+          prompt.press("Enter"),
+        );
+        const button = page.locator(INTERRUPT);
+        await expect(button).toBeVisible({ timeout: 60_000 });
+        await time("interrupt", shell, { selector: interrupting }, () =>
+          round === 1 ? prompt.press("Control+c") : button.click(),
+        );
+        await expect(tryAgain(page)).toBeVisible({ timeout: 60_000 });
+        await time("try again", shell, { selector: SENDING }, () =>
+          round === 1 ? pressKey(tryAgain(page), "Enter") : tryAgain(page).click(),
+        );
+        await answered();
+      }
+
+      for (const [index, id] of ["crew", "crew-2"].entries()) {
+        const crew = await underway(two, id);
+        await showInfo(page);
+        await openPick(page);
+        const line = { selector: `[data-task-record="${id}"] [data-record-switch]` };
+        const pick = menuItem(page, `model:medium:${PICK.key}`);
+        await time("switch model", shell, line, () =>
+          index === 0 ? pick.click() : pressKey(pick, "Enter"),
+        );
+        await expect.poll(async () => (await detail(home, id)).modelSwitch).toBeDefined();
+        const keep = recordCard(page).locator("[data-record-switch-keep]");
+        await time("keep the model", shell, { ...line, gone: true }, () =>
+          index === 0 ? pressKey(keep, "Enter") : keep.click(),
+        );
+        await pressKey(recordTab(page, "crewmate"), "Enter");
+        await focusOn(crewComposer(crew));
+        await typeInto(crewComposer(crew), WORDS);
+        await time("steer", shell, { selector: "[data-crew-sending]" }, () =>
+          page.keyboard.press("Enter"),
+        );
+        await expect(crew.locator("[data-crew-sending]")).toHaveCount(0);
+        const stop = crew.locator("[data-crew-stop]");
+        await time("stop", shell, { selector: "[data-crew-stop]:disabled" }, () =>
+          index === 0 ? stop.click() : pressKey(crewComposer(crew), "Control+c"),
+        );
+      }
+      measured(
+        "message or task press to its drawing at 190 ms and 2% loss",
+        times,
+        PRESS_BUDGET_MS,
       );
 
-      await openRecord(page, key(move), move);
-      const unpinned = { selector: '[data-record-pin="unpinned"]' };
-      await expect(recordPin(page)).toHaveAttribute("data-record-pin", "pinned");
-      await time("record pin", shell, unpinned, () => recordPin(page).click());
-      await openTags(page);
-      await time(
-        "record tag",
-        shell,
-        { selector: '[role="menuitemcheckbox"][aria-checked="true"]' },
-        () => pressKey(tagItem(page), "Enter"),
-      );
-      await page.keyboard.press("Escape");
-
-      const resume = `resume-${round}`;
-      await openRecord(page, key(resume), resume);
-      await time("continue", shell, { selector: '[data-record-next="starting"]' }, () =>
-        recordBarButton(page, "next").click(),
-      );
-      const close = `close-${round}`;
-      await openRecord(page, key(close), close);
-      await recordCard(page).locator("[data-record-close-done]").click();
-      const footer = { selector: `[data-task-record="${close}"] [data-record-footer]`, gone: true };
-      await time("close as done", shell, { ...footer, gone: true }, () =>
-        pressKey(recordCard(page).locator("[data-record-close-done-confirm]"), "Enter"),
-      );
-      const drop = `drop-${round}`;
-      await openRecord(page, key(drop), drop);
-      await recordBarButton(page, "end").click();
-      await time(
-        "drop",
-        shell,
-        { selector: `[data-task-record="${drop}"] [data-record-confirm]`, gone: true },
-        () => recordBarButton(page, "next").click(),
-      );
-
-      await openBoard(view.app, page);
-      await pressInBoard(boardViewTab(page, "board"));
-      const board = boardEntry(page).locator("xpath=ancestor::html");
-      const lane = (at: string) => ({
-        selector: `[data-board-key="${key(move)}"][data-board-lane="${at}"]`,
-      });
-      await expect.poll(() => laneKeys(page, "backlog")).toContain(key(move));
-      await time(
-        "board drag",
-        board,
-        lane("queued"),
-        () => dragTile(page, key(move), "queued"),
-        "release",
-      );
-      await expect.poll(async () => (await detail(home, move)).startPolicy).toBe("when-ready");
-      await boardMove(page, key(move), "unqueue");
-      await time("unqueue by key", board, lane("backlog"), () => page.keyboard.press("Enter"));
-      // The board stands open beside the panel, and its last press is answered as these are made.
-      const beside = `beside-${round}`;
-      await time("row pin beside the board", list, row(beside, "pinned"), () =>
-        pressKey(pin(page, beside), "Enter"),
-      );
-      const begun = `begun-${round}`;
-      await time("row start beside the board", list, { ...row(begun, "backlog"), gone: true }, () =>
-        pressInPanel(start(page, begun)),
-      );
+      // Fast, and done: the first mate's computer has each press.
+      for (const round of rounds) {
+        await expect
+          .poll(async () => {
+            const [move, close, drop] = await Promise.all(
+              ["move", "close", "drop"].map((each) => detail(home, `${each}-${round}`)),
+            );
+            return [
+              move?.tags?.length,
+              move?.pinnedAt,
+              move?.startPolicy,
+              close?.status,
+              drop?.status,
+            ];
+          })
+          .toEqual([1, undefined, "on-request", "done", "dropped"]);
+      }
+    } finally {
+      await two.close();
     }
-
-    // Last of the messages, since the first mate answers nothing else while one hangs.
-    for (const round of rounds) {
-      await prompt.fill(`${HANGS_ONCE_WORDS} ${round}`);
-      await time("send before an interrupt", shell, { selector: SENDING }, () =>
-        prompt.press("Enter"),
-      );
-      const button = page.locator(INTERRUPT);
-      await expect(button).toBeVisible({ timeout: 60_000 });
-      await time("interrupt", shell, { selector: interrupting }, () =>
-        round === 1 ? prompt.press("Control+c") : button.click(),
-      );
-      await expect(tryAgain(page)).toBeVisible({ timeout: 60_000 });
-      await time("try again", shell, { selector: SENDING }, () =>
-        round === 1 ? pressKey(tryAgain(page), "Enter") : tryAgain(page).click(),
-      );
-      await answered();
-    }
-
-    for (const [index, id] of ["crew", "crew-2"].entries()) {
-      const crew = await underway(two, id);
-      await showInfo(page);
-      await openPick(page);
-      const line = { selector: `[data-task-record="${id}"] [data-record-switch]` };
-      const pick = menuItem(page, `model:medium:${PICK.key}`);
-      await time("switch model", shell, line, () =>
-        index === 0 ? pick.click() : pressKey(pick, "Enter"),
-      );
-      await expect.poll(async () => (await detail(home, id)).modelSwitch).toBeDefined();
-      const keep = recordCard(page).locator("[data-record-switch-keep]");
-      await time("keep the model", shell, { ...line, gone: true }, () =>
-        index === 0 ? pressKey(keep, "Enter") : keep.click(),
-      );
-      await pressKey(recordTab(page, "crewmate"), "Enter");
-      await focusOn(crewComposer(crew));
-      await typeInto(crewComposer(crew), WORDS);
-      await time("steer", shell, { selector: "[data-crew-sending]" }, () =>
-        page.keyboard.press("Enter"),
-      );
-      await expect(crew.locator("[data-crew-sending]")).toHaveCount(0);
-      const stop = crew.locator("[data-crew-stop]");
-      await time("stop", shell, { selector: "[data-crew-stop]:disabled" }, () =>
-        index === 0 ? stop.click() : pressKey(crewComposer(crew), "Control+c"),
-      );
-    }
-    measured("message or task press to its drawing at 190 ms and 2% loss", times, PRESS_BUDGET_MS);
-
-    // Fast, and done: the first mate's computer has each press.
-    for (const round of rounds) {
-      await expect
-        .poll(async () => {
-          const [move, close, drop] = await Promise.all(
-            ["move", "close", "drop"].map((each) => detail(home, `${each}-${round}`)),
-          );
-          return [
-            move?.tags?.length,
-            move?.pinnedAt,
-            move?.startPolicy,
-            close?.status,
-            drop?.status,
-          ];
-        })
-        .toEqual([1, undefined, "on-request", "done", "dropped"]);
-    }
-  } finally {
-    await two.close();
-  }
-});
+  },
+);

@@ -58,17 +58,15 @@ async function firstmateTurn(app: LaunchedApp, words: string, calls: ScriptedCal
 /** One first mate turn that makes these direction changes, each citing the captain's message unless it names another place. */
 const changeDirections = (app: LaunchedApp, words: string, changes: DirectionChange[]) =>
   firstmateTurn(app, words, [
-    ...changes.map(
-      (value): ScriptedCall => ({
-        name: "app_change",
-        args: {
-          action: "direction",
-          // A pause and a resume take no citation: one is always the first mate's to make, the other never.
-          value: value.op === "pause" || value.op === "resume" ? value : { from: "turn", ...value },
-          evidence: words,
-        },
-      }),
-    ),
+    ...changes.map((value): ScriptedCall => ({
+      name: "app_change",
+      args: {
+        action: "direction",
+        // A pause and a resume take no citation: one is always the first mate's to make, the other never.
+        value: value.op === "pause" || value.op === "resume" ? value : { from: "turn", ...value },
+        evidence: words,
+      },
+    })),
     { name: "emit_card", args: { title: words, body: "<p>Noted.</p>" } },
   ]);
 

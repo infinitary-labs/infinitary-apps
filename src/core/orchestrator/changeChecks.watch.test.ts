@@ -169,7 +169,14 @@ describe('the check watch\'s side of a reading (docs/forge.md, "The check watch"
         }
 
         async pull(number: number): Promise<ForgePull> {
-          return { number, state: "open", merged: false, headSha: "feedbeef", readiness };
+          return {
+            number,
+            state: "open",
+            merged: false,
+            headSha: "feedbeef",
+            base: "main",
+            readiness,
+          };
         }
       }
       const forge = new PullForge();

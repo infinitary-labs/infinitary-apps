@@ -848,7 +848,7 @@ export class CheckWatcher {
   private notifyConflict(
     taskId: string,
     { facts, observationId }: NonNullable<ReturnType<typeof conflictFacts>>,
-    before: TaskRecord["delivery"],
+    before: TaskRecord["delivery"] | undefined,
     after: TaskRecord["delivery"],
     endingWatch: boolean,
   ): void {

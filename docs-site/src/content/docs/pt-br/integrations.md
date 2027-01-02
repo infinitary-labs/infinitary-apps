@@ -130,7 +130,7 @@ Cada conta é uma linha própria, com seu nome, suas regras e suas aprovações,
 Se você fizer login numa linha com outra conta do Google, a linha continua como estava, e o Infinitary oferece adicionar essa conta como uma linha própria.
 **Sair e remover** numa linha do Google exclui o que o Infinitary salvou de todas as contas do Google, então, com outra linha do Google conectada, ele pergunta antes.
 
-Com o Google conectado, seu imediato e sua tripulação podem buscar e ler seus e-mails, salvar um anexo na pasta de uma tarefa, marcar ou arquivar uma mensagem, escrever um rascunho e enviar uma mensagem.
+Com o Google conectado, seu imediato e sua tripulação podem buscar e ler seus e-mails, salvar um anexo na pasta de uma tarefa, marcar ou arquivar uma mensagem ou uma conversa inteira, criar, renomear e colorir marcadores, listar seus filtros, escrever um rascunho e enviar uma mensagem.
 A partir de 1º de fevereiro de 2027, o Google não deixa nenhum agente de IA buscar um arquivo anexado a uma mensagem; a partir daí, você mesmo o salva pelo Gmail.
 Na Agenda, eles podem listar suas agendas e eventos, ler um evento, encontrar horários em que todos estão livres e criar ou atualizar um evento.
 Nenhuma ação exclui um evento da agenda.
@@ -144,7 +144,8 @@ Nenhuma ação edita ou exclui uma mensagem do Google Chat.
 O próprio Google pergunta a você antes que seu imediato ou sua tripulação leiam ou alterem o que outras pessoas possuem ou veem, como um e-mail de um remetente externo, um documento compartilhado ou um evento com convidados.
 Por isso as leituras e alterações do Google começam em **Google pergunta**: o Infinitary não pergunta, e a pergunta do Google é a única.
 Uma tarefa à qual você pediu só uma resposta é a exceção: o Infinitary pergunta antes de cada alteração dela, e o Google pode perguntar depois também.
-Marcadores, rascunhos e alterações nos seus próprios eventos, documentos e planilhas então seguem sem pergunta.
+O Google também pode perguntar cada vez que um e-mail sai da sua caixa de entrada e, nesse caso, não oferece permitir sempre.
+Outros marcadores, rascunhos e alterações nos seus próprios eventos, documentos e planilhas seguem sem pergunta.
 Enviar um e-mail ou uma mensagem do Google Chat continua começando em **Pergunta a você**, então o Infinitary pergunta antes de cada envio.
 Depois do seu sim, o Infinitary salva um e-mail como rascunho, relê o que o Gmail guardou e envia esse rascunho só se quem recebe vir as palavras que você aprovou.
 O nome de um site sai como um link com essas mesmas palavras, e um clique nele abre primeiro uma página de aviso do Google, que leva ao endereço: o servidor do Gmail para agentes de IA coloca essa página atrás de cada link, e o cartão de aprovação avisa isso.

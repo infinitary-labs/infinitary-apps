@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "gmail-whole-conversations",
+      "kind": "feature",
+      "area": "settings",
+      "title": "File whole Gmail conversations and manage your labels",
+      "body": "Your first mate and crew can now label, archive or bring back a whole Gmail conversation in one step, however many emails it holds. Google may ask you each time a conversation leaves your inbox. They can also make a label, rename or color one, and list your filters. You do not sign in again. Each new action has its own row under Google in Settings → Integrations, where you can set it to Asks you.",
+      "picture": {
+        "dark": "gmail-whole-conversations-dark.webp",
+        "light": "gmail-whole-conversations-light.webp",
+        "alt": "Gmail's actions in Settings → Integrations, with rows for labeling or archiving a message or a conversation, making a label, and renaming or coloring one"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

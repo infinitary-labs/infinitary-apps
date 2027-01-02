@@ -117,6 +117,23 @@ export const LABELS = [
   { id: "Label_7", name: "Travel", type: "user" },
 ];
 
+/** One of the mailbox's labels, as `list_labels` gives it. */
+export type StandInLabel = { id: string; name: string; type: string; color?: string };
+
+/** A filter as `list_filters` gives it: its criteria, and the ids of the labels it adds and removes. */
+export type StandInFilter = {
+  id: string;
+  criteria: Record<string, unknown>;
+  action: { addLabelIds?: string[]; removeLabelIds?: string[] };
+};
+
+/** The colors Gmail's label tools take (Google's reference, "LabelColorPreset"). */
+const LABEL_COLORS = [
+  ...["BLACK", "DARK_GRAY", "GRAY", "LIGHT_GRAY", "WHITE", "RED", "ORANGE", "YELLOW", "GREEN"],
+  ...["MINT", "TEAL", "BLUE", "PURPLE", "PINK", "DARK_RED", "DARK_ORANGE", "DARK_GREEN"],
+  ...["DARK_BLUE", "DARK_PURPLE", "DARK_PINK", "BROWN"],
+].map((color) => `LABEL_COLOR_PRESET_${color}`);
+
 /**
  * Google's choices for a send it asks the person about, in Google's order
  * and with Google's default English labels (Google's approval guide,
@@ -132,14 +149,17 @@ export const APPROVAL_CHOICES = [
 /** Google's question line for a tool, in the shape of the guide's example. */
 export const approvalQuestion = (tool: string) => `Allow Infinitary to use ${tool}?`;
 
-const approvalSchema = (tool: string) => ({
+/** The choices for a change Google lets nobody always allow: this once, or not. */
+export const ONCE_CHOICES = APPROVAL_CHOICES.filter(([value]) => value.endsWith("_ONCE"));
+
+const approvalSchema = (tool: string, choices: readonly (readonly [string, string])[]) => ({
   type: "object" as const,
   properties: {
     approval_choice: {
       type: "string" as const,
       title: approvalQuestion(tool),
-      enum: APPROVAL_CHOICES.map(([value]) => value),
-      enumNames: APPROVAL_CHOICES.map(([, label]) => label),
+      enum: choices.map(([value]) => value),
+      enumNames: choices.map(([, label]) => label),
     },
   },
   required: ["approval_choice"],
@@ -465,6 +485,10 @@ export function gmailStores(body: string, { now, keepsLinks, quotes, handed }: G
 /** What one service's MCP server reaches of the stand-in Google. */
 export type GoogleMcpWorld = {
   mail: Map<string, StandInMail>;
+  /** The mailbox's labels, which its label tools add to and change. */
+  labels: StandInLabel[];
+  /** The mailbox's filters, oldest first. */
+  filters: StandInFilter[];
   /** The drafts Gmail holds now, by id: the person may edit one there. */
   held: Map<string, StoredDraft>;
   /** Each email as it went out. */
@@ -518,15 +542,17 @@ const outgoingInput = {
 /**
  * Google's question before a tool it asks about runs: undefined once the
  * person allowed it, else the answer that stops the call - Google's form,
- * or its refusal after a no.
+ * or its refusal after a no. `eachTime` is a call Google asks about whatever
+ * the person chose before, offering no lasting yes.
  */
 function approval(
   world: ApprovalWorld,
   tool: string,
   context: { mcpReq: { inputResponses?: Record<string, unknown>; requestState: () => unknown } },
   message: string,
+  eachTime = false,
 ): CallToolResult | undefined {
-  if (!world.knobs.confirm.has(tool)) return undefined;
+  if (!eachTime && !world.knobs.confirm.has(tool)) return undefined;
   const response = inputResponse(context.mcpReq.inputResponses, "approval");
   if (response.kind === "missing")
     return inputRequired({
@@ -534,7 +560,7 @@ function approval(
         approval: inputRequired.elicit({
           mode: "form",
           message: world.knobs.quoting ? `${message}\n\n${world.knobs.quoting}` : message,
-          requestedSchema: approvalSchema(tool),
+          requestedSchema: approvalSchema(tool, eachTime ? ONCE_CHOICES : APPROVAL_CHOICES),
         }),
       },
       requestState: `approval-${tool}-${randomBytes(6).toString("hex")}`,
@@ -549,6 +575,14 @@ function approval(
   if (choice === "ALLOW_TOOL_ALWAYS") world.knobs.confirm.delete(tool);
   return undefined;
 }
+
+/**
+ * Whether a label change takes mail out of the inbox. Seen in a real Gmail
+ * (2027-01-01): Google asks before each `update_message_labels` that removes
+ * INBOX, with ONCE_CHOICES alone, and asks nothing when one adds INBOX.
+ * That `unlabel_thread` asks the same way is assumed, not seen.
+ */
+const leavesInbox = (removed: readonly string[] | undefined) => removed?.includes("INBOX") ?? false;
 
 /** What Google's question reaches: the tools it asks about, and the answers it heard. */
 export type ApprovalWorld = {
@@ -578,6 +612,14 @@ export function askingFirst(server: McpServer, world: ApprovalWorld | undefined)
 export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
   const server = new McpServer({ name: "gmailmcp", version: "ESF" });
   const find = (id: string) => world.mail.get(id);
+  const labelAnswer = (label: StandInLabel) => ({
+    labelId: label.id,
+    name: label.name,
+    labelType: label.type === "system" ? "SYSTEM" : "USER",
+    ...(label.color ? { colorPreset: label.color } : {}),
+  });
+  const unknownLabel = (ids: readonly string[]) =>
+    ids.find((id) => !world.labels.some((label) => label.id === id));
   const format = z
     .enum(["MESSAGE_FORMAT_UNSPECIFIED", "MINIMAL", "FULL_CONTENT", "METADATA_ONLY", "PLAIN_TEXT"])
     .optional();
@@ -586,13 +628,120 @@ export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
     { outputSchema: ANSWER, inputSchema: z.strictObject({}), annotations: { readOnlyHint: true } },
     async () =>
       text({
-        labels: LABELS.map((label) => ({
-          labelId: label.id,
-          name: label.name,
-          labelType: label.type === "system" ? "SYSTEM" : "USER",
-        })),
+        labels: world.labels.map(labelAnswer),
       }),
   );
+  const colorPreset = z.enum(LABEL_COLORS).optional();
+  const named = (name: string) =>
+    world.labels.find((label) => label.name.toLowerCase() === name.toLowerCase());
+  const addLabel = (name: string, color?: string): StandInLabel => {
+    const label = {
+      id: `Label_${world.labels.length + 1}`,
+      name,
+      type: "user",
+      ...(color ? { color } : {}),
+    };
+    world.labels.push(label);
+    return label;
+  };
+  server.registerTool(
+    "create_label",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({ displayName: z.string(), colorPreset }),
+    },
+    async ({ displayName, colorPreset: color }, context) => {
+      // Gmail's own API answers a taken name in these words.
+      if (named(displayName)) return refused("Label name exists or conflicts");
+      const stop = approval(world, "create_label", context, "Create this label?");
+      if (stop) return stop;
+      const parts = displayName.split("/");
+      for (let depth = 1; depth < parts.length; depth += 1) {
+        const parent = parts.slice(0, depth).join("/");
+        if (!named(parent)) addLabel(parent);
+      }
+      world.took();
+      return text(labelAnswer(addLabel(displayName, color)));
+    },
+  );
+  server.registerTool(
+    "update_label",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        labelId: z.string(),
+        displayName: z.string().optional(),
+        colorPreset,
+      }),
+    },
+    async ({ labelId, displayName, colorPreset: color }, context) => {
+      const label = world.labels.find((entry) => entry.id === labelId);
+      if (!label) return refused("Requested entity was not found.");
+      if (label.type === "system") return refused("Invalid update request");
+      if (displayName !== undefined && (named(displayName) ?? label) !== label)
+        return refused("Label name exists or conflicts");
+      const stop = approval(world, "update_label", context, "Change this label?");
+      if (stop) return stop;
+      if (displayName !== undefined) label.name = displayName;
+      if (color) label.color = color;
+      world.took();
+      return text(labelAnswer(label));
+    },
+  );
+  server.registerTool(
+    "list_filters",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        pageSize: z.number().int().min(1).max(50).optional(),
+        pageToken: z.string().optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ pageSize, pageToken }, context) => {
+      const stop = approval(world, "list_filters", context, "Read your filters?");
+      if (stop) return stop;
+      const from = Number(pageToken ?? 0);
+      const to = from + (pageSize ?? 20);
+      const filters = world.filters.slice(from, to);
+      return text({
+        ...(filters.length ? { filters } : {}),
+        ...(to < world.filters.length ? { nextPageToken: String(to) } : {}),
+      });
+    },
+  );
+  // Both act on every message the conversation holds, and answer an empty object.
+  for (const [tool, adds] of [
+    ["label_thread", true],
+    ["unlabel_thread", false],
+  ] as const)
+    server.registerTool(
+      tool,
+      {
+        outputSchema: ANSWER,
+        inputSchema: z.strictObject({ threadId: z.string(), labelIds: z.array(z.string()).min(1) }),
+      },
+      async ({ threadId, labelIds }, context) => {
+        const messages = [...world.mail.values()].filter((mail) => mail.threadId === threadId);
+        if (messages.length === 0) return refused("Requested entity was not found.");
+        const unknown = unknownLabel(labelIds);
+        if (unknown !== undefined) return refused(`Invalid label: ${unknown}`);
+        const stop = approval(
+          world,
+          tool,
+          context,
+          "Change this conversation's labels?",
+          !adds && leavesInbox(labelIds),
+        );
+        if (stop) return stop;
+        for (const mail of messages) {
+          const others = mail.labelIds.filter((id) => !labelIds.includes(id));
+          mail.labelIds = adds ? [...others, ...labelIds] : others;
+        }
+        world.took();
+        return text({});
+      },
+    );
   server.registerTool(
     "search_threads",
     {
@@ -722,13 +871,14 @@ export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
     async ({ messageId, addLabelIds, removeLabelIds }, context) => {
       const mail = find(messageId);
       if (!mail) return refused("Requested entity was not found.");
-      for (const id of [...(addLabelIds ?? []), ...(removeLabelIds ?? [])])
-        if (!LABELS.some((label) => label.id === id)) return refused(`Invalid label: ${id}`);
+      const unknown = unknownLabel([...(addLabelIds ?? []), ...(removeLabelIds ?? [])]);
+      if (unknown !== undefined) return refused(`Invalid label: ${unknown}`);
       const stop = approval(
         world,
         "update_message_labels",
         context,
         "Change this message's labels?",
+        leavesInbox(removeLabelIds),
       );
       if (stop) return stop;
       mail.labelIds = [

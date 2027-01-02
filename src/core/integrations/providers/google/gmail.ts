@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import {
   type IntegrationActionSpec,
@@ -32,10 +33,10 @@ import { namesASite } from "./webAddresses";
  * key.
  *
  * Each action declares what it does to the world: a search and a read
- * change nothing; a label and a draft change the mailbox; a send reaches
- * other people. Every action follows its saved approval state (INF-950),
- * which the integrations service holds for every
- * kind.
+ * change nothing; a label, on a message, on a conversation or itself, and a
+ * draft change the mailbox; a send reaches other people. Every action
+ * follows its saved approval state (INF-950), which the integrations
+ * service holds for every kind.
  */
 
 export const GMAIL_MESSAGE_EVENT: IntegrationEventSpec = {
@@ -119,6 +120,20 @@ const linksWarn = (input: unknown) =>
   namesASite((input as Outgoing).body) ? ("google-links" as const) : undefined;
 
 const labelSchema = z.string().min(1).max(225);
+// i18n-exempt: served to the crew, which stays English
+const NO_LABEL = "name at least one label to add or remove";
+
+/** The colors Gmail's label tools take: its picker's 21, as Google's reference names them after this prefix. */
+const COLOR_PRESET = "LABEL_COLOR_PRESET_";
+export const GMAIL_LABEL_COLORS = [
+  ...(["black", "dark_gray", "gray", "light_gray", "white", "red", "orange", "yellow"] as const),
+  ...(["green", "mint", "teal", "blue", "purple", "pink", "dark_red", "dark_orange"] as const),
+  ...(["dark_green", "dark_blue", "dark_purple", "dark_pink", "brown"] as const),
+] as const;
+const colorSchema = z.enum(GMAIL_LABEL_COLORS);
+
+/** Gmail lists at most this many filters a page. */
+const FILTERS_A_PAGE = 50;
 
 export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
   {
@@ -160,11 +175,24 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     }),
   },
   {
+    name: "list_filters",
+    get label() {
+      return m.integrationsGmailActionListFilters();
+    },
+    effect: "reads",
+    description:
+      "List the captain's Gmail filters: each one's id, its criteria as Gmail holds them (from, to, subject, query and the like), and the names of the labels it adds and removes; removing INBOX is skipping the inbox. max is how many to list, 50 at most and when left out; page continues from an answer's next_page.",
+    input: z.strictObject({
+      max: z.number().int().min(1).max(FILTERS_A_PAGE).optional(),
+      page: z.string().min(1).max(1024).optional(),
+    }),
+  },
+  {
     name: "label_message",
     label: "Label or archive a message",
     effect: "changes",
     description:
-      'Add or remove labels on one message by its id, naming each label as Gmail shows it (add: ["Receipts"], remove: ["UNREAD"]); removing INBOX archives it and adding INBOX brings it back. Its approval state controls whether the host asks.',
+      'Add or remove labels on one message by its id, naming each label as Gmail shows it (add: ["Receipts"], remove: ["UNREAD"]); removing INBOX archives it and adding INBOX brings it back. Gmail may ask the captain each time mail leaves the inbox, with no lasting yes to give. Its approval state controls whether the host asks.',
     input: z
       .strictObject({
         id: messageIdSchema,
@@ -172,7 +200,56 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
         remove: z.array(labelSchema).optional(),
       })
       .refine((value) => (value.add?.length ?? 0) + (value.remove?.length ?? 0) > 0, {
-        message: "name at least one label to add or remove",
+        message: NO_LABEL,
+      }),
+  },
+  {
+    name: "label_thread",
+    get label() {
+      return m.integrationsGmailActionLabelConversation();
+    },
+    effect: "changes",
+    description:
+      'Add or remove labels on a whole conversation, every message it holds, by its thread id as search_mail lists it: remove: ["INBOX"] files it, add: ["INBOX"] brings it back, and add: ["Receipts"], remove: ["INBOX"] files it under a label. What you add is one of Gmail\'s 5,000 daily requests and what you remove another, however many messages there are. A label named by its id (Label_12), as create_label and this action\'s answers give it, or one of Gmail\'s own such as INBOX, UNREAD or STARRED, needs no more; any other name costs one request to look up. A label that does not exist changes nothing: create_label makes it first. Gmail may ask the captain each time mail leaves the inbox, with no lasting yes to give, so nothing here files mail unattended; what you add goes on before that question and stays on after a no. Its approval state controls whether the host asks.',
+    input: z
+      .strictObject({
+        thread: messageIdSchema,
+        add: z.array(labelSchema).optional(),
+        remove: z.array(labelSchema).optional(),
+      })
+      .refine((value) => (value.add?.length ?? 0) + (value.remove?.length ?? 0) > 0, {
+        message: NO_LABEL,
+      }),
+  },
+  {
+    name: "create_label",
+    get label() {
+      return m.integrationsGmailActionMakeLabel();
+    },
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Make a label in the captain's Gmail, with a color when you name one. A name with slashes, such as Studio/2026, nests it, and Gmail makes the parents it lacks. The answer gives the label's id, which label_thread takes. Gmail refuses a name it already has, and no action deletes a label. Its approval state controls whether the host asks.",
+    input: z.strictObject({ name: labelSchema, color: colorSchema.optional() }),
+  },
+  {
+    name: "update_label",
+    get label() {
+      return m.integrationsGmailActionChangeLabel();
+    },
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Rename one of the captain's own Gmail labels, color it, or both: label is its name as Gmail shows it or its id, name the new name. Mail keeps the label through a rename. Its approval state controls whether the host asks.",
+    input: z
+      .strictObject({
+        label: labelSchema,
+        name: labelSchema.optional(),
+        color: colorSchema.optional(),
+      })
+      .refine((value) => value.name !== undefined || value.color !== undefined, {
+        // i18n-exempt: served to the crew, which stays English
+        message: "give a new name, a color or both",
       }),
   },
   {
@@ -229,6 +306,88 @@ async function labels(gmail: GoogleTool): Promise<Label[]> {
     (label) => (label.labelId && label.name ? [{ id: label.labelId, name: label.name }] : []),
   );
 }
+
+/** The label a caller named by its name or its id, in any case. */
+function labelCalled(name: string, known: readonly Label[]): Label {
+  const wanted = name.toLowerCase();
+  const label = known.find(
+    (entry) => entry.id.toLowerCase() === wanted || entry.name.toLowerCase() === wanted,
+  );
+  if (!label)
+    throw new Error(
+      `Gmail has no label ${name}. Its labels: ${known.map((entry) => entry.name).join(", ")}. create_label makes one.`,
+    );
+  return label;
+}
+
+/** Gmail's own labels a conversation takes, whose ids are their names. */
+const GMAILS_OWN =
+  /^(?:INBOX|UNREAD|STARRED|IMPORTANT|CATEGORY_(?:PERSONAL|SOCIAL|PROMOTIONS|UPDATES|FORUMS))$/i;
+/** The id Gmail gives a label a person made. */
+const LABEL_ID = /^Label_\d+$/;
+
+/** Labels as a caller named them: an id is taken as it is, and only another name costs Gmail's list. */
+async function labelsCalled(
+  gmail: GoogleTool,
+  names: readonly string[],
+): Promise<{ id: string; name?: string }[]> {
+  const byId = (name: string) => {
+    if (GMAILS_OWN.test(name)) return { id: name.toUpperCase() };
+    return LABEL_ID.test(name) ? { id: name } : undefined;
+  };
+  const known = names.every(byId) ? [] : await labels(gmail);
+  return names.map((name) => byId(name) ?? labelCalled(name, known));
+}
+
+/** A label as Gmail's label tools answer it. */
+function labelAnswer(said: Record<string, unknown>): IntegrationAnswer {
+  const preset = typeof said.colorPreset === "string" ? said.colorPreset : "";
+  const color = preset.replace(COLOR_PRESET, "").toLowerCase();
+  return answer({
+    id: said.labelId,
+    name: said.name,
+    ...(color && color !== "unspecified" ? { color } : {}),
+  });
+}
+
+const colorPreset = (color: string | undefined) =>
+  color === undefined ? {} : { colorPreset: `${COLOR_PRESET}${color.toUpperCase()}` };
+
+/**
+ * Add labels to a whole conversation, then remove others: Google has a tool
+ * for each and none for both. Adding comes first, so a conversation whose
+ * removal fails is still where it was, with its label. On a run that no
+ * longer holds the first answer (`lost`), the question Google asked was the
+ * removal's, so the labels are on already.
+ */
+async function labelThread(
+  gmail: GoogleTool,
+  { thread, add = [], remove = [] }: { thread: string; add?: string[]; remove?: string[] },
+): Promise<IntegrationAnswer> {
+  const named = await labelsCalled(gmail, [...add, ...remove]);
+  const added = named.slice(0, add.length);
+  const removed = named.slice(add.length);
+  const change = (tool: string, changing: readonly { id: string }[]) =>
+    gmail(tool, { threadId: thread, labelIds: changing.map((label) => label.id) }, true);
+  if (added.length > 0 && !gmail.lost) await change("label_thread", added);
+  if (removed.length > 0)
+    try {
+      await change("unlabel_thread", removed);
+    } catch (error) {
+      if (added.length === 0) throw error;
+      // i18n-exempt: words served to the crew, which stay English
+      const words = `Gmail added ${add.join(", ")} to the conversation, but did not confirm removing ${remove.join(", ")}.`;
+      throw after(words, error);
+    }
+  return answer({ thread, added, removed });
+}
+
+/** One filter as list_filters answers it, its labels by name. */
+type Filter = {
+  id?: string;
+  criteria?: unknown;
+  action?: { addLabelIds?: string[]; removeLabelIds?: string[] };
+};
 
 function labelNames(ids: readonly string[] | undefined, known: readonly Label[]) {
   return (ids ?? []).map((id) => known.find((label) => label.id === id)?.name ?? id);
@@ -597,17 +756,7 @@ export async function runGmailAction(
       const { id, add, remove } = input as { id: string; add?: string[]; remove?: string[] };
       const known = await labels(gmail);
       const idsOf = (names: readonly string[] = []) =>
-        names.map((name) => {
-          const wanted = name.toLowerCase();
-          const label = known.find(
-            (entry) => entry.id.toLowerCase() === wanted || entry.name.toLowerCase() === wanted,
-          );
-          if (!label)
-            throw new Error(
-              `Gmail has no label ${name}. Its labels: ${known.map((entry) => entry.name).join(", ")}.`,
-            );
-          return label.id;
-        });
+        names.map((name) => labelCalled(name, known).id);
       const adding = idsOf(add);
       const removing = idsOf(remove);
       const changed = await gmail(
@@ -622,6 +771,47 @@ export async function runGmailAction(
       return answer({
         id: typeof changed.messageId === "string" ? changed.messageId : id,
         labels: labelNames(changed.labelIds as string[] | undefined, known),
+      });
+    }
+    case "label_thread":
+      return labelThread(gmail, input as { thread: string; add?: string[]; remove?: string[] });
+    case "create_label": {
+      const { name, color } = input as { name: string; color?: string };
+      return labelAnswer(
+        await gmail("create_label", { displayName: name, ...colorPreset(color) }, true),
+      );
+    }
+    case "update_label": {
+      const { label, name, color } = input as { label: string; name?: string; color?: string };
+      const [found] = await labelsCalled(gmail, [label]);
+      return labelAnswer(
+        await gmail(
+          "update_label",
+          {
+            labelId: found?.id,
+            ...(name !== undefined ? { displayName: name } : {}),
+            ...colorPreset(color),
+          },
+          true,
+        ),
+      );
+    }
+    case "list_filters": {
+      const { max, page } = input as { max?: number; page?: string };
+      const body = await gmail("list_filters", {
+        pageSize: max ?? FILTERS_A_PAGE,
+        ...(page ? { pageToken: page } : {}),
+      });
+      const filters = (body.filters as Filter[] | undefined) ?? [];
+      const known = filters.length > 0 ? await labels(gmail) : [];
+      return answer({
+        filters: filters.map(({ id, criteria, action }) => ({
+          id,
+          criteria,
+          add: labelNames(action?.addLabelIds, known),
+          remove: labelNames(action?.removeLabelIds, known),
+        })),
+        ...(typeof body.nextPageToken === "string" ? { next_page: body.nextPageToken } : {}),
       });
     }
     case "draft_message":

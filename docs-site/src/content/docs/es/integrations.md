@@ -130,7 +130,7 @@ Cada cuenta es una fila propia, con su nombre, sus reglas y sus aprobaciones, y 
 Si inicias sesión en una fila con otra cuenta de Google, la fila se queda como estaba, e Infinitary ofrece añadir esa cuenta como una fila propia.
 **Cerrar sesión y quitar** en una fila de Google elimina lo que Infinitary guardó de todas las cuentas de Google, así que, con otra fila de Google conectada, pregunta primero.
 
-Con Google conectado, tu primer oficial y tu tripulación pueden buscar y leer tu correo, guardar un adjunto en la carpeta de una tarea, etiquetar o archivar un mensaje, redactar un mensaje y enviar uno.
+Con Google conectado, tu primer oficial y tu tripulación pueden buscar y leer tu correo, guardar un adjunto en la carpeta de una tarea, etiquetar o archivar un mensaje o una conversación entera, crear, renombrar y colorear etiquetas, ver la lista de tus filtros, redactar un mensaje y enviar uno.
 A partir del 1 de febrero de 2027, Google no deja que ningún agente de IA obtenga un archivo adjunto a un mensaje, así que desde entonces lo guardas tú desde Gmail.
 En Calendar pueden enumerar tus calendarios y eventos, leer un evento, encontrar horarios en los que todos están libres, y crear o actualizar un evento.
 Ninguna acción elimina un evento del calendario.
@@ -144,7 +144,8 @@ Ninguna acción edita ni elimina un mensaje de Google Chat.
 Google te pregunta por su cuenta antes de que tu primer oficial o tu tripulación lean o cambien lo que otros poseen o ven, como un correo de un remitente externo, un documento compartido o un evento con invitados.
 Por eso las lecturas y los cambios de Google empiezan en **Pregunta Google**: Infinitary no pregunta, y la pregunta de Google es la única.
 Una tarea a la que solo pediste una respuesta es la excepción: Infinitary pregunta antes de cada cambio que hace, y Google puede preguntar después también.
-Las etiquetas, los borradores y los cambios en tus propios eventos, documentos y hojas se hacen entonces sin preguntar.
+Google también puede preguntar cada vez que un correo sale de tu bandeja de entrada, y entonces no ofrece permitirlo siempre.
+Las demás etiquetas, los borradores y los cambios en tus propios eventos, documentos y hojas se hacen sin preguntar.
 Enviar un correo o un mensaje de Google Chat sigue empezando en **Te pregunta**, así que Infinitary pregunta antes de cada envío.
 Después de tu sí, Infinitary guarda un correo como borrador, lee lo que Gmail conservó y envía ese borrador solo si quien lo recibe verá las palabras que aprobaste.
 El nombre de un sitio web sale como un enlace con esas mismas palabras, y un clic en él abre primero una página de aviso de Google, que lleva a la dirección: el servidor de Gmail para agentes de IA pone esa página detrás de cada enlace, y la tarjeta de aprobación lo dice.

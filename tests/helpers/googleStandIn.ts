@@ -34,8 +34,11 @@ import {
   type GoogleMcpService,
   type GoogleMcpWorld,
   gmailMcpServer,
+  LABELS,
   mailOf,
   type Outgoing,
+  type StandInFilter,
+  type StandInLabel,
   type StandInMail,
   type StoredDraft,
 } from "./googleMcpStandIn";
@@ -220,6 +223,8 @@ export async function startGoogleStandIn() {
   const held = new Map<string, StoredDraft>();
   const sent: Outgoing[] = [];
   const mail = new Map<string, StandInMail>();
+  const labels: StandInLabel[] = LABELS.map((label) => ({ ...label }));
+  const filters: StandInFilter[] = [];
   let delivered = 0;
   const codes = new Map<
     string,
@@ -326,6 +331,8 @@ export async function startGoogleStandIn() {
 
   const world = (granted: string[]): GoogleMcpWorld => ({
     mail,
+    labels,
+    filters,
     held,
     sent,
     calendars: calendar.calendars,
@@ -656,6 +663,9 @@ export async function startGoogleStandIn() {
     held,
     sent,
     mail,
+    /** The mailbox's labels, and its filters, which a test adds to. */
+    labels,
+    filters,
     /** The person's Drive: a test puts files in it by id. */
     files,
     /** The person's Chat: a test puts conversations in it by id. */

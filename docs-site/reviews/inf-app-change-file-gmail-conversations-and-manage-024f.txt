@@ -1,0 +1,11 @@
+reviewed ar/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed de/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed es/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed fr/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed ja/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed ko/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed pt-br/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed ru/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed vi/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed zh-hans/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62
+reviewed zh-hant/integrations.md #google-gmail-calendar-drive-docs-sheets-and-chat read=144f7319dc858c67 lines=427a41fb,aa4cef60,1b2adb1b,3192052d,07260d62

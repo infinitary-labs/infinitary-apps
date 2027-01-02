@@ -1242,7 +1242,39 @@ and Infinitary takes a removal as one;
 the row goes without waiting for a conversation in a turn,
 which is replaced once it pauses.
 
-Gmail's actions (`gmail.ts`) are `search_mail`, `read_message` and `save_attachment`, which read, `label_message` (removing INBOX archives) and `draft_message`, which change, and `send_message`, which sends; each action follows the per-action rule ("The rules").
+Gmail's actions (`gmail.ts`) are `search_mail`,
+`read_message`,
+`save_attachment` and `list_filters`,
+which read,
+`label_message` (removing INBOX archives),
+`label_thread`,
+`create_label`,
+`update_label` and `draft_message`,
+which change,
+and `send_message`,
+which sends;
+each action follows the per-action rule ("The rules").
+`label_thread` adds labels to a whole conversation, removes them, or both, in one call:
+removing INBOX files every message it holds, and adding INBOX brings it back.
+What it adds is one request to Gmail's `label_thread` and what it removes one to its `unlabel_thread`,
+since Google has no tool that does both,
+each counted as one of the 5,000 a day however many messages the conversation holds.
+It adds before it removes, so a conversation whose second step fails is still in the inbox with its label, and the failure's words say so;
+a run that goes on after Google's question never adds again.
+Google may ask the person each time mail leaves the inbox,
+offering only Allow once and Don't allow,
+so no lasting yes ends the question and neither `label_message` nor `label_thread` files mail out of the inbox unattended.
+It was seen on 2027-01-01 in a real Gmail on each `update_message_labels` that removed INBOX,
+while adding INBOX asked nothing;
+that `unlabel_thread` asks the same way is assumed,
+and the stand-in asks for both (`leavesInbox`,
+`tests/helpers/googleMcpStandIn.ts`).
+A conversation then costs one question where its messages one by one cost one each, and after a no the label already added stays on and the conversation stays in the inbox.
+A label named by the id Gmail gives it (`Label_12`), or one of Gmail's own such as INBOX, is used as it is; any other name costs one `list_labels`, and the answer names the id for the next call.
+`create_label` makes a label, and the parents a name such as Studio/2026 needs, and `update_label` renames or colors one, in the 21 colors Gmail's own picker has (`GMAIL_LABEL_COLORS`).
+No action deletes a label, since Gmail's MCP server has no tool for it.
+`list_filters` lists the person's filters, up to 50 a page, each with its criteria as Gmail holds them and the names of the labels it adds and removes.
+All of these run under the sign-in's `gmail.modify`, which Google's reference lists among the permissions each tool accepts; only making a filter needs another.
 `search_mail` reads `search_threads`, up to 50 conversations a page with up to five messages each; `read_message` reads `get_message` with its whole text and lists each attachment's name, type and part, Gmail's `partId`, since Gmail's MCP server names no size.
 With `thread` instead of `id`, a conversation's id as `message_received` names it, `read_message` reads `get_thread` and answers the conversation's newest message in the inbox whole, listing the others by id, sender and date, so a reply the person sent never stands in for the mail that arrived.
 `save_attachment` (INF-2466) takes a message id and a part, reads the message (`get_message` with `FULL_CONTENT`) for Gmail's id of that part's file, and takes the file's bytes from Gmail's own API (`messages.attachments.get`) under the same `gmail.modify` sign-in, since Gmail's MCP server hands no file and refuses `RAW` for a message that has one.
@@ -1409,7 +1441,12 @@ can still hold what was read and stay until they are removed ([Task retention](t
 It says a crewmate can save an attachment or Drive file into its task's folder, that the file stays until the task closes or 30 days pass, and that words read inside it are unmarked and outlast the 30 days (INF-2466).
 It says a crewmate can make Google Docs and Sheets and change their text and cells, that Infinitary asks for all of Drive, which could also move, share or delete files, and that no action of Infinitary's does any of that; and that removing Google deletes what the agents read and saved, not what they wrote.
 Its Google Chat item says a message can go to a space or a person and that Infinitary asks for no permission to edit or delete one.
-Its summary says each message Infinitary sends waits for the person's approval, and that Google asks itself before Infinitary reads or changes what others own or see, while labels, drafts and changes to the person's own events, docs and sheets go with no question unless they set that action to Asks you (INF-10361).
+Its summary says each message Infinitary sends waits for the person's approval,
+and that Google asks itself before Infinitary reads or changes what others own or see,
+and may ask each time mail leaves the inbox,
+while other labels,
+drafts and changes to the person's own events,
+docs and sheets go with no question unless they set that action to Asks you (INF-10361).
 People already signed in are not shown the notice again: an action added later starts at its rule, so its first card, Infinitary's or Google's, is where they meet it.
 Only the person's agreement and settings with their provider decide whether that provider trains on what it receives, while Google does not allow its data to train AI models, so the notice says both and asks the person to check their provider before connecting.
 The core holds the accept as a fact of the sign-in: `IntegrationsService.signIn` refuses a kind with a notice unless the request carries `{ noticeAccepted: true }`, before any browser opens, before a waiting sign-in ends and before anything is asked of Google.

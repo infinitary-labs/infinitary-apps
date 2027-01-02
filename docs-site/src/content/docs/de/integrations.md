@@ -130,7 +130,7 @@ Jedes Konto ist eine eigene Zeile mit eigenem Namen, eigenen Regeln und eigenen 
 Meldest du dich in einer Zeile mit einem anderen Google-Konto an, bleibt die Zeile, wie sie war, und Infinitary bietet an, dieses Konto als eigene Zeile hinzuzufügen.
 **Abmelden und entfernen** in einer Google-Zeile löscht, was Infinitary von allen Google-Konten gespeichert hat; ist eine weitere Google-Zeile verbunden, fragt es deshalb zuerst.
 
-Mit verbundenem Google können dein erster Offizier und deine Crew deine Mails durchsuchen und lesen, einen Anhang im Ordner einer Aufgabe speichern, eine Nachricht beschriften oder archivieren, eine Nachricht entwerfen und eine senden.
+Mit verbundenem Google können dein erster Offizier und deine Crew deine Mails durchsuchen und lesen, einen Anhang im Ordner einer Aufgabe speichern, eine Nachricht oder eine ganze Unterhaltung beschriften oder archivieren, Labels anlegen, umbenennen und einfärben, deine Filter auflisten, eine Nachricht entwerfen und eine senden.
 Ab dem 1. Februar 2027 lässt Google keinen KI-Agenten mehr eine an eine Nachricht angehängte Datei abrufen; von da an speicherst du sie selbst aus Gmail.
 Im Kalender können sie deine Kalender und Termine auflisten, einen Termin lesen, Zeiten finden, zu denen alle frei sind, und einen Termin anlegen oder ändern.
 Keine Aktion löscht einen Kalendertermin.
@@ -144,7 +144,8 @@ Keine Aktion bearbeitet oder löscht eine Nachricht in Google Chat.
 Google fragt dich selbst, bevor dein erster Offizier oder deine Crew liest oder ändert, was anderen gehört oder was andere sehen, etwa eine Mail von einem externen Absender, ein geteiltes Dokument oder einen Termin mit Gästen.
 Deshalb beginnen die Lese- und Änderungsaktionen von Google bei **Google fragt**: Infinitary fragt nicht, und die Frage von Google ist die einzige.
 Eine Aufgabe, von der du nur eine Antwort wolltest, ist die Ausnahme: Infinitary fragt vor jeder Änderung, die sie macht, und Google fragt danach vielleicht auch.
-Labels, Entwürfe und Änderungen an deinen eigenen Terminen, Dokumenten und Tabellen laufen dann ohne Rückfrage.
+Google fragt vielleicht auch jedes Mal, wenn eine Mail deinen Posteingang verlässt, und bietet dann nicht an, es immer zu erlauben.
+Andere Labels, Entwürfe und Änderungen an deinen eigenen Terminen, Dokumenten und Tabellen laufen ohne Rückfrage.
 Eine Mail oder eine Nachricht in Google Chat zu senden beginnt weiterhin bei **Fragt dich**, also fragt Infinitary vor jedem Senden.
 Nach deinem Ja speichert Infinitary eine Mail als Entwurf, liest zurück, was Gmail behalten hat, und sendet diesen Entwurf nur, wenn beim Empfänger die Wörter ankommen, die du genehmigt hast.
 Der Name einer Website geht als Link mit genau diesen Wörtern hinaus, und ein Klick darauf öffnet zuerst eine Hinweisseite von Google, die zu der Adresse führt: Der Gmail-Server für KI-Agenten setzt diese Seite hinter jeden Link, und die Genehmigungskarte sagt es dir.

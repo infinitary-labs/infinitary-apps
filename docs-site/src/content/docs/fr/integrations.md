@@ -130,7 +130,7 @@ Chaque compte est une ligne à part, avec son nom, ses règles et ses autorisati
 Si vous vous connectez sur une ligne avec un autre compte Google, la ligne reste telle quelle, et Infinitary propose d’ajouter ce compte comme une ligne à part.
 **Se déconnecter et retirer** sur une ligne Google supprime ce qu’Infinitary a enregistré de tous les comptes Google ; si une autre ligne Google est connectée, il demande donc d’abord.
 
-Une fois Google connecté, votre second et votre équipage peuvent chercher dans votre courrier et le lire, enregistrer une pièce jointe dans le dossier d’une tâche, étiqueter ou archiver un message, rédiger un brouillon et envoyer un message.
+Une fois Google connecté, votre second et votre équipage peuvent chercher dans votre courrier et le lire, enregistrer une pièce jointe dans le dossier d’une tâche, étiqueter ou archiver un message ou une conversation entière, créer, renommer et colorer des libellés, lister vos filtres, rédiger un brouillon et envoyer un message.
 À partir du 1er février 2027, Google ne laisse plus aucun agent d’IA récupérer un fichier joint à un message ; vous l’enregistrez alors vous-même depuis Gmail.
 Dans Agenda, ils peuvent lister vos agendas et vos événements, lire un événement, trouver des créneaux où tout le monde est libre, et créer ou mettre à jour un événement.
 Aucune action ne supprime un événement d’agenda.
@@ -144,7 +144,8 @@ Aucune action ne modifie ni ne supprime un message Google Chat.
 Google vous demande lui-même avant que votre second ou votre équipage ne lise ou ne modifie ce que d’autres possèdent ou voient, comme un courrier d’un expéditeur extérieur, un document partagé ou un événement avec des invités.
 Les lectures et les modifications de Google commencent donc sur **Google demande** : Infinitary ne demande pas, et la question de Google est la seule.
 Une tâche à qui vous n’avez demandé qu’une réponse fait exception : Infinitary demande avant chaque modification de sa part, et Google peut ensuite demander aussi.
-Les libellés, les brouillons et les modifications de vos propres événements, documents et feuilles de calcul passent alors sans question.
+Google peut aussi demander chaque fois qu’un courrier quitte votre boîte de réception, sans proposer alors de toujours l’autoriser.
+Les autres libellés, les brouillons et les modifications de vos propres événements, documents et feuilles de calcul passent sans question.
 Envoyer un e-mail ou un message Google Chat commence toujours sur **Vous demande**, donc Infinitary demande avant chaque envoi.
 Après votre oui, Infinitary enregistre un e-mail comme brouillon, relit ce que Gmail a gardé et n’envoie ce brouillon que si son destinataire reçoit les mots que vous avez approuvés.
 Le nom d’un site web part sous forme de lien, avec ces mêmes mots, et un clic dessus ouvre d’abord une page d’avertissement de Google, qui mène à l’adresse : le serveur de Gmail pour les agents d’IA place cette page derrière chaque lien, et la carte d’approbation le dit.

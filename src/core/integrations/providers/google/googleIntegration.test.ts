@@ -187,8 +187,9 @@ describe("Google as an integration", () => {
         // reads and changes start at Always allowed, drawn as Google asks; only the send asks.
         asker: "Google",
         actions: [
-          ...["search_mail", "read_message", "save_attachment"].map(readAllowed),
-          ...["label_message", "draft_message"].map(changeAllowed),
+          ...["search_mail", "read_message", "save_attachment", "list_filters"].map(readAllowed),
+          ...["label_message", "label_thread", "create_label"].map(changeAllowed),
+          ...["update_label", "draft_message"].map(changeAllowed),
           expect.objectContaining({ name: "send_message", effect: "sends", rule: "ask" }),
           ...["list_calendars", "list_events", "read_event", "free_busy"].map(readAllowed),
           ...["create_event", "update_event"].map(changeAllowed),
@@ -430,7 +431,7 @@ describe("Google as an integration", () => {
       true,
     );
 
-    // A label asks first: nothing reaches Gmail until the click, and then once.
+    // A label asks first: nothing reaches Gmail until the click, then Google asks, and it runs once.
     const before = google.seen.length;
     const asked = await crew.call(
       "Google",
@@ -451,7 +452,9 @@ describe("Google as an integration", () => {
       integration: "google",
       action: "label_message",
     });
-    const labelled = await integrations.sendAsk("task-1", label?.id ?? "");
+    const stopped = await integrations.sendAsk("task-1", label?.id ?? "");
+    const question = "confirming" in stopped.outcome ? stopped.outcome.confirming : undefined;
+    const labelled = await integrations.sendAsk("task-1", question ?? "", "once", "ALLOW_ONCE");
     expect(labelled.outcome).toEqual({ kind: "ran" });
     expect(parsed(labelled.answer ?? "{}")).toEqual({
       id,

@@ -130,7 +130,7 @@ Each account is a row of its own, with its own name, rules and approvals, and yo
 If you sign in on a row with a different Google account, the row stays as it was, and Infinitary offers to add that account as a row of its own.
 **Sign out and remove** on a Google row deletes what Infinitary saved from every Google account, so with another Google row connected it asks first.
 
-With Google connected, your first mate and crew can search and read your mail, save an attachment into a task's folder, label or archive a message, draft a message and send one.
+With Google connected, your first mate and crew can search and read your mail, save an attachment into a task's folder, label or archive a message or a whole conversation, make, rename and color labels, list your filters, draft a message and send one.
 From February 1, 2027, Google lets no AI agent fetch a file attached to a message, so from then on you save one from Gmail yourself.
 In Calendar they can list your calendars and events, read an event, find times when everyone is free, and create or update an event.
 No action deletes a calendar event.
@@ -144,7 +144,8 @@ No action edits or deletes a Google Chat message.
 Google asks you itself before your first mate or crew reads or changes what others own or see, such as mail from an outside sender, a shared doc, or an event with guests.
 So Google's reads and changes start at **Google asks**: Infinitary does not ask, and Google's question is the only one.
 A task you asked only for an answer is the exception: Infinitary asks before each change it makes, and Google may then ask too.
-Labels, drafts and changes to your own events, docs and sheets then go with no question.
+Google may also ask each time mail leaves your inbox, and then offers no choice to always allow it.
+Other labels, drafts and changes to your own events, docs and sheets go with no question.
 Sending mail or a Google Chat message still starts at **Asks you**, so Infinitary asks before each send.
 After your yes, Infinitary saves an email as a draft, reads back what Gmail kept, and sends that draft only if its reader gets the words you approved.
 A website's name goes out as a link with those same words, and a click on it opens a Google notice page first, which leads to the address: Gmail's server for AI agents puts that page behind every link, and the approval card says so.

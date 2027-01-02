@@ -1156,7 +1156,7 @@ const GOOGLE_NOTICE: IntegrationNotice = {
         {
           // i18n-exempt: a product name
           name: "Gmail",
-          text: "The senders, recipients, subjects, dates, labels and text of your messages, and the names, types and sizes of attachments. A crewmate can save an attachment into its task's folder.",
+          text: "The senders, recipients, subjects, dates, labels and text of your messages, the names, types and sizes of attachments, and your mail filters. A crewmate can save an attachment into its task's folder.",
         },
         {
           // i18n-exempt: a product name
@@ -1175,7 +1175,7 @@ const GOOGLE_NOTICE: IntegrationNotice = {
           text: "The names of your spaces and direct messages, who is in them, and the text, senders and times of their messages. Infinitary can send a message to a space or a person; it asks for no permission to edit or delete one.",
         },
         {
-          text: "Infinitary uses them only to do what you ask and to run the rules you turn on. Each message it sends waits for your approval. Google asks you itself before Infinitary reads or changes what others own or see; labels, drafts and changes to your own events, docs and sheets go with no question, unless you set that action to Asks you in Settings → Integrations.",
+          text: "Infinitary uses them only to do what you ask and to run the rules you turn on. Each message it sends waits for your approval. Google asks you itself before Infinitary reads or changes what others own or see, and may ask each time mail leaves your inbox; other labels, drafts and changes to your own events, docs and sheets go with no question, unless you set that action to Asks you in Settings → Integrations.",
         },
       ],
     },

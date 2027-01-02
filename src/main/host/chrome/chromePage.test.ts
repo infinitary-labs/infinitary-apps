@@ -133,6 +133,91 @@ async function waitingOn(requests: { url: string; type: string }[]) {
   return { page: chrome.page, sent, refused };
 }
 
+/**
+ * INF-25500, a run on a busy computer: a window's first page was refused and
+ * its error was up before Chrome carried out the app's `Page.enable`, so
+ * Chrome told of neither and the window stayed held.
+ */
+describe("a new window whose first address is refused", () => {
+  const BANK = "https://bank.example/";
+  const PLACES = [
+    { id: TARGET, loaderId: "first", url: "about:blank" },
+    { id: TARGET, loaderId: "refused", url: BANK },
+    {
+      id: TARGET,
+      loaderId: "host's",
+      url: "chrome-error://chromewebdata/",
+      unreachableUrl: BANK,
+    },
+  ];
+
+  it.each([
+    [0, "before either page is up"],
+    [1, "once the refused page is up"],
+    [2, "once the error is up"],
+  ])(
+    "ends at its error, told once, when Chrome begins to tell of moves at place %i, %s",
+    async (begins) => {
+      const failed: string[] = [];
+      let at = 0;
+      let tells = (): void => undefined;
+      const pipe = {
+        send: (method: string) => {
+          if (method === "Page.enable") return new Promise((done) => (tells = () => done({})));
+          return Promise.resolve(
+            method === "Page.getFrameTree" ? { frameTree: { frame: PLACES[at] } } : {},
+          );
+        },
+      } as unknown as CdpPipe;
+      const chrome = await driveChromePage({
+        pipe,
+        sessionId: SESSION,
+        targetId: TARGET,
+        events: new Proxy(
+          { onLoadFailed: (url: string) => failed.push(url) },
+          { get: (own, name) => Reflect.get(own, name) ?? (() => undefined) },
+        ) as unknown as HostPageEvents,
+        open: { allow: ({ url }: { url: string }) => url !== BANK, onRefused: () => undefined },
+        viewport: { width: 1280, height: 800 },
+        grants: new AskGrants(),
+        pictureFromStream: false,
+        claims: () => false,
+        showWindow: async () => undefined,
+        close: () => undefined,
+      } as unknown as ChromePageInput);
+      const event = (method: string, params: Record<string, unknown>) =>
+        chrome.message(method, params, SESSION);
+      const reaches = async (place: number): Promise<void> => {
+        at = place;
+        if (begins < place) event("Page.frameNavigated", { frame: PLACES[place] });
+        if (begins === place) tells();
+        await new Promise((done) => setTimeout(done));
+      };
+      const answer = { type: "Document", frameId: TARGET, requestId: "refused" };
+
+      await reaches(0);
+      event("Network.responseReceived", { ...answer, response: { url: BANK, status: 200 } });
+      event("Page.frameStartedLoading", { frameId: TARGET });
+      await reaches(1);
+      expect(failed).toEqual([]);
+      event("Fetch.requestPaused", {
+        requestId: "paused",
+        resourceType: "Document",
+        frameId: TARGET,
+        networkId: "host's",
+        request: { url: BANK, method: "GET", headers: {} },
+      });
+      if (begins === 2) event("Page.frameStoppedLoading", { frameId: TARGET });
+      await reaches(2);
+      if (begins < 2) event("Page.frameStoppedLoading", { frameId: TARGET });
+      await chrome.prepared;
+      await chrome.page.settle();
+      await chrome.page.nodes();
+      expect([failed, chrome.page.url()]).toEqual([[BANK], BANK]);
+    },
+  );
+});
+
 // Outside request #2029.
 describe("a Chrome page whose site asks for a client certificate", () => {
   const MEMBERS = "https://members.example/";

@@ -1013,6 +1013,20 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const prepared = Promise.all(sent).then(() => undefined);
   // The engine waits for it once the page runs; until then a failure waits too.
   prepared.catch(() => undefined);
+  // Chrome tells of no move made before it carries these out, and on a busy
+  // computer a new window can be past a refused page by then, so the error it
+  // came to is read once it has.
+  const errorRead = async (): Promise<void> => {
+    if (!judged.atRefused) return;
+    const { frameTree } = await toChrome<{ frameTree: { frame: { unreachableUrl?: string } } }>(
+      "Page.getFrameTree",
+    );
+    if (!judged.atRefused || frameTree.frame.unreachableUrl === undefined) return;
+    message("Page.frameNavigated", { frame: frameTree.frame }, sessionId);
+    // Its stop was told while the page was still held.
+    if (!judged.atRefused) stopped();
+  };
+  void prepared.then(errorRead).catch(() => undefined);
 
   const commands = protocolCommands(shared, state);
   const drawn = (): Promise<unknown> => pageDrawn(send);

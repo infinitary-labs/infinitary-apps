@@ -258,6 +258,7 @@ service worker included ("The new window's first document" names the exceptions)
   When the answer is refused, the host loads the address anew, in the page or in the frame, which ends in Chrome's own error, and holds the page until that error is drawn.
   Chrome drops a load like the one still under way, so each load the host sends a page or a frame is of another kind than its last (`KINDS`).
   When the refused document comes up in a frame, Chrome can let go of the session it held for the error, and that load never ends, so the host then sends it again.
+  Chrome tells of no move a new window makes before it carries out the commands that prepare the window, so the host then reads whether the window is already at the error.
   A held page's commands wait, a command it was held during fails as one its page left does, and nothing it logs, asks or draws is passed on.
   For a frame, what waits is the page's own session and those the frame can run in, and what is kept back is what that frame's document logs or asks, and the page's picture.
   A file the page or the frame offers is cancelled and told to no task, and so is one from that site afterwards, until the policy allows an address there.

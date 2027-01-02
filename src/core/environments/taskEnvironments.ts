@@ -1051,13 +1051,16 @@ export class TaskEnvironments {
    * `sweep` with no task open, for an app profile whose work here is over.
    * Answers which of `taskIds` have a container that stays with work only it
    * may hold, and whether those that say what they stay for are all that is
-   * left (`ended`): a later try has to ask again for any other.
+   * left (`ended`): a later try has to ask again for any other. With `anew`,
+   * one that stopped with what it holds is started and asked again, since a
+   * person may have taken that out of it.
    */
   async endAll(
     taskIds: readonly string[],
+    anew = false,
   ): Promise<{ ended: boolean; staying: StayingContainer[] }> {
     const { log } = this.#options;
-    const left = await this.#sweep(() => false).catch((error: unknown): Left[] => {
+    const left = await this.#sweep(() => false, anew).catch((error: unknown): Left[] => {
       // i18n-exempt: a log line
       log?.(`its containers were not all removed: ${String(error)}`);
       return CONTAINER_RUNTIMES.map((runtime) => ({ runtime }));
@@ -1077,7 +1080,7 @@ export class TaskEnvironments {
     return { ended: left.every(({ taskId = "" }) => told.has(taskId)), staying };
   }
 
-  async #sweep(isOpen: (taskId: string) => boolean): Promise<Left[]> {
+  async #sweep(isOpen: (taskId: string) => boolean, anew = false): Promise<Left[]> {
     const unanswered: Left[] = [];
     const { stateDir, cloud, log } = this.#options;
     const clean = async (at: At) => {
@@ -1087,6 +1090,7 @@ export class TaskEnvironments {
         await this.#inTurn(taskId, async () => {
           if (isOpen(taskId)) return;
           try {
+            if (anew) await this.#works(id);
             const kept = await readKept(this.#keptFile(taskId));
             if ((await readKept(this.#leftFile(taskId)))?.id === id)
               return await this.#deleteLeft(taskId);

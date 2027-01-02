@@ -9,7 +9,9 @@ so every caller says where they are (`shippedIn`).
 - One that holds a file git there cannot read,
   a repository of its own,
   or both,
-  stays for good, stopped (`docs/worker-environments.md`, "The copy inside").
+  stays, stopped (`docs/worker-environments.md`, "The copy inside").
+  The next removal starts it and asks it again,
+  so one a person took that out of goes then.
 - One whose app does not answer,
   or whose work could not be read for another reason,
   stays for the next try.
@@ -37,3 +39,4 @@ so nothing stays for it.
 with its working copy there or gone,
 after every answer at which its app stops,
 and reads `status` after each.
+It does the same with a container a person took all that out of while it was stopped.

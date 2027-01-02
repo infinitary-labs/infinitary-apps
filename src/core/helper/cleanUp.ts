@@ -243,6 +243,7 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     dataDir,
     resourcesDir: options.resourcesDir,
     log: (line) => console.warn(`[work] ${line}`),
+    anew: true,
     hostOf: options.hostOf,
   });
   const contained = new Set(staying?.map(({ taskId }) => taskId));

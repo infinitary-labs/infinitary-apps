@@ -25,9 +25,11 @@ export async function endEveryContainer(options: {
   resourcesDir: string;
   log: (line: string) => void;
   questions?: Questions;
+  /** `TaskEnvironments.endAll`'s, for an end a person asked for, and not one each start tries. */
+  anew?: boolean;
   hostOf?: TaskEnvironmentsOptions["hostOf"] | undefined;
 }): Promise<{ ended: boolean; staying: StayingContainer[] | null }> {
-  const { dataDir, resourcesDir, questions, hostOf, log } = options;
+  const { dataDir, resourcesDir, questions, anew, hostOf, log } = options;
   let tasks: string[];
   try {
     if ((await foldersIn(join(dataDir, ENVIRONMENTS_DIR))).length === 0)
@@ -48,7 +50,9 @@ export async function endEveryContainer(options: {
     folderOf: (taskId) => join(dataDir, "tasks", taskId),
     runsInside: () => true,
   });
-  return environments.endAll(tasks).finally(() => (questions ? undefined : environments.dispose()));
+  return environments
+    .endAll(tasks, anew)
+    .finally(() => (questions ? undefined : environments.dispose()));
 }
 
 /**

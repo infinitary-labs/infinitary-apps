@@ -87,6 +87,9 @@ const GONE: Record<string, (dir: string) => string[]> = {
   "every working copy gone": (dir) => [dirname(dir)],
 };
 
+/** What is in a container once a person took out of it all it stayed for, and worked on there. */
+const TAKEN_OUT = { files: { "notes.txt": "written since\n" } };
+
 const TASK = "t1";
 const PERSON = ["Crew", "crew@example.test"];
 const path = process.env.PATH;
@@ -286,9 +289,14 @@ async function statusOf(dataDir: string): Promise<string> {
 }
 
 /** One try of the removal, with the container app answering `answers` times, and what must hold after it. */
-async function tryRemoval(kind: string, answers: number, at: string): Promise<void> {
+async function tryRemoval(
+  kind: string,
+  answers: number,
+  at: string,
+  work: Omit<(typeof WORK)[string], "make"> = WORK[kind] as (typeof WORK)[string],
+): Promise<void> {
   const one = worlds.get(kind) as World;
-  const { files, holds } = WORK[kind] as (typeof WORK)[string];
+  const { files, holds } = work;
   const { dir, dataDir, app } = one;
   Object.assign(app, { asked: 0, answers, silent: false });
   const result = await one.remove();
@@ -296,9 +304,9 @@ async function tryRemoval(kind: string, answers: number, at: string): Promise<vo
   const container = one.computer().containers.get(one.container);
 
   const works = Object.entries(files);
-  for (const [file, work] of works)
-    expect(textAt(container ? one.inContainer(file) : join(dir, file), work !== null), at).toBe(
-      work,
+  for (const [file, held] of works)
+    expect(textAt(container ? one.inContainer(file) : join(dir, file), held !== null), at).toBe(
+      held,
     );
   if (container) {
     expect(readdirSync(one.record), at).toEqual(["environment.json"]);
@@ -364,6 +372,24 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
         expect(Math.min(...counts)).toBeGreaterThan(5);
       },
     );
+
+    it("asks a container that stopped with what it holds again, wherever its app stops answering", async () => {
+      const kind = "both of these";
+      const one = worlds.get(kind) as World;
+      for (let answers = 0, whole = false; !whole; answers++) {
+        const at = `taken out, cut after ${answers}`;
+        one.start();
+        await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, before`);
+        for (const held of ["tools", "closed.txt"])
+          rmSync(one.inContainer(held), { recursive: true });
+        for (const [file, held] of Object.entries(TAKEN_OUT.files))
+          writeFileSync(one.inContainer(file), held);
+        await tryRemoval(kind, answers, at, TAKEN_OUT);
+        whole = !one.app.silent;
+        if (!whole) await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, answering`, TAKEN_OUT);
+        expect(one.computer().containers.has(one.container), at).toBe(false);
+      }
+    });
 
     it("ends nothing and removes no record while the tasks' folder cannot be listed", async () => {
       await inEach(async (kind, one) => {

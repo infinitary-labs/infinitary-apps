@@ -126,6 +126,13 @@ describe("the offline_access an MCP sign-in asks", () => {
     { at: "register", status: 503, error: "temporarily_unavailable", says: "503", pages: 0 },
     { at: "token", status: 503, error: "temporarily_unavailable", says: "unavailable", pages: 1 },
     { at: "token", status: 400, error: "invalid_grant", says: "invalid_grant", pages: 1 },
+    {
+      at: "token",
+      status: 200,
+      error: "incorrect_client_credentials",
+      says: "incorrect",
+      pages: 1,
+    },
   ] as const)("is not given up for $error at $at", async ({ says, pages: opened, ...refusal }) => {
     const { pages, signedIn } = await signIn({ offline: true, refusesOffline: refusal });
     await expect(signedIn).rejects.toThrow(says);

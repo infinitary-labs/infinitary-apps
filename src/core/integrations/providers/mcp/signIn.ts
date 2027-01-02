@@ -136,7 +136,6 @@ export async function signInToServer(options: SignInOptions): Promise<McpIssued>
   return signInOnce(options, false);
 }
 
-/** The sign-in's page refused the scopes once `offline_access` was added to them. */
 class OfflineAccessRefused extends McpSignInError {}
 
 async function signInOnce(options: SignInOptions, lasting: boolean): Promise<McpIssued> {
@@ -476,6 +475,9 @@ function clipAddress(address: string): string {
 const NOT_ABOUT_SCOPE: readonly string[] = [
   OAuthErrorCode.InvalidClient,
   OAuthErrorCode.InvalidGrant,
+  // GitHub's own words for the two above.
+  "incorrect_client_credentials",
+  "bad_verification_code",
   OAuthErrorCode.ServerError,
   OAuthErrorCode.TemporarilyUnavailable,
   OAuthErrorCode.TooManyRequests,

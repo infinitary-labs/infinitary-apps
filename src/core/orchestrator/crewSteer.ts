@@ -26,13 +26,14 @@ import { TaskService } from "../tasks/taskService";
 import type { ReplyFilesCrossing } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { handedFold } from "./crewFolds";
-import type {
-  HandedInput,
-  InterruptSource,
-  SteerDelivery,
-  SteerSource,
-  TaskRuntime,
-  UnreadSteer,
+import {
+  type HandedInput,
+  handedInput,
+  type InterruptSource,
+  type SteerDelivery,
+  type SteerSource,
+  type TaskRuntime,
+  type UnreadSteer,
 } from "./crewRuntime";
 import { retiredResumeText } from "./crewSessions";
 import { laneOrder } from "./crewTurns";
@@ -557,7 +558,8 @@ export class CrewSteer {
    * conversation to resume, but its brief is moments away, so a message
    * waits on its lane like one to a task that waits to start. A start that
    * fails leaves it open for its retry, the lane kept; one cut short by a
-   * quit is returned at the next launch (`releaseUnstartedDispatches`).
+   * quit is returned at the next launch (`releaseUnstartedDispatches`). One left
+   * running with no crewmate keeps its message the same way (`UnsavedWrites`).
    * Kept apart from `waitsToStart`, whose hand-over waits on `nextStart`,
    * which a start not run by `dispatchQueuedTask` or `runBehind` never
    * ends.
@@ -566,8 +568,8 @@ export class CrewSteer {
     return (
       record.kind === "work" &&
       record.status === "active" &&
-      record.activity === "starting" &&
-      !record.sessionFile
+      ((record.activity === "starting" && !record.sessionFile) ||
+        this.core.unsaved.leftRunning(record))
     );
   }
 
@@ -617,6 +619,7 @@ export class CrewSteer {
     source: Parameters<CrewSteer["steerCrewmate"]>[3] = {},
   ): Promise<void> {
     const checked = this.checkSteer(taskId, "firstmate", source);
+    this.settleRecord(taskId);
     const refused = this.steerRefusal(taskId, "firstmate");
     if (refused) throw new Error(refused);
     // What only the source task decides answers now, even while the target
@@ -871,6 +874,14 @@ export class CrewSteer {
     });
   }
 
+  /** What a refused write left waiting is tried first; a task that waits to close takes nothing. */
+  private settleRecord(taskId: string): void {
+    const { unsaved } = this.core;
+    unsaved.retry(taskId);
+    if (unsaved.waits(taskId, "close"))
+      throw new Error(`Task ${taskId} is closing. Spawn a follow-up crewmate instead.`);
+  }
+
   /** A steer recorded on the task's lane, its pictures past those that ride counted on its row as still crossing. */
   private async steerRecorded(
     taskId: string,
@@ -895,6 +906,7 @@ export class CrewSteer {
     attachments: readonly AttachmentRef[] | undefined,
     onRecorded?: (inboxId: number, durable: WakeBody) => void,
   ): Promise<SteerDelivery> {
+    this.settleRecord(taskId);
     let message = renderWake(body);
     // A reply the captain typed under a card: the record reads the captain's words in the message.
     const words = replyWordsSpan(body);
@@ -1130,7 +1142,8 @@ export class CrewSteer {
         if (sentByHost) this.tellBacklogNews(taskId, message);
         return "recorded-held";
       }
-      if (task.turn.busy && !task.turn.running) {
+      // Before its prompt, or after a turn whose end waits to be saved, nothing reads a steer.
+      if (task.turn.busy && (!task.turn.running || this.core.unsaved.waits(taskId, "end"))) {
         const id = enqueue();
         task.queuedSteers.push({ inboxId: id, since: this.core.now() });
         this.recordSteer(taskId, message, source, "queued-next-turn", id);
@@ -1755,7 +1768,8 @@ export class CrewSteer {
     also: Pick<InterruptSource, "switching"> = {},
   ): Promise<CrewSendResult> {
     const task = this.core.tasks.get(taskId);
-    if (!task?.turn.busy) {
+    // The tab offers Stop by the record, which can say it runs with no crewmate behind it.
+    if (!(task ? task.turn.busy : this.core.unsaved.saysRunning(taskId))) {
       return { ok: false, text: "Its turn is not running." };
     }
     try {
@@ -1778,21 +1792,6 @@ export class CrewSteer {
  */
 function handoverMissingLine(from: string): string {
   return `Files from ${from} were to come with the message below, but they did not arrive. If you need them, say so in your report.`;
-}
-
-function handedInput(
-  text: string,
-  rows: readonly number[],
-  turn: number,
-  order: string | undefined,
-): HandedInput {
-  return {
-    sha: createHash("sha256").update(text).digest("hex"),
-    text,
-    rows: [...rows],
-    turn,
-    ...(order ? { order } : {}),
-  };
 }
 
 function stopOf(stop: CrewStop | undefined): { stop?: CrewStop } {

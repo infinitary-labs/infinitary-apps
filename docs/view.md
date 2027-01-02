@@ -205,9 +205,11 @@ A press or ⌘I (`first-mates.open`,
 `docs/keyboard.md`) opens the menu in place:
 each first mate with its reach dot and how it answers from here,
 the shown one checked,
-then Connect to an existing first mate and Manage first mates,
+then Set up a new first mate,
+Connect to an existing first mate and Manage first mates,
 which open Settings -> Devices.
-Connect to an existing first mate opens it with Join by its address open and its field focused (`firstMateConnect`), or at the ways to connect where this computer cannot ask an address.
+Set up a new first mate opens it with the setup's address form open and its field focused, and says under its name how a setup under way stands.
+Connect to an existing first mate opens it with Join by its address open and its field focused (`firstMateAdd`), or at the ways to connect where this computer cannot ask an address.
 The arrows move, Return or Space picks, and Escape closes it.
 `opensFirstMates` (`src/shared/firstMates.ts`) says when the line opens the menu:
 with several kept,
@@ -220,9 +222,15 @@ Command search lists each first mate as "Show your first mate on MacBook Pro", a
 **Add another first mate.**
 Settings -> Devices holds it under the first mates,
 or alone where the computer keeps only another computer's,
-with one row in it:
-Connect to an existing first mate,
+with two rows in it:
+Set up a new first mate,
+with On another computer,
+then Connect to an existing first mate,
 with Join by its address and Paste its link.
+Each form says which of the two it is and hands the other its address:
+Join by its address on a computer with no Infinitary open offers Set it up from here,
+a setup that finds one running offers Connect to it instead,
+and + A computer's form and the setup's link to each other.
 It is a named place (`add-first-mate`,
 `src/shared/settingsPlaces.ts`),
 so command search finds it by words such as another,
@@ -231,8 +239,21 @@ existing,
 connect and switch,
 and the first mate opens it from chat.
 Where this computer's own organization closes connections to other first mates,
-the heading stays and says what the organization allows in place of the row,
-and the menu leaves out Connect to an existing first mate.
+the heading stays and says what the organization allows in place of both rows,
+and the menu leaves out both.
+
+**Set up a new first mate.**
+The shell holds the one run (`SetUpRuns`, `src/main/setUpRun.ts`; `docs/first-launch.md`, "From a window that shows a first mate").
+The window reads it with `inf:devices:set-up-run`, answers it with `inf:devices:set-up-do` and draws each `inf:devices:set-up` push.
+The steps are asked of this computer's own first mate,
+of the command's beside a command,
+or,
+with neither,
+of the shell's own SSH (`src/core/devices/homeSetUp.ts`),
+always as `inf:devices:home-at` from the window's program,
+never its page (`PROGRAM_ONLY_CHANNELS`,
+`src/shared/ipc.ts`).
+Beside a command from before `inf:devices:home-at` (the `home-at` change) the setup is not offered, and one from before `set-up-from-any-window` is asked without `finds`, so it stops as it did then.
 
 **The links in the background.**
 While the app runs, it keeps a link open to each kept first mate the window does not show: a `ViewBackend` with `background` set, opened at start and when a first mate is joined, over the same `HomeLink` the window would dial (`Shell.openLinks`, `src/main/shell.ts`).
@@ -807,7 +828,16 @@ The first mate's own window lists the same rows under its Version row while any 
 On a computer that controls another, the top-right update notice shows the first mate's computer's update with the same line and buttons, its Update opening the row, which asks first; it shows this computer's own step only while it needs the person (`HomeUpdateIndicator`, `src/renderer/src/app/HomeUpdateNotice.tsx`).
 It reads the update again every hour and whenever the first mate's computer's Devices list says one of the following computers moved on.
 The app menu's Check for Updates… and the `updates.check` command check that computer and focus its row's Check for updates; out of reach, the command says that computer is out of reach.
-Update reads that computer's release source again first, then asks, naming the version it installs, how many running tasks finish what they are running before the restart, for up to the save's limit, how many background jobs stop, the computers that follow by themselves after, never one that waits for a person, and that nobody can undo it from here if the new version does not start.
+Update reads that computer's release source again first,
+then asks,
+naming the version it installs,
+how many running tasks finish what they are running before the restart,
+for up to the save's limit,
+how many background jobs stop,
+the computers that follow by themselves after,
+never one that waits for a person,
+the steps whose open terminals it ends (the status's `stops.terminals`),
+and that nobody can undo it from here if the new version does not start.
 Those lines carry counts however much runs there; a closed What stops list under them names each running task on a row of its own, then each task whose background jobs stop with how many, never their commands (the status's `stops.jobsBy`), in a box that scrolls past a bounded height, and Not now and Update sit under it.
 A home without `jobsBy` names no jobs, only their count, and while the work is saved the line counts the tasks it waits for, which the same closed list names.
 While the update waits for words not yet sent at that computer the row says so,
@@ -926,7 +956,7 @@ A view posts the other Mac's card-worthy moments to this Mac's Notification Cent
 - It follows the other Mac's own Notifications switch (Settings → General there), asked with `inf:settings:notifications:get`, a `views` read, before each one.
   That switch covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").
   A switch it could not ask about posts nothing.
-- A note Infinitary writes from its own copy, the startup note and the first crewmate's note, posts nothing when it arrives (`Card.appNote`, #656; `docs/release-notes.md`, "The startup note").
+- A note Infinitary writes from its own copy posts nothing when it arrives (`Card.appNote`, #656; `docs/saved-data/card-app-note.md` lists those notes).
   An answer to a reply under it posts as under any card.
   A view whose first mate predates the mark never sees the startup note as news either: every device reloads after the first mate's computer restarts, and the note goes up during that start.
 - What the view finds when it reads everything again - at its start, or after a reload - is old news, as restored cards are at a restart: it seeds from `inf:cards:list` and posts only what changes after.
@@ -960,6 +990,10 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   A change whose own answer never came is refused with a `LostAnswerError`,
   so the window keeps its press drawn until a list read after the drop says whether it was done (`primitives/predicted-changes.md`).
   Only a read asked while the device is still reaching the other Mac - at its start, or in the one attempt right after a drop - waits for that attempt.
+- **A press shows at once**, however long the round trip: what it changes is drawn within a frame, or its control reads as working where only the other Mac can say what comes of it.
+  One made while the other Mac is out of reach is refused where it was made, in words, and nothing is kept to be sent later.
+  Opening what was not read yet, such as a task's record, still waits one round trip.
+  `primitives/predicted-changes.md` owns the rules, and `scripts/press-door.ts` refuses a screen that goes around them.
 - **Catching up**: a welcome that replays sends the missed pushes in order and nothing else is needed.
   A push that skips a number was lost on the way: the link drops that connection and dials again at once from the push it held, so the other Mac replays the rest (`docs/connection.md`, "Catching up").
   `HomeLink` says each welcome to `onWelcoming` before its state turns in reach, with how many pushes it missed, and to `onReplayed` once the last push it sent again is handled; `ViewBackend` says `replaying` from the one to the other, and only when something was missed.

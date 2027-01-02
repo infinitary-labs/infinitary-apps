@@ -34,6 +34,7 @@ export function phoneDictationStandIn() {
   let pieces = 0;
   let warmed = 0;
   const held: (() => void)[] = [];
+  let card = "";
   const state = () => ({ pieces, warmed, held: held.length });
   const release = () => {
     holds = false;
@@ -73,6 +74,14 @@ export function phoneDictationStandIn() {
         case "POST dictation-on":
           await switched(core, true);
           return state();
+        // What the long card's thread holds of the person's own.
+        case "GET dictation-thread":
+          return {
+            said: core.services.supervisor.cards
+              .thread(card)
+              .messages.filter((line) => line.who === "captain")
+              .map((line) => line.text),
+          };
         // What the next pieces say, until the journey names other words.
         case "POST dictation-says":
           words = await body();
@@ -96,6 +105,7 @@ export function phoneDictationStandIn() {
               { id: "morning", label: "Keep the morning tide" },
             ],
           });
+          card = long;
           supervisor.cards.addMessage(long, "captain", "does the berth cost more at night?");
           supervisor.cards.addMessage(
             long,

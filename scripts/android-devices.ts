@@ -172,6 +172,12 @@ export function foldStatesFromZero(xml: string): string {
   return xml.replace(/<identifier>(\d+)<\/identifier>/g, (_, id: string) => `<identifier>${Number(id) - shift}</identifier>`);
 }
 
+/** The `adb` command that has a made-up number ring the emulator, or give up, by the path a journey asks for. */
+export function callCommand(path: string): string[] | undefined {
+  const does = { "/ring": "call", "/hang-up": "cancel" }[path];
+  return does && ["emu", "gsm", does, "5550100"];
+}
+
 /** The emulator console words that put a foldable in each pose: `adb emu fold`, `adb emu posture 2` and `adb emu unfold`. */
 export function foldCommand(pose: FoldPose): string[] {
   switch (pose) {

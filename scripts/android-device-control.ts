@@ -3,13 +3,14 @@
  * emulator and cannot call `adb emu`, so the runner (scripts/android-journeys.ts) serves it a small HTTP address, carried
  * to the emulator by the runner's bridge and named to the journey as its `deviceControl` argument. `POST /fold`, `/half-fold` and `/unfold`
  * put a foldable in that pose through the console (`foldCommand`), answer once the console has, and fail with the
- * console's own words when it refuses, such as on an emulator that is not a foldable.
+ * console's own words when it refuses, such as on an emulator that is not a foldable. `POST /ring` has a phone call come in
+ * (`gsm call`), and `/hang-up` ends it.
  */
 import { spawnSync } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import { claimedPort } from "../tests/helpers/claimedPort.ts";
 import { controlListener } from "../tests/helpers/phoneControlBody.ts";
-import { foldCommand, poseOfPath } from "./android-devices.ts";
+import { callCommand, foldCommand, poseOfPath } from "./android-devices.ts";
 
 /** Runs one `adb` command and answers its output; refuses on a non-zero exit or a console answer that says KO. */
 export function adb(...args: string[]): string {
@@ -22,6 +23,8 @@ export function adb(...args: string[]): string {
 export async function startDeviceControl(): Promise<{ server: Server; port: number }> {
   const server = createServer(
     controlListener(async ({ method, url = "" }) => {
+      const call = method === "POST" ? callCommand(url) : undefined;
+      if (call) return { status: 200, body: { console: adb(...call) } };
       const pose = method === "POST" ? poseOfPath(url) : undefined;
       if (!pose) return { status: 404, body: { error: `No device control at ${url}` } };
       return { status: 200, body: { pose, console: adb(...foldCommand(pose)) } };

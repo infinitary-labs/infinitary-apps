@@ -4,6 +4,7 @@ import {
   ANDROID_SHAPES,
   ANDROID_TIERS,
   avdSettings,
+  callCommand,
   foldCommand,
   foldStatesFromZero,
   holdsFloor,
@@ -107,6 +108,14 @@ describe("an AVD's config.ini", () => {
     ).toBe(
       "skin.path=/sdk/skins/pixel_fold\nhw.sensor.hinge=yes\nhw.ramSize=8192\nhw.lcd.vsync=60\n",
     );
+  });
+});
+
+describe("ringing the emulator", () => {
+  it("sends the console's call and cancel for a journey's path, and nothing for any other", () => {
+    expect(callCommand("/ring")).toEqual(["emu", "gsm", "call", "5550100"]);
+    expect(callCommand("/hang-up")).toEqual(["emu", "gsm", "cancel", "5550100"]);
+    expect(callCommand("/fold")).toBeUndefined();
   });
 });
 

@@ -225,7 +225,7 @@ export const PHONE_PARTS = [
   { name: "call", test: "testCallTheFirstMate", photos: false, devices: ["ipad"], why: "the call's row sits in the box beside the wide layout's sidebar, its chip stands over the whole workspace, and a keyboard's keys start, mute and end it" },
   // The microphone in the phone's fields (docs/ios.md, "Dictation that keeps listening"): the test home's stand-in speech
   // helper (tests/helpers/phoneDictation.ts) writes what the phone's test tone says.
-  { name: "dictation", test: "testSpeakAnAnswer", photos: false },
+  { name: "dictation", test: "testSpeakAnAnswer", photos: false, keys: true },
   // INF-4794: card pushes, from the one-sentence ask through a sealed card push the test home's real sender posts
   // to its stand-in relay, which the simulator delivers with the relay's words (a simulated push runs no
   // notification part), to the tap that brings Infinitary back.

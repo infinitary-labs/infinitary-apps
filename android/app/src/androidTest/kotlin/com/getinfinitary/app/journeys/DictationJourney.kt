@@ -1,5 +1,7 @@
 package com.getinfinitary.app.journeys
 
+import android.Manifest
+import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -19,11 +21,13 @@ import org.junit.runner.RunWith
  *
  * Data: the test home with a long card, a card beside it and a task, and a stand-in for its speech helper that
  * writes the words this journey sets (tests/helpers/phoneDictation.ts). The speech is the call part's steady tone in place
- * of the microphone; this shows what the phone keeps, sends and draws, never how well speech is understood.
+ * of the microphone, and the phone's own for the call that rings; this shows what the phone keeps, sends and draws, never how well speech is understood.
  * Completion: no microphone shows while the computer cannot write speech; the row stays while the card scrolls and turns
  * over, past the first piece; the words land in the field and go nowhere by themselves; speech a lost connection cut off
- * arrives once, and Send waits for it; another card and leaving the app end the listening and keep the words; the reply, a
- * note, the message box and a task's box each take speech; and it and a call never show together.
+ * arrives once, and Send waits for it; another card, leaving the app, the lock and a phone call that rings end the
+ * listening and keep the words; the reply, edited and sent, reaches its thread with every spoken word once; a note, the
+ * message box and a task's box take speech too; the microphone goes and comes back with the computer's switch; a keyboard's
+ * keys start, finish and cancel it; and it and a call never show together, by key either.
  */
 @RunWith(AndroidJUnit4::class)
 class DictationJourney : TalkJourney() {
@@ -60,8 +64,10 @@ class DictationJourney : TalkJourney() {
         speakWhileReading()
         speechOutlivesTheConnection()
         endingsKeepTheWords(title, cards.getString("other"))
+        switchAndKeys()
         speakIntoANote(cards.getString("part"))
         callAndMicrophoneTakeTurns()
+        editAndSend()
         speakOnHome()
         speakToATask(cards.getString("task"))
 
@@ -158,18 +164,84 @@ class DictationJourney : TalkJourney() {
         showCard(title)
         reveal(REPLY, "the card's reply")
         holds(REPLY, "Yes. Take the evening tide, and book the crane. Tell the pilot. Before noon.", "The words stay with the card they were spoken on")
-        says("Mind the wind.")
+        endsAndKeeps("Mind the wind.", "Leaving the app") {
+            device.pressHome()
+            waitForStop()
+            bringBack()
+        }
+        endsAndKeeps("Mark the outer buoy.", "The lock") {
+            device.sleep()
+            waitForStop()
+            device.wakeUp()
+            device.executeShellCommand("wm dismiss-keyguard")
+            bringBack()
+        }
+        // The phone's own sound, since a ringing phone takes it from whoever holds it; the emulator's microphone is silent.
+        instrumentation.uiAutomation.grantRuntimePermission(PACKAGE, Manifest.permission.RECORD_AUDIO)
+        phoneCallSound = { context, ask -> Heard(PhoneCallSound(context, ask)) }
+        endsAndKeeps("Ring the harbour office.", "A phone call") {
+            ring(true)
+            requireThat(waitForGone(ROW, 20_000), "A phone call that rings leaves the phone listening")
+            picture("dictation-phone-call-rings")
+            ring(false)
+            bringBack()
+        }
+        phoneCallSound = { _, _ -> Heard(Tone { true }) }
+    }
+
+    /** What the reply holds so far. */
+    private var written = "Yes. Take the evening tide, and book the crane. Tell the pilot. Before noon."
+    private fun endsAndKeeps(words: String, what: String, end: () -> Unit) {
+        says(words)
         reveal(REPLYS, "the reply's microphone")
         stretches = 0
         listen(REPLYS)
         requireSoon("The phone never heard the tone", WAIT_MS) { stretches >= 5 }
-        device.pressHome()
-        waitForStop()
-        bringBack()
+        end()
         reach()
-        requireThat(waitForGone(ROW), "Leaving the app ends the listening")
+        requireThat(waitForGone(ROW), "$what ends the listening")
+        written += " $words"
         reveal(REPLY, "the card's reply")
-        holds(REPLY, "Yes. Take the evening tide, and book the crane. Tell the pilot. Before noon. Mind the wind.", "Leaving the app keeps what was heard; the computer: ${heard()}", 40_000)
+        holds(REPLY, written, "$what keeps what was heard; the computer: ${heard()}", 40_000)
+    }
+
+    /** The computer's Dictation switch, with the card up, and a keyboard's keys (docs/keyboard.md). */
+    private fun switchAndKeys() {
+        home("dictation-off")
+        requireThat(waitForGone(MICROPHONE), "Dictation switched off on the computer takes the microphone away")
+        home("dictation-on")
+        reveal(REPLYS, "the microphone, once Dictation is on again")
+        says("Leave this out.")
+        device.pressKeyCode(KeyEvent.KEYCODE_D, CTRL_ALT)
+        requireVisible(ROW, "the listening row from the keys")
+        device.pressKeyCode(KeyEvent.KEYCODE_C, CTRL_ALT)
+        CardNodes.staysTrue(1_500, "The call's keys did something while the phone listens") { device.hasObject(ROW) && !device.hasObject(By.res("call-time")) }
+        device.pressKeyCode(KeyEvent.KEYCODE_ESCAPE)
+        requireThat(waitForGone(ROW), "Escape never canceled the listening")
+        holds(REPLY, written, "Escape drops what had no words yet")
+        says("The tug can wait.")
+        device.pressKeyCode(KeyEvent.KEYCODE_D, CTRL_ALT)
+        requireVisible(ROW, "the listening row from the keys again")
+        requireSoon("The phone never heard the tone", WAIT_MS) { stretches >= 5 }
+        device.pressKeyCode(KeyEvent.KEYCODE_D, CTRL_ALT)
+        requireThat(waitForGone(ROW), "The keys never finished the listening")
+        written += " The tug can wait."
+        holds(REPLY, written, "The keys keep what was said")
+    }
+
+    /** "End with words they can edit or send": the reply's own thread holds every word once, and only after Send. */
+    private fun editAndSend() {
+        fun said() = home("dictation-thread", method = "GET").getJSONArray("said").let { all -> (0 until all.length()).joinToString("\n") { all.getString(it) } }
+        requireThat("evening tide" !in said(), "The spoken words went without Send")
+        reveal(REPLY, "the card's reply")
+        written = written.replace("Before noon.", "By eleven.")
+        type(REPLY, written)
+        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-send") }
+        tap(By.res("card-send").enabled(true))
+        val thread = CardNodes.observe(30_000, { said() }, 1_000) { written in it }.orEmpty()
+        for (words in listOf("Take the evening tide,", "and book the crane.", "Tell the pilot.", "By eleven.", "Mind the wind.", "Mark the outer buoy.", "Ring the harbour office.", "The tug can wait.", "Which hour exactly?"))
+            requireThat(thread.split(words).size == 2, "The thread holds \"$words\" once: $thread")
+        picture("dictation-sent")
     }
 
     private fun speakIntoANote(part: String) {
@@ -236,16 +308,17 @@ class DictationJourney : TalkJourney() {
         appearances("dictation-task", MICROPHONE, "the microphone in the task's box")
     }
 
-    /** The tone, which counts what the phone heard of it, so an ending never comes before the first sound. */
-    private class Heard(private val tone: Tone) : PhoneCallAudio by tone {
+    /** The sound, which counts what the phone heard of it, so an ending never comes before the first sound. */
+    private class Heard(private val sound: PhoneCallAudio) : PhoneCallAudio by sound {
         override suspend fun start(hear: (FloatArray) -> Unit, lost: () -> Unit, played: (PhoneCallOutput) -> Unit) {
             stretches = 0
-            tone.start({ stretches += 1; hear(it) }, lost, played)
+            sound.start({ stretches += 1; hear(it) }, lost, played)
         }
     }
 
     private companion object {
         @Volatile private var stretches = 0
+        const val CTRL_ALT = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
         val MICROPHONE: BySelector = By.res("dictate")
         /** The reply's own; a message box with room for one offers its microphone under the card too. */
         val REPLYS: BySelector = By.res("dictate").hasAncestor(By.res("card-row"))

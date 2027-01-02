@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The microphone in the small box beside a card's pager (docs/android.md, "Dictation that keeps listening"): the box has
+ * The microphone in the small box beside a card's pager (docs/android/dictation.md): the box has
  * room for one button, its hint stays whole, and listening takes the whole row. `DictationJourney` speaks into every field.
  */
 @RunWith(RobolectricTestRunner::class)

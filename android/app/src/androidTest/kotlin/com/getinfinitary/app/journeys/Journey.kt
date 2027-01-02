@@ -58,7 +58,10 @@ abstract class Journey {
      * `unfold` (scripts/android-device-control.ts). The console answers before Android has settled into the new state, so
      * a journey waits for what it reads after (`FoldControlJourney`). Only a foldable shape accepts them.
      */
-    protected fun fold(pose: FoldPose): JSONObject = home(pose.path, at = requireNotNull(argument("deviceControl")) { "deviceControl names the runner's emulator control" })
+    protected fun fold(pose: FoldPose): JSONObject = deviceControl(pose.path)
+    /** A phone call comes in on the emulator, or gives up, through the same control. */
+    protected fun ring(rings: Boolean): JSONObject = deviceControl(if (rings) "ring" else "hang-up")
+    private fun deviceControl(path: String) = home(path, at = requireNotNull(argument("deviceControl")) { "deviceControl names the runner's emulator control" })
 
     protected enum class FoldPose(val path: String) { Closed("fold"), Half("half-fold"), Open("unfold") }
 

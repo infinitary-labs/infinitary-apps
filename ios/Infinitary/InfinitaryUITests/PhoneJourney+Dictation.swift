@@ -12,7 +12,9 @@ extension PhoneJourney {
     /// Completion: no microphone shows while the computer cannot write speech; the row stays while the card scrolls and turns
     /// over, past the first piece; the words land in the field and go nowhere by themselves; speech a lost connection cut off
     /// arrives once, and Send waits for it; another card and leaving the app end the listening and keep the words; the reply,
-    /// a note, the message box and a task's box each take speech; and it and a call never show together.
+    /// edited and sent, reaches its thread with every spoken word once; a note, the message box, small beside the pager too
+    /// where no Call is offered, and a task's box take speech; the microphone goes and comes back with the computer's switch;
+    /// a keyboard's keys start, finish and cancel it; and it and a call never show together, by key either.
     func testSpeakAnAnswer() async throws {
         app.launchEnvironment["INFINITARY_TEST_CALL_SPEECH"] = "tone"
         try await launchJoined()
@@ -37,8 +39,11 @@ extension PhoneJourney {
         try await speakWhileReading(reply, scroll)
         try await speechOutlivesTheConnection(reply)
         try await endingsKeepTheWords(reply, title: title, other: other)
+        try await switchAndKeys(reply)
+        try await speakInTheSmallBox()
         try await speakIntoANote(try XCTUnwrap(cards["part"] as? String))
         try await callAndMicrophoneTakeTurns()
+        try await editAndSend(reply)
         try await speakOnHome()
         try await speakToATask(try XCTUnwrap(cards["task"] as? String))
 
@@ -162,6 +167,67 @@ extension PhoneJourney {
         XCTAssertTrue(dictationRow.waitForAbsence(timeout: 20), "Leaving the app ends the listening")
         revealForProbe(reply, in: scroll)
         holds(reply, "Yes. Take the evening tide, and book the crane. Tell the pilot. Before noon. Mind the wind.", "Leaving the app keeps what was heard", timeout: 40)
+    }
+
+    /// The computer's Dictation switch, with the card up, and a keyboard's keys (docs/keyboard.md).
+    private func switchAndKeys(_ reply: XCUIElement) async throws {
+        let written = "Yes. Take the evening tide, and book the crane. Tell the pilot. Before noon. Mind the wind."
+        _ = try await home("dictation-off")
+        XCTAssertTrue(dictateButton.waitForAbsence(timeout: 10), "Dictation switched off on the computer takes the microphone away")
+        _ = try await home("dictation-on")
+        XCTAssertTrue(dictateButton.waitForPresence(timeout: 10), "Dictation switched on again brings it back\n\(app.debugDescription)")
+        try await says("Leave this out.")
+        app.typeKey("d", modifierFlags: [.command, .option])
+        XCTAssertTrue(dictationRow.waitForPresence(timeout: 10), "The keys start the listening\n\(app.debugDescription)")
+        app.typeKey("c", modifierFlags: [.command, .option])
+        XCTAssertFalse(app.staticTexts["call-time"].waitForExistence(timeout: 1.5), "The call's keys do nothing while the phone listens")
+        stillListens("The call's keys")
+        try await pressKeyThroughHome("escape")
+        XCTAssertTrue(dictationRow.waitForAbsence(timeout: 10), "Escape cancels the listening")
+        holds(reply, written, "Escape drops what had no words yet")
+        try await says("The tug can wait.")
+        app.typeKey("d", modifierFlags: [.command, .option])
+        XCTAssertTrue(dictationRow.waitForPresence(timeout: 10), app.debugDescription)
+        try await Task.sleep(for: .seconds(1))
+        app.typeKey("d", modifierFlags: [.command, .option])
+        XCTAssertTrue(dictationRow.waitForAbsence(timeout: 10), "The keys finish the listening")
+        holds(reply, written + " The tug can wait.", "The keys keep what was said")
+    }
+
+    /// The box beside the card's pager has room for one button: this microphone where no Call is offered.
+    private func speakInTheSmallBox() async throws {
+        _ = try await home("call-voice-unpicked")
+        chromeBackOnPhone(in: app)
+        XCTAssertTrue(app.buttons["call-start"].waitForAbsence(timeout: 10), app.debugDescription)
+        let inBox = app.otherElements["phone-composer"].buttons["dictate"].firstMatch
+        XCTAssertTrue(inBox.waitForPresence(timeout: 10), app.debugDescription)
+        picture("dictation-small-box")
+        let small = app.otherElements["phone-composer"].firstMatch.frame.width
+        tapOnPhone(inBox)
+        XCTAssertTrue(dictationRow.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertGreaterThan(dictationRow.frame.width, small, "Listening opens the box to the whole row")
+        picture("dictation-small-box-listening")
+        tapOnPhone(app.buttons["dictation-cancel"].firstMatch)
+        XCTAssertTrue(dictationRow.waitForAbsence(timeout: 10), app.debugDescription)
+        _ = try await home("call-voice-picked")
+        XCTAssertTrue(app.buttons["call-start"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(inBox.exists, "The small box holds Call alone")
+    }
+
+    /// "End with words they can edit or send": the reply's own thread holds every word once, and only after Send.
+    private func editAndSend(_ reply: XCUIElement) async throws {
+        func said() async throws -> String { (try await home("dictation-thread", method: "GET")["said"] as? [String] ?? []).joined(separator: "\n") }
+        let before = try await said()
+        XCTAssertFalse(before.contains("evening tide"), "The spoken words went without Send")
+        revealForProbe(reply, in: app.scrollViews["card-scroll"].firstMatch)
+        focusForPhoneTyping(reply, in: app)
+        reply.typeText("By eleven.")
+        tapOnPhone(app.buttons["send-reply"])
+        let thread = try await readPhoneUntil(30, interval: 1, read: said, until: { $0.contains("By eleven.") })
+        for words in ["Yes.", "Take the evening tide,", "and book the crane.", "Tell the pilot.", "Before noon.", "Mind the wind.", "The tug can wait.", "By eleven.", "Which hour exactly?"] {
+            XCTAssertEqual(thread.components(separatedBy: words).count, 2, "The thread holds \"\(words)\" once: \(thread)")
+        }
+        picture("dictation-sent")
     }
 
     private func speakIntoANote(_ part: String) async throws {

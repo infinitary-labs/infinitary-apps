@@ -90,9 +90,9 @@ class CardsCaptureJourney : CardBodyJourney() {
         assertTrue("Settings stayed open\n${dump()}", waitForGone(By.res("settings-sheet")))
         over()
         again()
-        ring(true)
+        rings(true)
         over()
-        ring(false)
+        rings(false)
         again()
         device.pressHome()
         waitForStop()
@@ -186,7 +186,7 @@ class CardsCaptureJourney : CardBodyJourney() {
     private val audio get() = instrumentation.targetContext.getSystemService(AudioManager::class.java)
 
     /** The phone's sound as it stands while a call rings out loud, which the phone's own app sets the same way. */
-    private fun ring(rings: Boolean) {
+    private fun rings(rings: Boolean) {
         audio.mode = if (rings) AudioManager.MODE_RINGTONE else AudioManager.MODE_NORMAL
     }
 

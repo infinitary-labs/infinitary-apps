@@ -12,6 +12,8 @@ import {
 import type { MockProviderServer } from "../e2e/mockProvider";
 import { callFinished, callNamed } from "../e2e/scenarios/callFinished";
 import { cardHandle, resultOf, seedGrokVoicePicked } from "./liveVoiceHome";
+import { phoneDictationStandIn } from "./phoneDictation";
+import { phoneHomeStandIns } from "./phoneHomeEnv";
 import { MARKER_ROWS, PLAN_CARD } from "./planCard";
 
 /** How the first mate answers the requests the journey says on a call: each waits until the journey lets it go. */
@@ -34,11 +36,14 @@ export async function startPhoneCall(userData: string, firstMate: MockProviderSe
   seedGrokVoicePicked(userData);
   const voice = new VoiceStandIn();
   process.env.INFINITARY_LIVE_VOICE_GROK_URL = await voice.start();
+  const dictation = phoneDictationStandIn();
   let controls: ReturnType<typeof phoneCallControls> | undefined;
   return {
-    command: (core: Core, command: string, body: () => Promise<string>) => {
+    /** The home's stand-ins with the dictation part's speech helper among them. */
+    standIns: { ...phoneHomeStandIns, voice: dictation.voice },
+    command: async (core: Core, command: string, body: () => Promise<string>) => {
       controls ??= phoneCallControls(core, voice, firstMate);
-      return controls(command, body);
+      return (await controls(command, body)) ?? dictation.command(core, command, body);
     },
     stop: () => {
       delete process.env.INFINITARY_LIVE_VOICE_GROK_URL;

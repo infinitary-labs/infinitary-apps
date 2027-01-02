@@ -136,7 +136,8 @@ const pathsOf = ({ cwd, folders, lent = [] }: OpenTask) =>
 
 /** The same from a task's record, for a close after a restart. */
 function wordsInside({ spec, entered }: Kept): (command: string) => string {
-  const cwd = entered && spec.workspace && pathHere(spec.workspace.path);
+  const path = spec.workspace?.path;
+  const cwd = entered && path && pathHere(path);
   if (!cwd) return (command) => command;
   const paths = new PathsInText([cwd, ...entered.kept, ...entered.lent]);
   return (command) => paths.commandInside(command);

@@ -329,7 +329,7 @@ describe.skipIf(!HERE)("a cloud sandbox from a Windows PC", () => {
     const origin = "http://127.0.0.1:8125";
     const start = { command, folder: cwd, origin, withinMs: 30_000 };
     try {
-      const began = await starts.run(TASK, start, { host: "127.0.0.1", port: 8125 });
+      const began = await starts.run(TASK, start, { origin, host: "127.0.0.1", port: 8125 });
       expect(began.kind, JSON.stringify(began)).toBe("answered");
       expect(await run(`cat "${insidePath(evidence)}/a\\b.txt"`)).toBe("up\n");
     } finally {

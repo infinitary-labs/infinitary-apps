@@ -6000,6 +6000,7 @@ Capture versions and applicability remain retained data, never rendered on new s
 Before media name the story's base and After media its head; a picture truly captured on another version keeps that version as its `captureHead` with an applicability declaration saying why it still shows that state, so an older Before picture keeps its true source while the base stays the original comparison, and nothing is relabelled (INF-2660).
 Version-1 saved stories keep their rendering; already published descriptions are not rewritten automatically.
 Changed views have Before and After media; new views have only After; an invisible change has no views and an explicit no-picture reason.
+Quick stories may omit pictures without a no-picture reason.
 Under Before and after, each changed view pairs its Before pictures with its After pictures, with one caption per view.
 On the card, each view's caption sits above its own boxed table: a changed view's header reads Before and After over its two columns, and each row holds the matching pictures, the first beside the first; no label sits under a picture.
 When a changed view holds only still pictures the host marks its table `data-inf-compare`,

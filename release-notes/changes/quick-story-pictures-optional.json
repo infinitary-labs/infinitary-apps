@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "quick-story-pictures-optional",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Quick change stories can omit screenshots",
+      "body": "Infinitary accepts Quick change stories about visible changes without Before and After screenshots. Default and Careful still require those screenshots for visible changes.",
+      "noPicture": "The change affects story acceptance, not how a story looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

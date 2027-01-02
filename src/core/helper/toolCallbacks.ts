@@ -139,6 +139,7 @@ const STORY_MAP_PACKING = contractChange("story-map-packing");
 const STORY_SQUASH_TEXT = contractChange("story-squash-text");
 /** A story marked as written in the retired six-field form (`short-story.md`). */
 const SHORT_STORY = contractChange("short-story");
+const QUICK_STORY_PICTURES = contractChange("quick-story-pictures");
 /** A story whose base the app measured (`story-base-measured.md`). */
 const STORY_BASE_MEASURED = contractChange("story-base-measured");
 
@@ -633,6 +634,7 @@ export function toolCallbacks(
         return Promise.resolve(PLACED_REPLACES_REFUSAL);
       return words("inf:work:github-write", [input], signal);
     },
+    storyRigorAtHome: () => listsChange(options.homeChanges?.() ?? null, QUICK_STORY_PICTURES),
     // The home opens, checks and merges with its own sign-in, once it has
     // brought the branch home; an artifact is written here before it answers.
     onPrepareChange: (drafted, toolSignal) => {

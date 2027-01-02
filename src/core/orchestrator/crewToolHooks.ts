@@ -900,6 +900,7 @@ export class CrewToolHooks {
     task: TaskRuntime,
   ): Pick<
     CrewmateSpec,
+    | "storyRigorAtHome"
     | "onPrepareChange"
     | "onOpenChange"
     | "onShowMergeCard"
@@ -971,6 +972,7 @@ export class CrewToolHooks {
       checkChange &&
       deliverableOf(this.core.options.tasks.get(task.id)) === "change"
         ? {
+            storyRigorAtHome: () => true,
             ...(prepareChange && canPrepare
               ? {
                   onPrepareChange: (

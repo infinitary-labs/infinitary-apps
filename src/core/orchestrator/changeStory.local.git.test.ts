@@ -11,6 +11,7 @@ import { endTurn, fakeCrewTimersEachTest, tick } from "../../../tests/helpers/cr
 import { ACCEPTED_ROW, acceptedReading } from "../../../tests/helpers/liveValidation";
 import { type LocalTask, localTask } from "../../../tests/helpers/localMergeTask";
 import { stageChangePresentation } from "../pi/changePresentation";
+import { PREPARE_CHANGE_TOOL, SHOW_MERGE_CARD_TOOL } from "../pi/forgeTools";
 import type { MergeCardStop } from "./mergeCardSteps";
 import { reportFromStory } from "./storyReport";
 
@@ -185,6 +186,43 @@ describe("a change ended with its story", () => {
     expect((await reportFromStory(lab.at.tasks, lab.taskId, {}, record)).said).toBe("");
     expect(record).not.toHaveBeenCalled();
   });
+
+  // INA-17: the card guide exempts only Quick stories from Before and After pictures.
+  it("prepares and shows the same Quick visible-copy story without screenshots", async () => {
+    const lab = await localTask();
+    const { noPicture: _none, ...story } = STORY;
+    const delegate = { ...lab.spec, picturesDir: lab.media };
+    await PREPARE_CHANGE_TOOL.bind(delegate)?.run({ story });
+    expect(ledger(lab)?.revisions[0]?.views).toEqual([]);
+    expect(
+      await SHOW_MERGE_CARD_TOOL.bind(delegate)?.run({ id: "merge-meter", story }),
+    ).toMatchObject({
+      text: expect.stringContaining("Showed the merge card"),
+    });
+    await tick();
+    expect(lab.at.cards().find((card) => card.title === STORY.title)?.body).toContain(
+      "The meter shows the true value.",
+    );
+  });
+
+  it.each([
+    ["standard", "prepare", PREPARE_CHANGE_TOOL],
+    ["standard", "merge-card", SHOW_MERGE_CARD_TOOL],
+    ["reviewed", "prepare", PREPARE_CHANGE_TOOL],
+    ["reviewed", "merge-card", SHOW_MERGE_CARD_TOOL],
+  ] as const)(
+    "still refuses the visible-copy story at %s rigor through %s",
+    async (rigor, command, tool) => {
+      const lab = await localTask(false, rigor);
+      const { noPicture: _none, ...story } = STORY;
+      const delegate = { ...lab.spec, picturesDir: lab.media };
+      const args = command === "merge-card" ? { id: "merge-meter", story } : { story };
+      expect(await tool.bind(delegate)?.run(args)).toMatchObject({
+        text: expect.stringContaining("A story without media needs Before and After pictures"),
+      });
+      expect(ledger(lab)).toBeUndefined();
+    },
+  );
 
   it("keeps a changed screen's pictures, each at the version it shows", async () => {
     const lab = await localTask(false, "quick", "release");

@@ -21,7 +21,7 @@ export const TITLE = "The meter reads true";
  */
 export async function localTask(
   automatic = false,
-  rigor: "quick" | "reviewed" = "quick",
+  rigor: "quick" | "standard" | "reviewed" = "quick",
   into?: string,
 ) {
   const crewmate = fakeCrewmate();

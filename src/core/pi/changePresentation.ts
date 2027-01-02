@@ -10,6 +10,7 @@ import {
   type ChangePresentationDraft,
   changePresentationDraftSchema,
   type PresentationAsset,
+  pendingRigorPresentationDraftSchema,
   type RetainedPresentationMedia,
   type StagedChangePresentation,
   type VersionedPresentationDraft,
@@ -200,15 +201,19 @@ async function measuredVersions(worktree: string): Promise<{ base: string; head:
 async function versionedDraft(
   input: ChangePresentationDraft,
   worktree: string,
+  checkRigorAtHome = false,
 ): Promise<VersionedPresentationDraft> {
-  const draft = parseWithZodRefusal(changePresentationDraftSchema, input, refusedStory);
+  const schema = checkRigorAtHome
+    ? pendingRigorPresentationDraftSchema
+    : changePresentationDraftSchema;
+  const draft = parseWithZodRefusal(schema, input, refusedStory);
   const { base, head } = draft;
   const story = atVersions(
     draft,
     base !== undefined && head !== undefined ? { base, head } : await measuredVersions(worktree),
   );
   // The author's own picture versions meet a measured base or head only now.
-  parseWithZodRefusal(changePresentationDraftSchema, story, refusedStory);
+  parseWithZodRefusal(schema, story, refusedStory);
   return story;
 }
 
@@ -220,6 +225,7 @@ export async function stageChangePresentation(
   cardBodiesDir?: string,
   /** Where the story's files for the captain are kept (`keepStoryFiles`). */
   fileRoot?: CardFileRoot,
+  checkRigorAtHome = false,
 ): Promise<StagedChangePresentation> {
   const brief = "retired" in given;
   const input = brief
@@ -227,7 +233,7 @@ export async function stageChangePresentation(
     : given;
   afterMergeTitlesFit(input.afterMerge);
   await fullCommitIdsFit(input, root.worktree);
-  const draft = await versionedDraft(input, root.worktree);
+  const draft = await versionedDraft(input, root.worktree, checkRigorAtHome);
   const selected = draft.views.flatMap((view) => [...view.before, ...view.after]);
   // These figures are generated solely from typed selected paths, never arbitrary author HTML.
   const body = selected

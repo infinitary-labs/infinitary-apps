@@ -74,6 +74,7 @@ import { batchSquash, observedSquashSource, publishedSquash, squashReading } fro
 import { StoryValidation, withKeptEvidence } from "./storyValidation";
 
 export type PresentationLedger = Pick<TaskService, "get"> & {
+  policiesOf?: TaskService["policiesOf"];
   delivery: Pick<
     TaskService["delivery"],
     | "changePresentation"
@@ -289,12 +290,17 @@ export class ChangePresentations {
           // task runs on, never what the staged story claimed.
           const deviceId = this.options.tasks.get(taskId)?.deviceId;
           const { sections: given, baseMeasured: _measured, ...rest } = staged;
+          const quickWithoutPictures =
+            this.options.tasks.policiesOf?.(task)?.rigor.value === "quick" &&
+            !staged.noPicture &&
+            staged.views.every((view) => view.map !== undefined);
           const cardSections =
             staged.version === 2 && given
               ? filledSections(given, (id) => this.options.cardSection?.(taskId, id))
               : undefined;
           const story = parseStory({
             ...rest,
+            quickWithoutPictures: quickWithoutPictures ? true : undefined,
             ...(cardSections ? { cardSections } : {}),
             ...(staged.files
               ? {

@@ -203,6 +203,11 @@ export const changePresentationDraftSchema = z
   })
   .superRefine(evidenceRelations)
   .superRefine(ownFaults);
+// The worker validates supplied media; only the home can read the current task rigor.
+export const pendingRigorPresentationDraftSchema = z
+  .strictObject(changePresentationDraftSchema.shape)
+  .superRefine((draft, ctx) => evidenceRelations(draft, ctx, true))
+  .superRefine(ownFaults);
 export type ChangePresentationDraft = z.infer<typeof changePresentationDraftSchema>;
 
 /** A story with every version and default the app fills when its author left them out. */
@@ -313,6 +318,8 @@ const savedPresentationShape = z.strictObject({
    */
   afterApplicability: words.optional(),
   noPicture: words.optional(),
+  /** The home granted the picture exemption when it prepared this Quick story. */
+  quickWithoutPictures: z.literal(true).optional(),
   /** Kept on the merge card only, never uploaded where the project lives. */
   files: z.array(presentationFileSchema).max(50).optional(),
   checked: checked.optional(),
@@ -334,7 +341,7 @@ const savedPresentationShape = z.strictObject({
   pictures: z.array(cardPictureSchema),
 });
 export const changePresentationSchema = savedPresentationShape
-  .superRefine(evidenceRelations)
+  .superRefine((story, ctx) => evidenceRelations(story, ctx, story.quickWithoutPictures))
   .superRefine(storyTiers);
 export type ChangePresentation = z.infer<typeof changePresentationSchema>;
 
@@ -346,6 +353,7 @@ export const stagedChangePresentationSchema = savedPresentationShape
     revision: true,
     cardSections: true,
     afterApplicability: true,
+    quickWithoutPictures: true,
   })
   .extend({
     sections: z.array(stagedCardSectionSchema).max(CARD_SECTIONS_MAX).optional(),
@@ -355,7 +363,7 @@ export const stagedChangePresentationSchema = savedPresentationShape
      */
     baseMeasured: z.literal(true).optional(),
   })
-  .superRefine(evidenceRelations)
+  .superRefine((story, ctx) => evidenceRelations(story, ctx, true))
   .superRefine(storyTiers);
 export type StagedChangePresentation = z.infer<typeof stagedChangePresentationSchema>;
 export const presentationRecoverySchema = z.strictObject({
@@ -561,6 +569,7 @@ function evidenceRelations(
     }[];
   },
   ctx: z.RefinementCtx,
+  quickWithoutPictures = false,
 ): void {
   const views = draft.views ?? [];
   // A version an author left out is compared once the app has filled it.
@@ -571,7 +580,8 @@ function evidenceRelations(
   // A map's change view draws the project's parts, not a screen people use,
   // so a change with nothing to see still says why beside it.
   const screens = views.filter((view) => view.map === undefined);
-  if (screens.length === 0 && !draft.noPicture) issue(NO_MEDIA_REFUSAL, ["views"]);
+  if (screens.length === 0 && !draft.noPicture && !quickWithoutPictures)
+    issue(NO_MEDIA_REFUSAL, ["views"]);
   if (screens.length > 0 && draft.noPicture)
     issue("Use views or a no-picture account, not both.", ["noPicture"]);
   // The map part draws into fixed element ids, so one card holds one map.

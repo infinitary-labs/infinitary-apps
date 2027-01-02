@@ -9,3 +9,4 @@ reviewed ru/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
 reviewed vi/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
 reviewed zh-hans/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
 reviewed zh-hant/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed pt-pt/projects.md #working-copies read=d8318bdc40d62806 lines=7b008ad4

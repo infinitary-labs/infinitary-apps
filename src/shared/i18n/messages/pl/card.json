@@ -215,7 +215,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary zablokowało adres {site} – program na komputerze przeglądarki. Oddaj sterowanie, a członek załogi będzie mógł pozwolić stronie się z nim połączyć.",
   "cardBrowserBlockedPolicy": "Twoja organizacja zablokowała adres {site} w przeglądarkach zadań.",
   "cardBrowserBlockedPrivate": "Infinitary zablokowało adres {site}, bo należy on do sieci prywatnej. Przeglądarka zadania łączy się z prywatną stroną tylko po jej nazwie, gdy zezwolisz na tę nazwę w Ustawieniach.",
-  "cardBrowserChromeAway": "Twój Chrome jest otwarty, ale rozszerzenie Infinitary w nim nie odpowiada. Spróbuj ponownie za chwilę.",
+  "cardBrowserChromeAway": "Twój Chrome jest otwarty, ale rozszerzenie Infinitary w nim nie odpowiada. Gdy odpowie, poproś członka załogi o ponowne pytanie.",
   "cardBrowserChromeClosed": "Twój Chrome jest zamknięty.",
   "cardBrowserChromeHeld": "Infinitary puściło tę kartę, więc nic, co tam robisz, nie jest słyszane ani zapisywane.",
   "cardBrowserChromeHeldPage": "Ta karta należy do ciebie, w twoim Chrome ({computer}).",

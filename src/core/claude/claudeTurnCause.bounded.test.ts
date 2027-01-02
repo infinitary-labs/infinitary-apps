@@ -54,7 +54,11 @@ class World {
   private unsettled: Request[] = [];
   private unreported: Request[] = [];
 
-  constructor(private readonly subModel: string) {}
+  constructor(
+    private readonly subModel: string,
+    /** What the turn's own replies are named; the client books them under `MAIN`. */
+    private readonly replyModel: string,
+  ) {}
 
   private newCalls(): ClaudeCallUsage {
     return new ClaudeCallUsage((usage) => this.record(usage));
@@ -155,7 +159,8 @@ class World {
   /** One request's frames, as the client streams them. */
   private send(request: Pick<Request, "id" | "model" | "turn">): void {
     const scope = request.turn === undefined ? { parent_tool_use_id: "toolu_sub" } : {};
-    const message = { id: request.id, model: request.model };
+    const model = request.turn === undefined ? request.model : this.replyModel;
+    const message = { id: request.id, model };
     this.calls.observe(
       { type: "stream_event", event: { type: "message_start", message }, ...scope },
       MAIN,
@@ -220,11 +225,11 @@ class World {
 /** The first two events of every order: nothing else can happen before them. */
 const BEGUN = ["host", "session"] as const satisfies readonly Event[];
 
-function run(subModel: string): { orders: number; opened: number } {
+function run(subModel: string, replyModel: string): { orders: number; opened: number } {
   let orders = 0;
   let opened = 0;
   const walk = (events: readonly Event[]) => {
-    const world = new World(subModel);
+    const world = new World(subModel, replyModel);
     const own = new Map<number, number>();
     for (const event of events) {
       if (event === "own") own.set(world.current, (own.get(world.current) ?? 0) | world.nextBit);
@@ -243,12 +248,13 @@ function run(subModel: string): { orders: number; opened: number } {
 }
 
 it.each([
-  ["a model of its own", "claude-haiku-4-5"],
-  ["the turn's own model", MAIN],
+  ["subagents on a model of their own", "claude-haiku-4-5", MAIN],
+  ["subagents on the turn's own model", MAIN, MAIN],
+  ["replies a gateway names its own way", "claude-haiku-4-5", "gateway-1"],
 ])(
-  "records a turn's cause once, on its own first record, with subagents on %s",
-  (_, model) => {
-    const { orders, opened } = run(model);
+  "records a turn's cause once, on its own first record, with %s",
+  (_, subModel, replyModel) => {
+    const { orders, opened } = run(subModel, replyModel);
     expect(orders).toBeGreaterThan(10_000);
     // The walk reached orders in which two turns each had a record of their own.
     expect(opened).toBeGreaterThan(0);

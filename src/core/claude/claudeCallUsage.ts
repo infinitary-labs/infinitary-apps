@@ -56,9 +56,14 @@ export class ClaudeCallUsage {
   private readonly queued: { part: FmModelUsage; own: boolean }[] = [];
   /** The running turn's own requests, a subagent's never among them. */
   private readonly own = new Set<string>();
-  /** The running turn until its first record (`FmUsage.opensTurn`), with what its first request said. */
+  /**
+   * The running turn until its first record (`FmUsage.opensTurn`), with what
+   * its first request said and every model its own requests may be booked
+   * under: the one each reply names and the one the session says answers,
+   * since a gateway can answer under a name of its own.
+   */
   private opening:
-    | { jobEnded: () => boolean; asked?: { model?: string; jobEnded: boolean } }
+    | { jobEnded: () => boolean; asked?: { models: Set<string>; jobEnded: boolean } }
     | undefined;
   private readonly streams = new Map<
     string,
@@ -100,12 +105,11 @@ export class ClaudeCallUsage {
   }
 
   /** The turn's own conversation asked its model. */
-  private asked(model: unknown): void {
-    if (!this.opening || this.opening.asked) return;
-    this.opening.asked = {
-      ...(typeof model === "string" ? { model: this.modelId(model) } : {}),
-      jobEnded: this.opening.jobEnded(),
-    };
+  private asked(...models: unknown[]): void {
+    if (!this.opening) return;
+    this.opening.asked ??= { models: new Set(), jobEnded: this.opening.jobEnded() };
+    for (const model of models)
+      if (typeof model === "string") this.opening.asked.models.add(this.modelId(model));
   }
 
   /** The mark of the turn's first record, given once. */
@@ -137,7 +141,7 @@ export class ClaudeCallUsage {
       // flush its predecessor without cutting live text or open tools.
       if (scope === "") for (const usage of this.drain()) this.emit(usage);
       const body = row.event.message;
-      if (scope === "") this.asked(body?.model);
+      if (scope === "") this.asked(body?.model, mainModel);
       if (scope === "") this.lifetime = cacheWriteLifetime(body?.usage) ?? this.lifetime;
       if (typeof body?.id === "string" && typeof body.model === "string")
         this.streams.set(scope, {
@@ -149,7 +153,7 @@ export class ClaudeCallUsage {
     // Every reply of the main conversation says what it wrote, streamed or not.
     if (row.type === "assistant" && scope === "") {
       this.lifetime = cacheWriteLifetime(row.message?.usage) ?? this.lifetime;
-      if (!row.error) this.asked(row.message?.model);
+      if (!row.error) this.asked(row.message?.model, mainModel);
     }
     const stream = this.streams.get(scope);
     if (!stream) return;
@@ -231,9 +235,9 @@ export class ClaudeCallUsage {
    * names only other models holds a subagent's share alone and opens nothing.
    */
   private opened(usage: FmUsage): FmUsage {
-    const model = this.opening?.asked?.model;
-    const main = usage.models?.find((part) => this.modelId(part.model) === model);
-    if (model !== undefined && usage.models && !main) return usage;
+    const own = this.opening?.asked?.models;
+    const main = usage.models?.find((part) => own?.has(this.modelId(part.model)));
+    if (own?.size && usage.models && !main) return usage;
     const mark = this.opens();
     if (!mark.opensTurn) return usage;
     return {

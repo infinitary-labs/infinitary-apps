@@ -11,7 +11,7 @@ import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
 import { effectTook } from "../askEffect";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import type { ForgePull } from "../forge";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskDelivery, TaskRecord } from "../storage/taskRecords";
@@ -301,7 +301,7 @@ export class SettleService {
         this.host.tasks.delivery.setPendingSettle(record.id, null);
         continue;
       }
-      background.start(
+      runsWithTheApp(
         "report-card-settle",
         this.reportCardSettle(
           record.id,

@@ -114,7 +114,7 @@ export class RepositoryMoves {
         return { ok: false, text: `${key} closed while it was moving, so it stays closed.` };
       this.host.tasks.restartInRepository(taskId, target, actor);
       this.host.repoint(taskId);
-      background.start("sweep-gates", this.host.sweepGates(this.host.now()));
+      background.start("sweep-gates", Promise.resolve(this.host.sweepGates(this.host.now())));
       return {
         ok: true,
         // i18n-exempt: a tool answer served to the first mate, not shown to a person

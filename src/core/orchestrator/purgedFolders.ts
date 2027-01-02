@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { background } from "../background";
+import { runsWithTheApp } from "../background";
 import { FolderHoldsMount } from "../folderMounts";
 import { removeUnlocking } from "../removePastRefusals";
 import type { SettingsStore } from "../storage/settingsStore";
@@ -81,7 +81,7 @@ export async function removePurgedFolders(
     if (close && !closed.has(folder)) {
       // A session may never close, as a Pi run held in a callback does, so
       // its folder goes now as far as it can and again once it closes.
-      background.start(
+      runsWithTheApp(
         "remove-folder",
         removeFolder(folder.dir)
           .catch(() => {})

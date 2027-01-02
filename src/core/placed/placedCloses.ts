@@ -222,7 +222,7 @@ export class PlacedCloses {
       } else if (unrecorded) this.unrecordedTaken.add(noted);
     }
     if (kept.length > 0 && recorded && untilClose && closedNow)
-      background.start("decide-kept", this.options.decideKept?.(task));
+      background.start("decide-kept", Promise.resolve(this.options.decideKept?.(task)));
     if (
       unrecorded &&
       now === undefined &&

@@ -41,7 +41,11 @@ import {
 } from "./line";
 import { freeOf, goesBehind, waitingOn, without } from "./lineBehind";
 import { OwnEdits } from "./ownEdits";
-import type { BatchPracticeSnapshot, PracticeLineState } from "./practiceSnapshot";
+import {
+  type BatchPracticeSnapshot,
+  PRACTICE_LINE_STATES,
+  type PracticeLineState,
+} from "./practiceSnapshot";
 import { unanswered } from "./pushing";
 import { tellStackMain } from "./rebuild";
 import { trialStands } from "./repairSet";

@@ -161,7 +161,7 @@ export class BrowserViews {
     const watch: Watch = {
       sink: (picture, paced) => {
         if (paced) pace.push(picture);
-        else background.start("show-viewer", viewer.show({ taskId, ...picture }));
+        else background.start("show-viewer", Promise.resolve(viewer.show({ taskId, ...picture })));
       },
       unwatch: () => undefined,
       pace,

@@ -2,7 +2,7 @@ import { englishOf, said } from "@shared/i18n/said";
 import type { ComputerMove, MoveCancel } from "@shared/placement";
 import { CLOUD, ITS_SANDBOX } from "@shared/runsIn";
 import type { MoveEnding } from "@shared/workStay";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { movePlace } from "../placed/hoursEnd";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -55,7 +55,7 @@ export class SourceConfirmations {
       if (!this.confirmMove(taskId, at)) this.look(taskId);
       return true;
     }
-    background.start(
+    runsWithTheApp(
       "confirm-source-move",
       line.applied.then(() => this.confirmMove(taskId, at)),
     );

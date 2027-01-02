@@ -618,7 +618,9 @@ export async function startHomeDevices(options: {
     },
     ...(options.step ? { step: options.step } : {}),
   });
-  tellWatched = () => background.start("read-computer-resource-feed", computerResourceFeed.read());
+  tellWatched = () => {
+    computerResourceFeed.read();
+  };
   if (standIns.networkName) {
     devices.noteNetworkName(standIns.networkName);
   } else {

@@ -34,7 +34,7 @@ import type { MarkedThrough } from "@shared/through";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { throughNow } from "../askedFromTheCommand";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { browserPolicyResult, isOpenBrowser } from "../browser/browserPolicy";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import { CARD_DRAFTS_CHANGE } from "../connection/cardCompatibility";
@@ -1135,7 +1135,7 @@ export class CardActions {
         );
         return {};
       }
-      background.start(
+      runsWithTheApp(
         "report-card-settle",
         this.core.settling.settle.reportCardSettle(
           card.taskId,
@@ -1156,7 +1156,7 @@ export class CardActions {
         // Every emit boundary refuses a settle without a task; belt and
         // braces here rather than a settle of nothing.
         if (!card.taskId) return {};
-        background.start(
+        runsWithTheApp(
           "report-card-settle",
           this.core.settling.settle.reportCardSettle(
             card.taskId,
@@ -1171,7 +1171,7 @@ export class CardActions {
         // The declaration sent nothing. Only this chrome click sends the
         // kept write, once; the crewmate hears what came of it once.
         if (hostCard && takenCard) {
-          background.start(
+          runsWithTheApp(
             "answer-host-card",
             this.core.integrationAsks
               .answerHostCard(
@@ -1197,7 +1197,7 @@ export class CardActions {
           // A kept github_write's standing yes (docs/forge.md, "A write that asks").
           const standing = effect.standing;
           if (takenCard)
-            background.start(
+            runsWithTheApp(
               "answer-integration-card",
               this.writeAsks.answerIntegrationCard(
                 card.id,
@@ -1472,7 +1472,7 @@ export class CardActions {
     carriedOut?: true,
     stillAsks?: StillAsking,
   ): void {
-    background.start(
+    runsWithTheApp(
       "steer-crewmate",
       this.core.steer
         .steerCrewmate(
@@ -1606,7 +1606,7 @@ export class CardActions {
       },
       once: `review-decision:${card.id}:${card.offerId ?? card.lifecycleId ?? ""}`,
     };
-    background.start(
+    runsWithTheApp(
       "steer-crewmate",
       this.core.steer
         .steerCrewmate(builder.id, wake, source === "chrome" ? "captain" : "firstmate", {
@@ -1661,7 +1661,7 @@ export class CardActions {
       return;
     }
     if (!this.core.tasks.has(record.id) && !record.sessionFile) return;
-    background.start(
+    runsWithTheApp(
       "steer-crewmate",
       this.core.steer
         .steerCrewmate(
@@ -1712,7 +1712,7 @@ export class CardActions {
     // A record no crewmate can hear - no live session and none to resume -
     // has nobody to tell; the close stays on the record alone.
     if (!this.core.tasks.has(taskId) && !record.sessionFile) return;
-    background.start(
+    runsWithTheApp(
       "steer-crewmate",
       this.core.steer
         .steerCrewmate(

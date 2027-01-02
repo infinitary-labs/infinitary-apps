@@ -62,9 +62,10 @@ export class BackgroundWork {
 export const background = new BackgroundWork();
 
 /**
- * Starts work meant to run as long as the app, such as a watch. Nothing
- * waits for it, so whoever starts it also stops it. `name` says what it is
- * for the reader of the call.
+ * Starts work meant to run as long as the app, such as a watch, or that ends
+ * only when a model, a person or another computer answers, such as a turn.
+ * Nothing waits for it, so whoever starts it also stops it. `name` says what
+ * it is for the reader of the call.
  */
 export function runsWithTheApp(_name: string, work: PromiseLike<unknown> | undefined): void {
   void work;

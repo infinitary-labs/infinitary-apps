@@ -5,7 +5,7 @@ import { reportSummary } from "@shared/feed";
 import { englishOf, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { failureSaid } from "@shared/i18n/saidError";
 import { cutText } from "@shared/textCut";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { FolderHoldsMount } from "../folderMounts";
@@ -522,7 +522,7 @@ export class CrewWatch {
       return;
     }
     if (this.core.options.tasks.get(taskId)?.shape?.computer_move?.phase === "waiting")
-      background.start("run-computer-move", this.core.moves.runComputerMove(taskId, deliver));
+      runsWithTheApp("run-computer-move", this.core.moves.runComputerMove(taskId, deliver));
     else deliver();
   }
 
@@ -822,7 +822,7 @@ export class CrewWatch {
     try {
       const resumed = await this.core.sessions.resumeTask(taskId, "lane-resume");
       const served = this.core.sessions.withStandingNow(taskId, due);
-      background.start(
+      runsWithTheApp(
         "run-turn",
         this.core.turns.runTurn(resumed, laneTurnText(served), ids, pictures.images, {
           rows: served,

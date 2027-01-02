@@ -49,8 +49,9 @@ export class LineReadings {
     /** Reads one task's lines, and answers how to ask again when their version moved meanwhile. */
     private readonly read: (taskId: string, sharing: Sharing) => Promise<LinesAsked | undefined>,
     /** Runs what it is given once a pass had time to ask for every card's lines. */
-    private readonly afterPass: (run: () => void) => void = (run) =>
-      background.start("unref", setTimeout(run, GATHER_MS).unref()),
+    private readonly afterPass: (run: () => void) => void = (run) => {
+      setTimeout(run, GATHER_MS).unref();
+    },
   ) {}
 
   /** Asks for the task's lines, unless they are being read now. */

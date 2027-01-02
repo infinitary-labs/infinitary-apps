@@ -22,7 +22,7 @@ import { CLOUD } from "@shared/runsIn";
 import type { MoveAnswer, MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
 import type { MoveEnding, StayHold } from "@shared/workStay";
 import { seatTool } from "../axi/appToolWords";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { notInPlace } from "../computers/copyClose";
 import { computerBehind } from "../connection/contractChanges";
 import {
@@ -148,13 +148,14 @@ export class ComputerMoves {
       switchingModel: (id) => models.switchingModel(id),
     });
     const look = (id: string) =>
-      background.start("run-computer-move", this.runComputerMove(id).catch(warnMove));
+      runsWithTheApp("run-computer-move", this.runComputerMove(id).catch(warnMove));
     this.movedPlaces = new MovedPlaces({
       tasks: options.tasks,
       inbox: options.inbox,
       computerName: (id) => this.computerName(id),
-      resend: (computer) =>
-        background.start("move-changed-line", options.moveChangedLine?.(computer)),
+      resend: (computer) => {
+        options.moveChangedLine?.(computer);
+      },
       goesOn: (id) => this.goesOn(id),
     });
     this.confirmations = new SourceConfirmations(
@@ -580,7 +581,7 @@ export class ComputerMoves {
       if (move?.phase !== "moving" && move?.phase !== "undoing") this.giveBackTaken(record.id);
       if (!move) continue;
       if (move.phase === "waiting")
-        background.start("run-computer-move", this.runComputerMove(record.id).catch(warnMove));
+        runsWithTheApp("run-computer-move", this.runComputerMove(record.id).catch(warnMove));
       else if (move.phase === "moving")
         await this.endUnfinishedMove(record.id, saidPart("crewmateMoveInterrupted"));
       else if (move.phase === "retiring" && (move.restartFrom !== undefined || move.preparing)) {

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { HOME } from "@shared/deviceNames";
 import { workRequests } from "@shared/work";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { CHANGE_RECOVERY, changeRecoveryCheck } from "./workRecovery";
 
 /** A work request one of the app's own crewmate tools sends its home. */
@@ -195,7 +195,7 @@ export class RequestsToTheirEnd<T> {
     const limited = new Promise<never>((_resolve, reject) => {
       giveUp = reject;
     });
-    background.start(
+    runsWithTheApp(
       "mark-request-limit-handled",
       limited.catch(() => undefined),
     );
@@ -288,7 +288,7 @@ export class RequestLimit {
       fail = reject;
     });
     // Raced only while the request runs; an untaken rejection is not a crash.
-    background.start(
+    runsWithTheApp(
       "mark-request-limit-handled",
       limited.catch(() => undefined),
     );

@@ -11,7 +11,7 @@ import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
 import type { CrewStop } from "@shared/tasks";
 import { keepFiles, keepImages } from "../attachments";
 import { seatTool } from "../axi/appToolWords";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { KeptUntilBack, NotOpenThere } from "../placed/crewMachines";
@@ -701,7 +701,7 @@ export class CrewSteer extends CrewSteerInputs {
     });
     // Held from here: nothing recorded on the lane is read before the files.
     this.handing.set(taskId, crossing);
-    background.start(
+    runsWithTheApp(
       "hand-over-crossed-files",
       crossing.then(() => this.handOverEnded(taskId, crossing)),
     );
@@ -878,7 +878,7 @@ export class CrewSteer extends CrewSteerInputs {
       .finally(() => this.crossingRows.delete(rowId));
     const ended = Promise.all([before, copied]).then(() => undefined);
     this.handing.set(taskId, ended);
-    background.start(
+    runsWithTheApp(
       "hand-over-crossed-files",
       ended.then(() => this.handOverEnded(taskId, ended)),
     );
@@ -1585,7 +1585,7 @@ export class CrewSteer extends CrewSteerInputs {
       }
     });
     this.handing.set(taskId, ended);
-    background.start(
+    runsWithTheApp(
       "hand-over-reply-files",
       ended.then(() => this.handOverEnded(taskId, ended)),
     );

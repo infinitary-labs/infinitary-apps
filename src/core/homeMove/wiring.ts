@@ -29,7 +29,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLEANUP_LOOK_OFFER } from "@shared/runbooks";
 import { STANDBY_SECRETS_HYBRID_CHANGE } from "@shared/standby";
 import { askingView, askingViewLists } from "../askedFromAView";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
@@ -233,7 +233,7 @@ export function taskMovesOf({
     },
     moveTask: (taskId, to) => supervisor.moves.requestComputerMove(taskId, to, "captain"),
     lookAgain: (taskId) => {
-      background.start(
+      runsWithTheApp(
         "run-computer-move",
         supervisor.moves.runComputerMove(taskId).catch((caught: unknown) => {
           console.warn(`[home-move] could not look at a task's move again: ${String(caught)}`);

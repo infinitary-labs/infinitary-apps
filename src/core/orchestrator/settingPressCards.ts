@@ -10,7 +10,6 @@ import {
 } from "@shared/settingPress";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { askingViewActor } from "../askedFromAView";
-import { background } from "../background";
 import type { CoreDispatch } from "../dispatcher";
 import {
   type SettingFacts,
@@ -156,7 +155,9 @@ export class SettingPressCards {
     const actor = {
       kind: "captain" as const,
       ...askingViewActor(),
-      stillStands: () => background.start("still-stands", this.stillStands(arg)),
+      stillStands: () => {
+        this.stillStands(arg);
+      },
     };
     const { value } = arg;
     switch (arg.action) {

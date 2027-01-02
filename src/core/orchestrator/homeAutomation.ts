@@ -1,7 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
 import { INBOX_WORDS } from "@shared/integrations";
-import { background } from "../background";
 import type { DecisionModels } from "../decisions/decisionModel";
 import { EventScreenOffer } from "../decisions/eventScreenOffer";
 import { eventScreen } from "../decisions/homeDecisions";
@@ -120,14 +119,18 @@ export function startHomeAutomation({
     now,
     watchGate,
     events: withTaskEvents(tasks, integrationEvents(integrations), supervisor.inPlaceWork.tagWaits),
-    raise: (cardId) => background.start("raise-card", supervisor.cards.putOffs.raiseCard(cardId)),
+    raise: (cardId) => {
+      supervisor.cards.putOffs.raiseCard(cardId);
+    },
     // A hold's event rule ends its task's hold (docs/automation.md, "A rule that ends a hold").
     endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),
     removed: (rule) => supervisor.holdRules.ruleGone(rule),
     screen: eventScreen(decisions),
     heartbeat: (at, line) => heartbeatBeat(beatHost, at, line),
     runbookRules: () => runbooks.rules(),
-    enabled: (record) => background.start("offer", eventScreenOffer.offer(record)),
+    enabled: (record) => {
+      eventScreenOffer.offer(record);
+    },
     // A turn that handled several runs links each to its own rule's tasks (docs/automation.md, "Deliveries").
     startedBy: (taskId) => tasks.capture.automationStart(taskId),
     // The inbox's receipts say an event was handled once its delivery was.

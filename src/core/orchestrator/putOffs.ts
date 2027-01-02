@@ -446,7 +446,9 @@ export function waitThroughAutomation(
   putOffs.bindRules({
     create: (spec, prompt, card) =>
       scheduler.create(spec, prompt, true, undefined, undefined, { card }),
-    cancel: (id) => background.start("cancel-scheduler", scheduler.cancel(id)),
+    cancel: (id) => {
+      scheduler.cancel(id);
+    },
     // The click's rule has no project, so a connection Use on limits is refused at the card's emit, not the click.
     checkEvent: (spec) => scheduler.checkEvent(spec, null),
     placed: (id) => scheduler.placed(id),

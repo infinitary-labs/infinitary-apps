@@ -100,7 +100,7 @@ export class MemoryGuard {
     const what = `${stop.programs.length} programs of ${stop.owner} holding ${stop.heldBytes} bytes, most of it in ${most.count} ${most.name}`;
     if (signalled === 0) {
       // i18n-exempt: a line of the guard's own notes, never shown to a person
-      background.start("log", log(`the memory limit could not stop ${what}`));
+      background.start("log", Promise.resolve(log(`the memory limit could not stop ${what}`)));
       return;
     }
     stops.add({
@@ -113,7 +113,7 @@ export class MemoryGuard {
     });
     tell(stops.untold);
     // i18n-exempt: a line of the guard's own notes, never shown to a person
-    background.start("log", log(`the memory limit stopped ${what}`));
+    background.start("log", Promise.resolve(log(`the memory limit stopped ${what}`)));
   }
 
   private same({ pid, birth }: ProgramKey, group?: number): boolean {

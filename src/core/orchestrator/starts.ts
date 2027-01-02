@@ -12,7 +12,7 @@ import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
 import { isFolderRepair, levelDefaultReasoning } from "@shared/routingPolicy";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { computerBehind } from "../connection/contractChanges";
 import { refuseUncontained } from "../environments/runtimeFacts";
@@ -1137,7 +1137,7 @@ export class CrewStarts {
       crewmate,
     });
     this.core.facts.broadcastCrewCounts();
-    background.start(
+    runsWithTheApp(
       "prepare-first-turn",
       this.core.turns.prepareFirstTurn(task, minted, [briefRowId], pictures.images),
     );

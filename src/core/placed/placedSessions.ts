@@ -21,7 +21,7 @@ import {
 } from "@shared/work";
 import type { CheckedOut, OwnEarlierAt, Unpushed } from "@shared/workCopies";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import type { WorkDeviceContact } from "../connection/connection";
 import {
   type ContractChangeName,
@@ -1193,7 +1193,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       if (placed.deviceId !== device.id || !session) continue;
       // What waited for it goes now; the record's copy may have missed a turn's end the drop cut off.
       session.reached();
-      background.start(
+      runsWithTheApp(
         "copy-record",
         placed.record
           .copy()

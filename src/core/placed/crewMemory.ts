@@ -232,7 +232,10 @@ export class CrewMemory {
     const now = this.now();
     if (now - this.lastRefresh >= RESERVE_REFRESH_MS) {
       this.lastRefresh = now;
-      background.start("refresh-crew-ceiling", (this.options.refresh ?? refreshCrewCeiling)());
+      background.start(
+        "refresh-crew-ceiling",
+        Promise.resolve((this.options.refresh ?? refreshCrewCeiling)()),
+      );
     }
     const { read } = this.files;
     const launched = (this.options.programs ?? crewPrograms)();

@@ -1,4 +1,4 @@
-import { background } from "../background";
+import { runsWithTheApp } from "../background";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRuntime } from "./crewRuntime";
 
@@ -19,7 +19,7 @@ export function stopTurnSafely(
   if (!session || !task.turn.running || task.turn.closing || task.turn.pause) return;
   task.turn.hold({ row: carryOnRow(inbox, task, stopped), held: stopped });
   const asked = session.stopSafely ? session.stopSafely() : session.abort();
-  background.start(
+  runsWithTheApp(
     "report-unstopped-turn",
     Promise.resolve(asked).catch((caught: unknown) => {
       console.warn(`[crew] a turn held by its ${stopped} could not be stopped:`, caught);

@@ -14,7 +14,7 @@ import type {
   WorkOrderChannel,
   WorkOrderResponse,
 } from "@shared/work";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { claudeModelName } from "../claude/claudeModels";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { orderFrameBytes } from "../connection/orderFrame";
@@ -311,7 +311,7 @@ export class PlacedSession implements ModelSession {
         reject,
       };
       this.prompts.set(orderId, asked);
-      background.start(
+      runsWithTheApp(
         "send-placed-session",
         this.send("inf:session:prompt", this.promptArgs(orderId, text, images)).then(
           ({ turn }) => {
@@ -534,7 +534,7 @@ export class PlacedSession implements ModelSession {
     // Idle there, its client lets go too, and the record's copy takes its
     // last words. The computer reads its live session for that: a turn in
     // progress or carried on by itself is never stopped.
-    background.start(
+    runsWithTheApp(
       "detach-there",
       this.detachThere(why === "move")
         .then(() => (this.link.inReach() ? this.link.copy() : undefined))

@@ -13,7 +13,7 @@
  * `clashes-branch`: the same with the branch work goes into. `moved`: its pushed branch is no
  * longer at the approved version. `refused`: the batch cannot take it, for `reason`.
  */
-const PRACTICE_LINE_STATES = [
+export const PRACTICE_LINE_STATES = [
   "fits",
   "rebuilding",
   "waiting-repair",

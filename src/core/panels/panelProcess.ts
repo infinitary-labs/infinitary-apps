@@ -1,4 +1,4 @@
-import { background as backgroundWork } from "../background";
+import { background as backgroundWork } from "../background.ts";
 import type {
   PanelAskOp,
   PanelChildMessage,

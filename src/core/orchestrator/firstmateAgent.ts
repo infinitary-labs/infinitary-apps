@@ -1,4 +1,4 @@
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAgentOptions";
 import type { TurnPayload } from "./firstmateTurnPayload";
 
@@ -779,7 +779,7 @@ export class FirstmateAgent {
     this.turn.aboutCardId = aboutCardId;
     // The live words ride no row: a cut-off turn parks them (runTurn).
     this.turn.liveCaptain = accepted;
-    background.start(
+    runsWithTheApp(
       "run-turn",
       this.runTurn(
         admitted,

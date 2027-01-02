@@ -12,7 +12,7 @@ import {
   type TypedFailure,
   turnRefusalWords,
 } from "@shared/plainProblem";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { computerBehind } from "../connection/contractChanges";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
@@ -1520,7 +1520,7 @@ export class CrewTurns {
       // is answering, leaves the next turn to start here (INF-7437).
       // Delivery waits for the look's answer, so a look that awaits
       // anything before it claims the pause never loses that race.
-      background.start("run-computer-move", this.core.moves.runComputerMove(task.id, deliver));
+      runsWithTheApp("run-computer-move", this.core.moves.runComputerMove(task.id, deliver));
     } else if (this.core.options.tasks.get(task.id)?.shape?.effort_switch) {
       // A change of effort asked mid-turn reopens the same conversation at
       // the new effort here, after any reopen above that would carry it,

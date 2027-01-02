@@ -254,9 +254,9 @@ async function addHere(
   if (!added) throw new Error("The account was not registered.");
   options.upkeep.slots.reconcile();
   // Its own catalog, in the background: nothing waits on it.
-  background.start("refresh-served", options.upkeep.served.refresh(record.id));
+  background.start("refresh-served", Promise.resolve(options.upkeep.served.refresh(record.id)));
   // The gate may just have closed: the first time, that is the welcome.
-  background.start("reconcile-home-computer", options.firstRun().reconcile());
+  background.start("reconcile-home-computer", Promise.resolve(options.firstRun().reconcile()));
   // An account whose models are known without a catalog read changes the pickers now.
   modelsChanged(options.upkeep);
   return added;
@@ -273,10 +273,10 @@ async function signInHere(
       options.vault.signIn(accountId, authBridge, signInOptions.another === true),
     )
     .finally(() => bridge.claudeSignInEnded?.(accountId));
-  background.start("refresh-served", options.upkeep.served.refresh(accountId));
+  background.start("refresh-served", Promise.resolve(options.upkeep.served.refresh(accountId)));
   const view = (await options.vault.views()).find((entry) => entry.id === accountId);
   if (!view) throw new Error("The account is no longer registered.");
-  background.start("reconcile-home-computer", options.firstRun().reconcile());
+  background.start("reconcile-home-computer", Promise.resolve(options.firstRun().reconcile()));
   return view;
 }
 
@@ -301,7 +301,7 @@ async function saveCustomHere(
   // A connection approved from the file starts following it at once.
   after?.reapplyCustomFile?.();
   upkeep.slots.reconcile();
-  background.start("reconcile-home-computer", options.firstRun().reconcile());
+  background.start("reconcile-home-computer", Promise.resolve(options.firstRun().reconcile()));
   const view = vault.customViews().find((entry) => entry.accountId === record.id);
   if (!view) throw new Error("This connection could not be saved.");
   modelsChanged(upkeep);
@@ -311,7 +311,7 @@ async function saveCustomHere(
 async function recheckCustomHere(options: HomeComputerOptions, accountId: string) {
   const view = await options.vault.customRecheck(accountId);
   options.upkeep.slots.reconcile();
-  background.start("reconcile-home-computer", options.firstRun().reconcile());
+  background.start("reconcile-home-computer", Promise.resolve(options.firstRun().reconcile()));
   modelsChanged(options.upkeep);
   return view;
 }
@@ -328,8 +328,9 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
       vault.setEnabled(accountId, enabled);
       if (enabled && isCustomApiProvider(vault.get(accountId)?.providerId ?? ""))
         await vault.runtimeFor(accountId);
-      if (enabled) background.start("refresh-served", upkeep.served.refresh(accountId));
-      background.start("reconcile-home-computer", options.firstRun().reconcile());
+      if (enabled)
+        background.start("refresh-served", Promise.resolve(upkeep.served.refresh(accountId)));
+      background.start("reconcile-home-computer", Promise.resolve(options.firstRun().reconcile()));
       modelsChanged(upkeep);
       return;
     }
@@ -384,7 +385,7 @@ async function removeHere(options: HomeComputerOptions, accountId: string): Prom
   // boundary and announces the move.
   if (!custom && upkeep.settings.getFirstmateAccount() === accountId)
     upkeep.settings.setFirstmateAccount(null);
-  background.start("reconcile-home-computer", options.firstRun().reconcile());
+  background.start("reconcile-home-computer", Promise.resolve(options.firstRun().reconcile()));
 }
 
 /** Tells the window and the pickers that the models on offer changed. */

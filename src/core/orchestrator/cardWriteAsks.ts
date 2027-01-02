@@ -2,7 +2,7 @@ import { said } from "@shared/i18n/said";
 import { type IntegrationApprovalChoice, NOT_ALLOWED_WHY } from "@shared/integrations";
 import { type ShareAskFacts, shareCall } from "@shared/listingShare";
 import { allowanceCovers, type IntegrationAllowance, type WriteAsk } from "@shared/writeAsk";
-import { background } from "../background";
+import { runsWithTheApp } from "../background";
 import { type IntegrationAskTaken, NOT_NOW_WHY, withRan } from "../integrations";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -47,7 +47,7 @@ export class CardWriteAsks {
     askId: string,
     settled?: (sent: WriteAskSent) => void,
   ): void {
-    background.start(
+    runsWithTheApp(
       "send-write-ask",
       this.core.options.sendWriteAsk?.(taskId, askId).then((sent) => {
         settled?.(sent);
@@ -335,7 +335,7 @@ export class CardWriteAsks {
   ): void {
     const [first, ...rest] = outcomes;
     if (!first) return;
-    background.start(
+    runsWithTheApp(
       "steer-crewmate",
       this.core.steer
         .steerCrewmate(

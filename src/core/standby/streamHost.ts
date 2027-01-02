@@ -1,4 +1,4 @@
-import type { StandbyHome, StandbyView } from "@shared/devices";
+import type { StandbyHome, StandbyView } from "@shared/standby";
 import type { StepRunner } from "../freeze/passSteps";
 import type { LogFolding } from "../storage/sqliteThread";
 import type { PagesDatabase } from "./logs";

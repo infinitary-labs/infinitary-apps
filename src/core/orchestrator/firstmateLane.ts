@@ -1,5 +1,5 @@
 import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch } from "../knowledge/origin";
 import type { SelfSourceFacts } from "../selfSource/resolve";
@@ -342,7 +342,7 @@ export class FirstmateLane {
     this.host.delivery.adopt(batch);
     this.host.takeBacks.serving(batch);
     this.host.turn.aboutCardId = aboutCardId;
-    background.start(
+    runsWithTheApp(
       "run-turn",
       this.host.runTurn(
         admitted,

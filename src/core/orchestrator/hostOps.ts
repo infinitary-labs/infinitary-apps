@@ -38,7 +38,7 @@ import {
 import type { CrewStop } from "@shared/tasks";
 import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
@@ -347,13 +347,13 @@ export class HostOps {
   runHostOp(effect: HostEffect, answers?: readonly CardAnswer[]): { effect?: ShellEffect } {
     switch (effect.op) {
       case FSEVENTSD_RESTART_OP:
-        background.start("start-fseventsd", this.fseventsd?.start(effect.arg));
+        this.fseventsd?.start(effect.arg);
         return {};
       case FSEVENTSD_AUTO_RESTART_OP:
-        background.start("start-fseventsd", this.fseventsd?.start(effect.arg, true));
+        this.fseventsd?.start(effect.arg, true);
         return {};
       case FSEVENTSD_AUTO_OFF_OP:
-        background.start("start-fseventsd-off", this.fseventsdOff?.start(effect.arg));
+        this.fseventsdOff?.start(effect.arg);
         return {};
       case ALLOW_CLOUD_OP:
         this.core.starts.cloud.allow(effect.arg ?? "");
@@ -407,7 +407,7 @@ export class HostOps {
         if (effect.arg) this.core.options.tasks.delivery.deferCaptainAction(effect.arg);
         return {};
       case TERMINAL_STEP_OP:
-        background.start("start-terminal-steps", this.terminalSteps?.start(effect.arg));
+        runsWithTheApp("start-terminal-steps", this.terminalSteps?.start(effect.arg));
         return {};
       // Run here opens in the window that pressed it and never comes as a choice (`CardActions`).
       case TERMINAL_HERE_OP:
@@ -1580,7 +1580,7 @@ export class HostOps {
   ): string | undefined {
     if (this.core.options.inbox.holds.stuck(taskId)?.crashes !== undefined)
       return m.taskMoveCrashHeld();
-    background.start(
+    runsWithTheApp(
       "steer-crewmate",
       this.core.steer
         .steerCrewmate(

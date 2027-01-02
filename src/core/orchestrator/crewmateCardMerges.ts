@@ -2,7 +2,7 @@ import { type Card, type MergeEffect, mergeEffectOf } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { type SaidPart, saidPart } from "@shared/i18n/said";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import { currentChange } from "../storage/changeProjection";
 import type { MergeReceipt } from "../storage/decisionStore";
 import type { CompletionOffer, MergeAuthorization } from "../storage/taskRecords";
@@ -167,7 +167,7 @@ export class CrewmateCardMerges {
     // A merge the app sends now gives the card back its buttons when it is
     // refused, so the merge is never left with no one (INF-2746).
     const mergeNow = (mode: "land" | "merge-pr") => {
-      background.start(
+      runsWithTheApp(
         "report-card-settle",
         this.host.settling.settle
           .reportCardSettle(

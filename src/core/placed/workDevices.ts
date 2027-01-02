@@ -1,7 +1,7 @@
 import { takesWork } from "@shared/contractFeatures";
 import { type StayDoorAnswer, StayRefused } from "@shared/stayDoors";
 import type { WorkOrderRequest, WorkOrderResponse } from "@shared/work";
-import { background } from "../background";
+import { runsWithTheApp } from "../background";
 import {
   DeviceOutOfReachError,
   type HomeConnection,
@@ -188,7 +188,7 @@ export class WorkDevices {
       () => undefined,
     );
     this.copyLanes.set(deviceId, settled);
-    background.start(
+    runsWithTheApp(
       "forget-copy-lane",
       settled.then(() => {
         if (this.copyLanes.get(deviceId) === settled) this.copyLanes.delete(deviceId);

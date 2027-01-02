@@ -10,7 +10,6 @@ import {
   directionPressArgSchema,
 } from "@shared/settingPress";
 import { askingViewActor } from "../askedFromAView";
-import { background } from "../background";
 import type { CoreDispatch } from "../dispatcher";
 import type { StandingDirections } from "../knowledge/directions";
 import {
@@ -253,7 +252,9 @@ export class DirectionCards {
       kind: "captain" as const,
       ...askingViewActor(),
       pressed: { card: arg.card, title: title.slice(0, 400) },
-      stillStands: () => background.start("still-stands", this.stillStands(arg)),
+      stillStands: () => {
+        this.stillStands(arg);
+      },
     });
   }
 }

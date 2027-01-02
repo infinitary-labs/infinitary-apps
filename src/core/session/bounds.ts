@@ -244,7 +244,7 @@ class WatchedSession implements ModelSession {
     try {
       return await new Promise<T | undefined>((resolve, reject) => {
         this.settlePrompt = () => resolve(undefined);
-        background.start("prompt-within-bounds", prompt().then(resolve, reject));
+        runsWithTheApp("prompt-within-bounds", prompt().then(resolve, reject));
       });
     } finally {
       this.settlePrompt = undefined;

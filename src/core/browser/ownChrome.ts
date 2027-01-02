@@ -336,9 +336,9 @@ export class OwnChromeUse {
   private async joined(): Promise<void> {
     for (let waited = 0; waited < JOIN_MS; waited += JOIN_LOOK_MS) {
       if (this.core.options.host.own?.ready()) return;
-      await new Promise<void>((done) =>
-        background.start("end-join-look", this.core.timer(JOIN_LOOK_MS, done)),
-      );
+      await new Promise<void>((done) => {
+        this.core.timer(JOIN_LOOK_MS, done);
+      });
     }
   }
 

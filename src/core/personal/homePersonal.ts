@@ -281,8 +281,9 @@ export async function startHomePersonal(options: {
   runbooks.subscribe(() => background.start("refresh-personal", personal.refresh()));
   options.projectPanels?.subscribe(() => background.start("refresh-personal", personal.refresh()));
   // A project's panel is set to its own project on its first turn-on; a removed repository's leave with their data.
-  const place = (shownId: string, projectId: string) =>
-    background.start("set-panel-projects", preferences.setPanelProjects(shownId, [projectId]));
+  const place = (shownId: string, projectId: string) => {
+    preferences.setPanelProjects(shownId, [projectId]);
+  };
   const clearData = async (repoId: string, shownIds: string[]) => {
     await personal.refresh();
     await personal.clearSlices((slice) => isProjectPanelSliceOf(slice, repoId));

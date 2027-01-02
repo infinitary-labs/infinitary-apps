@@ -1,5 +1,5 @@
 import { createContext, Script } from "node:vm";
-import { runsWithTheApp } from "../background";
+import { runsWithTheApp } from "../background.ts";
 import type { ProgramChildMessage, ProgramOp, ProgramParentMessage } from "./programProtocol";
 
 /**

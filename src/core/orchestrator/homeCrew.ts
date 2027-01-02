@@ -814,8 +814,9 @@ export function startHomeCrew({
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
     unsentCardWords: (cardId) => cardDrafts.unsentWords(cardId),
     endedCardDrafts: cardDrafts,
-    giveBackCardDraft: (cardId, lifecycle, draft) =>
-      background.start("give-back", cardDrafts.giveBack(cardId, lifecycle, draft)),
+    giveBackCardDraft: (cardId, lifecycle, draft) => {
+      cardDrafts.giveBack(cardId, lifecycle, draft);
+    },
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:
     // the captain is looking at the card he typed under.

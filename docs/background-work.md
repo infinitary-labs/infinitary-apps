@@ -11,7 +11,8 @@ A piece of work that nothing awaits is started there under a name, its promise i
 - `settled()` answers once no piece is running, those a piece began as it ended included.
 - `begunSettled()` answers once the pieces begun before the call have ended, and a later one holds nothing.
 - `new BackgroundWork(background)` makes a group with its own `settled`, such as git's clean-ups (`src/core/workspace/git.ts`), whose pieces the process's owner holds too.
-- `runsWithTheApp(name, work)` is for work meant to run as long as the app, such as a watch.
+- `runsWithTheApp(name, work)` is for work meant to run as long as the app, such as a watch,
+  and for work that ends only when a model, a person or another computer answers, such as a turn.
   Nothing waits for it, so whoever starts it stops it.
 
 The name says what the piece does in lowercase words joined by hyphens, such as `park-working-copy`, since a wait that gives up names it.

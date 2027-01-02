@@ -11,7 +11,7 @@ import {
 } from "@shared/i18n/said";
 import type { Slot } from "@shared/modelSlots";
 import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { SecondReadRun } from "../storage/taskRecordTypes";
 import { TaskService } from "../tasks/taskService";
@@ -296,7 +296,7 @@ export function pressSecondRead<Run extends SecondReadRun>(
     });
     unstarted({ notRun: "failed", why: kind.words.didNotStart });
   };
-  background.start(
+  runsWithTheApp(
     "start-second-read",
     Promise.resolve(picked)
       .then(begin)

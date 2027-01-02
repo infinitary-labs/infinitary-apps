@@ -19,7 +19,7 @@ import { savedRunsIn } from "@shared/runsIn";
 import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import {
   type ContractChangeName,
   computerBehind,
@@ -1279,7 +1279,7 @@ export class CrewSessions {
     const refuse = () => {
       if (this.core.tasks.get(record.id) === task) this.core.tasks.delete(record.id);
       task.session = session;
-      background.start("dispose-session", this.disposeSession(task));
+      runsWithTheApp("dispose-session", this.disposeSession(task));
     };
     let verdict: "committed" | "stale" | "again" | "elsewhere";
     try {
@@ -1441,7 +1441,7 @@ export class CrewSessions {
    */
   endIfLetGo(task: TaskRuntime): void {
     if (this.core.tasks.get(task.id) === task) return;
-    background.start("dispose-session", this.disposeSession(task));
+    runsWithTheApp("dispose-session", this.disposeSession(task));
     throw new Error("This task's crewmate was let go while its conversation opened.");
   }
 
@@ -1485,7 +1485,7 @@ export class CrewSessions {
    */
   releaseSession(runtime: TaskRuntime, ended = false): void {
     this.core.turns.turnOver(runtime.id);
-    background.start("dispose-session", this.disposeSession(runtime, ended));
+    runsWithTheApp("dispose-session", this.disposeSession(runtime, ended));
   }
 
   /** Whether the task's conversation is opening now. */

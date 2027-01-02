@@ -59,7 +59,7 @@ import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { WebSocket, WebSocketServer } from "ws";
-import { background } from "../background";
+import { background, runsWithTheApp } from "../background";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
@@ -1174,7 +1174,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           else if (frame.refusal) waiting.reject(new LocalYesRefusal(frame.refusal));
           else if (frame.notOpen) waiting.reject(new ConversationNotOpenError());
           else waiting.reject(new Error(frame.error));
-        } else background.start("answer-connection", answer(client, frame));
+        } else runsWithTheApp("answer-connection", answer(client, frame));
       });
     };
 

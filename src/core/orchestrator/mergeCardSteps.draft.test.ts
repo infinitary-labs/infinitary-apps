@@ -44,11 +44,12 @@ describe("show_merge_card with a draft the person asked for", () => {
       ...at,
       forge,
       walk: (draft?: boolean) => at.service.mergeCard.walk("ab12cd34", story, draft),
+      again: () => at.service.mergeCard.walk("ab12cd34"),
     };
   }
 
   it("opens the pull request as a draft with the review switch off, and says so", async () => {
-    const { forge, tasks, walk } = await ending();
+    const { forge, tasks, walk, again } = await ending();
     const shown = await walk(true);
     expect(shown.stop).toBeUndefined();
     expect(forge.drafts).toEqual([true]);
@@ -59,6 +60,10 @@ describe("show_merge_card with a draft the person asked for", () => {
       draftAsked: true,
       reviewDraft: { number: 42, draft: true },
     });
+    // A later call, which passes neither the story nor the choice, says it too.
+    expect((await again()).did).toEqual([
+      "It is a draft; only the captain's merge click marks it ready.",
+    ]);
   });
 
   it("says the pull request opened ready without the choice", async () => {

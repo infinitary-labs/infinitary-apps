@@ -1052,17 +1052,33 @@ describe("GitLabForge", () => {
 // its rules.
 describe("whether a project's approval rules ask for a review", () => {
   // Issue #4093: a failed read never counts as no rules.
-  const answering = (answer: () => Response) =>
-    forgeAnswering((_method, path) =>
-      path === `/api/v4${PROJECT}/approval_rules`
-        ? answer()
-        : Response.json({ message: "404 Project Not Found" }, { status: 404 }),
-    ).forge;
+  const answering = (answer: () => Response, project?: Record<string, unknown>) =>
+    forgeAnswering((_method, path) => {
+      if (path === `/api/v4${PROJECT}/approval_rules`) return answer();
+      return path === `/api/v4${PROJECT}` && project
+        ? Response.json(project)
+        : Response.json({ message: "404 Project Not Found" }, { status: 404 });
+    }).forge;
 
   it("reads none where this GitLab has no approval rules at all", async () => {
     // The API's own answer for an address its edition does not have.
     const free = answering(() => Response.json({ error: "404 Not Found" }, { status: 404 }));
     expect(await free.reviewRequired("main")).toBe(false);
+  });
+
+  // GitLab's Free plan answers a 403 no different from a refused key's. Its project answers
+  // `approvals_before_merge` only on a plan that has approval rules (GitLab's projects API).
+  it.each([
+    ["a plan without approval rules", { merge_method: "merge" }, false],
+    ["a plan that has them", { merge_method: "merge", approvals_before_merge: 0 }, undefined],
+    ["a project answered in part", { default_branch: "main" }, undefined],
+  ])("reads a refused read of the rules by the project: %s", async (_name, project, expected) => {
+    const read = answering(
+      () => Response.json({ message: "403 Forbidden" }, { status: 403 }),
+      project,
+    ).reviewRequired("main");
+    if (expected === undefined) await expect(read).rejects.toMatchObject({ failure: "permission" });
+    else expect(await read).toBe(expected);
   });
 
   it.each([

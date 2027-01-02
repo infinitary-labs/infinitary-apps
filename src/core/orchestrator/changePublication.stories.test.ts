@@ -1163,7 +1163,7 @@ describe("shared story delivery boundaries", () => {
       checkout.now = { branch: null, head: original };
       expect(await at.service.mergeCard.walk("ab12cd34")).toEqual({
         branch: named,
-        did: [],
+        did: ["It is ready for review, so its host may already have asked reviewers."],
         ready: { revision: 1, title, head: original, selectedRequest: at.forge.change?.number },
       });
       expect(await at.service.publication.completionPresentation("ab12cd34", 1)).toMatchObject({
@@ -1245,7 +1245,7 @@ describe("shared story delivery boundaries", () => {
       expect(first.ready).toEqual({ revision: 1, title: story.title, head: original });
       expect(first.did).toEqual([
         "Prepared story revision 1 at the committed version.",
-        "Opened pull request #1413 https://github.com/x/y/pull/1413 with the story and read it back.",
+        "Opened pull request #1413 https://github.com/x/y/pull/1413 with the story and read it back. It opened ready for review, so its host may already have asked reviewers.",
       ]);
       expect(opens(at)).toBe(1);
       expect(at.tasks.get("ab12cd34")?.delivery?.checkTarget).toMatchObject({
@@ -1264,12 +1264,13 @@ describe("shared story delivery boundaries", () => {
       });
       expect(again.did).toEqual([
         "Story revision 1 already says these words at this version, so no revision was added.",
+        "It is ready for review, so its host may already have asked reviewers.",
       ]);
       expect(at.tasks.delivery.changePresentation("ab12cd34", phone)?.revisions).toHaveLength(1);
       expect(opens(at)).toBe(1);
       expect(await at.service.mergeCard.walk("ab12cd34")).toEqual({
         branch: phone,
-        did: [],
+        did: ["It is ready for review, so its host may already have asked reviewers."],
         ready: { revision: 1, title: story.title, head: original, selectedRequest: 1413 },
       });
     });
@@ -1447,7 +1448,7 @@ describe("shared story delivery boundaries", () => {
       expect(walk.ready).toEqual({ revision: 2, title: story.title, head: original });
       expect(walk.did).toEqual([
         "Prepared story revision 2 with the same words and the live validation accepted since.",
-        "Published the story on pull request #1413 https://github.com/x/y/pull/1413 and read it back.",
+        "Published the story on pull request #1413 https://github.com/x/y/pull/1413 and read it back. It is ready for review, so its host may already have asked reviewers.",
       ]);
       const ledger = at.tasks.delivery.changePresentation("ab12cd34", phone);
       expect(ledger?.revisions.at(-1)).toMatchObject({
@@ -1462,7 +1463,7 @@ describe("shared story delivery boundaries", () => {
       expect(report).toHaveBeenCalledTimes(1);
       expect(await at.service.mergeCard.walk("ab12cd34")).toEqual({
         branch: phone,
-        did: [],
+        did: ["It is ready for review, so its host may already have asked reviewers."],
         ready: { revision: 2, title: story.title, head: original, selectedRequest: 1413 },
       });
       expect(opens(at)).toBe(0);

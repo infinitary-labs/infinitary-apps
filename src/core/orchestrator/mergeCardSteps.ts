@@ -139,15 +139,11 @@ export class MergeCardSteps {
     const keptDraft = noteDraftAsk(this.context.options.tasks, taskId, draft);
     const presentations = this.context.options.presentations;
     try {
-      const { branch, ...walk } = await this.steps(
-        taskId,
-        () => {
-          const taken = staged;
-          staged = undefined;
-          return taken;
-        },
-        draft === true,
-      );
+      const { branch, ...walk } = await this.steps(taskId, () => {
+        const taken = staged;
+        staged = undefined;
+        return taken;
+      });
       const story = this.context.options.tasks.delivery.changePresentation(taskId, branch);
       const off =
         walk.stop && branch ? await this.publication.earlyRunOff(taskId, branch) : undefined;
@@ -165,7 +161,6 @@ export class MergeCardSteps {
   private async steps(
     taskId: string,
     takeStory: () => StagedChangePresentation | undefined,
-    saysDraft: boolean,
   ): Promise<MergeCardWalk> {
     const did: string[] = [];
     let branch: string | undefined;
@@ -580,7 +575,7 @@ export class MergeCardSteps {
             ? [MERGE_CARD_WORDS.batchConfirmed(branch), ...(notes ? [notes] : [])].join(" ")
             : `${open ? "Published the story on" : "Opened"} ${changeWords(forge, read)}${open ? "" : " with the story"} and read it back. ${readinessWords(options.tasks.get(taskId)?.delivery, read, !open)}`,
       );
-    } else if (saysDraft && hosted && open) {
+    } else if (hosted && open) {
       const words = readinessWords(options.tasks.get(taskId)?.delivery, open, false);
       if (words) did.push(words);
     }

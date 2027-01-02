@@ -24,6 +24,7 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
+import { askedDraftHold } from "./askedDraft";
 import { unnamedBase } from "./baseFollow";
 import { approvalReview, batchTakes } from "./batchMembership";
 import { BATCH_SENT_BACK_WORDS } from "./batchSentBackWords";
@@ -131,7 +132,10 @@ export function createOwnBatches(owners: {
     const top = standingAuthorization(record?.delivery);
     if (!record || TaskService.isClosed(record) || !top) return undefined;
     return [top, ...(top.queued ?? [])].find(
-      (entry) => batchTakes(tasks, record, entry) && candidateHead(entry) === head,
+      (entry) =>
+        batchTakes(tasks, record, entry) &&
+        candidateHead(entry) === head &&
+        !askedDraftHold(record.delivery, entry.id),
     );
   };
   const named = (repo: RepoView | undefined, entry: BatchSendBack) => {

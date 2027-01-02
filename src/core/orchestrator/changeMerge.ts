@@ -767,6 +767,10 @@ export class ChangeMerge {
         ...reasonOf(BATCH_MERGE_WORDS.needsCardSaid),
       };
     const placed = batchPlaceAttempt(forge, batches.standing(repo.id, taskId, guard.head), guard);
+    // What already merged is told whatever holds the rest.
+    if (placed?.ok) return placed;
+    const asked = askedDraftHold(this.options.tasks.get(taskId)?.delivery, guard.approval);
+    if (asked) return { ok: false, stop: "draft", text: asked };
     if (placed) return placed;
     const status = await this.checks.run(taskId);
     const reading = this.checks.reading(taskId);

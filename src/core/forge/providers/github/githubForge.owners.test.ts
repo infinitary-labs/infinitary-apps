@@ -383,12 +383,18 @@ describe("what a branch's rules say of a merge", () => {
 
   it("looks for a review rule on five pages, and only in a pull request rule", async () => {
     const other = { type: "update", parameters: { required_approving_review_count: 2 } };
-    const none = await stub({ [rulesOf("main")]: says([...FULL.slice(1), other]) });
+    const none = await stub({
+      [rulesOf("main")]: inTurn(...Array.from({ length: 4 }, () => says(FULL)), says([other])),
+    });
     expect(await none.forge.reviewRequired("main")).toBe(false);
     expect(urls(none.seen)).toEqual([1, 2, 3, 4, 5].map(page));
     const asked = { type: "pull_request", parameters: { required_approving_review_count: 1 } };
     const second = await stub({ [rulesOf("main")]: inTurn(says(FULL), says([asked])) });
     expect(await second.forge.reviewRequired("main")).toBe(true);
+    // Issue #4093: rules not read to their end never count as none.
+    const more = await stub({ [rulesOf("main")]: says(FULL) });
+    await expect(more.forge.reviewRequired("main")).rejects.toMatchObject({ failure: "refused" });
+    expect(urls(more.seen)).toEqual([1, 2, 3, 4, 5].map(page));
   });
 
   it("refuses to guess the merges when GitHub leaves out one button, and fails with a failed read", async () => {

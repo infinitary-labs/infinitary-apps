@@ -1179,6 +1179,44 @@ describe("a draft the person asked for", () => {
     expect(back.forge.drafts).toEqual([true, false]);
   });
 
+  it("takes the choice back once the draft closed without merging", async () => {
+    const { forge, service, delivery, open } = await opening();
+    await open({ draft: true });
+    forge.change = null;
+    await service.checks.run("ab12cd34");
+    expect(await open({ draft: false })).toContain("It opened ready for review");
+    expect(forge.drafts).toEqual([true, false]);
+    expect(delivery()?.draftAsked).toBeUndefined();
+  });
+
+  it("keeps the choice when the opening's answer named the draft and nothing else was saved", async () => {
+    const { forge, tasks, delivery, open } = await opening();
+    tasks.delivery.recordChangeEvidence("ab12cd34", {
+      draftAsked: true,
+      reviewDraft: { number: 42, draft: true },
+    });
+    forge.change = { ...forge.opened, draft: true };
+    expect(await open({ draft: false })).toContain("The draft choice stays");
+    expect(delivery()?.draftAsked).toBe(true);
+  });
+
+  it("says the approved merge marked the draft ready, which is nothing to report", async () => {
+    const { forge, tasks, open } = await opening();
+    await open({ draft: true });
+    if (!forge.change) throw new Error("No draft opened");
+    forge.change = { ...forge.change, draft: false };
+    tasks.delivery.recordChangeEvidence("ab12cd34", {
+      reviewDraft: {
+        number: 42,
+        draft: false,
+        sent: { head: forge.change.headSha, at: 1, approval: "approval-1" },
+      },
+    });
+    const answer = await open({ draft: true });
+    expect(answer).toContain("It is ready for review: its approved merge marked it ready.");
+    expect(answer).not.toContain("cannot undo that");
+  });
+
   it("stops and says why when the host refuses a draft", async () => {
     const { forge, open } = await opening();
     forge.fail.openChange = new ForgeError("refused", "Draft pull requests are not supported");
@@ -1186,6 +1224,7 @@ describe("a draft the person asked for", () => {
     expect(forge.drafts).toEqual([true]);
     expect(answer).toContain("Draft pull requests are not supported");
     expect(answer).toContain("never open it ready instead");
+    expect(answer).toContain("Report it as a blocker when the host refuses drafts here");
   });
 
   it("opens nothing on another branch, which has no click that could mark a draft ready", async () => {

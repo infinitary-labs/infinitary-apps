@@ -71,6 +71,20 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.members()).toEqual([PARSER.id]);
   });
 
+  // Issue #4093: "When the person asked for drafts only, ... a project that merges
+  // without asking, must not mark it ready without their click."
+  it("carries a change whose person asked for drafts only on their click, and drops one in line on their words", async () => {
+    const at = home();
+    at.approve(PARSER, approvalOf(PARSER, { fromWords: true }));
+    at.approve(EXPORT, approvalOf(EXPORT, { issuer: "autonomy" }));
+    at.approve(LEGEND);
+    for (const { id } of [PARSER, EXPORT, LEGEND])
+      at.tasks.delivery.recordChangeEvidence(id, { draftAsked: true });
+    await at.pass();
+    expect(at.members()).toEqual([LEGEND.id]);
+    expect(at.record().line).toEqual([]);
+  });
+
   // INF-17161: a start reads ahead what the merge question reads for every kept approval, off the
   // main thread; a pass that asked it for all of them first would read them all from disk itself.
   it("asks no approved change's merge question while a start still reads their answers ahead", async () => {

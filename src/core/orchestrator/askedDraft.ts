@@ -1,4 +1,5 @@
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
+import { appTool } from "../axi/appToolWords";
 import type { ForgeChange } from "../forge";
 import type { MergeAuthorization, TaskDelivery } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
@@ -39,6 +40,18 @@ export function askedDraftHoldWords(): string {
 }
 
 /**
+ * Whether the task's pull request may still be open, by the newest reading of
+ * it. An opening whose answer was lost kept only the draft's number, and a
+ * change that moved on to its pushed branch names that branch in its place.
+ */
+function mayBeOpen(delivery: TaskDelivery): boolean {
+  if (delivery.checkTarget) return true;
+  if (delivery.prNumber === undefined)
+    return delivery.reviewDraft !== undefined && delivery.changeLabel === undefined;
+  return delivery.ci !== "no-pr" && delivery.ci !== "merged";
+}
+
+/**
  * Keep what the crewmate said of drafts, before anything opens, so a later
  * call that leaves it out still opens a draft. A draft opened early for its
  * live proof becomes one the click marks ready. Taking it back holds only
@@ -53,9 +66,9 @@ export function noteDraftAsk(
   const delivery = tasks.get(taskId)?.delivery;
   if (!draft) {
     if (!delivery?.draftAsked) return undefined;
-    if (delivery.prNumber !== undefined || delivery.reviewDraft)
+    if (mayBeOpen(delivery))
       // i18n-exempt: served to the crewmate in the opening's answer
-      return "The draft choice stays: the pull request is open, and only the captain's merge click ends it.";
+      return `The draft choice stays: the pull request is open, and only the captain's merge click ends it. If it closed without merging, read it with ${appTool("check_change")} and take the choice back again.`;
     tasks.delivery.recordChangeEvidence(taskId, { draftAsked: undefined });
     return undefined;
   }
@@ -101,6 +114,9 @@ export function readinessWords(
   }
   // i18n-exempt: served to the crewmate in the opening's answer
   const ready = `It ${opened ? "opened" : "is"} ready for review, so its host may already have asked reviewers.`;
+  if (asked && kept?.sent)
+    // i18n-exempt: served to the crewmate in the opening's answer
+    return "It is ready for review: its approved merge marked it ready. Only the captain's merge click merges it.";
   return asked
     ? // i18n-exempt: served to the crewmate in the opening's answer
       `${ready} The draft choice cannot undo that; report it. Only the captain's merge click merges it.`
@@ -111,7 +127,7 @@ export function readinessWords(
 export function draftRefusedWords(asked: boolean, rulesUnread: string | undefined): string {
   if (asked)
     // i18n-exempt: served to the crewmate in the opening's answer
-    return "It opens only as a draft because the person asked for drafts only: never open it ready instead. Report this as a blocker.";
+    return "It opens only as a draft because the person asked for drafts only: never open it ready instead. Report it as a blocker when the host refuses drafts here; after any other failure, call again.";
   return rulesUnread
     ? // i18n-exempt: served to the crewmate in the opening's answer
       `It opens only as a draft because the rules of the branch it goes into could not be read (${rulesUnread}). Call again once they can be, or report it: turning off Merges need a review in Settings, Projects opens the project's pull requests ready without reading them.`

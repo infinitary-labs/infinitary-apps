@@ -821,7 +821,8 @@ export class GitLabForge implements Forge {
    * a change merges into `branch`: a rule for every branch, for every
    * protected branch, or naming this one. A GitLab whose edition has no
    * approval rules answers that the address itself does not exist, which is
-   * none; every other failed or unfinished read throws, never read as none.
+   * none, and so does a plan without them; every other failed or unfinished
+   * read throws, never read as none.
    */
   async reviewRequired(branch: string): Promise<boolean> {
     const perPage = 100;
@@ -833,6 +834,12 @@ export class GitLabForge implements Forge {
         );
       } catch (caught) {
         if (caught instanceof GitLabNoSuchAddress) return false;
+        if (
+          caught instanceof ForgeError &&
+          caught.failure === "permission" &&
+          (await this.planWithoutApprovalRules().catch(() => false))
+        )
+          return false;
         throw caught;
       }
       if (!Array.isArray(rules))
@@ -841,6 +848,17 @@ export class GitLabForge implements Forge {
       if (rules.length < perPage) return false;
     }
     throw new ForgeError("refused", `${this.place} holds more approval rules than the app reads.`);
+  }
+
+  /**
+   * A plan without approval rules refuses their read with the same 403 a key
+   * short of the right gets. GitLab names a project's `approvals_before_merge`
+   * only where its plan has them, in the whole answer a signed-in key gets,
+   * which also names its `merge_method`.
+   */
+  private async planWithoutApprovalRules(): Promise<boolean> {
+    const project = (await this.read(this.projectPath())) as Record<string, unknown>;
+    return project.merge_method !== undefined && !("approvals_before_merge" in project);
   }
 
   async close(change: ForgeChange): Promise<void> {

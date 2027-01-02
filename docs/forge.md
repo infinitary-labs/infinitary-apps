@@ -2421,7 +2421,12 @@ The app records it on its own, once, from either source, and a person's switch w
 
 - Before opening a pull request in a project with no record, the host's rules for the branch it merges into (`Forge.reviewRequired`): GitHub's rule sets with a pull request rule that requires an approval or a code owner's review, read from `rules/branches/{branch}`; GitLab's project approval rules with approvals required for every branch, every protected branch or that branch.
   A branch protection rule is readable only by an administrator, so it is found by the next source instead.
-  Two answers say the host has no such rules, and read as none: GitHub's refusal that the repository's plan has no rule sets, and a GitLab whose API has no approval rules address.
+  Two answers say the host has no such rules,
+  and read as none:
+  GitHub's refusal that the repository's plan has no rule sets,
+  and a GitLab without approval rules,
+  whose API has no such address or whose project answers no `approvals_before_merge`,
+  which GitLab names only on a plan that has them.
 - A reading of the task's own pull request that a review holds (`ChangeChecks.observeReview`), naming the task and number on the switch's line.
 
 An off the person set is kept: no reading turns it on again, and a switch set while the host's rules are read wins over what they said.
@@ -2561,7 +2566,7 @@ The crew then passes `draft` to `open_change` or `show_merge_card`,
 and the pull request opens as the crew's review draft whatever Merges need a review says.
 The task keeps the choice as `delivery.draftAsked` before any step of the call can stop,
 so a later call that leaves it out still opens a draft.
-`draft: false` takes it back only while nothing is open.
+`draft: false` takes it back only while nothing is open, such as after a check reading found the draft closed.
 
 `askedDraft.ts` owns what the choice holds.
 Only the captain's own click on the merge card marks the draft ready or merges the pull request:
@@ -2571,12 +2576,12 @@ The merge gate, the approval's record, the ready request's last look and the mer
 A host that reads the pull request ready, such as after a person marked it, changes nothing about who merges it.
 
 Both calls say how the pull request stands: that it opened as a draft and what marks it ready, or that it opened ready for review.
-A pull request already open and ready stays ready, and the answer says the choice cannot undo that.
+A pull request someone else marked ready, or that was ready before the choice, stays ready, and the answer says the choice cannot undo that; one the approved merge marked ready is said to be so.
 
 Where the app has no click that could mark a draft ready, nothing opens and the answer says so:
 a contribution to a project upstream, a branch other than the task's own, another project, and a host that refuses drafts.
 A home too old to keep the choice is refused the call before anything is sent to it (`asked-draft.md` in `src/shared/contract-changes/`).
-A batched project's change has no pull request of its own to be a draft; it waits for the click to join a batch.
+A batched project's change has no pull request of its own to be a draft; it waits for the click to join a batch, and one already in line on another approval leaves it.
 `askedDraft.bounded.test.ts` checks the real opening, merge and merge gate over every grant, switch and rules reading.
 
 ### Sending an existing draft without approving its merge

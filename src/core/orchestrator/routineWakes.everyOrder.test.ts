@@ -106,6 +106,8 @@ class Bridge {
       now: () => Date.now(),
       disposed: () => closed,
       running: () => this.running !== undefined,
+      // No outage stands: `firstmateUnfinished.bounded.test.ts` orders the waits of one.
+      waits: () => false,
       turn: {},
       seat: {
         commands: undefined,

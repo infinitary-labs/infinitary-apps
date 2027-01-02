@@ -2250,7 +2250,13 @@ and a card's choices draw quiet as while typing:
 a tap on one only ends the listening. ⌥⌘D starts and finishes it,
 and Escape cancels.
 The check keeps what was said, cancel drops what has no words yet and keeps the words already in the field, and that row's Send sends once the last words are in.
-Another card in front, a field that goes out of sight, another computer's workspace, leaving the app, a lock, or a phone call ends it as the check does, and the words stay with the field they were spoken for.
+Another card in front,
+a field that goes out of sight,
+another computer's workspace,
+leaving the app,
+a lock,
+or a phone call ends it as the check does,
+and the words stay with the field they were spoken for.
 Words whose field is gone start a paragraph at the end of Home's message box, and until they are written their line stands under that box;
 a queued note's stands on its row.
 A card's sound played meanwhile leaves the microphone its sound, as during a call.

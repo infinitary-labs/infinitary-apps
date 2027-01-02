@@ -490,7 +490,10 @@ While a stylus is in use, the message box moves to the top of Home's column with
 A field a stylus took for writing keeps the box where it is until the writing ends, and the box moves in one column and beside a tablet's sidebar, never while the layout heeds a fold or a card is maximized (`PhonePages.composerOnTop`).
 On Android 14 and later every text field takes handwriting, the message box, a card's reply and fields, the steer box and the Tasks search among them; a stylus stroke over Home's stage no longer puts the keyboard down, so a stroke that starts writing keeps its field (`KeyboardDown.kt`).
 It sends the words and up to the picture budget's photos, from the system Photo Picker or pasted, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
-The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; the keyboard's own dictation works while it is up, and with it down the app offers its own microphone (`docs/android/dictation.md`).
+The app asks for Android's large heap,
+since encoding such a frame holds several copies of it at once;
+the keyboard's own dictation works while it is up,
+and with it down the app offers its own microphone (`docs/android/dictation.md`).
 While the box is empty,
 Send's place holds Call for a computer whose build offers calls,
 and the call reads and behaves as the iPhone's (`docs/live-voice.md`,

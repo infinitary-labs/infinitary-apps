@@ -42,7 +42,7 @@ export function CardBack({
   /** The messages, given the scroller they stand in. */
   children: (scroller: React.RefObject<HTMLDivElement | null>) => React.ReactNode;
 }) {
-  const { title, count, updated, children } = useAsStood(drawn);
+  const { title, count, updated, children } = useAsStood(drawn, drawn.count > 0);
   const scroller = useRef<HTMLDivElement>(null);
   // The messages place themselves in their scroller as they are first drawn, and a parent's ref
   // is set only after its children's effects ran, so they come one pass later, before the paint.

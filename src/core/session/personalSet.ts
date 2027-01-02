@@ -1,16 +1,5 @@
 import { createHash } from "node:crypto";
-import fs, {
-  closeSync,
-  constants,
-  fstatSync,
-  openSync,
-  readdirSync,
-  readFileSync,
-  readSync,
-  realpathSync,
-  type Stats,
-  statSync,
-} from "node:fs";
+import fs, { type Stats } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import {
@@ -89,6 +78,45 @@ type Listed = {
  * folder, an entry whose link leads outside it is left out, and a folder
  * is skipped only inside itself, so two paths to one folder both list it.
  */
+const toListed = (
+  base: string,
+  path: string,
+  stat: Stats,
+  prefix: string,
+  within?: string,
+  relPath?: string,
+): Listed => ({
+  path: prefix + (relPath ?? posix(relative(base, path))),
+  abs: path,
+  exec: (stat.mode & 0o111) !== 0,
+  stamp: stampOf(stat),
+  size: stat.size,
+  ...(within !== undefined ? { within } : {}),
+});
+
+const pluginEntryPaths = (root: string): string[] =>
+  Array.from(new Set([PLUGIN_MANIFEST, ...carriedPluginEntries(root)]));
+
+function assertSamePluginFile(
+  opened: Stats,
+  named: Stats,
+  own: string,
+  resolvedOwn: string,
+  root: string,
+  path: string,
+  size: number,
+): void {
+  if (
+    !opened.isFile() ||
+    opened.size > size ||
+    opened.ino !== named.ino ||
+    opened.dev !== named.dev ||
+    resolvedOwn !== own ||
+    !insidePlugin(root, own)
+  )
+    throw new Error(`${path} changed while it was read`);
+}
+
 function list(
   dir: string,
   base: string,
@@ -101,7 +129,7 @@ function list(
 ): number | undefined {
   let real: string;
   try {
-    real = realpathSync(dir);
+    real = fs.realpathSync(dir);
   } catch {
     return 0;
   }
@@ -111,7 +139,7 @@ function list(
   let bytes = 0;
   let names: string[];
   try {
-    names = readdirSync(dir).sort();
+    names = fs.readdirSync(dir).sort();
   } catch {
     return 0;
   }
@@ -119,9 +147,9 @@ function list(
     if (skip.has(name)) continue;
     const path = join(dir, name);
     if (within !== undefined && !insidePlugin(within, path)) continue;
-    let stat: ReturnType<typeof statSync>;
+    let stat: Stats;
     try {
-      stat = statSync(path);
+      stat = fs.statSync(path);
     } catch {
       continue;
     }
@@ -132,14 +160,7 @@ function list(
     } else if (stat.isFile()) {
       bytes += stat.size;
       if (bytes > budget) return undefined;
-      out.push({
-        path: prefix + posix(relative(base, path)),
-        abs: path,
-        exec: (stat.mode & 0o111) !== 0,
-        stamp: `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.mode}`,
-        size: stat.size,
-        ...(within !== undefined ? { within } : {}),
-      });
+      out.push(toListed(base, path, stat, prefix, within));
     }
   }
   // In a plugin, only a folder's own ancestors make a loop.
@@ -159,16 +180,16 @@ function listPlugin(
   budget: number,
   prefix = `${PLUGIN_SET_ROOT}/${plugin.id}/`,
 ): number | undefined {
-  const own = Array.from(new Set([PLUGIN_MANIFEST, ...carriedPluginEntries(plugin.root)]));
+  const own = pluginEntryPaths(plugin.root);
   const listed: Listed[] = [];
   const seen = new Set<string>();
   let bytes = 0;
   for (const entry of own) {
     const path = join(plugin.root, entry);
     if (!insidePlugin(plugin.root, path)) continue;
-    let stat: ReturnType<typeof statSync>;
+    let stat: Stats;
     try {
-      stat = statSync(path);
+      stat = fs.statSync(path);
     } catch {
       continue;
     }
@@ -188,14 +209,7 @@ function listPlugin(
     } else if (stat.isFile()) {
       bytes += stat.size;
       if (bytes > budget) return undefined;
-      listed.push({
-        path: prefix + posix(entry),
-        abs: path,
-        exec: (stat.mode & 0o111) !== 0,
-        stamp: `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.mode}`,
-        size: stat.size,
-        within: plugin.root,
-      });
+      listed.push(toListed(plugin.root, path, stat, prefix, plugin.root, posix(entry)));
     }
   }
   out.push(...listed);
@@ -218,11 +232,11 @@ export function pluginFiles(plugin: {
 }
 
 /** How a plugin's file is opened: read alone, never through a last link. */
-export const PLUGIN_FILE_OPEN = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
+export const PLUGIN_FILE_OPEN = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0);
 
 /** Where a plugin file's links lead, once that is checked to be inside the plugin `root`. */
 export function pluginFileTarget(root: string, path: string): string {
-  const own = realpathSync(path);
+  const own = fs.realpathSync(path);
   if (!insidePlugin(root, own)) throw new Error(`${path} leads outside the plugin`);
   return own;
 }
@@ -239,16 +253,7 @@ export function stillPluginFile(
   opened: Stats,
   size: number,
 ): void {
-  const named = statSync(own);
-  if (
-    !opened.isFile() ||
-    opened.size > size ||
-    opened.ino !== named.ino ||
-    opened.dev !== named.dev ||
-    realpathSync(own) !== own ||
-    !insidePlugin(root, own)
-  )
-    throw new Error(`${path} changed while it was read`);
+  assertSamePluginFile(opened, fs.statSync(own), own, fs.realpathSync(own), root, path, size);
 }
 
 /**
@@ -264,18 +269,18 @@ export function readPluginFile(
   size: number,
 ): { data: Buffer; mode: number } {
   const own = pluginFileTarget(root, path);
-  const handle = openSync(own, PLUGIN_FILE_OPEN);
+  const handle = fs.openSync(own, PLUGIN_FILE_OPEN);
   try {
-    const opened = fstatSync(handle);
+    const opened = fs.fstatSync(handle);
     stillPluginFile(root, path, own, opened, size);
     // One byte past the listing tells a file that grew while it was read.
     const data = Buffer.alloc(size + 1);
     let read = 0;
     for (let got = 1; got > 0 && read < data.length; read += got)
-      got = readSync(handle, data, read, data.length - read, read);
+      got = fs.readSync(handle, data, read, data.length - read, read);
     return { data: withinListing(path, data, read, size), mode: opened.mode };
   } finally {
-    closeSync(handle);
+    fs.closeSync(handle);
   }
 }
 
@@ -289,7 +294,7 @@ export function withinListing(path: string, data: Buffer, read: number, size: nu
 const readListed = (file: Listed): Buffer =>
   file.within !== undefined
     ? readPluginFile(file.within, file.abs, file.size).data
-    : readFileSync(file.abs);
+    : fs.readFileSync(file.abs);
 
 /**
  * The set as the reader would pick it from a home folder, listed and not yet
@@ -411,14 +416,7 @@ async function listAsync(
     } else if (stat.isFile()) {
       bytes += stat.size;
       if (bytes > budget) return undefined;
-      out.push({
-        path: prefix + posix(relative(base, path)),
-        abs: path,
-        exec: (stat.mode & 0o111) !== 0,
-        stamp: stampOf(stat),
-        size: stat.size,
-        ...(within !== undefined ? { within } : {}),
-      });
+      out.push(toListed(base, path, stat, prefix, within));
     }
   }
   if (within !== undefined) seen.delete(real);
@@ -460,14 +458,7 @@ async function listPluginAsync(
     } else if (stat.isFile()) {
       bytes += stat.size;
       if (bytes > budget) return undefined;
-      listed.push({
-        path: prefix + posix(entry),
-        abs: path,
-        exec: (stat.mode & 0o111) !== 0,
-        stamp: stampOf(stat),
-        size: stat.size,
-        within: plugin.root,
-      });
+      listed.push(toListed(plugin.root, path, stat, prefix, plugin.root, posix(entry)));
     }
   }
   out.push(...listed);
@@ -485,15 +476,7 @@ async function readPluginFileAsync(
   try {
     const opened = await handle.stat();
     const named = await fs.promises.stat(own);
-    if (
-      !opened.isFile() ||
-      opened.size > size ||
-      opened.ino !== named.ino ||
-      opened.dev !== named.dev ||
-      (await fs.promises.realpath(own)) !== own ||
-      !insidePlugin(root, own)
-    )
-      throw new Error(`${path} changed while it was read`);
+    assertSamePluginFile(opened, named, own, await fs.promises.realpath(own), root, path, size);
     const data = Buffer.alloc(size + 1);
     let read = 0;
     while (read < data.length) {
@@ -522,11 +505,12 @@ async function isSkillFile(dir: string): Promise<boolean> {
 }
 
 /**
- * The home's set's fingerprint now, running off the main thread and reading
- * only the files whose listing stamp (`mtimeMs`, `size`, etc.) changed since
- * `digests` saw them; `digests` keeps what it read for next time.
- * `enabled` is the plugin setting the home read (`claudePlugins.ts`); without
- * it, the set carries no plugin.
+ * The home's set's fingerprint now, scanning instruction and non-plugin skill
+ * folders off the main thread and reading only the files whose listing stamp
+ * (`mtimeMs`, `size`, etc.) changed since `digests` saw them; `digests` keeps
+ * what it read for next time. When `enabled` plugins are present, plugin
+ * discovery (`turnedOnClaudePlugins`, `carriedPluginEntries`) still uses the
+ * synchronous plugin helpers.
  */
 export async function personalSetVersion(
   home: string,
@@ -576,13 +560,12 @@ export async function personalSetVersion(
 
   const listed: Listed[] = [];
   const skillsLeft: string[] = [];
-  const folders = await skillFoldersAsync([
-    join(home, ".agents", "skills"),
-    join(home, ".claude", "skills"),
-  ]);
+  const folders = await skillFoldersAsync(
+    [join(home, ".agents", "skills"), join(home, ".claude", "skills")],
+    PERSONAL_FILE_BYTES,
+  );
   const skillNames: string[] = [];
   for (const skill of folders.filter((s) => s.name !== INFINITARY_COMMAND).slice(0, 256)) {
-    if (!(await isSkillFile(skill.dir))) continue;
     skillNames.push(skill.name);
     const own: Listed[] = [];
     const size = await listAsync(skill.dir, home, own, PERSONAL_SET_BUDGET_BYTES - bytes);
@@ -662,6 +645,6 @@ export function personalFingerprintOf(root: string): string {
   const listed: Listed[] = [];
   list(root, root, listed, Number.POSITIVE_INFINITY);
   return personalFingerprint(
-    listed.map((file) => ({ path: file.path, data: readFileSync(file.abs), exec: file.exec })),
+    listed.map((file) => ({ path: file.path, data: fs.readFileSync(file.abs), exec: file.exec })),
   );
 }

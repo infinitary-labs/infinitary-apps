@@ -91,15 +91,27 @@ describe("stamp-checked off-main-thread version reads with real skill folders", 
     });
 
     const readSpy = vi.spyOn(fs.promises, "readFile");
+    const syncReadSpy = vi.spyOn(fs, "readFileSync");
+    const syncStatSpy = vi.spyOn(fs, "statSync");
+    const syncReaddirSpy = vi.spyOn(fs, "readdirSync");
 
-    // First scan reads AGENTS.md and all skill files once.
+    // First scan reads AGENTS.md and all skill files once, without sync fs calls.
     const first = await set.current();
+    expect(syncReadSpy).not.toHaveBeenCalled();
+    expect(syncStatSpy).not.toHaveBeenCalled();
+    expect(syncReaddirSpy).not.toHaveBeenCalled();
     expect(readSpy.mock.calls.length).toBeGreaterThanOrEqual(5);
     expect(first.version.version).toBe(personalFingerprint((await set.read()).files));
 
-    // Second scan with unchanged mtime and size reads zero files.
+    // Second scan with unchanged mtime and size reads zero files and makes no sync fs calls.
     readSpy.mockClear();
+    syncReadSpy.mockClear();
+    syncStatSpy.mockClear();
+    syncReaddirSpy.mockClear();
     const second = await set.current();
+    expect(syncReadSpy).not.toHaveBeenCalled();
+    expect(syncStatSpy).not.toHaveBeenCalled();
+    expect(syncReaddirSpy).not.toHaveBeenCalled();
     expect(readSpy).not.toHaveBeenCalled();
     expect(second.version.version).toBe(first.version.version);
 
@@ -124,13 +136,19 @@ describe("stamp-checked off-main-thread version reads with real skill folders", 
     });
 
     const readSpy = vi.spyOn(fs.promises, "readFile");
-    let syncContinued = false;
+    const syncReadSpy = vi.spyOn(fs, "readFileSync");
+    const syncStatSpy = vi.spyOn(fs, "statSync");
+    const syncReaddirSpy = vi.spyOn(fs, "readdirSync");
+
     const p1 = set.current();
     const p2 = set.current();
-    syncContinued = true;
+    // Neither call has read synchronously before yielding.
+    expect(readSpy).not.toHaveBeenCalled();
 
     const [v1, v2] = await Promise.all([p1, p2]);
-    expect(syncContinued).toBe(true);
+    expect(syncReadSpy).not.toHaveBeenCalled();
+    expect(syncStatSpy).not.toHaveBeenCalled();
+    expect(syncReaddirSpy).not.toHaveBeenCalled();
     expect(v1.version.version).toBe(v2.version.version);
     expect(readSpy).toHaveBeenCalledTimes(2);
   });

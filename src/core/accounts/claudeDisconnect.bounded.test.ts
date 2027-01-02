@@ -107,7 +107,10 @@ it("orders eligible switches before removal, then tells the first mate which tas
               },
             },
           } as unknown as CoreServices;
-          await accountHandlers(services)["inf:accounts:remove"]("max", computer ?? undefined);
+          await accountHandlers(services, () => undefined)["inf:accounts:remove"](
+            "max",
+            computer ?? undefined,
+          );
           const task = records[computer ? 1 : 0];
           if (!task) throw new Error("Missing task on the selected computer");
           const wake = order.pop();

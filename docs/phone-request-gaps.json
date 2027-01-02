@@ -11,6 +11,7 @@
   "inf:accounts:custom:file": "task: INF-24990 — Plans phone Settings coverage for custom API connections.",
   "inf:accounts:custom:file:set": "task: INF-24990 — Plans phone Settings coverage for custom API connections.",
   "inf:accounts:custom:list": "task: INF-24990 — Plans phone Settings coverage for custom API connections.",
+  "inf:accounts:custom:model-sizes:set": "first-mate: Ask the first mate to change a model's context and output sizes on a custom connection.",
   "inf:accounts:custom:prepare": "task: INF-24990 — Plans phone Settings coverage for custom API connections.",
   "inf:accounts:custom:profiles": "task: INF-24990 — Plans phone Settings coverage for custom API connections.",
   "inf:accounts:custom:recheck": "task: INF-24990 — Plans phone Settings coverage for custom API connections.",

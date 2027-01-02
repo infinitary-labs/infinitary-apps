@@ -128,6 +128,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:accounts:custom:discover": CHECKED_FIRST,
   "inf:accounts:custom:save": CHECKED_FIRST,
   "inf:accounts:custom:recheck": CHECKED_FIRST,
+  "inf:accounts:custom:model-sizes:set": CREW,
   "inf:accounts:custom:file:set": CHECKED_FIRST,
   "inf:accounts:custom:cancel": nothing("The form it belongs to has already closed in the window"),
   "inf:devices:sign-in": OLD_NAME,

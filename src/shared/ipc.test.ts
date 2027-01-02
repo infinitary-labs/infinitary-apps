@@ -561,6 +561,7 @@ describe("ipc contract", () => {
       "inf:accounts:custom:file",
       "inf:accounts:custom:file:set",
       "inf:accounts:custom:list",
+      "inf:accounts:custom:model-sizes:set",
       "inf:accounts:custom:prepare",
       "inf:accounts:custom:profiles",
       "inf:accounts:custom:recheck",

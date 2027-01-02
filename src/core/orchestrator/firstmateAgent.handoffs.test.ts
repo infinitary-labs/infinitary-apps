@@ -605,7 +605,8 @@ describe("FirstmateAgent", () => {
       asked.push(channel);
       if (channel === "inf:policy:get") return UNMANAGED as never;
       if (channel === "inf:devices:sign-ins") return computers as never;
-      if (channel === "inf:accounts:list") return [] as never;
+      if (channel === "inf:accounts:list" || channel === "inf:accounts:custom:list")
+        return [] as never;
       if (channel === "inf:settings:decisions") return { settings: {} } as never;
       if (channel === "inf:settings:runbooks:get") return [] as never;
       return true as never;

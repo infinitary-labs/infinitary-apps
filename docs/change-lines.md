@@ -17,6 +17,7 @@ No change that waits on something outside this computer's own saved settings hol
 
 A window's own settings,
 project setup,
+a custom connection's model sizes (its re-check can take minutes),
 the voice model's download and an app's command keep the lines the dispatcher gives them (`route`,
 `src/core/dispatcher.ts`),
 and a sign-in that waits on a person waits in none.

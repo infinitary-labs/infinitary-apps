@@ -35,7 +35,7 @@ export type AccountVaultCustomHost = {
 /**
  * The AccountVault's custom-connection saves and file-followed checks: one
  * owner for the three maps a connection file's edits queue their checks in.
- * Every other custom call stays a one-line pass-through on the vault.
+ * Other custom calls pass through the vault or reach this owner directly.
  */
 export class AccountVaultCustom {
   /** Each connection's checks a connection file edit asked for, in order. */
@@ -63,6 +63,13 @@ export class AccountVaultCustom {
     const view = await this.custom.recheck(accountId, only);
     if (account.enabled && this.custom.checked(accountId)) await this.host.runtimeFor(accountId);
     return { ...view, label: account.label };
+  }
+  async customSetModelSizes(accountId: string, modelId: string, context: number, output: number) {
+    const account = this.host.requireAccount(accountId);
+    const changed = await this.custom.setModelSizes(accountId, modelId, context, output);
+    if (changed && account.enabled && this.custom.checked(accountId))
+      await this.host.runtimeFor(accountId);
+    return changed;
   }
   /**
    * The connection file's newest good reading, applied to each connection

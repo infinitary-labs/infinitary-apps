@@ -196,7 +196,7 @@ export class AccountVault {
   private readonly machineLogins = new MachineLogins();
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
-  private readonly customConnections: AccountVaultCustom;
+  readonly customConnections: AccountVaultCustom;
 
   private constructor(
     private readonly paths: Pick<AppPaths, "accountsDir">,

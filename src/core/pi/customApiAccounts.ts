@@ -58,6 +58,7 @@ import {
   customApiHostname,
   normalizeCustomApiBase,
 } from "./customApiPolicy";
+import { assertCustomModelLimits } from "./customApiProtocol";
 import { customApiStream } from "./customApiStream";
 import { assertCustomTokenCommand } from "./customApiToken";
 import {
@@ -165,7 +166,7 @@ type Live = {
   replacements: number;
   /** Its live voice connections, which end with it. */
   voices?: Set<WebSocket>;
-  /** Its fresh check in flight (`recheck`); Disconnect aborts it. */
+  /** A saved-model recheck or size-change check in flight; Disconnect aborts it. */
   rechecking?: AbortController;
   /**
    * Whether what it follows - the connection file's newest reading, or what
@@ -1006,6 +1007,53 @@ export class CustomApiAccountOwner {
     }
     return this.viewStored(stored, live.enabled, accountId, undefined, failures);
   }
+  async setModelSizes(
+    accountId: string,
+    modelId: string,
+    context: number,
+    output: number,
+  ): Promise<boolean> {
+    const live = this.requireLive(accountId);
+    if (!live.enabled || held(live)) throw new Error("This connection is paused or held.");
+    if (this.source(accountId))
+      throw new Error("This connection follows a file or another computer.");
+    if (live.rechecking) throw new Error("A connection check is already running.");
+    assertCustomModelLimits({ context, output });
+    const model = live.stored.input.models.find((entry) => entry.id === modelId);
+    if (!model) throw new Error("This connection has no such model.");
+    if (model.context === context && model.output === output) return false;
+    const abort = new AbortController();
+    live.rechecking = abort;
+    try {
+      await this.unlock(live);
+      const stored = live.stored;
+      const withSizes = (current: Stored): Stored => ({
+        ...current,
+        input: {
+          ...current.input,
+          models: current.input.models.map((entry) =>
+            entry.id === modelId ? { ...entry, context, output } : entry,
+          ),
+        },
+        proofs: { ...current.proofs },
+      });
+      const proof = await checkCustomApiModel(
+        this.candidate(withSizes(stored), modelId),
+        abort.signal,
+      );
+      if (live.closed || !live.enabled || live.stored !== stored)
+        throw new Error("The connection changed while its model was checked.");
+      const next = withSizes(live.stored);
+      next.proofs[modelId] = proof;
+      this.write(live.ref, next);
+      live.stored = next;
+      if (live.ready) this.registerRuntime(live, live.ready);
+      return true;
+    } finally {
+      if (live.rechecking === abort) live.rechecking = undefined;
+    }
+  }
+
   enabled(accountId: string): boolean {
     return this.live.get(accountId)?.enabled === true;
   }

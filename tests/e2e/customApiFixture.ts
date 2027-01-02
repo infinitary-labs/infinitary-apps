@@ -30,6 +30,8 @@ export async function startCustomApiFixture(
     body: Record<string, unknown>;
   }[] = [];
   let status = 200;
+  let heldCheck: { reached: () => void; wait: Promise<void> } | undefined;
+  let releaseCheck: (() => void) | undefined;
   const handler: RequestListener = async (req, res) => {
     let raw = "";
     for await (const chunk of req) raw += chunk;
@@ -66,6 +68,13 @@ export async function startCustomApiFixture(
     const responses = req.url?.endsWith("/responses");
     const transcript = JSON.stringify(body);
     if (transcript.includes("synthetic API connection check")) {
+      const held = heldCheck;
+      if (held) {
+        heldCheck = undefined;
+        held.reached();
+        await held.wait;
+        if (res.destroyed) return;
+      }
       if (transcript.includes("data:image/png;base64,")) {
         sendCustomStream(
           res,
@@ -137,10 +146,23 @@ export async function startCustomApiFixture(
   return {
     baseUrl: `${tls ? "https://gateway.example.test" : "http://127.0.0.1"}:${address.port}/operator/path`,
     requests,
+    holdCheck: () => {
+      const wait = new Promise<void>((resolve) => {
+        releaseCheck = resolve;
+      });
+      return new Promise<void>((resolve) => {
+        heldCheck = { reached: resolve, wait };
+      });
+    },
+    releaseCheck: () => {
+      releaseCheck?.();
+      releaseCheck = undefined;
+    },
     refuse: (next: number) => {
       status = next;
     },
     close: async () => {
+      releaseCheck?.();
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     },

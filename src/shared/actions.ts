@@ -15,6 +15,7 @@ import { cardMoveLines } from "./cardMoveActions";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewActionsLines } from "./crewActionsActions";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
+import { customModelSizesLines } from "./customModelSizesActions";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
@@ -1379,6 +1380,7 @@ const actionLines = {
     readValue: (c) => ({ usage: c }),
     done: () => "usage refreshed",
   },
+  ...customModelSizesLines,
   "account-rename": {
     area: "intelligence",
     tier: "asked",

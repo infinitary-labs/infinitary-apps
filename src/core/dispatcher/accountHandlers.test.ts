@@ -15,7 +15,7 @@ it("ends a refusal on the computer the row's Try again names", async () => {
       }),
     },
   } as unknown as CoreServices;
-  const tryAgain = accountHandlers(services)["inf:accounts:try-again"];
+  const tryAgain = accountHandlers(services, () => undefined)["inf:accounts:try-again"];
   await tryAgain("max");
   await tryAgain("max", "mini");
   const ended = { kind: "refusal", accountId: "max", refused: false };

@@ -295,7 +295,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
   const signInPrompts = createSignInPrompts(services, host, emit);
 
-  const accounts = accountHandlers(services);
+  const accounts = accountHandlers(services, emit);
   const signInActions = signInActionHandlers(services, {
     stoppable: signInPrompts.stoppable,
     reapplyCustomFile: () => options.customApiFile?.reapply(),
@@ -980,10 +980,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   const changeLines = new ChangeLines(
     (deviceId) => services.devices.list().find((device) => device.id === deviceId)?.name,
   );
-  // A large model download must not hold unrelated Settings writes behind it.
+  // A large model download or a model check must not hold unrelated Settings writes behind it.
   // Its own queue still takes the readiness snapshot after the previous download.
   let voiceTail = Promise.resolve();
-  let setupTail = Promise.resolve();
+  const queueTails = new Map<string, Promise<unknown>>();
+  const inOwnQueue = <T>(channel: string, run: () => Promise<T>): Promise<T> => {
+    const result = (queueTails.get(channel) ?? Promise.resolve()).then(run);
+    const settled = result.catch(() => undefined);
+    queueTails.set(channel, settled);
+    return result;
+  };
   const commandTails = new Map<string, Promise<void>>();
   /** Each window's own changes, in order (`route`). */
   const windowTails = new Map<string, Promise<void>>();
@@ -1175,14 +1181,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         return result;
       }
     }
-    if (channel === "inf:repos:setup") {
-      const result = setupTail.then(() => dispatch(channel, rawArgs, actor));
-      setupTail = result.then(
-        () => undefined,
-        () => undefined,
-      );
-      return result;
-    }
+    if (channel === "inf:repos:setup" || channel === "inf:accounts:custom:model-sizes:set")
+      return inOwnQueue(channel, () => dispatch(channel, rawArgs, actor));
     // A change asked of a paired Mac's window, by the first mate or a panel
     // pressed there, waits on that connection, so
     // it holds only that window's other changes, never this computer's.

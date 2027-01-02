@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "custom-model-sizes",
+      "kind": "improvement",
+      "title": "Ask your first mate to change model sizes",
+      "body": "Your first mate can change the context and output sizes of a model on an approved custom connection. The model is checked before the change is saved.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "custom-model-sizes-dark.webp",
+        "light": "custom-model-sizes-light.webp",
+        "alt": "The main workspace, shown with surrounding space for context, with an Activity detail saying the first mate changed example-model on Local gateway to context 32768 and output 8192"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

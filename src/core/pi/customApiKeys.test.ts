@@ -11,8 +11,8 @@ import {
   stopPlaces,
   VALUE,
 } from "../secrets/givePlacesTestKit";
-import type { AccountVault } from "./accountVault";
-import { fixture, input, vault } from "./customApiAccountsFixture";
+import { AccountVault } from "./accountVault";
+import { fixture, input, vault, vaults } from "./customApiAccountsFixture";
 import { createPiSessionFactory } from "./session";
 
 // Intent: INF-17634, whose goal names "a custom API's key and headers" among
@@ -164,6 +164,83 @@ describe("giving a kept secret to a saved custom API connection", () => {
     };
     return { h, api, world, account, give };
   }
+
+  // Intent: the maintainer's review of pull request 2874 asks for a size change before the first turn after restart.
+  it("unlocks the kept key before checking new model sizes after restart", async () => {
+    const { h, api, world, account, give } = await saved();
+    await give();
+    world.vault.customClose(account.id);
+    vaults.splice(vaults.indexOf(world.vault), 1);
+    const restarted = AccountVault.create(world.paths);
+    vaults.push(restarted);
+    await h.f.restart();
+    keepIn(h, restarted);
+    await restarted.warm();
+    api.takes(VALUE);
+    const before = api.requests.length;
+    expect(
+      await restarted.customConnections.customSetModelSizes(
+        account.id,
+        "operator-model",
+        131072,
+        4096,
+      ),
+    ).toBe(true);
+    expect(api.requests.slice(before).length).toBeGreaterThan(0);
+    expect(
+      api.requests.slice(before).every((request) => request.authorization === `Bearer ${VALUE}`),
+    ).toBe(true);
+    expect(restarted.customViews()[0]?.models[0]).toMatchObject({ context: 131072, output: 4096 });
+  });
+
+  // Intent: the maintainer's review of pull request 2874 requires a replaced key to survive an in-flight size check.
+  it("keeps a newer secret read by a turn while a model size check waits", async () => {
+    const { h, api, world, account, give } = await saved();
+    await give();
+    api.takes(VALUE);
+    const reached = api.hold("check");
+    const checking = world.vault.customConnections.customSetModelSizes(
+      account.id,
+      "operator-model",
+      131072,
+      4096,
+    );
+    await reached;
+    try {
+      const kept = (await h.f.entries()).find((entry) => entry.ref === SECRET);
+      await h.f.settings.put({
+        ref: SECRET,
+        label: SECRET,
+        value: "a-newer-key",
+        expectedVersion: kept?.version ?? 0,
+        expectedRevision: kept?.revision ?? null,
+        environment: "",
+      });
+      api.takes("a-newer-key");
+      expect(await turn(world, api)).toBe(true);
+      expect(api.requests.at(-1)?.authorization).toBe("Bearer a-newer-key");
+      api.takes(VALUE);
+    } finally {
+      api.release();
+    }
+    expect(await checking).toBe(true);
+    api.takes("a-newer-key");
+    expect(await turn(world, api)).toBe(true);
+    expect(api.requests.at(-1)?.authorization).toBe("Bearer a-newer-key");
+    expect(
+      await world.vault.customConnections.customSetModelSizes(
+        account.id,
+        "operator-model",
+        262144,
+        8192,
+      ),
+    ).toBe(true);
+    expect(api.requests.at(-1)?.authorization).toBe("Bearer a-newer-key");
+    expect(world.vault.customViews()[0]?.models[0]).toMatchObject({
+      context: 262144,
+      output: 8192,
+    });
+  });
 
   it("replaces the typed key, which leaves the connection's own file", async () => {
     const { h, api, world, give } = await saved();

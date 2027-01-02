@@ -21,7 +21,9 @@ import { type PhoneColorTheme, phoneThemeRule } from "./themeRule";
  * the file itself, so nothing here can ask for another. Every line is text, never markup.
  */
 interface NativeLines { postMessage(value: unknown): Promise<unknown> }
-type Look = { theme: FrameTheme; colorTheme?: PhoneColorTheme; textScale: number; language: string };
+type Look = { theme: FrameTheme; colorTheme?: PhoneColorTheme; textScale: number; language: string;
+  /** The view around the page names the file already, so the page does not say it again. */
+  titled?: boolean };
 /** `words` say what the change did to the file besides its lines; `lines` is false for a file with none to show. */
 type Opened = { file: number; path: string; words: string[]; lines: boolean };
 declare global {
@@ -46,6 +48,7 @@ const PAGE_STYLE = `
   .change-head .change-path { font-size: ${CODE_SIZE}; color: var(--fg-1); }
   .change-head .change-name { white-space: normal; }
   .change-head .change-words { display: flex; font-size: ${CODE_SIZE}; }
+  :root[data-titled] .change-path, :root[data-titled] .change-head:not(:has(.change-words)) { display: none; }
   .change-none { padding: var(--space-4); }
   .change-more { display: flex; justify-content: center; padding: var(--space-3) var(--space-4); }
   .change-standing { padding-block: var(--space-5); text-align: center; }
@@ -139,12 +142,13 @@ function open(file: Opened) {
 
 window.phoneChange = {
   // Every color and size is a token, so a new look redraws nothing and keeps the reader's place.
-  look({ theme, colorTheme, textScale, language }) {
+  look({ theme, colorTheme, textScale, language, titled }) {
     setCurrentLanguage(language);
     const root = document.documentElement;
     root.lang = language;
     root.dir = textDirection(language);
     root.dataset.theme = theme;
+    root.toggleAttribute("data-titled", titled === true);
     pageScheme(theme);
     sheet.textContent = `${frameStylesheet()}${changeReaderCss}${phoneTextRule(textScale)}${PAGE_STYLE}${phoneThemeRule(theme, colorTheme)}:root { ${schemeSwitches(theme)} }`;
   },

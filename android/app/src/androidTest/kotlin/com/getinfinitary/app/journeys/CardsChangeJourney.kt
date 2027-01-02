@@ -1,12 +1,16 @@
 package com.getinfinitary.app.journeys
 
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
 import org.json.JSONObject
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 /**
  * The `cards-change` part (scripts/android-test-plan.ts), what the iPhone's `testReadAChange` checks, for the request in
@@ -46,10 +50,16 @@ class CardsChangeJourney : CardBodyJourney() {
         reveal("the card's line count", ::isCount)
         assertTrue("The count takes a whole finger: ${count().bounds}", count().bounds.height() >= dp(44) - 1)
         picture("change-count")
+        val totals = listOf("added", "deleted").map { "%,d $it".format(Locale.US, fixture.getInt(it)) }
+        assertTrue("The card counts $totals: ${count().label}", totals.all { it in count().label })
         openChange()
         val first = requireVisible(file(files, "picture"), "the change's first file", REACH_MS)
         assertTrue("The list names its files\n${dump()}", first.hasObject(By.textContains("art/logo.png")) || first.text.orEmpty().contains("art/logo.png"))
         seeText(fixture.getString("count"))
+        eventually("The files never added up to the card's $totals") {
+            val bar = nodes().firstOrNull { it.id == "change-size" }?.bounds
+            nodes().firstOrNull { node -> bar?.contains(node.bounds) == true && totals.all { it in node.description } }
+        }
         pictures("change-files") { requireVisible(file(files, "picture"), "the change's first file", REACH_MS) }
 
         // 2. The code file: each line says what the change did to it, hidden characters show as marks, and text that looks
@@ -59,12 +69,17 @@ class CardsChangeJourney : CardBodyJourney() {
         line(fixture.getString("pageLike"))
         line("3 Added")
         assertTrue("A line's number and sign are no stops of their own\n${dump()}", lines().none { it.label in listOf("3", "+", "-") })
+        assertTrue("The title alone names the file\n${dump()}", nodes().count { it.className == "TextView" && it.label.endsWith("price.ts") } == 1)
         pictures("change-lines") { line(fixture.getString("marked")) }
 
         // 3. The long file goes on a page at a time, and the very long line is cut with what is left of it.
         backToFiles()
         tap(file(files, "long"))
         line("Show more")
+        assertTrue("The first page ends before it", lines().none { fixture.getString("nextPage") in it.label })
+        showOnScreen("Show more")
+        lines().first { it.label == "Show more" }.bounds.let { device.tapWhenStill(it.centerX(), it.centerY()) }
+        line(fixture.getString("nextPage"))
         backToFiles()
         tap(file(files, "wide"))
         line("wide wide wide")
@@ -83,9 +98,10 @@ class CardsChangeJourney : CardBodyJourney() {
             CardNodes.waitUntil(2_000) { lines().any { "item.price * item.count" in it.label } }.takeIf { it }
         }
 
-        // 5. The card moves on: the reader stays on its version and offers the newer one.
+        // 5. The card moves on with a file open: its lines stay, and the newer version is offered over them.
         home("change-newer")
         requireVisible(NEWER, "the offer of the newer version", REACH_MS)
+        line("item.price * item.count")
         picture("change-newer")
         tap(NEWER)
         assertTrue("The newer version is offered once\n${dump()}", waitForGone(NEWER, REACH_MS))
@@ -162,6 +178,18 @@ class CardsChangeJourney : CardBodyJourney() {
     private fun lines(): List<CardNode> = nodes()
 
     private fun line(words: String): CardNode = eventually("The lines never said \"$words\"", REACH_MS) { lines().firstOrNull { words in it.label } }
+
+    /** Brings a part of the lines' page onto the screen as TalkBack does, thousands of lines further down. */
+    private fun showOnScreen(label: String) {
+        fun find(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null || node.text?.toString() == label || node.contentDescription?.toString() == label) return node
+            return (0 until node.childCount).firstNotNullOfOrNull { find(node.getChild(it)) }
+        }
+        val windows = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags).windows
+        val part = windows.firstNotNullOfOrNull { find(it.root) } ?: return fail("The page never held \"$label\"")
+        part.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)
+        eventually("\"$label\" never came onto the screen") { lines().firstOrNull { it.label == label && it.visible } }
+    }
 
     /** The same view light and dark; the change of appearance makes the window again, where the reader opens as it was. */
     private fun pictures(name: String, shown: () -> Unit) {

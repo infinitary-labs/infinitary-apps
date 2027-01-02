@@ -66,6 +66,8 @@ class ChangeLinesView(
         "theme" to JsonPrimitive(if (dark) "dark" else "light"), "colorTheme" to colorTheme,
         "textScale" to JsonPrimitive(PhoneTextSize.linesScale(resources.configuration.fontScale)),
         "language" to JsonPrimitive(context.getString(R.string.catalog_language)),
+        // The sheet's title names the file.
+        "titled" to JsonPrimitive(true),
     ))
 
     init {

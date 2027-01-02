@@ -373,8 +373,8 @@ class CardBody(
             "colorTheme" to colorTheme,
             "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),
             "language" to JsonPrimitive(context.getString(R.string.catalog_language)),
-            // A cover answers nothing, but its part's own buttons, Fit among them, stay pressable: read-only locks them all.
             "opensChange" to JsonPrimitive(opensChange),
+            // A cover answers nothing, but its part's own buttons, Fit among them, stay pressable: read-only locks them all.
             "readOnly" to JsonPrimitive(strip || (covering == null && card.isPast)),
             "fill" to fill,
             "actions" to JsonArray((if (card.isPast || covering != null || strip) emptyList() else actions).map(::JsonPrimitive)),

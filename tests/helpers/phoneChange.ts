@@ -5,6 +5,7 @@ import type { Core } from "@core/index";
 import { openDatabase } from "@core/storage/db";
 import { seedTask } from "@core/tasks/seedTask";
 import { seedProject } from "@core/workspace/seedProject";
+import { CHANGE_LINES_PAGE } from "@shared/changeLines";
 import { DEVICE_SETUP_ACTIONS, deviceSetupCardId } from "@shared/deviceSetup";
 import {
   CHANGE_BRANCH,
@@ -169,6 +170,8 @@ export function phoneChange(
             deleted,
             marked: MARKED_LINE,
             pageLike: PAGE_LIKE,
+            /** The long file's first line past its first page. */
+            nextPage: `const line${CHANGE_LINES_PAGE + 1} = `,
             ...places(change),
           };
         }

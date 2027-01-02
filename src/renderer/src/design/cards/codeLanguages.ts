@@ -7,8 +7,24 @@
 
 type Grammar = () => Promise<{ default: never }>;
 
+/** A rule's optional group that starts where its line does, as a grammar's JSON spells it: `(^[ \\t]+)?`. */
+const OPTIONAL_START = /\((\?:)?\^((?:[^()\\]|\\.)*)\)\?/g;
+
+/**
+ * A grammar whose rules mean the same in every engine. Safari's tries a pattern with such a group at a line's start
+ * alone, as if the group had to match, so a comment after code never read as one. A second choice that never matches
+ * keeps the group optional there, and changes nothing elsewhere.
+ */
+export function sameInEveryEngine<Rules>(rules: Rules): Rules {
+  return JSON.parse(JSON.stringify(rules).replace(OPTIONAL_START, "($1^$2|(?!))?")) as Rules;
+}
+
 /** Each grammar under the name its own file gives it. */
-const grammar = (load: () => Promise<unknown>): Grammar => load as Grammar;
+const grammar =
+  (load: () => Promise<unknown>): Grammar =>
+  async () => ({
+    default: sameInEveryEngine(((await load()) as Awaited<ReturnType<Grammar>>).default),
+  });
 
 export const LANGUAGES = {
   typescript: grammar(() => import("@shikijs/langs/typescript")),

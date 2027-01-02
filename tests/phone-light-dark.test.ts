@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { WHEN_DARK, WHEN_LIGHT } from "../ios/Infinitary/CardRuntime/schemeColors";
+import { NOTHING, WHEN_DARK, WHEN_LIGHT } from "../ios/Infinitary/CardRuntime/schemeColors";
 import { withoutLightDark } from "../scripts/phone-light-dark";
 import { lightDarkForms } from "./helpers/lightDarkForms";
 import { phoneFile } from "./helpers/phoneFiles";
@@ -25,7 +25,8 @@ function asked(text: string, dark: boolean): string {
     const arm = dark ? rest.slice(comma + 1, end) : rest.slice(at + 11, comma);
     rest = rest.slice(0, at) + arm.trim() + rest.slice(end + 1);
   }
-  return rest;
+  // No color: the browser's check says what such a declaration draws.
+  return rest.replace(/(?<![\w-])inherit(?![\w-])/g, `var(${NOTHING})`);
 }
 
 /** The same of the rewritten text: the switch that is `initial` leaves its color, the empty one nothing. */

@@ -9,6 +9,8 @@ import type { FrameTheme } from "../../../src/shared/plugins/frameDocument";
  */
 export const WHEN_LIGHT = "--inf-when-light";
 export const WHEN_DARK = "--inf-when-dark";
+/** Never set: a declaration that comes to it draws nothing, as one whose `light-dark()` comes to `inherit` does. */
+export const NOTHING = "--inf-nothing";
 
 /** The switches for a theme, as a rule's declarations. */
 export function schemeSwitches(theme: FrameTheme): string {

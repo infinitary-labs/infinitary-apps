@@ -17,9 +17,16 @@ const AROUND = [
   (pair: string) => `var(--absent, ${pair})`,
 ];
 
+/** A pair that comes to `inherit`, as Diffs writes the ground under each word: no color at all, whatever lies behind. */
+const INHERITED = [
+  "light-dark(inherit, inherit)",
+  "light-dark(var(--absent, inherit), var(--absent, inherit))",
+];
+
 /**
  * `light-dark()` in every form the two checks of its rewriting try: each pair of plain colors, each pair with a pair in
- * either arm, and each of those inside a mix or a variable's fallback. `--given` is a color the view sets.
+ * either arm, each that comes to `inherit`, and each of those inside a mix or a variable's fallback. `--given` is a
+ * color the view sets.
  */
 export function lightDarkForms(): string[] {
   const inner = pairs(PLAIN.slice(0, 3)).flatMap((pair) => AROUND.map((around) => around(pair)));
@@ -28,5 +35,7 @@ export function lightDarkForms(): string[] {
     `light-dark(${PLAIN[1]}, ${pair})`,
     `light-dark(${pair}, ${inner[4]})`,
   ]);
-  return [...pairs(PLAIN), ...nested].flatMap((pair) => AROUND.map((around) => around(pair)));
+  return [...pairs(PLAIN), ...nested, ...INHERITED].flatMap((pair) =>
+    AROUND.map((around) => around(pair)),
+  );
 }

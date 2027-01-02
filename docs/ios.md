@@ -1547,7 +1547,12 @@ version and file.
 Every line is text, and VoiceOver stops once at each: its number, Added or Deleted when it is one, and its words.
 That label stands on an empty element behind the line's words, since iOS makes a named line's words its value too, and VoiceOver on iPad says both.
 
-The sheet stays on the version it opened while the card moves on, and offers the newer one.
+Where the lines push over the list the title names the file, so the page leaves its path out (`titled`); beside the list the page names it.
+WebKit to 26.5 tries a pattern with an optional group at its line's start at the line's start alone,
+so each grammar is loaded through `sameInEveryEngine` (`codeLanguages.ts`),
+without which a comment after code takes the code's color (`ChangeLinesColorTests`).
+
+The sheet stays on the version it opened while the card moves on, and offers the newer one over the files and over a file's lines.
 A read fails at once out of reach, says so and offers **Try again**, which goes on from the last line drawn.
 A choice waiting with Undo is held and sent as it is while any sheet is open.
 `ChangeLines.generated.js` is 4.7 MB in each app, 0.75 MB compressed, and `tests/phone-card-bundles.test.ts` holds it to its size.

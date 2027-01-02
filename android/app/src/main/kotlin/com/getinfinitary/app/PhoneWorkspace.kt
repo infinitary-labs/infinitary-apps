@@ -221,9 +221,9 @@ fun PhoneWorkspace(
     // A record a crewmate's summary opened on a compact window's Home: it covers the window, as the iPhone's sheet over
     // the scene does, and closing it goes back to the scene. A wide window opens it in the sidebar instead.
     var sceneRecord by rememberSaveable { mutableStateOf<String?>(null) }
-    // The task's browser a card opened over the app.
     /** The card whose change is being read. */
     var change by rememberSaveable { mutableStateOf<String?>(null) }
+    // The task's browser a card opened over the app.
     var browser by rememberSaveable(stateSaver = PhoneBrowserOpening.Saved) { mutableStateOf<PhoneBrowserOpening?>(null) }
     // The task whose record is on screen, which a related key may have moved from `record`; null while no record shows.
     // Only a send and a call read it, outside composition, so a record opening or closing recomposes nothing here.

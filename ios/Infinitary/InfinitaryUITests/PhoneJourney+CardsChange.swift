@@ -33,12 +33,18 @@ extension PhoneJourney {
         reveal(count)
         XCTAssertGreaterThanOrEqual(count.frame.height, 43.5, "The count takes a whole finger")
         picture("change-count")
+        let spoken = count.label
         tapOnPhone(count)
         let size = changePart("change-size")
         let first = changePart("change-file-\(try XCTUnwrap(paths["picture"]))")
         XCTAssertTrue(first.waitForPresence(timeout: 20), app.debugDescription)
         let beside = changePart("change-lines").exists
         XCTAssertTrue(size.label.contains(try XCTUnwrap(fixture["count"] as? String)), "The list must say how many files: \(size.label)")
+        for (many, what) in [("added", "added"), ("deleted", "deleted")] {
+            let total = "\(try XCTUnwrap(fixture[many] as? Int).formatted(.number.locale(Locale(identifier: "en_US")))) \(what)"
+            XCTAssertTrue(spoken.contains(total), "The card counts \(total): \(spoken)")
+            XCTAssertTrue(size.label.contains(total), "The files must add up to the card's \(total): \(size.label)")
+        }
         XCTAssertTrue(first.label.contains("art/logo.png"), first.label)
         try await appearances("change-files", showing: first)
 
@@ -52,6 +58,7 @@ extension PhoneJourney {
         XCTAssertTrue(addedLines.firstMatch.exists, "An added line must say it was added: \(app.debugDescription)")
         XCTAssertFalse(numbersAndSigns.firstMatch.exists, "A line's number and sign are no stops of their own: \(app.debugDescription)")
         XCTAssertEqual("\(marked.value ?? "")", "", "A line with a value too is said twice on an iPad: \(app.debugDescription)")
+        XCTAssertEqual(changePart("change-lines").staticTexts.matching(NSPredicate(format: "label CONTAINS 'price.ts'")).firstMatch.exists, beside, "The title names the file where the lines stand alone: \(app.debugDescription)")
         try await appearances("change-lines", showing: marked)
 
         // 3. The long file goes on a page at a time, and the very long line is cut with what is left of it.
@@ -59,6 +66,10 @@ extension PhoneJourney {
         openFile(try XCTUnwrap(paths["long"]))
         let more = changePart("change-lines").buttons["Show more"].firstMatch
         XCTAssertTrue(more.waitForPresence(timeout: 20), app.debugDescription)
+        let next = lineSaying(try XCTUnwrap(fixture["nextPage"] as? String))
+        XCTAssertFalse(next.exists, "The first page ends before it")
+        tapOnPhone(more)
+        XCTAssertTrue(next.waitForPresence(timeout: 30), "Show more must go on after the first page")
         backToFiles(beside)
         openFile(try XCTUnwrap(paths["wide"]))
         XCTAssertTrue(lineSaying("wide wide wide").waitForPresence(timeout: 20), app.debugDescription)
@@ -80,11 +91,11 @@ extension PhoneJourney {
         XCTAssertTrue(renamedLine.exists, "Try again must read the lines once the connection is back: \(app.debugDescription)")
         try await appearances("change-renamed", showing: renamedLine)
 
-        // 5. The card moves on: the reader stays on its version and offers the newer one.
+        // 5. The card moves on with a file open: its lines stay, and the newer version is offered over them.
         _ = try await home("change-newer")
         let newer = app.buttons["change-read-newer"].firstMatch
-        if !beside { backToFiles(beside) }
         XCTAssertTrue(newer.waitForPresence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(renamedLine.exists, "The newer version never takes the open one's place: \(app.debugDescription)")
         picture("change-newer")
         tapOnPhone(newer)
         XCTAssertTrue(newer.waitForAbsence(timeout: 20), app.debugDescription)

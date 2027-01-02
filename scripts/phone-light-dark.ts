@@ -1,9 +1,12 @@
-import { WHEN_DARK, WHEN_LIGHT } from "../ios/Infinitary/CardRuntime/schemeColors.ts";
+import { NOTHING, WHEN_DARK, WHEN_LIGHT } from "../ios/Infinitary/CardRuntime/schemeColors.ts";
 
 const CALL = "light-dark(";
 
 /** A `light-dark(` with something in it: an empty pair is only the function's name in some code's words. */
 const CALLED = /light-dark\((?!\))/;
+
+/** A word that is a property's whole value or nothing: inside `light-dark()` it makes the declaration draw nothing. */
+const INHERIT = /(?<![\w-])inherit(?![\w-])/g;
 
 /**
  * Every `light-dark()` of some code rewritten, however deep one sits in another, in a color's own arguments or beside
@@ -29,8 +32,11 @@ export function withoutLightDark(code: string): string {
       }
     }
     if (comma < 0 || end === rest.length) throw new Error(`A light-dark() that cannot be read: ${rest.slice(at, at + 120)}`);
-    const light = withoutLightDark(rest.slice(from, comma).trim());
-    const dark = withoutLightDark(rest.slice(comma + 1, end).trim());
+    const arms = [rest.slice(from, comma), rest.slice(comma + 1, end)];
+    // Alone in its variable, `inherit` would work again and draw the color behind once more.
+    if (arms[0]!.search(INHERIT) < 0 !== arms[1]!.search(INHERIT) < 0)
+      throw new Error(`A light-dark() with inherit in one color alone: ${rest.slice(at, at + 120)}`);
+    const [light, dark] = arms.map((arm) => withoutLightDark(arm.trim().replace(INHERIT, `var(${NOTHING})`)));
     done += `${rest.slice(0, at)}var(${WHEN_LIGHT}, ${light}) var(${WHEN_DARK}, ${dark})`;
     rest = rest.slice(end + 1);
   }

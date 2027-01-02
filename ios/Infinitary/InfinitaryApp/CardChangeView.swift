@@ -98,6 +98,7 @@ struct CardChangeView: View {
             .navigationDestination(for: Int.self) { at in
                 if let file = reading.files?.all.first(where: { $0.id == at }) {
                     page(file).background(PhoneTheme.panel).phoneTitle(file.name).toolbar { done }
+                        .safeAreaInset(edge: .top, spacing: 0) { newer }
                         .safeAreaInset(edge: .bottom, spacing: 0) { if file.hasLines { bar(nil, PhoneLineCounts([file])) } }
                 }
             }
@@ -214,7 +215,7 @@ struct CardChangeView: View {
 
     private func page(_ file: PhoneChangedFile) -> some View {
         let opening = ChangeLinesHost.Opening(version: reading.files?.version ?? "", file: file)
-        return ChangeLinesPage(host: lines)
+        return ChangeLinesPage(host: lines, titled: !beside)
             .opacity(lines.drawn == opening ? 1 : 0)
             .overlay { if lines.drawn != opening { ProgressView(PhoneMessages.uiChangeReaderReading()) } }
             .onChange(of: opening, initial: true) { lines.open(opening) }

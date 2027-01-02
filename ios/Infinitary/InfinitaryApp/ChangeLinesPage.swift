@@ -57,8 +57,8 @@ import UIKit
         show()
     }
 
-    func draw(dark: Bool, colorTheme: PhoneDrawnTheme?, textScale: Double) {
-        let look: [String: Any] = ["theme": dark ? "dark" : "light", "textScale": textScale, "language": PhoneWords.language,
+    func draw(dark: Bool, colorTheme: PhoneDrawnTheme?, textScale: Double, titled: Bool) {
+        let look: [String: Any] = ["theme": dark ? "dark" : "light", "textScale": textScale, "language": PhoneWords.language, "titled": titled,
                                    "colorTheme": (try? colorTheme?.frameValue.foundation) ?? NSNull()]
         guard !(look as NSDictionary).isEqual(to: self.look) else { return }
         self.look = look
@@ -125,6 +125,8 @@ import UIKit
 
 struct ChangeLinesPage: UIViewRepresentable {
     let host: ChangeLinesHost
+    /// Whether the view's title names the file, as it does where the lines push over the files.
+    let titled: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.phoneColorTheme) private var colorTheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -132,6 +134,6 @@ struct ChangeLinesPage: UIViewRepresentable {
     func updateUIView(_ view: WKWebView, context: Context) { look() }
     private func look() {
         let dark = scheme == .dark
-        host.draw(dark: dark, colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: dark), textScale: PhoneTextSize.linesScale(for: typeSize))
+        host.draw(dark: dark, colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: dark), textScale: PhoneTextSize.linesScale(for: typeSize), titled: titled)
     }
 }

@@ -10,10 +10,14 @@ test("the colors an older web view draws are the ones light-dark() gives", () =>
   const forms = lightDarkForms();
   const view = document.createElement("div");
   view.style.setProperty("--given", "rgb(200, 100, 50)");
+  // What `inherit` would take from it, as a word takes a changed line's tint.
+  view.style.color = "rgb(1, 2, 3)";
+  view.style.backgroundColor = "rgba(4, 5, 6, 0.1)";
   for (const form of forms)
     for (const color of [form, withoutLightDark(form)]) {
       const drawn = document.createElement("i");
       drawn.style.setProperty("color", color);
+      drawn.style.setProperty("background-color", color);
       view.append(drawn);
     }
   document.body.append(view);
@@ -23,7 +27,10 @@ test("the colors an older web view draws are the ones light-dark() gives", () =>
     const switches = document.createElement("style");
     switches.textContent = `:root { ${schemeSwitches(theme)} }`;
     document.head.append(switches);
-    const colors = [...view.children].map((each) => getComputedStyle(each).color);
+    const colors = [...view.children].map((each) => {
+      const { color, backgroundColor } = getComputedStyle(each);
+      return `${color} on ${backgroundColor}`;
+    });
     for (const [place, form] of forms.entries()) {
       expect(colors[place * 2 + 1], `${form} in ${theme}`).toBe(colors[place * 2]);
       seen.add(colors[place * 2] ?? "");

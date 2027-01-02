@@ -70,13 +70,6 @@ vi.setConfig({ testTimeout: 25_000 });
  * integration group's other workers that start outgrows the file's budget.
  */
 const COLD_VITEST_BUDGET_MS = 90_000;
-/**
- * The detached nested-hold run-alone case runs `scripts/e2e-alone.ts` against
- * the repository's config (`--project=application` and one spec, no tests
- * executed; 12.8 s on hosted Linux); 45 s leaves room under the 85% near-limit
- * rule (docs/testing/near-limit-tests.md; docs/test-cohorts.md).
- */
-const NESTED_JOURNEY_BUDGET_MS = 45_000;
 
 // The ordinary-use Mac reading recorded by SCR-380 (src/core/placed/loadLine.integration.test.ts).
 const reading: ResourceObservation = {
@@ -1416,14 +1409,15 @@ process.stdin.once("data", () => console.log("runner went on"));
     }
   });
 
-  it("run-alone stays in an outer load hold's group under a detached session", {
-    timeout: NESTED_JOURNEY_BUDGET_MS,
-  }, async () => {
+  // Pair a renderer-lane spec with the application project so Playwright loads
+  // no spec from a cold transform cache while still running globalSetup's nested
+  // journeys hold.
+  it("run-alone stays in an outer load hold's group under a detached session", async () => {
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const { processors, memoryMib } = HEAVY_RUN_NEEDS.journeys;
     const aloneOut = scratchDir("infinitary-nested-alone-");
-    const aloneLogPath = join(aloneOut, "macos-privacy-24-application", "output.log");
+    const aloneLogPath = join(aloneOut, "crew-orbit-24-application", "output.log");
     const e2eAloneModule = pathToFileURL(join(repoRoot, "scripts", "e2e-alone.ts")).href;
     const alone = start(
       join(axiBin, LOAD_COMMAND),
@@ -1440,7 +1434,7 @@ process.stdin.once("data", () => console.log("runner went on"));
         `
 import { runAlone } from ${JSON.stringify(e2eAloneModule)};
 const result = await runAlone(
-  { file: "macos-privacy.spec.ts", line: 24, lane: "application", title: "nested hold", tags: ["@mac-only"] },
+  { file: "crew-orbit.spec.ts", line: 24, lane: "application", title: "nested hold", tags: ["@mac-only"] },
   ${JSON.stringify(aloneOut)},
   "__no_such_test__",
 );

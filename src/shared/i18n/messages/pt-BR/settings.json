@@ -1558,6 +1558,7 @@
   "settingsIntegrationsDirectionYesProject": "Para {project}",
   "settingsIntegrationsDirectionYeses": "Permitido pelas suas diretrizes",
   "settingsIntegrationsDirectionYesesNote": "Uma escrita de um tripulante em um projeto é feita sem perguntar quando ele cita uma diretriz cujas palavras a cobrem. Com “{use}” ligado em Inteligência, o mesmo vale para qualquer ação de uma integração que não exclua nada. Um serviço que pergunta a você por conta própria continua perguntando.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "Com “{use}” ligado em Inteligência, uma ação daqui que não exclua nada é feita sem perguntar quando cita uma diretriz cujas palavras a cobrem. Um serviço que pergunta a você por conta própria continua perguntando.",
   "settingsIntegrationsFind": "Encontrar uma ação",
   "settingsIntegrationsFindNone": "Nenhuma ação corresponde.",
   "settingsIntegrationsFindPlaceholder": "Nome ou palavras",

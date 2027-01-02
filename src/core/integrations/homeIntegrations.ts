@@ -143,7 +143,7 @@ export function startHomeIntegrations(options: {
   /** Where confirmed directions can let a write go, for Settings (`directionYeses`). */
   directionYeses?: () => NonNullable<IntegrationPlacesView["directions"]>;
   /** The directions a call may name as its yes, and where the first mate's and a panel's such calls are told. */
-  named?: Pick<NonNullable<IntegrationsServiceOptions["named"]>, "directions" | "say">;
+  named?: Omit<NonNullable<IntegrationsServiceOptions["named"]>, "emails">;
   /** The computer port, read late because it starts after the integrations. */
   port: () => ComputerPort;
   /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
@@ -316,6 +316,10 @@ export function startHomeIntegrations(options: {
         panelAsks.asking(kept.ask, kept.card);
         return { card: kept.card };
       },
+      waits: (taskId, ask) =>
+        ask.panel
+          ? panelAsks.held(ask.panel.key, ask.integration, ask.action)?.ask.id
+          : options.crew().integrationAsks.waits(taskId, ask),
       take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId, askId),
       record: (taskId, askId, outcome, given) =>
         tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome, given),

@@ -439,6 +439,7 @@ Your first mate, a crewmate or one of your own panels names the direction, and a
 Only an action your words plainly cover runs without your answer, and the timeline quotes the direction.
 Deletions and anything unsure still ask you, and so does a service that asks you itself.
 Google, for example, asks you itself before its Gmail server takes a message out of your inbox, and that question stays yours.
+Google also asks before it hands over mail from someone else and before it sends an email, so a reply goes with no question only after you let Google always allow both, on its own questions.
 An email goes only to the person it answers or an address your direction names, at most 10 a day for each direction.
 Pause the direction or turn this off at any time.
 It is off until you turn it on.

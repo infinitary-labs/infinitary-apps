@@ -1523,6 +1523,7 @@
   "settingsIntegrationsDirectionYesProject": "For {project}",
   "settingsIntegrationsDirectionYeses": "Allowed by your directions",
   "settingsIntegrationsDirectionYesesNote": "A crewmate's write to a project goes without asking when it names one whose words cover it. With “{use}” on in Intelligence, so does any integration's action that deletes nothing. A service that asks you itself still asks.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "With “{use}” on in Intelligence, an action here that deletes nothing goes without asking when it names a direction whose words cover it. A service that asks you itself still asks.",
   "settingsIntegrationsFind": "Find an action",
   "settingsIntegrationsFindNone": "No action matches.",
   "settingsIntegrationsFindPlaceholder": "Name or words",

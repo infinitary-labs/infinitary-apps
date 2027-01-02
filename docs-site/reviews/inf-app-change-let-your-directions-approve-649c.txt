@@ -9,3 +9,14 @@ reviewed ru/integrations.md #what-each-action-may-do-without-asking-you read=69d
 reviewed vi/integrations.md #what-each-action-may-do-without-asking-you read=69d8f9db45411641 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,096ae4aa,0b67ad09,8f6cf49c
 reviewed zh-hans/integrations.md #what-each-action-may-do-without-asking-you read=69d8f9db45411641 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,096ae4aa,0b67ad09,8f6cf49c
 reviewed zh-hant/integrations.md #what-each-action-may-do-without-asking-you read=69d8f9db45411641 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,096ae4aa,0b67ad09,8f6cf49c
+reviewed ar/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed de/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed es/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed fr/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed ja/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed ko/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed pt-br/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed ru/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed vi/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed zh-hans/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c
+reviewed zh-hant/integrations.md #what-each-action-may-do-without-asking-you read=51770a8b80bee461 lines=cca3657e,412bc20f,c22519e1,898e6cc8,8388f8e1,518a7eb8,096ae4aa,0b67ad09,8f6cf49c

@@ -4,6 +4,7 @@ import { type IntegrationYeses, scopeOf } from "../yeses/integrationYeses";
 import type { ActionSource } from "../yeses/outsideYeses";
 import type { IntegrationAskStore } from "./askStore";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationCaller } from "./binding";
+import { emailOf } from "./directionPass";
 import {
   INSIDE_JOB_USE,
   type InsideJobInput,
@@ -140,7 +141,7 @@ export function directionLine(
   answer: IntegrationAnswer,
   unknown: true | undefined,
 ): Said {
-  const to = at.spec.email ? at.spec.email(input)?.to : undefined;
+  const to = emailOf(at.spec, input)?.to;
   const words = at.direction.text.replace(/\s+/g, " ").trim();
   const facts = {
     direction: words.length > QUOTED_MAX ? `${words.slice(0, QUOTED_MAX)}…` : words,

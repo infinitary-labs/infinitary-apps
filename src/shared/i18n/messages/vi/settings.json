@@ -1488,6 +1488,7 @@
   "settingsIntegrationsDirectionYesProject": "Cho {project}",
   "settingsIntegrationsDirectionYeses": "Được cho phép bởi chỉ dẫn của bạn",
   "settingsIntegrationsDirectionYesesNote": "Một lần ghi của thủy thủ vào dự án được thực hiện mà không hỏi khi nó nêu một chỉ dẫn có lời bao quát lần ghi đó. Khi bật “{use}” trong Trí tuệ, mọi hành động của tích hợp không xóa gì cũng vậy. Dịch vụ tự hỏi bạn vẫn hỏi.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "Khi bật “{use}” trong Trí tuệ, một hành động ở đây không xóa gì được thực hiện mà không hỏi khi nó nêu một chỉ dẫn có lời bao quát nó. Dịch vụ tự hỏi bạn vẫn hỏi.",
   "settingsIntegrationsFind": "Tìm thao tác",
   "settingsIntegrationsFindNone": "Không có thao tác nào khớp.",
   "settingsIntegrationsFindPlaceholder": "Tên hoặc từ khóa",

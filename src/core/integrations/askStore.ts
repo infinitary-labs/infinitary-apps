@@ -39,6 +39,13 @@ export type IntegrationAskStore = {
    * panel's call that asks is refused.
    */
   keepForPanel?: (ask: IntegrationAsk) => PanelAskKept;
+  /**
+   * The ask on which this same call of the same asker already waits for the
+   * captain, or runs on their click with no outcome yet; for a panel, its
+   * ask of this action, which waits or was declined. `taskId` is absent for
+   * an asker with no task. Absent, no call is known to wait.
+   */
+  waits?: (taskId: string | undefined, ask: IntegrationAsk) => string | undefined;
   take: (taskId: string, askId: string) => IntegrationAskTaken;
   /** `given` marks a yes that covered this one call (`IntegrationAsk.given`). */
   record: (taskId: string, askId: string, outcome: WriteAskOutcome, given?: "once") => void;

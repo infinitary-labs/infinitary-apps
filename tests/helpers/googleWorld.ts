@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Said } from "@shared/i18n/said";
 import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
-import type { IntegrationAsk } from "@shared/writeAsk";
+import { type IntegrationAsk, sameCall } from "@shared/writeAsk";
 import type Database from "better-sqlite3";
 import { expect, vi } from "vitest";
 import { hostEnv } from "../../src/core/hostEnv";
@@ -17,6 +17,7 @@ import {
 } from "../../src/core/integrations";
 import { DirectionEmails } from "../../src/core/integrations/directionEmails";
 import type { InsideJobModels } from "../../src/core/integrations/insideJob";
+import { PanelAsks } from "../../src/core/integrations/panelAsks";
 import { CHAT_PROBE_SCOPE } from "../../src/core/integrations/providers/google/chat";
 import { DRIVE_SCOPE } from "../../src/core/integrations/providers/google/client";
 import type { StandingDirections } from "../../src/core/knowledge/directions";
@@ -64,12 +65,14 @@ export type GoogleWorld = {
   readers: Set<string>;
   /** A panel's held asks, as the host keeps them for its approval card. */
   panelAsks: IntegrationAsk[];
+  /** What holds them, one per panel and action, where a test answers one. */
+  panelHolds: PanelAsks;
   /** The administrator's MCP limits every call reads as it is sent, which the test sets. */
   policy: { mcp: McpPolicy };
   /** The decision models a call may ask, none on until the test sets one. */
   decides: { models: InsideJobModels };
-  /** The directions a call may name as its yes, none until the test sets a store, and the lines the Firstmate timeline got. */
-  named: { directions: Pick<StandingDirections, "standing">; said: Said[] };
+  /** The directions a call may name as its yes, none until the test sets a store, the personal workspace's id, and the lines the Firstmate timeline got. */
+  named: { directions: Pick<StandingDirections, "standing">; personal?: string; said: Said[] };
   /** The app quits and opens again on the same computer: `integrations` and `binding` are new ones over what was saved. */
   restart: () => Promise<void>;
 };
@@ -138,6 +141,7 @@ export async function googleWorld(
   const firstmateAsks: IntegrationAsk[] = [];
   const readers = new Set<string>();
   const panelAsks: IntegrationAsk[] = [];
+  const panelHolds = new PanelAsks(dir);
   const policy: { mcp: McpPolicy } = { mcp: NO_MCP_POLICY };
   const decides: GoogleWorld["decides"] = {
     models: {
@@ -202,10 +206,22 @@ export async function googleWorld(
           firstmateAsks.push(ask);
           return `integration-ask-${ask.id}`;
         },
+        // One ask per panel and action, as the host keeps it (homeIntegrations.ts).
         keepForPanel: (ask) => {
+          const held = panelHolds.held(ask.panel?.key ?? "", ask.integration, ask.action);
+          if (held) return { held: held.state };
           panelAsks.push(ask);
-          return { card: `integration-ask-${ask.id}` };
+          const card = `integration-ask-${ask.id}`;
+          panelHolds.asking(ask, card);
+          return { card };
         },
+        waits: (taskId, ask) =>
+          ask.panel
+            ? panelHolds.held(ask.panel.key, ask.integration, ask.action)?.ask.id
+            : (taskId === undefined
+                ? firstmateAsks
+                : (tasks.get(taskId)?.delivery?.writeAsks ?? [])
+              ).find((kept) => kept.outcome === undefined && sameCall(kept, ask))?.id,
         take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
         record: (taskId, askId, outcome) =>
           tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
@@ -231,6 +247,7 @@ export async function googleWorld(
       },
       named: {
         directions: { standing: (actor) => named.directions.standing(actor) },
+        personal: () => named.personal,
         emails: new DirectionEmails(dir, () => clock.now),
         say: (line) => named.said.push(line),
       },
@@ -259,6 +276,7 @@ export async function googleWorld(
     firstmateAsks,
     readers,
     panelAsks,
+    panelHolds,
     policy,
     decides,
     named,

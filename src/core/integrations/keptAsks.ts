@@ -165,6 +165,15 @@ export function keepAsk(
   };
 }
 
+/** A call whose very twin already waits on ask `askId`: nothing ran and no other card was raised. */
+export function alreadyWaits(name: string, action: string, askId: string): IntegrationAnswer {
+  return {
+    // i18n-exempt: served to the agent as a tool answer
+    text: `Not run: this same call of ${name}'s ${action} already waits for the captain as ask ${askId}, so no direction lets it run beside that ask. Do not emit another card or repeat the call. You will hear the outcome once through write-answered.`,
+    refused: "refused",
+  };
+}
+
 /** The ask a call keeps for the captain, as `keepAsk`, `keepConfirm` and asking ahead keep it. */
 export function askOf(call: AskedCall): IntegrationAsk {
   const { caller, spec, input } = call;

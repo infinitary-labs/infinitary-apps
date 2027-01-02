@@ -147,19 +147,23 @@ export function TaskYeses({
  */
 export function DirectionYeses({
   directions,
+  codeHost,
 }: {
   directions: IntegrationPlacesView["directions"];
+  /** A code host, where a crewmate's write to a project needs no decision model to name one. */
+  codeHost: boolean;
 }) {
   const here = useKnowledgeHere();
   if (!directions?.length) return null;
+  const use = m.settingsDecisionUseDirectionYesName();
   return (
     <section className="fm-integrations-task-yeses" data-integration-direction-yeses="">
       <div className="fm-integrations-keys-head">
         {m.settingsIntegrationsDirectionYeses()}
         {FACT_GAP}
-        {m.settingsIntegrationsDirectionYesesNote({
-          use: m.settingsDecisionUseDirectionYesName(),
-        })}
+        {codeHost
+          ? m.settingsIntegrationsDirectionYesesNote({ use })
+          : m.settingsIntegrationsDirectionYesesNoteSwitch({ use })}
       </div>
       <ul>
         {directions.map((line) => {

@@ -1593,6 +1593,7 @@
   "settingsIntegrationsDirectionYesProject": "Pro projekt {project}",
   "settingsIntegrationsDirectionYeses": "Povoleno vašimi zásadami",
   "settingsIntegrationsDirectionYesesNote": "Zápis člena posádky do projektu proběhne bez ptaní, když uvede zásadu, jejíž znění ho pokrývá. Když je v Inteligenci zapnuté „{use}“, platí to i pro každou akci integrace, která nic nemaže. Služba, která se vás ptá sama, se ptá dál.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "Když je v Inteligenci zapnuté „{use}“, akce, která tu nic nemaže, proběhne bez ptaní, pokud uvede zásadu, jejíž znění ji pokrývá. Služba, která se vás ptá sama, se ptá dál.",
   "settingsIntegrationsFind": "Najít akci",
   "settingsIntegrationsFindNone": "Žádná akce neodpovídá.",
   "settingsIntegrationsFindPlaceholder": "Název nebo slova",

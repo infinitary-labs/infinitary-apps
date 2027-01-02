@@ -1,7 +1,7 @@
 import type { DecisionQuestion, DecisionState } from "@shared/decisions";
 import type { DecisionUseId } from "@shared/decisionUses";
 import type { AnsweredMail } from "./binding";
-import type { InsideJobModels } from "./insideJob";
+import { decideInTime, type InsideJobModels } from "./decideInTime";
 
 /**
  * Whether a direction's words cover one call (docs/integrations.md, "A
@@ -95,59 +95,37 @@ export type DirectionYesAnswer = "covered" | "not-covered" | "unsure" | "too-lon
 
 /**
  * Ask whether the direction covers the call, under one deadline. An answer
- * counts only while the use is still on and its switch untouched since it
- * was asked. Never throws.
+ * counts only while `stays` holds: the caller's one reading, over its whole
+ * check, that the use is on and its switch untouched. Never throws.
  */
 export async function judgeDirection(
   models: InsideJobModels,
+  stays: () => boolean,
   taskId: string | undefined,
   input: DirectionYesInput,
   deadlineMs: number = DIRECTION_YES_DEADLINE_MS,
 ): Promise<DirectionYesAnswer> {
-  if (!models.allowsUse(DIRECTION_YES_USE)) return "none";
   const state = directionYesState(input);
   const size = Object.values(state.facts).reduce<number>((n, fact) => n + String(fact).length, 0);
   if (size > DIRECTION_YES_MAX) return "too-long";
-  const mark = models.switchMark();
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const expired = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => {
-      controller.abort();
-      resolve(undefined);
-    }, deadlineMs);
-  });
-  try {
-    const answers = await Promise.race([
-      Promise.resolve()
-        .then(() =>
-          models.decide(
-            {
-              purpose: "direction-yes",
-              use: DIRECTION_YES_USE,
-              ...(taskId !== undefined ? { taskId } : {}),
-            },
-            state,
-            { direction: DIRECTION_YES_QUESTION },
-            controller.signal,
-          ),
-        )
-        .catch(() => undefined),
-      expired,
-    ]);
-    const still =
-      !controller.signal.aborted &&
-      models.allowsUse(DIRECTION_YES_USE) &&
-      models.switchMark() === mark;
-    const answer = answers?.direction;
-    if (!still || !answer) return "none";
-    if (answer.outcome === "abstained") return "unsure";
-    if (answer.outcome !== "answered") return "none";
-    return answer.value === "covered" || answer.value === "not-covered" || answer.value === "unsure"
-      ? answer.value
-      : "none";
-  } finally {
-    clearTimeout(timer);
-    controller.abort();
-  }
+  return decideInTime(
+    models,
+    {
+      purpose: "direction-yes",
+      use: DIRECTION_YES_USE,
+      ...(taskId !== undefined ? { taskId } : {}),
+    },
+    stays,
+    deadlineMs,
+    async (decide) => {
+      const answer = (await decide(state, { direction: DIRECTION_YES_QUESTION }))?.direction;
+      if (answer?.outcome === "abstained") return "unsure";
+      if (answer?.outcome !== "answered") return "none";
+      return answer.value === "covered" ||
+        answer.value === "not-covered" ||
+        answer.value === "unsure"
+        ? answer.value
+        : "none";
+    },
+  );
 }

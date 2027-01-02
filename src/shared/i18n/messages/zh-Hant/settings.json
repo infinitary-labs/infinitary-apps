@@ -1488,6 +1488,7 @@
   "settingsIntegrationsDirectionYesProject": "{project}",
   "settingsIntegrationsDirectionYeses": "由你的指引允許",
   "settingsIntegrationsDirectionYesesNote": "船員對專案的寫入若指明一條措辭涵蓋它的指引，便無需詢問即可進行。在智慧等級中開啟「{use}」後，整合中不刪除任何內容的操作也是如此。自己會詢問你的服務仍會詢問。",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "在智慧等級中開啟「{use}」後，這裡不刪除任何內容的操作若指明一條措辭涵蓋它的指引，便無需詢問即可進行。自己會詢問你的服務仍會詢問。",
   "settingsIntegrationsFind": "尋找動作",
   "settingsIntegrationsFindNone": "沒有相符的動作。",
   "settingsIntegrationsFindPlaceholder": "名稱或字詞",

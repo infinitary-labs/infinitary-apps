@@ -1593,6 +1593,7 @@
   "settingsIntegrationsDirectionYesProject": "Dla {project}",
   "settingsIntegrationsDirectionYeses": "Dozwolone przez twoje wytyczne",
   "settingsIntegrationsDirectionYesesNote": "Zapis członka załogi w projekcie przechodzi bez pytania, gdy wskazuje wytyczną, której słowa go obejmują. Gdy w Inteligencji włączono „{use}”, dotyczy to też każdego działania integracji, które niczego nie usuwa. Usługa, która pyta cię sama, nadal pyta.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "Gdy w Inteligencji włączono „{use}”, działanie, które niczego tu nie usuwa, przechodzi bez pytania, jeśli wskazuje wytyczną, której słowa je obejmują. Usługa, która pyta cię sama, nadal pyta.",
   "settingsIntegrationsFind": "Znajdź działanie",
   "settingsIntegrationsFindNone": "Żadne działanie nie pasuje.",
   "settingsIntegrationsFindPlaceholder": "Nazwa lub słowa",

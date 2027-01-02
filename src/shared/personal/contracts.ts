@@ -1313,11 +1313,11 @@ export type PanelIntegrations = {
   show: (name: string) => Promise<Record<string, unknown> | PanelIntegrationAnswer>;
   /**
    * Run one action it names; the answer or a refusal, never a throw for the
-   * place's own refusal. `allowance` names a direction for everywhere the
-   * captain confirmed (`d:` and its id) as the call's yes: a call its words
-   * plainly cover runs with no card where they turned that on, for a panel
-   * of their own alone; any other asks as before (docs/integrations.md, "A
-   * direction as the yes").
+   * place's own refusal. `allowance` names a direction the captain confirmed
+   * for everywhere or for the personal workspace (`d:` and its id) as the
+   * call's yes: a call its words plainly cover runs with no card where they
+   * turned that on, for a panel of their own alone; any other asks as before
+   * (docs/integrations.md, "A direction as the yes").
    */
   call: (
     name: string,

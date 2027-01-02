@@ -12,10 +12,10 @@ import type { ActionCover, OutsideCaller } from "../yeses/outsideYeses";
 import type { AnsweredMail, EmailFacts, IntegrationActionSpec, IntegrationCaller } from "./binding";
 import type { CallConsent } from "./callConsent";
 import type { IntegrationRow as Row } from "./connectionNames";
+import { type InsideJobModels, switchStays } from "./decideInTime";
 import type { DirectionEmails } from "./directionEmails";
 import { DIRECTION_YES_USE, judgeDirection } from "./directionYes";
 import { addressesIn, addressesOfInput, automaticAddress, oneAddress } from "./emailAddresses";
-import type { InsideJobModels } from "./insideJob";
 
 /**
  * A call that names a direction the person confirmed as its yes
@@ -31,10 +31,14 @@ export type DirectionHost = {
   models: () => InsideJobModels;
   directions: Pick<StandingDirections, "standing">;
   emails: DirectionEmails;
+  /** The personal workspace's project id, where the person's own panels live. */
+  personal?: (() => string | undefined) | undefined;
   consent: CallConsent;
   /** The project a task is in; null or absent for work tied to none. */
   projectOf?: ((taskId: string) => string | null) | undefined;
   declined: (taskId: string, ref: string, action: string) => boolean;
+  /** The ask on which this same call already waits for the person or runs on their click; for a panel, its held or declined one. */
+  waits: () => string | undefined;
   /** The connection and action as the caller reaches them now, or undefined once either changed. */
   now: () => Promise<{ row: Row; spec: IntegrationActionSpec } | undefined>;
   /** Read the email a reply answers through the connection's own read, or undefined when it cannot be without asking. */
@@ -72,7 +76,10 @@ export type DirectionPass = {
   spec: IntegrationActionSpec;
 };
 
-/** The standing direction the caller works under by this id; a panel works under those for everywhere. */
+/**
+ * The standing direction the caller works under by this id; a panel works
+ * under those for everywhere and those of the personal workspace it lives in.
+ */
 function directionOf(host: DirectionHost, call: NamedCall): KnowledgeDirectionRow | undefined {
   const { caller } = call;
   const actor: KnowledgeActor =
@@ -81,7 +88,8 @@ function directionOf(host: DirectionHost, call: NamedCall): KnowledgeDirectionRo
       : WINDOW;
   const id = call.allowance.trim().replace(/^d:/, "");
   const row = host.directions.standing(actor).find((entry) => entry.id === id);
-  return caller.kind === "panel" && row?.scope !== EVERYWHERE_SCOPE ? undefined : row;
+  if (caller.kind !== "panel" || row === undefined) return row;
+  return row.scope === EVERYWHERE_SCOPE || row.scope === host.personal?.() ? row : undefined;
 }
 
 /** Whether the call deletes something, or the app cannot tell that it does not. */
@@ -92,7 +100,7 @@ export function removes(spec: IntegrationActionSpec, input: unknown): boolean {
 }
 
 /** The email the call would send: none, whom it goes to, or addresses the app cannot read. */
-function emailOf(spec: IntegrationActionSpec, input: unknown): EmailFacts | undefined {
+export function emailOf(spec: IntegrationActionSpec, input: unknown): EmailFacts | undefined {
   if (spec.effect === "reads" || spec.email === false) return undefined;
   if (spec.email) return spec.email(input);
   const { to, unclear } = addressesOfInput(input);
@@ -125,12 +133,19 @@ export function emailStanding(
   return to.every(known) ? { left } : { problem: "recipient", left };
 }
 
-/** Whether the named direction lets this call run now; a `take`n place for an email is never given back. */
+/**
+ * Whether the named direction lets this call run now; a `take`n place for an
+ * email is never given back. A call that already waits on a card answers
+ * that ask instead, before anything is read and again once the model
+ * answered: a pass beside it would let the same call run twice.
+ */
 export async function passOnDirection(
   host: DirectionHost,
   call: NamedCall,
-): Promise<DirectionPass | { no: DirectionNo }> {
+): Promise<DirectionPass | { no: DirectionNo } | { waits: string }> {
   const { spec, input, covered } = call;
+  const held = host.waits();
+  if (held !== undefined) return { waits: held };
   const first = host.consent.outside(call.caller);
   const direction = directionOf(host, call);
   const email = emailOf(spec, input);
@@ -156,7 +171,7 @@ export async function passOnDirection(
   if (early && !(early === "recipient" && email?.answers)) return { no: early };
   if (!direction) return { no: "not-standing" };
   if (!models.allowsUse(DIRECTION_YES_USE)) return { no: "off" };
-  const mark = models.switchMark();
+  const stays = switchStays(models, DIRECTION_YES_USE);
   if (email?.answers) {
     mail = (await host.readMail(email.answers)) ?? "unread";
     const read = bar(call, host.consent.outside(call.caller), directionOf(host, call));
@@ -164,6 +179,7 @@ export async function passOnDirection(
   }
   const answer = await judgeDirection(
     models,
+    stays,
     call.caller.kind === "task" ? call.caller.taskId : undefined,
     {
       direction: direction.text,
@@ -179,8 +195,9 @@ export async function passOnDirection(
   // The answer took seconds: every fact is read again, and the words judged are the words that stand.
   const at = await host.now();
   if (!at) return { no: "changed" };
-  const after = host.models();
-  if (!after.allowsUse(DIRECTION_YES_USE) || after.switchMark() !== mark) return { no: "off" };
+  const meanwhile = host.waits();
+  if (meanwhile !== undefined) return { waits: meanwhile };
+  if (!stays()) return { no: "off" };
   const caller = host.consent.outside(call.caller);
   const still = directionOf(host, call);
   if (caller.kind === "task" && first.kind === "task" && caller.mode !== first.mode)
@@ -212,7 +229,8 @@ const NO_WORDS: Record<DirectionNo, string> = {
   recipient:
     "an email goes only to the person it answers, or to an address written whole in the direction",
   automatic: "no email goes to an automatic sender or a mailing list, or answers one",
-  unread: "the app could not read the email it answers without asking",
+  unread:
+    "the app cannot read the email it answers unless the captain is asked first; once they let the service always allow reading it, in the service's own question or settings, it can",
   limit: "that direction has sent the most emails it may in one day",
   replaces: "a call that takes the place of a waiting one waits there for the captain",
   off: "the captain has not turned on Settings → Intelligence's use of a decision model for it",

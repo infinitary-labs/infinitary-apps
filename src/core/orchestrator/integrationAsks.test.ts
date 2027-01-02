@@ -160,6 +160,24 @@ describe("the first mate's integration approval card (INF-1108)", () => {
     expect(wakes()).toHaveLength(1);
   });
 
+  it("knows the same call already waits on its card, whatever order its fields came in, and no other call", async () => {
+    const { supervisor, press } = firstmateSetup();
+    const { integrationAsks } = supervisor;
+    const like = (input: unknown) => ({ ...heldCall("ia-again"), input: JSON.stringify(input) });
+    const call = { ...like({ text: "Books", at: { day: 1, hour: 9 } }), id: "ia0000000003" };
+    expect(integrationAsks.waits(undefined, call)).toBeUndefined();
+    const cardId = integrationAsks.askIntegrationForFirstmate(call);
+    expect(integrationAsks.waits(undefined, like({ at: { hour: 9, day: 1 }, text: "Books" }))).toBe(
+      call.id,
+    );
+    expect(integrationAsks.waits(undefined, like({ text: "Books" }))).toBeUndefined();
+    const { by: _by, ...crew } = call;
+    expect(integrationAsks.waits(undefined, crew)).toBeUndefined();
+    press(cardId, "deny");
+    await tick();
+    expect(integrationAsks.waits(undefined, call)).toBeUndefined();
+  });
+
   it("INF-1879: putting consent away waits; only Not now refuses it", async () => {
     const { supervisor, tasks, sent, wakes, press } = firstmateSetup();
     const ask = heldCall("ia0000000002");
@@ -1118,6 +1136,31 @@ describe("a place's own question on its confirmation card", () => {
     state: '{"tool":"send_message"}',
     asker: "Gmail",
   };
+
+  it("counts a crewmate's call as waiting under the place's question and until its click has an outcome, never on a withdrawn card", async () => {
+    const h = setup(fakeCrewmate());
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Answer Lena",
+      intent: intentOf("answer Lena"),
+    });
+    await tick();
+    const waits = () => h.supervisor.integrationAsks.waits(taskId, ask("ia-again", 9));
+    const raise = (held: IntegrationAsk) => {
+      h.tasks.delivery.keepWriteAsk(taskId, held);
+      h.supervisor.integrationAsks.askIntegration(taskId, held);
+    };
+    raise({ ...ask("ia-question", 1), confirm: question });
+    expect(waits()).toBe("ia-question");
+    h.tasks.delivery.takeWriteAsk(taskId, "ia-question");
+    expect(waits()).toBe("ia-question");
+    h.tasks.delivery.recordWriteAskOutcome(taskId, "ia-question", { kind: "ran" });
+    expect(waits()).toBeUndefined();
+
+    raise(ask("ia-plain", 2));
+    expect(waits()).toBe("ia-plain");
+    h.supervisor.closeCard("integration-ask-ia-plain", { kind: "crewmate", taskId }, "Not needed.");
+    expect(waits()).toBeUndefined();
+  });
 
   // INF-7092's approved spec: "One footer button per Google choice, with
   // Google's labels, Allow once as the default and Don't allow as the

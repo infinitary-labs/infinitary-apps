@@ -126,6 +126,8 @@ export type IntegrationsServiceOptions = {
   named?: {
     directions: Pick<StandingDirections, "standing">;
     emails: DirectionEmails;
+    /** The personal workspace's project id, whose directions the person's own panels work under too. */
+    personal?: () => string | undefined;
     say: (line: Said) => void;
   };
   /**

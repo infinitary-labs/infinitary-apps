@@ -439,6 +439,7 @@ Votre second, un équipier ou l’un de vos propres panneaux nomme la consigne, 
 Seule une action que vos mots couvrent clairement s’exécute sans votre réponse, et la chronologie cite la consigne.
 Les suppressions et tout ce qui est incertain vous sont toujours demandés, et un service qui vous interroge lui-même le fait toujours.
 Google, par exemple, vous interroge lui-même avant que son serveur Gmail ne retire un message de votre boîte de réception, et cette question reste la vôtre.
+Google vous interroge aussi avant de remettre un e-mail venant de quelqu’un d’autre et avant d’envoyer un e-mail ; une réponse ne part donc sans question qu’une fois que vous avez toujours autorisé les deux, dans les questions de Google.
 Un e-mail ne part qu’à la personne à qui il répond ou à une adresse que votre consigne nomme, 10 par jour au plus pour chaque consigne.
 Vous pouvez suspendre la consigne ou désactiver ceci à tout moment.
 Il est désactivé jusqu’à ce que vous l’activiez.

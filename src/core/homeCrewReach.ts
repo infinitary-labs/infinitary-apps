@@ -191,6 +191,7 @@ export async function openHomeCrewReach({
     directionYeses: () => directionYeses(knowledge.directions, (repoId) => repos.get(repoId)?.name),
     named: {
       directions: knowledge.directions,
+      personal: () => repos.personal()?.id,
       say: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line) }),
     },
     audit: (owner, call) => org.telemetry.audit(owner, call),

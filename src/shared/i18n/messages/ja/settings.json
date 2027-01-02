@@ -1488,6 +1488,7 @@
   "settingsIntegrationsDirectionYesProject": "{project}",
   "settingsIntegrationsDirectionYeses": "あなたの方針で許可済み",
   "settingsIntegrationsDirectionYesesNote": "乗組員によるプロジェクトへの書き込みは、その内容を言葉で認める方針を挙げたとき、確認なしで実行されます。インテリジェンスの「{use}」がオンなら、何も削除しない連携の操作も同様です。サービス自体が確認を求める場合は、引き続き確認します。",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "インテリジェンスの「{use}」がオンなら、ここでの何も削除しない操作は、その内容を言葉で認める方針を挙げたとき、確認なしで実行されます。サービス自体が確認を求める場合は、引き続き確認します。",
   "settingsIntegrationsFind": "操作を検索",
   "settingsIntegrationsFindNone": "一致する操作はありません。",
   "settingsIntegrationsFindPlaceholder": "名前または語句",

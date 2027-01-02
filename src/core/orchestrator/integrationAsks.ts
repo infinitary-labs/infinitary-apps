@@ -11,6 +11,7 @@ import {
   replacesCallRefusal,
   revisionOf,
   sameAsker,
+  sameCall,
   type WebReadAsk,
   type WriteAsk,
   withWriteAsk,
@@ -129,6 +130,23 @@ export class IntegrationAsks {
   waitsOnCard(taskId: string, askId: string): boolean {
     const asks = this.options.tasks.get(taskId)?.delivery?.writeAsks;
     return this.live(readerChain(asks)).some((ask) => ask.id === askId);
+  }
+
+  /**
+   * The ask on which this same call already waits - a place's own question
+   * included - or runs on the captain's click with no outcome yet: on its
+   * task, or, for the first mate, on the rows its cards gate. A card its
+   * crewmate withdrew holds none.
+   */
+  waits(taskId: string | undefined, ask: IntegrationAsk): string | undefined {
+    const { tasks } = this.options;
+    const rows = taskId === undefined ? tasks.listLive() : [tasks.get(taskId)];
+    const same = rows.flatMap((row) =>
+      (row?.delivery?.writeAsks ?? []).filter(
+        (kept) => kept.outcome === undefined && sameCall(kept, ask),
+      ),
+    );
+    return (same.find((kept) => kept.sentAt !== undefined) ?? this.live(same)[0])?.id;
   }
 
   /**

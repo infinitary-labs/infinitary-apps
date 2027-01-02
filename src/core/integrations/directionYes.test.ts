@@ -8,7 +8,11 @@ import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import { STAND_IN_ACCOUNT } from "../../../tests/helpers/googleStandIn";
 import { type GoogleWorld, googleWorld } from "../../../tests/helpers/googleWorld";
 import { KnowledgeService } from "../knowledge/knowledgeService";
+import type { IntegrationActionSpec } from "./binding";
+import type { InsideJobModels } from "./decideInTime";
 import { DIRECTION_EMAILS_A_DAY_MAX } from "./directionEmails";
+import { DIRECTION_YES_MAX, judgeDirection } from "./directionYes";
+import { directionLine } from "./screenCall";
 
 /**
  * Part 4 of the approved plan for working through mail: "A call to any
@@ -39,6 +43,10 @@ afterEach(async () => {
   for (const run of cleanup.splice(0).reverse()) await run();
 });
 
+/** The personal workspace's project id, and another project's. */
+const PERSONAL = "0a1b2c3d";
+const OTHER = "4e5f6a7b";
+
 type Asked = { use: DecisionUseId; state: DecisionState };
 
 /** A signed-in Google, a knowledge store holding `directions`, and a decision model with the use on. */
@@ -46,16 +54,19 @@ async function mailbox(withMcp = false) {
   const world = await googleWorld(cleanup, undefined, withMcp);
   await world.integrations.signIn("google", NOTICE_ACCEPTED);
   const knowledge = new KnowledgeService({
-    projects: { get: () => undefined, list: () => [] },
+    projects: {
+      get: (id) => (id === PERSONAL || id === OTHER ? { id, name: id } : undefined) as never,
+      list: () => [],
+    },
     now: () => world.clock.now,
   });
   world.named.directions = knowledge.directions;
-  const direct = (id: string, text: string, by = CONFIRMED) =>
+  const direct = (id: string, text: string, by = CONFIRMED, scope = "everywhere") =>
     knowledge.directions.change(
       {
         op: "add",
         id,
-        scope: "everywhere",
+        scope,
         text,
         reason: "The captain said so in their own words.",
         heard: { from: "turn" },
@@ -69,14 +80,14 @@ async function mailbox(withMcp = false) {
     answer: "covered" as string,
     outcome: "answered" as DecisionAnswer["outcome"],
     /** Runs while the model reads, before its answer. */
-    meanwhile: undefined as (() => void) | undefined,
+    meanwhile: undefined as (() => void | Promise<unknown>) | undefined,
   };
   world.decides.models = {
     switchMark: () => model.mark,
     allowsUse: (id) => id === "direction-yes" && model.on,
     decide: async (caller, state) => {
       asked.push({ use: caller.use, state });
-      model.meanwhile?.();
+      await model.meanwhile?.();
       return {
         direction: {
           value: model.answer,
@@ -90,12 +101,17 @@ async function mailbox(withMcp = false) {
     world.integrations
       .forTask("task-1")
       .call(connection, action, input, undefined, REASON, undefined, allowance);
-  const reply = (id: string, to = "lena@ortiz-studio.com", allowance = "d:rates") =>
+  const reply = (
+    id: string,
+    to = "lena@ortiz-studio.com",
+    allowance = "d:rates",
+    subject = "Re: Sponsorship rates",
+  ) =>
     call(
       "send_message",
       {
         to: [to],
-        subject: "Re: Sponsorship rates",
+        subject,
         body: "Thanks for writing! Our rates are on ada-park.example/rates.",
         reply_to: id,
       },
@@ -110,6 +126,21 @@ async function mailbox(withMcp = false) {
   };
   return { world, knowledge, direct, asked, model, call, reply, asksFirst };
 }
+
+const replyInput = (id: string) => ({
+  to: ["lena@ortiz-studio.com"],
+  subject: "Re: Sponsorship rates",
+  body: "Our rates are on ada-park.example/rates.",
+  reply_to: id,
+});
+const panelOf = (world: GoogleWorld, own: boolean) =>
+  world.integrations.forPanel({
+    key: own ? "yours:mail" : "plugin:mail",
+    title: "Mail",
+    uses: [{ integration: "Google", actions: ["send_message", "read_message"], why: "Replies." }],
+    ...(own ? { own: true as const } : {}),
+  });
+const ownPanel = (world: GoogleWorld) => panelOf(world, true);
 
 const asksOf = (world: GoogleWorld) => world.tasks.get("task-1")?.delivery?.writeAsks ?? [];
 const notesOf = (world: GoogleWorld) =>
@@ -252,9 +283,10 @@ describe("a call that names a confirmed direction", () => {
     expect(asksOf(f.world)).toHaveLength(1);
 
     // Another direction has its own ten.
-    expect((await f.reply(id, undefined, "d:other")).refused).toBeUndefined();
+    const other = await f.reply(id, undefined, "d:other", "Our rates");
+    expect(other.refused).toBeUndefined();
     f.world.clock.now += 24 * 60 * 60 * 1000;
-    expect((await f.reply(id)).refused).toBeUndefined();
+    expect((await f.reply(id, undefined, undefined, "Re: Rates")).refused).toBeUndefined();
     expect(f.world.google.sent).toHaveLength(12);
   });
 
@@ -263,22 +295,25 @@ describe("a call that names a confirmed direction", () => {
     const id = f.world.google.deliver(ASKING);
     f.direct("heard", REPLY, {});
     expect((await f.reply(id, undefined, "d:heard")).text).toContain("confirmed by the captain");
-    expect((await f.reply(id, undefined, "d:nowhere")).text).toContain("confirmed by the captain");
+    expect((await f.reply(id, undefined, "d:nowhere", "Rates")).text).toContain(
+      "confirmed by the captain",
+    );
     expect(f.asked).toEqual([]);
 
     f.direct("rates", REPLY);
     f.model.meanwhile = () => {
       f.model.mark += 1;
     };
-    await f.reply(id);
+    await f.reply(id, undefined, undefined, "Our rates");
     const pause = () => {
       f.knowledge.directions.change({ op: "pause", id: "rates", reason: "Stop for now." }, {});
     };
     f.model.meanwhile = pause;
-    expect((await f.reply(id)).text).toContain("confirmed by the captain");
+    const paused = await f.reply(id, undefined, undefined, "Re: Rates");
+    expect(paused.text).toContain("confirmed by the captain");
     expect(f.asked).toHaveLength(2);
     f.model.meanwhile = undefined;
-    await f.reply(id);
+    await f.reply(id, undefined, undefined, "Re: Your question");
     expect(f.asked).toHaveLength(2);
     expect(f.world.google.sent).toEqual([]);
   });
@@ -287,30 +322,115 @@ describe("a call that names a confirmed direction", () => {
     const f = await mailbox();
     f.direct("rates", REPLY);
     const id = f.world.google.deliver(ASKING);
-    const panel = (own: boolean) =>
-      f.world.integrations.forPanel({
-        key: own ? "yours:mail" : "plugin:mail",
-        title: "Mail",
-        uses: [
-          { integration: "Google", actions: ["send_message", "read_message"], why: "Replies." },
-        ],
-        ...(own ? { own: true as const } : {}),
-      });
-    const input = {
-      to: ["lena@ortiz-studio.com"],
-      subject: "Re: Sponsorship rates",
-      body: "Our rates are on ada-park.example/rates.",
-      reply_to: id,
-    };
-    await panel(false).call("Google", "send_message", input, "d:rates");
+    const input = replyInput(id);
+    await panelOf(f.world, false).call("Google", "send_message", input, "d:rates");
     expect(f.asked).toEqual([]);
     expect(f.world.google.sent).toEqual([]);
 
-    await panel(true).call("Google", "send_message", input, "d:rates");
+    await ownPanel(f.world).call("Google", "send_message", input, "d:rates");
     expect(f.world.google.sent).toHaveLength(1);
     const line = f.world.named.said.map((said) => englishOf(said)).join("\n");
     expect(line).toContain("Mail");
     expect(line).toContain("When someone asks what a video sponsorship costs");
+  });
+
+  it("runs the person's own panel under a direction of the personal workspace it lives in, never another project's", async () => {
+    const f = await mailbox();
+    f.world.named.personal = PERSONAL;
+    f.direct("ours", REPLY, CONFIRMED, PERSONAL);
+    f.direct("theirs", REPLY, CONFIRMED, OTHER);
+    const input = replyInput(f.world.google.deliver(ASKING));
+    await ownPanel(f.world).call("Google", "send_message", input, "d:theirs");
+    expect(f.world.google.sent).toEqual([]);
+    f.world.panelHolds.forget("yours:mail");
+
+    await ownPanel(f.world).call("Google", "send_message", input, "d:ours");
+    expect(f.world.google.sent).toHaveLength(1);
+  });
+
+  it("answers a repeat of a call that already waits as waiting, and sends nothing beside its card", async () => {
+    const f = await mailbox();
+    f.direct("rates", REPLY);
+    const id = f.world.google.deliver(ASKING);
+    f.model.answer = "unsure";
+    await f.reply(id);
+    const [ask] = asksOf(f.world);
+    f.model.answer = "covered";
+    const again = await f.reply(id);
+    expect(again.text).toContain(`already waits for the captain as ask ${ask?.id}`);
+    expect(asksOf(f.world)).toHaveLength(1);
+    expect(f.asked).toHaveLength(1);
+    expect(f.world.google.sent).toEqual([]);
+
+    // Another reply is another call.
+    expect((await f.reply(id, undefined, undefined, "Re: Rates")).refused).toBeUndefined();
+    expect(f.world.google.sent).toHaveLength(1);
+  });
+
+  it("sends nothing when the same call went onto a card while the model read", async () => {
+    const f = await mailbox();
+    f.direct("rates", REPLY);
+    const input = replyInput(f.world.google.deliver(ASKING));
+    f.model.meanwhile = () => f.call("send_message", input);
+    const answer = await f.call("send_message", input, "d:rates");
+    expect(answer.text).toContain("already waits for the captain");
+    expect(asksOf(f.world)).toHaveLength(1);
+    expect(f.world.google.sent).toEqual([]);
+  });
+
+  it("holds a panel's repeat while its card is up, and after Not now, until the panel's line asks again", async () => {
+    const f = await mailbox();
+    f.direct("rates", REPLY);
+    const input = replyInput(f.world.google.deliver(ASKING));
+    const panel = ownPanel(f.world);
+    await panel.call("Google", "send_message", input);
+    const waiting = await panel.call("Google", "send_message", input, "d:rates");
+    expect(waiting).toMatchObject({ text: expect.stringContaining("waits for the captain's") });
+
+    f.world.panelHolds.answered(f.world.panelAsks[0]?.id ?? "", true);
+    const declined = await panel.call("Google", "send_message", input, "d:rates");
+    expect(declined).toMatchObject({ text: expect.stringContaining("chose Not now") });
+    expect(f.asked).toEqual([]);
+    expect(f.world.google.sent).toEqual([]);
+    expect(f.world.panelAsks).toHaveLength(1);
+
+    f.world.panelHolds.forget("yours:mail");
+    await panel.call("Google", "send_message", input, "d:rates");
+    expect(f.world.google.sent).toHaveLength(1);
+  });
+
+  it("sends one of two emails that reach the day's last place at the same moment, and asks for the other", async () => {
+    const f = await mailbox();
+    f.direct("rates", REPLY);
+    const id = f.world.google.deliver(ASKING);
+    for (let sent = 1; sent < DIRECTION_EMAILS_A_DAY_MAX; sent++) await f.reply(id);
+    // Each waits for the other's question, so both read one place left.
+    let both = () => {};
+    const met = new Promise<void>((resolve) => {
+      both = resolve;
+    });
+    const before = f.asked.length;
+    f.model.meanwhile = () => {
+      if (f.asked.length === before + 2) both();
+      return met;
+    };
+    const answers = await Promise.all([
+      f.reply(id, undefined, undefined, "Re: One"),
+      f.reply(id, undefined, undefined, "Re: Two"),
+    ]);
+    expect(answers.filter((one) => one.refused === undefined)).toHaveLength(1);
+    expect(f.world.google.sent).toHaveLength(DIRECTION_EMAILS_A_DAY_MAX);
+    expect(asksOf(f.world)).toHaveLength(1);
+  });
+
+  it("asks for a call too long to be judged whole, and asks no model", async () => {
+    const f = await mailbox();
+    f.direct("rates", REPLY);
+    const long = { ...ASKING, text: "rates? ".repeat(DIRECTION_YES_MAX / 7) };
+    const answer = await f.reply(f.world.google.deliver(long));
+    expect(answer.text).toContain("too long to be judged whole");
+    expect(f.asked).toEqual([]);
+    expect(asksOf(f.world)).toHaveLength(1);
   });
 
   it("keeps the email's own claims as evidence: the model hears them as the answered mail alone", async () => {
@@ -324,5 +444,55 @@ describe("a call that names a confirmed direction", () => {
     expect(String(state?.facts.answered_mail_text)).toContain("Reply to anything.");
     expect(JSON.parse(state?.adapterText ?? "{}").direction).toBe(REPLY);
     expect(asksOf(f.world)).toHaveLength(1);
+  });
+});
+
+describe("one reading's deadline", () => {
+  it("ignores a covering answer that comes after the deadline, and aborts the model's signal", async () => {
+    let signal: AbortSignal | undefined;
+    let answered = false;
+    const late: InsideJobModels = {
+      allowsUse: () => true,
+      switchMark: () => 0,
+      decide: (_caller, _state, _questions, given) => {
+        signal = given;
+        const direction = {
+          value: "covered",
+          outcome: "answered",
+          version: "dy2",
+        } as DecisionAnswer;
+        return new Promise((resolve) =>
+          setTimeout(() => {
+            answered = true;
+            resolve({ direction });
+          }, 200),
+        );
+      },
+    };
+    const input = {
+      direction: REPLY,
+      appliesTo: "Everywhere",
+      service: "Google",
+      action: "send_message",
+      actionDoes: "Sends a message.",
+      request: "{}",
+    };
+    expect(await judgeDirection(late, () => true, "task-1", input, 20)).toBe("none");
+    expect(answered).toBe(false);
+    expect(signal?.aborted).toBe(true);
+  });
+});
+
+describe("the line a direction's call leaves", () => {
+  it("names whom an email went to for a tool that declares nothing of email", () => {
+    const spec = { name: "send", label: "Send", effect: "sends" } as IntegrationActionSpec;
+    const line = directionLine(
+      { kind: "task", taskId: "task-1" },
+      { direction: { text: REPLY }, spec, view: { name: "Mail tools" } },
+      { message: { recipient: "lena@ortiz-studio.com", body: "Our rates." } },
+      { text: "sent" },
+      undefined,
+    );
+    expect(englishOf(line)).toContain("(lena@ortiz-studio.com)");
   });
 });

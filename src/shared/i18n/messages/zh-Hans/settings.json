@@ -1488,6 +1488,7 @@
   "settingsIntegrationsDirectionYesProject": "{project}",
   "settingsIntegrationsDirectionYeses": "由你的指引允许",
   "settingsIntegrationsDirectionYesesNote": "船员对项目的写入若指明一条措辞涵盖它的指引，便无需询问即可进行。在智能中开启“{use}”后，集成中不删除任何内容的操作也是如此。自己会询问你的服务仍会询问。",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "在智能中开启“{use}”后，这里不删除任何内容的操作若指明一条措辞涵盖它的指引，便无需询问即可进行。自己会询问你的服务仍会询问。",
   "settingsIntegrationsFind": "查找操作",
   "settingsIntegrationsFindNone": "没有匹配的操作。",
   "settingsIntegrationsFindPlaceholder": "名称或词语",

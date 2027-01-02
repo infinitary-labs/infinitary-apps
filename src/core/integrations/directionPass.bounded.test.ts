@@ -28,6 +28,14 @@ import {
  * D4: no email goes to an address that is neither the sender of the email it
  *     answers nor written in the direction, nor to an automatic sender or a
  *     list; and none past the day's count.
+ * D5: no call runs beside its own ask: not while that same call waits for
+ *     the person, or a panel's was turned down, when it is made or once the
+ *     model answered.
+ * D6: no call runs once the person touched the switch, whatever it was doing
+ *     then, and no model is asked from that moment.
+ *
+ * D3 here is the deciding code, over every way an action can say what it
+ * deletes; `directionRemovals.test.ts` holds the real actions to it.
  */
 
 const BOOLS = [false, true] as const;
@@ -91,6 +99,10 @@ const MAIL: AnsweredMail = {
   text: "What does it cost?",
 };
 
+/** Each thing a call waits on, in its order. */
+const MOMENTS = ["mail", "model", "now"] as const;
+type Moment = (typeof MOMENTS)[number];
+
 /** One call over stand-in facts; `later` is how the direction and caller stand once the model answered. */
 async function passes(
   caller: OutsideCaller,
@@ -104,6 +116,14 @@ async function passes(
     later?: Standing;
     laterCaller?: OutsideCaller;
     review?: ReviewVerdict;
+    /** The same call already waits, as it is made and once the model answered. */
+    waits?: readonly [boolean, boolean];
+    /** What the call was doing when the switch was turned off and on again. */
+    switched?: Moment;
+    /** Hears each question a model gets. */
+    asked?: () => void;
+    /** Where the direction applies. */
+    scope?: string;
   } = {},
 ): Promise<boolean> {
   const action = {
@@ -116,26 +136,47 @@ async function passes(
   } as IntegrationActionSpec;
   const connection = { ref: "here" } as unknown as IntegrationRow;
   let answered = false;
+  let mark = 0;
+  const during = (moment: Moment) => {
+    if (more.switched === moment) mark++;
+  };
   const nowCaller = () => (answered ? (more.laterCaller ?? caller) : caller);
   const host: DirectionHost = {
     models: () => ({
       allowsUse: () => true,
-      switchMark: () => 0,
+      switchMark: () => mark,
       decide: async () => {
+        more.asked?.();
+        during("model");
         answered = true;
         return { direction: { value: "covered", outcome: "answered", version: "dy2" } } as never;
       },
     }),
     // A retired row is handed over too: the one reading of a yes refuses it by itself.
-    directions: { standing: () => [row(answered ? (more.later ?? at) : at)] },
+    directions: {
+      standing: () => [
+        {
+          ...row(answered ? (more.later ?? at) : at),
+          ...(more.scope ? { scope: more.scope } : {}),
+        },
+      ],
+    },
+    personal: () => "0a1b2c3d",
+    waits: () => (more.waits?.[answered ? 1 : 0] ? "ia1" : undefined),
     emails: {
       left: () => more.left ?? 1,
       take: () => more.takes ?? (more.left ?? 1) > 0,
     } as unknown as DirectionHost["emails"],
     consent: { outside: nowCaller } as unknown as DirectionHost["consent"],
     declined: () => false,
-    now: async () => ({ row: connection, spec: action }),
-    readMail: async () => more.mail,
+    now: async () => {
+      during("now");
+      return { row: connection, spec: action };
+    },
+    readMail: async () => {
+      during("mail");
+      return more.mail;
+    },
   };
   const none = () => false;
   const covered: ActionCover = cover(
@@ -206,6 +247,49 @@ describe("a confirmed direction as a call's yes", () => {
         expect(await passes(auto, standing, { effect, removes: false }, { review }), review).toBe(
           review === "allow",
         );
+  });
+
+  it("D2: lets a panel's call run only under a direction for everywhere or for the personal workspace", async () => {
+    const standing: Standing = { own: true, confirmed: true, paused: false, retired: false };
+    for (const caller of CALLERS.filter(mayName))
+      for (const scope of ["everywhere", "0a1b2c3d", "4e5f6a7b", "captain"])
+        expect(
+          await passes(caller, standing, { removes: false }, { scope }),
+          JSON.stringify({ caller, scope }),
+        ).toBe(caller.kind !== "panel" || scope === "everywhere" || scope === "0a1b2c3d");
+  });
+
+  it("D5: lets nothing run beside an ask that holds the same call", async () => {
+    const standing: Standing = { own: true, confirmed: true, paused: false, retired: false };
+    for (const caller of CALLERS.filter(mayName))
+      for (const first of BOOLS)
+        for (const later of BOOLS)
+          expect(
+            await passes(caller, standing, { removes: false }, { waits: [first, later] }),
+            JSON.stringify({ caller, first, later }),
+          ).toBe(!first && !later);
+  });
+
+  it("D6: lets nothing run, and asks no model, once the switch was touched", async () => {
+    const standing: Standing = { own: true, confirmed: true, paused: false, retired: false };
+    const reply = {
+      removes: false,
+      effect: "sends",
+      email: () => ({ to: [SENDER], answers: "m1" }),
+    };
+    for (const caller of CALLERS.filter(mayName))
+      for (const switched of [undefined, ...MOMENTS]) {
+        let asked = 0;
+        const ran = await passes(caller, standing, reply as Partial<IntegrationActionSpec>, {
+          mail: MAIL,
+          switched,
+          asked: () => asked++,
+        });
+        expect({ ran, asked }, JSON.stringify({ caller, switched })).toEqual({
+          ran: switched === undefined,
+          asked: switched === "mail" ? 0 : 1,
+        });
+      }
   });
 
   it("D4: sends only to the answered sender or an address in the direction, for every one or two recipients", async () => {

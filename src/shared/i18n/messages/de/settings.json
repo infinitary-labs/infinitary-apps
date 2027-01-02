@@ -1523,6 +1523,7 @@
   "settingsIntegrationsDirectionYesProject": "Für {project}",
   "settingsIntegrationsDirectionYeses": "Durch deine Vorgaben erlaubt",
   "settingsIntegrationsDirectionYesesNote": "Ein Schreibvorgang eines Crewmitglieds in einem Projekt läuft ohne Rückfrage, wenn es eine Vorgabe nennt, deren Worte ihn abdecken. Ist „{use}“ unter Intelligenz eingeschaltet, gilt das für jede Aktion einer Integration, die nichts löscht. Ein Dienst, der dich selbst fragt, fragt weiterhin.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "Ist „{use}“ unter Intelligenz eingeschaltet, läuft eine Aktion, die hier nichts löscht, ohne Rückfrage, wenn sie eine Vorgabe nennt, deren Worte sie abdecken. Ein Dienst, der dich selbst fragt, fragt weiterhin.",
   "settingsIntegrationsFind": "Aktion finden",
   "settingsIntegrationsFindNone": "Keine Aktion passt.",
   "settingsIntegrationsFindPlaceholder": "Name oder Wörter",

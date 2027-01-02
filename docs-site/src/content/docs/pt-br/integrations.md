@@ -439,6 +439,7 @@ Seu imediato, um tripulante ou um dos seus próprios painéis cita a diretriz, e
 Só uma ação que suas palavras claramente cobrem roda sem sua resposta, e a linha do tempo cita a diretriz.
 Exclusões e tudo o que for incerto continuam perguntando a você, assim como um serviço que pergunta por conta própria.
 O Google, por exemplo, pergunta por conta própria antes que o servidor do Gmail tire uma mensagem da sua caixa de entrada, e essa pergunta continua sendo sua.
+O Google também pergunta antes de entregar um e-mail de outra pessoa e antes de enviar um e-mail, então uma resposta só sai sem perguntas depois que você permite sempre as duas coisas nas perguntas do próprio Google.
 Um e-mail vai só para a pessoa a quem responde ou para um endereço que sua diretriz cita, no máximo 10 por dia para cada diretriz.
 Você pode pausar a diretriz ou desligar isso a qualquer momento.
 Ele fica desativado até você ativá-lo.

@@ -1593,6 +1593,7 @@
   "settingsIntegrationsDirectionYesProject": "Для {project}",
   "settingsIntegrationsDirectionYeses": "Разрешено вашими указаниями",
   "settingsIntegrationsDirectionYesesNote": "Запись члена экипажа в проект выполняется без вопроса, когда он называет указание, слова которого её покрывают. Если в разделе «Интеллект» включено «{use}», это относится и к любому действию интеграции, которое ничего не удаляет. Сервис, который спрашивает вас сам, спрашивает по-прежнему.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "Если в разделе «Интеллект» включено «{use}», действие, которое здесь ничего не удаляет, выполняется без вопроса, когда оно называет указание, слова которого его покрывают. Сервис, который спрашивает вас сам, спрашивает по-прежнему.",
   "settingsIntegrationsFind": "Найти действие",
   "settingsIntegrationsFindNone": "Ни одно действие не подходит.",
   "settingsIntegrationsFindPlaceholder": "Название или слова",

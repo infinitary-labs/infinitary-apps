@@ -439,6 +439,7 @@ Dein erster Offizier, ein Crewmitglied oder eines deiner eigenen Panels nennt di
 Nur eine Aktion, die deine Worte eindeutig abdecken, läuft ohne deine Antwort, und die Zeitachse zitiert die Vorgabe.
 Löschungen und alles Unsichere fragen dich weiterhin, ebenso ein Dienst, der selbst fragt.
 Google etwa fragt dich selbst, bevor sein Gmail-Server eine Nachricht aus deinem Posteingang nimmt, und diese Frage bleibt bei dir.
+Google fragt auch, bevor es E-Mails von anderen herausgibt und bevor es eine E-Mail sendet, daher geht eine Antwort erst dann ohne Rückfrage, wenn du Google in seinen eigenen Fragen beides immer erlaubt hast.
 Eine E-Mail geht nur an die Person, der sie antwortet, oder an eine Adresse, die deine Vorgabe nennt, höchstens 10 am Tag je Vorgabe.
 Du kannst die Vorgabe jederzeit pausieren oder das hier ausschalten.
 Er ist aus, bis du ihn einschaltest.

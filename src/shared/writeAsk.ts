@@ -571,6 +571,34 @@ export function sameAsker(
 }
 
 /**
+ * Whether a kept ask holds the very call `ask` makes: the same asker,
+ * connection, action and input, whatever order the input's fields came in.
+ * A row asked ahead holds an example and never the call itself.
+ */
+export function sameCall(kept: WriteAsk, ask: IntegrationAsk): kept is IntegrationAsk {
+  return (
+    kept.kind === "integration" &&
+    kept.ahead === undefined &&
+    sameAsker(kept, ask) &&
+    kept.connection === ask.connection &&
+    kept.action === ask.action &&
+    sameJson(JSON.parse(kept.input), JSON.parse(ask.input))
+  );
+}
+
+function sameJson(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const [left, right] = [a, b] as [Record<string, unknown>, Record<string, unknown>];
+  const keys = Object.keys(left);
+  return (
+    keys.length === Object.keys(right).length &&
+    keys.every((key) => Object.hasOwn(right, key) && sameJson(left[key], right[key]))
+  );
+}
+
+/**
  * Whether `old` is a kept ask that `ask` may replace: an asker's own waiting
  * call of the same connection and action, whatever its input
  * (`replaceableCall`), or an unsafe data reader's write still waiting on its

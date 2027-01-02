@@ -1,12 +1,10 @@
-import type {
-  DecisionAnswer,
-  DecisionCaller,
-  DecisionQuestion,
-  DecisionState,
-} from "@shared/decisions";
+import type { DecisionQuestion, DecisionState } from "@shared/decisions";
 import type { DecisionUseId } from "@shared/decisionUses";
 import { placeOfSaved } from "@shared/placeFacts";
 import type { IntegrationAllowance, IntegrationScope } from "@shared/writeAsk";
+import { decideInTime, type InsideJobModels, switchStays } from "./decideInTime";
+
+export type { InsideJobModels } from "./decideInTime";
 
 /**
  * A request inside a job the captain allowed (INF-7339 piece 6,
@@ -113,18 +111,6 @@ export function jobYeses(yeses: readonly IntegrationAllowance[]): IntegrationAll
   });
 }
 
-export type InsideJobModels = {
-  decide(
-    caller: DecisionCaller & { use: DecisionUseId },
-    state: DecisionState,
-    questions: Record<string, DecisionQuestion>,
-    signal: AbortSignal,
-  ): Promise<Record<string, DecisionAnswer>>;
-  allowsUse(id: DecisionUseId): boolean;
-  /** Changes whenever a use's switch is set, so an answer to a question asked before a switch-off and back on is ignored. */
-  switchMark(): number;
-};
-
 /**
  * Screen one request against each yes of the job in turn, under one
  * deadline: the first yes an answered `inside` places it in, or undefined.
@@ -142,44 +128,25 @@ export async function screenInsideJob(
   deadlineMs: number = INSIDE_JOB_DEADLINE_MS,
 ): Promise<IntegrationAllowance | undefined> {
   if (!models.allowsUse(INSIDE_JOB_USE)) return;
-  const mark = models.switchMark();
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const expired = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => {
-      controller.abort();
-      resolve(undefined);
-    }, deadlineMs);
-  });
-  const still = () =>
-    !controller.signal.aborted && models.allowsUse(INSIDE_JOB_USE) && models.switchMark() === mark;
-  try {
-    for (const yes of yeses) {
-      if (!still()) return;
-      const input: InsideJobInput = {
-        service,
-        action,
-        job: { words: yes.words, reason: (yes.reason ?? "").trim() },
-        request,
-      };
-      const answers = await Promise.race([
-        models
-          .decide(
-            { purpose: "inside-job", use: INSIDE_JOB_USE, taskId },
-            insideJobState(input),
-            { job: INSIDE_JOB_QUESTION },
-            controller.signal,
-          )
-          .catch(() => undefined),
-        expired,
-      ]);
-      if (!answers || !still()) return;
-      const answer = answers.job;
-      if (answer?.outcome === "answered" && answer.value === "inside") return yes;
-    }
-    return;
-  } finally {
-    clearTimeout(timer);
-    controller.abort();
-  }
+  return decideInTime(
+    models,
+    { purpose: "inside-job", use: INSIDE_JOB_USE, taskId },
+    switchStays(models, INSIDE_JOB_USE),
+    deadlineMs,
+    async (decide) => {
+      for (const yes of yeses) {
+        const input: InsideJobInput = {
+          service,
+          action,
+          job: { words: yes.words, reason: (yes.reason ?? "").trim() },
+          request,
+        };
+        const answers = await decide(insideJobState(input), { job: INSIDE_JOB_QUESTION });
+        if (!answers) return undefined;
+        const answer = answers.job;
+        if (answer?.outcome === "answered" && answer.value === "inside") return yes;
+      }
+      return undefined;
+    },
+  );
 }

@@ -439,6 +439,7 @@ Tu primer oficial, un tripulante o uno de tus propios paneles nombra la directri
 Solo una acción que tus palabras cubren claramente se ejecuta sin tu respuesta, y la cronología cita la directriz.
 Las eliminaciones y todo lo dudoso te siguen preguntando, igual que un servicio que te pregunta por su cuenta.
 Google, por ejemplo, te pregunta por su cuenta antes de que su servidor de Gmail saque un mensaje de tu bandeja de entrada, y esa pregunta sigue siendo tuya.
+Google también pregunta antes de entregar correo de otra persona y antes de enviar un correo, así que una respuesta sale sin preguntas solo después de que permitas siempre ambas cosas en las propias preguntas de Google.
 Un correo va solo a la persona a la que responde o a una dirección que nombra tu directriz, como mucho 10 al día por directriz.
 Puedes pausar la directriz o desactivar esto en cualquier momento.
 Está desactivado hasta que lo actives.

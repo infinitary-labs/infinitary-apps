@@ -439,6 +439,7 @@ Thuyền phó, một thủy thủ hoặc một bảng của chính bạn nêu ch
 Chỉ hành động mà lời của bạn bao quát rõ ràng mới chạy mà không cần bạn trả lời, và dòng thời gian trích chỉ dẫn đó.
 Các thao tác xóa và mọi điều chưa chắc chắn vẫn hỏi bạn, và dịch vụ tự hỏi bạn vẫn hỏi.
 Chẳng hạn, Google tự hỏi bạn trước khi máy chủ Gmail đưa một thư ra khỏi hộp thư đến, và câu hỏi đó vẫn là của bạn.
+Google cũng hỏi trước khi đưa thư của người khác và trước khi gửi email, nên thư trả lời chỉ được gửi mà không hỏi sau khi bạn luôn cho phép cả hai trong chính câu hỏi của Google.
 Email chỉ đến người được trả lời hoặc địa chỉ nêu trong chỉ dẫn, tối đa 10 email mỗi ngày cho mỗi chỉ dẫn.
 Bạn có thể tạm dừng chỉ dẫn hoặc tắt tính năng này bất cứ lúc nào.
 Công tắc tắt cho đến khi bạn bật nó.

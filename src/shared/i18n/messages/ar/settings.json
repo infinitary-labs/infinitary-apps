@@ -1663,6 +1663,7 @@
   "settingsIntegrationsDirectionYesProject": "لـ {project}",
   "settingsIntegrationsDirectionYeses": "مسموح بتوجيهاتك",
   "settingsIntegrationsDirectionYesesNote": "تتم كتابة فرد الطاقم في مشروع دون سؤال عندما يذكر توجيهًا تشملها كلماته. ومع تشغيل «{use}» في الذكاء، يسري ذلك على أي إجراء في تكامل لا يحذف شيئًا. والخدمة التي تسألك بنفسها تظل تسأل.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "مع تشغيل «{use}» في الذكاء، يتم أي إجراء هنا لا يحذف شيئًا دون سؤال عندما يذكر توجيهًا تشمله كلماته. والخدمة التي تسألك بنفسها تظل تسأل.",
   "settingsIntegrationsFind": "ابحث عن إجراء",
   "settingsIntegrationsFindNone": "لا يطابق أي إجراء.",
   "settingsIntegrationsFindPlaceholder": "اسم أو كلمات",

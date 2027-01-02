@@ -92,7 +92,15 @@ import {
 } from "./directionPass";
 import { eventView } from "./eventViews";
 import { IntegrationRoster } from "./integrationRoster";
-import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
+import {
+  type AskedCall,
+  alreadyWaits,
+  askOf,
+  confirmAgain,
+  keepAsk,
+  keepConfirm,
+  withRan,
+} from "./keptAsks";
 import { KeptPlaceNames } from "./keptPlaceNames";
 import { KeyHandOver } from "./keyHandOver";
 import { KEYS_NOT_READY_WORDS } from "./keysReady";
@@ -362,8 +370,11 @@ export class IntegrationsService {
         : undefined;
     const passed = named && "direction" in named ? named : undefined;
     const no = named && "no" in named ? directionNoWords(allowance ?? "", named.no) : undefined;
+    // A panel's held or declined ask answers as it does with no direction named (`keepAsk`).
+    if (named && "waits" in named && caller.kind !== "panel")
+      return audit(alreadyWaits(view.name, spec.name, named.waits), checked, "none", "refused");
     // The reading takes seconds: what is asked now is the action as it stood when it began.
-    if (no !== undefined && spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
+    if (named && !passed && spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
       return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
     const asks = (words?: string) =>
       keepAsk(
@@ -456,10 +467,16 @@ export class IntegrationsService {
     checked: ReachedAction & { parsed: unknown },
     covered: ActionCover,
     allowance: string,
-  ): Promise<(DirectionPass & { view: IntegrationView }) | { no: DirectionNo }> {
+  ): Promise<
+    (DirectionPass & { view: IntegrationView }) | { no: DirectionNo } | { waits: string }
+  > {
     const { jobs, named, asks, projectOf } = this.options;
     if (!jobs || !named) return { no: "off" };
-    const { spec, parsed } = checked;
+    const { row, view, spec, parsed } = checked;
+    const ask = askOf({
+      ...this.asked(caller, row, view.name, spec, parsed),
+      reason: undefined,
+    });
     const pass = await passOnDirection(
       {
         ...named,
@@ -467,6 +484,7 @@ export class IntegrationsService {
         consent: this.consent,
         projectOf,
         declined: (taskId, ref, action) => declined(asks, taskId, ref, action),
+        waits: () => asks?.waits?.(caller.kind === "task" ? caller.taskId : undefined, ask),
         now: async () => {
           const now = await this.checked(caller, name, spec.name, parsed);
           return "spec" in now ? sameAction(this.rows(), checked, parsed) : undefined;
@@ -475,7 +493,7 @@ export class IntegrationsService {
       },
       { ...checked, caller, name: checked.view.name, input: parsed, covered, allowance },
     );
-    return "no" in pass ? pass : { ...pass, view: this.viewOf(pass.row) };
+    return "direction" in pass ? { ...pass, view: this.viewOf(pass.row) } : pass;
   }
 
   /**

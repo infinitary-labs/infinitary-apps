@@ -521,10 +521,21 @@ and then runs with no card when the direction's words plainly cover it (`passOnD
 It is read only where no other yes runs the call, so a call an Allow already covers asks no model, and a call that names none is unchanged.
 A crewmate's `github_write` names one through its own path ([`primitives/cards-and-consent.md`](../primitives/cards-and-consent.md), "What a yes covers").
 
+A call that already waits comes before all of them (`IntegrationAskStore.waits`),
+read again once the model answered,
+so none runs under a direction beside its own ask.
+A task's or the first mate's same action with the same input,
+on a card or running on its click,
+answers that it already waits,
+with no second card;
+a panel's action on a card,
+or turned down with Not now,
+answers as it does with no direction named ("How a panel reaches them").
+
 The app checks these facts first (`directionBar`, `src/core/yeses/directionPasses.ts`), before any model reads anything:
 
 - The direction is one the caller works under, and stands as the captain's yes (`standsAsYes`): their own words, confirmed with a click, not paused or retired.
-  A task reads Everywhere's and its project's directions, the first mate every one it is served, and a panel only Everywhere's.
+  A task reads Everywhere's and its project's directions, the first mate every one it is served, and a panel Everywhere's and those of the personal workspace it lives in (`RepoRegistry.personal`).
 - The caller is the first mate,
   an ordinary crewmate or a panel made here for the person (`PanelCaller.own`),
   never an unsafe data reader,
@@ -584,6 +595,10 @@ such as before its Gmail server takes a message out of the inbox,
 the call still raises the card with Google's question,
 which no direction answers;
 a direction saves the card only where the place asks nothing ("Google").
+Google also asks before it hands over mail from someone else and before it sends,
+so a reply goes with no question only once the person gave Google's own always choice to both the read and the send;
+until then the app cannot read the answered email without asking,
+and the call asks.
 
 Each call that ran leaves one line quoting the direction,
 the action and,
@@ -1828,7 +1843,7 @@ The service serves it through `IntegrationsService.forPanel` with a panel caller
 The core reads what a panel names from its own manifest at each call; the window's request names only the panel and the verb (`inf:plugins:integrations`), and a background call asks the core over the process's own lane (`docs/personal-panels.md`, "Background work runs apart").
 A call follows the action's rule in Settings, as every caller's does: Always allowed, or a place Always allow here kept, runs it, and Asks you keeps it and raises the app's approval card, naming the panel and giving its manifest's why as its reason (`integrationApprovalCard`).
 The panel has no task, so the card is a host card whose own row the host files and keeps the call on, as the first mate's is; the ask is marked `by: "panel"` and its click runs the call as that panel's, and nobody is woken with the outcome.
-A call of a panel made here for the person may name a confirmed direction for everywhere as its yes (`call(name, action, input, { allowance })`,
+A call of a panel made here for the person may name a confirmed direction for everywhere or for the personal workspace as its yes (`call(name, action, input, { allowance })`,
 "A direction as the yes");
 any other panel's asks as if it named none.
 Asks for a panel's different actions on one connection share its card, and two panels' never do.

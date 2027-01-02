@@ -1558,6 +1558,7 @@
   "settingsIntegrationsDirectionYesProject": "Pour {project}",
   "settingsIntegrationsDirectionYeses": "Autorisé par vos consignes",
   "settingsIntegrationsDirectionYesesNote": "Une écriture d’un équipier dans un projet part sans demander quand il nomme une consigne dont les mots la couvrent. Avec « {use} » activé dans Intelligence, c’est aussi le cas de toute action d’une intégration qui ne supprime rien. Un service qui vous interroge lui-même le fait toujours.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "Avec « {use} » activé dans Intelligence, une action d’ici qui ne supprime rien part sans demander quand elle nomme une consigne dont les mots la couvrent. Un service qui vous interroge lui-même le fait toujours.",
   "settingsIntegrationsFind": "Trouver une action",
   "settingsIntegrationsFindNone": "Aucune action ne correspond.",
   "settingsIntegrationsFindPlaceholder": "Nom ou mots",

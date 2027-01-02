@@ -1488,6 +1488,7 @@
   "settingsIntegrationsDirectionYesProject": "{project}",
   "settingsIntegrationsDirectionYeses": "내 지침으로 허용됨",
   "settingsIntegrationsDirectionYesesNote": "선원이 쓰기를 포함하는 지침을 지목하면 프로젝트에 대한 그 쓰기는 묻지 않고 진행됩니다. 지능에서 “{use}”를 켜면 아무것도 삭제하지 않는 통합의 동작도 마찬가지입니다. 직접 물어보는 서비스는 계속 물어봅니다.",
+  "settingsIntegrationsDirectionYesesNoteSwitch": "지능에서 “{use}”를 켜면, 여기서 아무것도 삭제하지 않는 동작은 그 동작을 포함하는 지침을 지목할 때 묻지 않고 진행됩니다. 직접 물어보는 서비스는 계속 물어봅니다.",
   "settingsIntegrationsFind": "동작 찾기",
   "settingsIntegrationsFindNone": "일치하는 동작이 없어요.",
   "settingsIntegrationsFindPlaceholder": "이름 또는 단어",

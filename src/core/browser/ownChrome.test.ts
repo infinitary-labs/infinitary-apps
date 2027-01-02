@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
+import { chromeWords } from "@shared/taskBrowser";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   type FakePage,
@@ -6,7 +9,7 @@ import {
   harness,
   openPopup,
 } from "../../../tests/helpers/taskBrowserStandIn";
-import { type HostOwnChromeGap, HostOwnChromeRefused } from "../host";
+import { type HostOwnChrome, type HostOwnChromeGap, HostOwnChromeRefused } from "../host";
 import { TASK_BROWSER_COMMAND_MS } from "./browserRecord";
 import type { OwnChromeChoice } from "./ownChrome";
 import { WebSignIns } from "./webSignIns";
@@ -341,5 +344,81 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     sites.push("news.example");
     await browsers.ownChromeChanged();
     expect(places(pages)).toEqual(["own closed", "own closed", "fresh"]);
+  });
+
+  /** A task's request at a page whose Chrome was closed as it opened, and the press of its Open Chrome. */
+  async function asked(starts: () => HostOwnChromeGap | undefined) {
+    const chrome: { gap: HostOwnChromeGap | undefined } = { gap: "closed" };
+    const openChrome = vi.fn(async () => {
+      chrome.gap = starts();
+    });
+    const way = { openChrome } as unknown as HostOwnChrome["way"];
+    const h = harness({ ownChrome: { ...person({ gap: () => chrome.gap }).ownChrome, way } });
+    await h.browsers.forTask("t1").navigate({ url: NEWS });
+    const site = "news.example";
+    await h.browsers.requestHelp("t1", {
+      site,
+      reason: "The page needs your sign-in",
+      after: "read the page",
+      signIn: true,
+    });
+    const handle = { session: h.browsers.session, generation: 1 };
+    const press = (act: "open" | "use") => h.browsers.grantOwnChrome("t1", handle, { site, act });
+    const shown = () => {
+      const fact = h.browsers.fact("t1");
+      return fact?.state === "open"
+        ? { line: chromeWords(fact, false), offer: fact.chrome?.offer }
+        : undefined;
+    };
+    return { ...h, chrome, openChrome, press, shown };
+  }
+  const computer = HERE.this;
+
+  it("says one thing of a Chrome whose extension did not answer in time, and offers it again once it does", async () => {
+    const { chrome, changes, openChrome, press, shown, pages } = await asked(() => "no-extension");
+    expect(shown()).toEqual({
+      line: m.cardBrowserChromeOutClosed({ computer }),
+      offer: { site: "news.example", act: "open" },
+    });
+    const told = changes.length;
+    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeAway() });
+    expect(shown()).toEqual({ line: m.cardBrowserChromeOutAway({ computer }), offer: undefined });
+    expect(changes.length).toBeGreaterThan(told);
+    // The button pressed before still waits for the extension, and starts no second Chrome.
+    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeAway() });
+    expect(openChrome).toHaveBeenCalledTimes(1);
+    chrome.gap = undefined;
+    expect(shown()).toEqual({ line: undefined, offer: { site: "news.example", act: "use" } });
+    expect(await press("use")).toEqual({ ok: true });
+    expect(places(pages)).toEqual(["fresh closed", "own"]);
+  });
+
+  it("says Chrome is closed, in the notice and the line, where it closed again or never started", async () => {
+    const { press, shown } = await asked(() => "closed");
+    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeClosed() });
+    expect(shown()).toEqual({
+      line: m.cardBrowserChromeOutClosed({ computer }),
+      offer: { site: "news.example", act: "open" },
+    });
+  });
+
+  it("reads why Chrome takes no page at a press of Use, at Open again and at a tab's return", async () => {
+    const away = { line: m.cardBrowserChromeOutAway({ computer }), offer: undefined };
+    const use = await asked(() => undefined);
+    use.chrome.gap = "no-extension";
+    expect(await use.press("use")).toEqual({ ok: false, text: m.cardBrowserChromeAway() });
+    expect(use.shown()).toEqual(away);
+    use.browsers.stopByCaptain("t1");
+    expect(await use.browsers.reopen("t1")).toEqual({ ok: true });
+    expect(use.shown()).toEqual(away);
+
+    let gap: HostOwnChromeGap | undefined;
+    const held = harness({ ownChrome: person({ gap: () => gap }).ownChrome });
+    await held.browsers.forTask("t1").navigate({ url: NEWS });
+    const handle = { session: held.browsers.session, generation: 1 };
+    await held.browsers.takeControl("t1", handle);
+    gap = "no-extension";
+    await held.browsers.returnControl("t1", handle);
+    expect(held.browsers.fact("t1")).toMatchObject({ chrome: { state: "away" } });
   });
 });

@@ -2455,6 +2455,8 @@ only a profile that is not on is open;
 no tab opened and answered within 20 seconds (`HostOwnChromeGap`);
 or the person stopped the task there.
 Infinitary never starts Chrome unasked: where a task's request card waits and Chrome is closed, the card offers Open Chrome.
+A Chrome it opened whose extension has not answered within 30 seconds is named as that in the notice and in the Browser tab,
+and the offer comes back once the extension answers.
 
 **On the task's card.**
 Where a card hands the person the browser at a page their Chrome may open, the host adds one button (`cardBrowserActions.ts`): Use the site in my Chrome, or Open Chrome when it is closed.

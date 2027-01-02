@@ -931,7 +931,7 @@ export class TaskBrowsers {
       current()
         ? this.openPageIn(taskId, browser, first, place, { ...browser.size }, cancelled)
         : undefined;
-    let place = this.ownChrome.startsIn(taskId, browser, url);
+    let place = await this.ownChrome.startsIn(taskId, browser, url);
     let page = await openIn(place);
     if (!page && place !== "fresh") {
       place = "fresh";

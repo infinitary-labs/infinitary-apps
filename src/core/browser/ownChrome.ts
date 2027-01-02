@@ -179,9 +179,16 @@ export class OwnChromeUse {
   }
 
   /** Where a fresh browser's first page opens; what an earlier start was refused is over. */
-  startsIn(taskId: string, browser: Browser, url: string): BrowserPlace {
+  async startsIn(taskId: string, browser: Browser, url: string): Promise<BrowserPlace> {
     this.refusals.delete(taskId);
-    return this.placeOf(taskId, browser, url).chrome ? "chrome" : "fresh";
+    const place = this.placeOf(taskId, browser, url);
+    if (place.gone) browser.ownGap = await this.gapNow();
+    return place.chrome ? "chrome" : "fresh";
+  }
+
+  /** Why the person's Chrome takes no page now: the Browser tab says Chrome is closed only where it is. */
+  private async gapNow(): Promise<HostOwnChromeGap> {
+    return (await this.core.options.host.own?.gap()) ?? "no-extension";
   }
 
   /**
@@ -268,13 +275,20 @@ export class OwnChromeUse {
       const url = addressOf(browser, browser.current);
       if (siteOf(url) !== asked.site) return { ok: false, text: m.cardBrowserChromeMoved() };
       if (!choice?.uses(taskId) || !own) return { ok: false, text: m.cardBrowserChromeOff() };
-      if (!this.actFor(taskId, browser, url) && !own.ready() && asked.act === "use")
-        return { ok: false, text: m.cardBrowserChromeAway() };
-      if (!own.ready()) {
-        if (asked.act === "use") return { ok: false, text: m.cardBrowserChromeClosed() };
+      if (!own.ready() && asked.act !== "use") {
         if ((await own.gap()) === "closed") await own.way?.openChrome();
-        if (!(await this.joined()) || core.browsers.get(taskId) !== browser)
-          return { ok: false, text: m.cardBrowserChromeAway() };
+        await this.joined();
+      }
+      const gap = own.ready() ? undefined : await this.gapNow();
+      if (core.browsers.get(taskId) !== browser)
+        return { ok: false, text: m.cardBrowserChromeNotRunning() };
+      if (gap) {
+        browser.ownGap = gap;
+        core.options.onChange?.(taskId);
+        return {
+          ok: false,
+          text: gap === "closed" ? m.cardBrowserChromeClosed() : m.cardBrowserChromeAway(),
+        };
       }
       const address = new URL(url);
       const wasStopped = choice.stopped(taskId);
@@ -290,6 +304,7 @@ export class OwnChromeUse {
       const outcome = this.placeOf(taskId, browser, url).chrome
         ? await core.moveProfile(taskId, browser, "chrome", url)
         : undefined;
+      const missed = outcome ? undefined : (this.takeRefusal(taskId) ?? (await own.gap()));
       if (core.browsers.get(taskId) !== browser)
         return { ok: false, text: m.cardBrowserChromeNotRunning() };
       if (!outcome) {
@@ -297,7 +312,7 @@ export class OwnChromeUse {
         browser.control = "waiting";
         browser.request = request;
         browser.ownRule = undefined;
-        browser.ownGap = this.takeRefusal(taskId);
+        browser.ownGap = missed;
         core.options.onChange?.(taskId);
         return { ok: false, text: m.cardBrowserChromeNoTab() };
       }
@@ -316,13 +331,12 @@ export class OwnChromeUse {
     });
   }
 
-  /** Whether the extension of a Chrome just started joined in time. */
-  private async joined(): Promise<boolean> {
+  /** Waits for the extension of a Chrome just started to join, no longer than it may take. */
+  private async joined(): Promise<void> {
     for (let waited = 0; waited < JOIN_MS; waited += JOIN_LOOK_MS) {
-      if (this.core.options.host.own?.ready()) return true;
+      if (this.core.options.host.own?.ready()) return;
       await new Promise<void>((done) => void this.core.timer(JOIN_LOOK_MS, done));
     }
-    return this.core.options.host.own?.ready() === true;
   }
 
   /** The person took a browser in their own Chrome: its tabs are theirs, in front where they sit at this computer. */
@@ -342,7 +356,9 @@ export class OwnChromeUse {
     const at = await entry.page.own?.takeBack().catch(() => undefined);
     if (this.core.browsers.get(taskId) !== browser) return;
     const url = at && /^https?:/.test(at) ? at : before;
-    const stays = this.placeOf(taskId, browser, url).chrome;
+    const { chrome: stays, gone } = this.placeOf(taskId, browser, url);
+    if (gone) browser.ownGap = await this.gapNow();
+    if (this.core.browsers.get(taskId) !== browser) return;
     const from = stays && url === at ? entry : undefined;
     if (!from) entry.page.own?.leave();
     await this.core.moveProfile(taskId, browser, stays ? "chrome" : "fresh", url, undefined, from);

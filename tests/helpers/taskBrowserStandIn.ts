@@ -499,6 +499,8 @@ export function harness(
     /** The person's own Chrome (docs/task-browser.md, "The person's own Chrome"), and what they chose of it; none when absent. */
     ownChrome?: PersonsChoice & {
       gap?: () => HostOwnChromeGap | undefined;
+      /** What a press that opens Chrome reaches. */
+      way?: HostOwnChrome["way"];
       /** A real one in place of the stand-in. */
       host?: HostOwnChrome;
     };
@@ -558,6 +560,7 @@ export function harness(
           own: options.ownChrome.host ?? {
             ready: () => options.ownChrome?.gap?.() === undefined,
             gap: async () => options.ownChrome?.gap?.(),
+            ...(options.ownChrome.way ? { way: options.ownChrome.way } : {}),
             open: async (input) => {
               await options.holdOpen?.();
               const gap = options.ownChrome?.gap?.();

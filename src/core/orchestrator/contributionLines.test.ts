@@ -1013,7 +1013,7 @@ describe("approved contribution totals through checks, storage and rendered fact
     seedDelivery(w.tasks, "ab12cd34", { changeLines: { ...local, head: "b".repeat(40) } });
     expect(w.strip()).not.toContain("data-inf-change");
     // The card keeps that once it has closed, where a strip with a count made here opens its change.
-    expect(withChangeMark(w.strip())).toBe(w.strip());
+    expect(withChangeMark(w.strip() ?? "")).toBe(w.strip());
     const ours = '<div class="inf-facts" data-facts><span data-fact="lines">+1 −1</span></div>';
     expect(withChangeMark(ours)).toContain('<span data-fact="lines" data-inf-change="">');
   });

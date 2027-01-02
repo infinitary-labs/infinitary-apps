@@ -842,7 +842,8 @@ describe("shared-code process-state guard", () => {
   // A shared unit file that autospied node:fs left ReadStream's open spied, and
   // later files in its worker hung on a file hash whose read stream never
   // opened (replyFiles.restart and crewSteer.pictures on Linux); the guard
-  // fails the file that leaves the spies.
+  // fails the file that leaves the spies. Node 25 removed the deprecated
+  // open method, so close witnesses a leak on the stream prototype.
   it("refuses a file that leaves Vitest spies on node:fs's own objects", () => {
     const run = runFixture(
       scratchDir("infinitary-shared-code-"),
@@ -851,7 +852,7 @@ describe("shared-code process-state guard", () => {
     );
     expect(run.status).toBe(1);
     expect(run.output).toContain("isolatedUnit");
-    expect(run.output).toContain('"fs.ReadStream.prototype.open"');
+    expect(run.output).toContain('"fs.ReadStream.prototype.close"');
   }, 120_000);
 
   // A crew computer's shell already holds the value the Claude SDK writes on import

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "run-root-spy-check-node",
+      "reason": "Repository test only: the run-root check expects a file stream method still exposed by Node. The spy guard and app behaviour are unchanged."
+    }
+  ]
+}

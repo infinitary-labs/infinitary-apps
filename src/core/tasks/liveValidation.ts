@@ -18,6 +18,7 @@ import {
   sameScenario,
   scenariosOfRun,
   sentForgePath,
+  settledReview,
   standingGap,
   unprovenRequired,
   type ValidationAllowance,
@@ -185,6 +186,8 @@ export function recordValidation(
     deviceId: string | null;
     at: number;
     reviewer?: string;
+    /** A review the reviewer reported, whose verdict its turn's end settles. */
+    pending?: true;
     assignment?: {
       head: string;
       revision: number;
@@ -350,6 +353,7 @@ export function recordValidation(
       state.reviews.push({
         ...input,
         reviewer: context.reviewer,
+        ...(context.pending ? { pending: true as const } : {}),
         at: context.at,
         scenarioRevision: assigned.scenarioRevision,
         stateRevision: assigned.stateRevision ?? 0,
@@ -1087,11 +1091,13 @@ function currentReview(
   state: LiveValidation | undefined,
   head: string,
 ): ValidationReview | undefined {
-  return state?.reviews.findLast(
-    (review) =>
-      review.head === head &&
-      review.revision === validationRevision(state) &&
-      review.scenarioRevision === state.scenarioRevision,
+  return settledReview(
+    state?.reviews.findLast(
+      (review) =>
+        review.head === head &&
+        review.revision === validationRevision(state) &&
+        review.scenarioRevision === state.scenarioRevision,
+    ),
   );
 }
 
@@ -1173,7 +1179,7 @@ function writeClearance(
   state: LiveValidation,
   permission: ValidationPermission,
 ): ValidationReview | undefined {
-  const review = state.reviews.at(-1);
+  const review = settledReview(state.reviews.at(-1));
   if (review?.code !== "clear" || !review.effects.includes(permission.request.id)) return undefined;
   const asked = permission.scenario;
   const read = state.plans
@@ -1193,7 +1199,7 @@ function codeReviewAt(
   state: LiveValidation | undefined,
   head: string,
 ): ValidationReview | undefined {
-  const review = state?.reviews.findLast((item) => item.head === head);
+  const review = settledReview(state?.reviews.findLast((item) => item.head === head));
   return review?.code === "clear" ? review : undefined;
 }
 

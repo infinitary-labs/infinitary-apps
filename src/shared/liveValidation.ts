@@ -469,6 +469,12 @@ export const liveValidationSchema = z.object({
   reviews: z.array(
     validationReviewSchema.extend({
       reviewer: z.string(),
+      /**
+       * Saved when the reviewer reports it and cleared in the same write as
+       * its verdict once the turn ends counted (`Reviews.settleReview`). A
+       * pending review clears nothing; an entry saved without the mark is settled.
+       */
+      pending: z.literal(true).optional(),
       stateRevision: revision.optional(),
       at: z.number(),
       scenarioRevision: revision,
@@ -1163,6 +1169,13 @@ const MISSING_PROOF =
  * with the same files as the reviewed one (INF-7520) reads that review as
  * its own: nothing a scenario runs differs between them.
  */
+/** The review as clearance: none while its verdict is still pending, with no fall back to an older one. */
+export function settledReview<Review extends { pending?: true }>(
+  review: Review | undefined,
+): Review | undefined {
+  return review?.pending ? undefined : review;
+}
+
 export function acceptedValidation(
   state: LiveValidation | undefined,
   head: string | undefined,
@@ -1184,9 +1197,10 @@ export function acceptedValidation(
         : "The latest run does not cover the current scenarios; the crewmate runs them and records the run.",
       by: "crewmate",
     };
-  const review =
+  const judged =
     state.reviews.findLast((item) => item.head === head && item.revision === run.revision) ??
     state.reviews.findLast((item) => item.revision === run.revision && sameFiles(item.head, head));
+  const review = settledReview(judged);
   if (!review && !sameFiles(run.head, head))
     return {
       ready: false,

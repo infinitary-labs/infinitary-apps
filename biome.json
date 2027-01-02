@@ -652,6 +652,7 @@
         "!src/core/orchestrator/quietLook.reviewer.test.ts",
         "!src/core/orchestrator/reviews.handoffLine.test.ts",
         "!src/core/orchestrator/reviews.crewStop.test.ts",
+        "!src/core/orchestrator/reviews.pendingVerdict.test.ts",
         "!src/core/orchestrator/taskClose.children.test.ts",
         "!src/core/orchestrator/reviews.quiet.test.ts",
         "!src/core/orchestrator/reviews.carried.test.ts",

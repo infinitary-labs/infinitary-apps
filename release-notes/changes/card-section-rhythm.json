@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "card-section-rhythm",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Long cards read like a report, with their sections set apart",
+      "body": "Each section of a card now starts under more space and a thin line, on your computer and your phone, so you can see where one part ends and the next begins. Smaller headings inside a section get a little space of their own. Before, every part of a card stood the same distance apart, so a heading sat as close to the words before it as to its own.",
+      "picture": {
+        "dark": "card-section-rhythm-dark.webp",
+        "light": "card-section-rhythm-light.webp",
+        "alt": "A decision card about where drafts are kept, its opening words, Why this is needed and What I compared each set apart by space and a thin line across the card"
+      },
+      "noDocsSite": "The Cards and decisions page describes what cards hold and how to answer them, not how their sections are spaced, so nothing on it became untrue.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

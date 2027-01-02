@@ -786,6 +786,12 @@ Give an SVG a `viewBox` and `width="100%"` at 750 units, or a pixel width when i
 Reserve `--accent` for the single most-current or lit element within each figure - one accent per figure, not one per card - use non-accent tokens for everything else that figure draws, and use `--ok`, `--warn`, or `--danger` only for real state.
 A visual needs no caption when its meaning is already clear.
 Supporting prose can use semantic paragraphs, short headings (`h1`-`h6`), lists, tables, and code.
+An `h1`,
+`h2` or `h3` after earlier content starts a section under space and a hairline as wide as the card,
+an `h4` or `h5` a subsection under space alone,
+and an `hr` draws the same hairline once (`CARD_SECTION_STYLE`),
+so a body needs no spacing or rules of its own between sections.
+This holds in the body and in a plain `section` or `article` directly in it; a heading in a fold, panel, question, row or grid, and a preview, keep their own layout.
 
 ### What contains a body
 

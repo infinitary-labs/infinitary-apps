@@ -374,6 +374,7 @@ The focused body drops the fade so its inset ring draws whole.
 The body keeps 12 px of air under its last line.
 A card too short even for those scrolls as a whole rather than cutting them.
 Inside the body, prose (paragraphs, lists, headings, captions, summaries) keeps a 66-character measure in any width while tables, code, picture groups and figures take the room, and a `width="100%"` drawing is capped at its own viewBox units, so a 750-unit figure draws 1:1 in a wide card rather than growing with it.
+A section starts at an `h1`, `h2` or `h3` after earlier content: `--space-5`, a `--line-1` hairline as wide as the card, then `--space-4` over the heading, whose own text stays `--space-2` under it; an `h4` or `h5` takes `--space-4` and no line, an `hr` draws the same hairline once, and the card's first content and a heading directly under another take none (`docs/card-authoring.md`, "Styling").
 The body never scrolls sideways: a code line wraps, and a table wider than the body scrolls sideways inside its own box, its columns kept whole, while a table that fits spans the body as before (`docs/card-authoring.md`, "Styling").
 The body's document carries `data-width` (`regular`, `wide`, `full`) for the size it is shown at.
 

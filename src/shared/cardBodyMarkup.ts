@@ -1,5 +1,7 @@
+import { ElementType, parseDocument } from "htmlparser2";
 import { withAppParts } from "./appParts";
-import { REVISION_TARGETS_MAX } from "./cardBodyShape";
+import { isPreviewBody, REVISION_TARGETS_MAX } from "./cardBodyShape";
+import { HEADING_TAGS, NON_COPY } from "./cardHeadings";
 import { cardNavigationParts, cardWordParts } from "./cardParts";
 import { FRAME_LINK_HREF_MAX, splitCardBodyUrls } from "./linkify";
 import { withTradeoffCharts } from "./tradeoffChart";
@@ -86,7 +88,9 @@ export function cardBodyMarkup(
     marked = `${marked.slice(0, at)}${targets.includes(start) ? ` data-inf-target="${start}"` : words.includes(start) ? ` data-inf-words="${start}"` : ""}${changed ? ` data-inf-changed="${n}"` : ""}${marked.slice(at)}`;
     if (changed) bars.push(n);
   }
-  if (bars.length === 0) return { html: drawnParts(marked), marked: false };
+  const drawn = drawnParts(marked);
+  const laidOut = isPreviewBody(body) ? drawn : markSectionRhythm(drawn);
+  if (bars.length === 0) return { html: laidOut, marked: false };
   // Each bar needs its own anchor name; the names ride a style block, never
   // the part's own style attribute, which the author may have written.
   // A drawing or picture a maximized card widens past its figure's box has an
@@ -98,7 +102,7 @@ export function cardBodyMarkup(
         `[data-inf-changed="${n}"]>:is(svg,img),[data-inf-changed="${n}"]>figure>:is(svg,img){anchor-name:--fm-wide-${n}}`,
     )
     .join("");
-  const drawn = bars
+  const gutter = bars
     .map(
       (n) =>
         `<i data-inf-bar="" style="position-anchor:--fm-new-${n};--inf-wide:anchor(--fm-wide-${n} start,99999px)"></i>`,
@@ -106,9 +110,87 @@ export function cardBodyMarkup(
     .join("");
   // i18n-exempt: not shown (markup)
   return {
-    html: `${drawnParts(marked)}<style>${anchors}</style><div data-inf-bars="" aria-hidden="true">${drawn}</div>`,
+    html: `${laidOut}<style>${anchors}</style><div data-inf-bars="" aria-hidden="true">${gutter}</div>`,
     marked: true,
   };
+}
+
+type SectionNode = ReturnType<typeof parseDocument>["children"][number];
+type SectionElement = Extract<SectionNode, { attribs: Record<string, string> }>;
+type Rhythm = "section" | "subsection" | "rule" | "rule-start";
+
+const SECTION_BOXES = new Set(["section", "article"]);
+const SECTION_HEADINGS = new Set(["h1", "h2", "h3"]);
+const SUBSECTION_HEADINGS = new Set(["h4", "h5"]);
+
+function isReadingElement(node: SectionNode): node is SectionElement {
+  if (node.type !== ElementType.Tag || NON_COPY.has(node.name)) return false;
+  const attrs = node.attribs;
+  if ("hidden" in attrs || "data-inf-inset" in attrs || "data-inf-bars" in attrs) return false;
+  return (
+    !SECTION_BOXES.has(node.name) ||
+    node.children.some((child) =>
+      child.type === ElementType.Text ? Boolean(child.data.trim()) : isReadingElement(child),
+    )
+  );
+}
+
+/** Read the authored flow before frame scripts are added, without moving author nodes or source offsets. */
+function markSectionRhythm(html: string): string {
+  if (!/<(?:h[1-5]|hr|section|article)(?=[\s>/])/i.test(html)) return html;
+  const root = parseDocument(html, { withStartIndices: true });
+  const named = (nodes: SectionNode[], name: string) =>
+    nodes.find(
+      (node): node is SectionElement => node.type === ElementType.Tag && node.name === name,
+    );
+  const top = named(root.children, "html")?.children ?? root.children;
+  const body = named(top, "body");
+  const marks: { at: number; rhythm: Rhythm }[] = [];
+  const add = (node: SectionElement, rhythm: Rhythm) => {
+    if (node.startIndex !== null)
+      marks.push({ at: node.startIndex + 1 + node.name.length, rhythm });
+  };
+  const startsAfter = (previous: SectionElement | undefined) =>
+    previous !== undefined && previous.name !== "hr" && !HEADING_TAGS.has(previous.name);
+  const space = (node: SectionElement, starts: boolean) => {
+    if (node.name === "hr") add(node, starts ? "rule-start" : "rule");
+    else if (starts && SECTION_HEADINGS.has(node.name)) add(node, "section");
+    else if (starts && SUBSECTION_HEADINGS.has(node.name)) add(node, "subsection");
+  };
+  let previousBox: SectionElement | undefined;
+  let previousPart: SectionElement | undefined;
+  let underHeading = false;
+  for (const node of (body?.children ?? top).filter(isReadingElement)) {
+    const starts = startsAfter(previousPart);
+    if (SECTION_BOXES.has(node.name) && !("class" in node.attribs || "style" in node.attribs)) {
+      const visible = node.children.filter(isReadingElement);
+      const first = visible[0]?.name;
+      // A rule at either edge already separates the boxes; the wrapper must not draw another line.
+      if (
+        previousBox &&
+        SECTION_BOXES.has(previousBox.name) &&
+        previousPart?.name !== "hr" &&
+        first !== "hr" &&
+        !(first && (SECTION_HEADINGS.has(first) || SUBSECTION_HEADINGS.has(first)))
+      ) {
+        add(node, underHeading ? "subsection" : "section");
+      }
+      for (const [i, child] of visible.entries()) {
+        space(child, i === 0 ? starts : startsAfter(visible[i - 1]));
+      }
+      previousPart = visible.at(-1) ?? node;
+    } else {
+      space(node, starts);
+      previousPart = node;
+    }
+    underHeading ||= SECTION_HEADINGS.has(node.name);
+    previousBox = node;
+  }
+  // Reverse source order keeps the parser's original positions valid as attributes are inserted.
+  for (const { at, rhythm } of marks.reverse()) {
+    html = `${html.slice(0, at)} data-inf-section-rhythm="${rhythm}"${html.slice(at)}`;
+  }
+  return html;
 }
 
 /** The app's own parts and drawings, put in the markup after every offset was read. */

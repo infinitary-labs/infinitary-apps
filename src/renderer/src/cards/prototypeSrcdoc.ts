@@ -156,6 +156,48 @@ export const CARD_TABLE_STYLE = `
   :where(${FLOW_TABLE})::before { content: ""; display: table-caption; inline-size: 100cqi; }
 `;
 
+/** The parts CARD_INSET_STYLE leaves beside the risk chart: those up to the body's second heading. */
+const BESIDE_INSET =
+  "[data-inf-inset] ~ :nth-child(-n + 2 of :is(h1, h2, h3, h4, h5, h6, :has(:is(h1, h2, h3, h4, h5, h6))))";
+const SECTION_LINE =
+  "margin-block-start: var(--space-5); border-block-start: 1px solid var(--line-1); padding-block-start: var(--space-4);";
+// The Share preview wraps the finished copy without changing its marked reading flow.
+const SECTION_ROOT = ":is(body, body > [data-share-preview-page])";
+const SECTION_FLOW = `:where(${SECTION_ROOT}, ${SECTION_ROOT} > :is(section, article):not([class], [style]))`;
+
+/**
+ * A card's section rhythm (#1389): an h1, h2 or h3 after earlier content
+ * starts a section under space and a hairline, an h4 or h5 a subsection under
+ * space alone, and an hr draws the same hairline. Only in the reading flow,
+ * the one a maximized card widens (FLOW below): a heading in a fold, panel,
+ * question, row or grid keeps to its box.
+ *
+ * Unheaded sections under a heading are its parts, such as a merge card's
+ * views under Before and after, so they part by space alone.
+ *
+ * The line is the heading's own border, so the heading takes the card's width
+ * and its padding keeps its words to the measure. Beside the risk chart it is
+ * a flow root, which keeps the line clear of the chart. A rule weighs one
+ * element at most, what the base heading rule it answers weighs, so a style
+ * on the element or a theme's rule wins.
+ */
+export const CARD_SECTION_STYLE = `
+  ${SECTION_FLOW} > :is(h1, h2, h3):where([data-inf-section-rhythm="section"]) {
+    ${SECTION_LINE}
+    max-width: none; padding-inline-end: max(0px, calc(100% - 66ch));
+  }
+  ${SECTION_FLOW} > :is(h1, h2, h3):where(${BESIDE_INSET}, ${BESIDE_INSET} > *):where([data-inf-section-rhythm="section"]) {
+    display: flow-root; padding-inline-end: max(0px, calc(100% - 66ch - var(--inf-inset-width, 0px)));
+  }
+  ${SECTION_FLOW} > :is(h4, h5):where([data-inf-section-rhythm="subsection"]),
+  :where(${SECTION_ROOT} > :is(section, article)[data-inf-section-rhythm="subsection"]) {
+    margin-block-start: var(--space-4);
+  }
+  ${SECTION_FLOW} > :where(hr[data-inf-section-rhythm]) { border: 0; border-block-start: 1px solid var(--line-1); margin-block: 0 var(--space-4); }
+  ${SECTION_FLOW} > :where(hr[data-inf-section-rhythm="rule-start"]) { margin-block-start: var(--space-5); }
+  :where(${SECTION_ROOT} > :is(section, article)[data-inf-section-rhythm="section"]) { ${SECTION_LINE} }
+`;
+
 /**
  * The widest a maximized card lets a picture group, a table or code grow
  * (INF-10197's approved plan, question 4, Widen).
@@ -347,9 +389,9 @@ export const AFTER_MERGE_STYLE = `
 
 let cardStyle: string | undefined;
 
-/** The design system's stylesheet and the card's measure; a body's own `<style>` rides its markup. */
+/** The design system's stylesheet, the card's measure and its section rhythm; a body's own `<style>` rides its markup. */
 export function cardStylesheet(): string {
-  cardStyle ??= `${frameStylesheet()}\n${CARD_MEASURE_STYLE}\n${CARD_TABLE_STYLE}\n${CARD_CHANGES_STYLE}\n${CARD_INSET_STYLE}\n${AFTER_MERGE_STYLE}\n${REVISION_HIGHLIGHT_STYLE}\n${CARD_MAXIMIZED_STYLE}`;
+  cardStyle ??= `${frameStylesheet()}\n${CARD_MEASURE_STYLE}\n${CARD_TABLE_STYLE}\n${CARD_SECTION_STYLE}\n${CARD_CHANGES_STYLE}\n${CARD_INSET_STYLE}\n${AFTER_MERGE_STYLE}\n${REVISION_HIGHLIGHT_STYLE}\n${CARD_MAXIMIZED_STYLE}`;
   return cardStyle;
 }
 

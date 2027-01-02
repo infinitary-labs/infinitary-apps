@@ -6,11 +6,14 @@ import {
 import { compareWordsAttribute } from "@shared/plugins/frameDocument";
 import { parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
+import { FRAME_BASE_STYLE, frameStylesheet } from "../plugins/frames/frameStylesheet";
 import {
   buildPrototypeSrcdoc,
   CARD_CHANGES_STYLE,
+  CARD_SECTION_STYLE,
   cardBodyMarkup,
   cardBodyMounts,
+  cardStylesheet,
 } from "./prototypeSrcdoc";
 
 type Node = { name?: string; attribs?: Record<string, string>; children?: Node[] };
@@ -104,6 +107,22 @@ describe("cardBodyMarkup", () => {
     const document = buildPrototypeSrcdoc(body, "dark", marks);
     expect(document).toContain(CARD_CHANGES_STYLE.trim().split("\n")[0]);
     expect(document).toContain('data-inf-changed="0"');
+  });
+});
+
+// Issue #1389, part 1; tests/browser/card-section-rhythm.test.ts measures it drawn.
+describe("the card's section rhythm", () => {
+  it("rides the card's stylesheet alone, after the base heading rule it answers", () => {
+    expect(cardStylesheet().indexOf(CARD_SECTION_STYLE)).toBeGreaterThan(
+      cardStylesheet().indexOf(FRAME_BASE_STYLE),
+    );
+    expect(frameStylesheet()).not.toContain(CARD_SECTION_STYLE);
+  });
+
+  it("draws the line and its space from the design tokens", () => {
+    expect(CARD_SECTION_STYLE).toContain("margin-block-start: var(--space-5)");
+    expect(CARD_SECTION_STYLE).toContain("border-block-start: 1px solid var(--line-1)");
+    expect(CARD_SECTION_STYLE).toContain("padding-block-start: var(--space-4)");
   });
 });
 

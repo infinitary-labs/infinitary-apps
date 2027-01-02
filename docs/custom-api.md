@@ -73,7 +73,7 @@ This is a transport lifetime, not the account Pause policy.
   Callers cannot supply request headers or an alternate URL;
   the only extra headers are the connection's own,
   captured at construction ("Extra request headers" below),
-  and the ones OpenCode and OpenRouter read ("Checked reasoning and cache settings" below).
+  and the ones OpenCode, Command Code and OpenRouter read ("Checked reasoning and cache settings" below).
   A no-key connection sends no Authorization header of its own, in any mode.
   A bearer key is printable ASCII, at most 8 KiB, without outer whitespace; shell/environment-looking values stay literal.
   No auth file, environment lookup or other account is read.
@@ -426,7 +426,14 @@ so only the server's own caching applies (`customApiStream`).
 Every checked line lists None, so the line's check covers that summary without a request of its own.
 A server that refuses it with a 4xx answer gets the summary once more at the line's own setting, the form its check sent; a second refusal ends the summary as any refusal does.
 A requested session cache key never becomes server-saved conversation continuation or an affinity header.
-The one routing header sent is OpenCode's: a connection whose address is `opencode.ai` or one of its subdomains sends `x-opencode-session` on every check and chat request, carrying the conversation's ID (the check's own fingerprint during Save), because OpenCode refuses generation requests without it; a header of that name the person added is sent instead, and the model list never carries it.
+The routing headers sent are host-specific:
+a connection whose address is `opencode.ai` or one of its subdomains sends `x-opencode-session`,
+and one whose address is `commandcode.ai` or one of its subdomains sends `CommandCode-Session-Id`,
+on every check and chat request,
+carrying the conversation's ID (the check's own fingerprint during Save),
+because OpenCode and Command Code refuse generation requests without them (Command Code answers 400 `session_id_required`);
+a header of that name the person added is sent instead and kept first,
+and the model list never carries either header.
 A connection whose address is `openrouter.ai` or one of its subdomains also names Infinitary to OpenRouter's app rankings on every request,
 the model list included (`src/core/pi/openRouterApp.ts`):
 `HTTP-Referer`,

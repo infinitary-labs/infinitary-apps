@@ -483,6 +483,99 @@ describe("opt-in custom transport on actual sockets", () => {
     expect(server).not.toHaveProperty("reason", region);
   });
 
+  it("omits CommandCode-Session-Id on model list requests, even when a session is given", async () => {
+    const hostname = "api.commandcode.ai";
+    const seen: (string | undefined)[] = [];
+    const base = await fixture((req, res) => {
+      const value = req.headers["commandcode-session-id"];
+      seen.push(typeof value === "string" ? value : undefined);
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ data: [{ id: "deepseek/deepseek-v4.1-flash" }] }));
+    });
+    const result = createCustomApiTransport(
+      {
+        baseUrl: base.replace("127.0.0.1", hostname).replace("/proxy/v1", "/provider/v1"),
+        mode: "local",
+        credential: { kind: "local-no-key" },
+      },
+      async () => ["127.0.0.1"],
+    );
+    transports.push(result);
+    const reply = await result.request(
+      "models",
+      undefined,
+      undefined,
+      undefined,
+      0,
+      "conversation-a",
+    );
+    expect(reply.status).toBe(200);
+    expect(seen).toEqual([undefined]);
+  });
+
+  it("sends CommandCode-Session-Id on generation requests to commandcode.ai and its subdomains", async () => {
+    const seen: (string | undefined)[] = [];
+    const base = await fixture((req, res) => {
+      const value = req.headers["commandcode-session-id"];
+      seen.push(typeof value === "string" ? value : undefined);
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: {
+            message: "Missing session ID. Send a CommandCode-Session-Id header.",
+            code: "session_id_required",
+          },
+        }),
+      );
+    });
+    for (const hostname of ["commandcode.ai", "api.commandcode.ai", "edge.api.commandcode.ai"]) {
+      const result = createCustomApiTransport(
+        {
+          baseUrl: base.replace("127.0.0.1", hostname).replace("/proxy/v1", "/provider/v1"),
+          mode: "local",
+          credential: { kind: "local-no-key" },
+        },
+        async () => ["127.0.0.1"],
+      );
+      transports.push(result);
+      const error = await result
+        .request("chat/completions", "{}", undefined, undefined, 0, "conversation-a")
+        .catch((caught: unknown) => caught);
+      expect(error).toMatchObject({ category: "server", status: 400 });
+      expect((error as CustomApiError).reason).toContain("CommandCode-Session-Id");
+    }
+    expect(seen).toEqual(["conversation-a", "conversation-a", "conversation-a"]);
+  });
+
+  it("keeps a person's CommandCode-Session-Id first and adds no duplicate", async () => {
+    const seen: { value: string | undefined; count: number }[] = [];
+    const base = await fixture((req, res) => {
+      const raw = req.rawHeaders.filter(
+        (value, index) => index % 2 === 0 && value.toLowerCase() === "commandcode-session-id",
+      );
+      const value = req.headers["commandcode-session-id"];
+      seen.push({ value: typeof value === "string" ? value : undefined, count: raw.length });
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: { message: "refused" } }));
+    });
+    const result = createCustomApiTransport(
+      {
+        baseUrl: base
+          .replace("127.0.0.1", "api.commandcode.ai")
+          .replace("/proxy/v1", "/provider/v1"),
+        mode: "local",
+        credential: { kind: "local-no-key" },
+        headers: [{ name: "CommandCode-Session-Id", value: "chosen-by-person", secret: false }],
+      },
+      async () => ["127.0.0.1"],
+    );
+    transports.push(result);
+    await result
+      .request("chat/completions", "{}", undefined, undefined, 0, "conversation-a")
+      .catch((caught: unknown) => caught);
+    expect(seen).toEqual([{ value: "chosen-by-person", count: 1 }]);
+  });
+
   it("bounds chunked replies and refuses unsupported content types", async () => {
     const large = await fixture((_req, res) => {
       res.writeHead(200, { "Content-Type": "application/json" });

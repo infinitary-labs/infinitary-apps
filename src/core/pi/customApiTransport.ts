@@ -120,9 +120,14 @@ export async function readCustomApiDestination(
   return normalizeCustomApiBase(baseUrl, classifyCustomApiAddresses(addresses));
 }
 const OPENCODE_SESSION_HEADER = "x-opencode-session";
+const COMMAND_CODE_SESSION_HEADER = "CommandCode-Session-Id";
 function isOpenCodeAddress(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, "");
   return host === "opencode.ai" || host.endsWith(".opencode.ai");
+}
+function isCommandCodeAddress(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  return host === "commandcode.ai" || host.endsWith(".commandcode.ai");
 }
 
 export type CustomApiTransportOptions = {
@@ -166,7 +171,11 @@ export type CustomApiTransport = {
     signal?: AbortSignal,
     context?: number,
     pictureBytes?: number,
-    /** The conversation's stable ID; only an OpenCode address receives it (`x-opencode-session`). */
+    /**
+     * The conversation's stable ID; an OpenCode address receives it as
+     * `x-opencode-session`, and a Command Code address as
+     * `CommandCode-Session-Id`.
+     */
     session?: string,
   ) => Promise<Response>;
   /** Never return a literal credential echo, or publish a closed transport's reply. */
@@ -217,6 +226,13 @@ export function createCustomApiTransport(
   const app = isOpenRouterAddress(destination.baseUrl)
     ? openRouterAppHeaders(headers.map((header) => header.name))
     : {};
+  // Command Code likewise requires one stable session ID per conversation.
+  // Its own header name wins when the person configured one, as for OpenCode.
+  const commandCodeSession =
+    isCommandCodeAddress(destination.hostname) &&
+    !headers.some(
+      (header) => header.name.toLowerCase() === COMMAND_CODE_SESSION_HEADER.toLowerCase(),
+    );
   const generation =
     options.generation === "turn" ? CUSTOM_API_TURN_LIMITS : CUSTOM_API_CHECK_LIMITS;
   // A turn's refusal there is read for why (`openRouterTransport`); a connection check keeps its own words.
@@ -328,6 +344,9 @@ export function createCustomApiTransport(
               ...extra,
               ...(opencodeSession && session && !listing
                 ? { [OPENCODE_SESSION_HEADER]: session }
+                : {}),
+              ...(commandCodeSession && session && !listing
+                ? { [COMMAND_CODE_SESSION_HEADER]: session }
                 : {}),
               Accept: listing ? "application/json" : "text/event-stream",
               ...(options.anthropic

@@ -27,6 +27,7 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { createCrewStatusTool } from "../pi/crewTools";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 import { IDLE_WAKE_MS } from "./idleLadder";
@@ -186,6 +187,27 @@ describe("Careful work committed with no review open", () => {
     expect(wake).toContain(`start ${key} when it can rather than filing another review`);
     expect(wake).not.toContain("start its review with review_of");
     expect(b.review()).toContain(`its review ${key} could not start (${SPENT})`);
+  });
+
+  // PR #2438 review: on-demand crew status keeps the age; the wake context uses the date.
+  it("reads the current review wait on demand without changing the timestamp wording", async () => {
+    const b = await builder();
+    b.commit();
+    const refusedAt = new Date(Date.now()).toISOString();
+    const key = b.refusedReview();
+    await b.report();
+    const tool = createCrewStatusTool((id) => b.h.supervisor.facts.crewStatus(id));
+    const readReview = async () => (await tool.run({ task_id: b.taskId })).text;
+    const datedReview = () => b.h.supervisor.facts.crewStatus(b.taskId)[0]?.times?.review;
+    vi.advanceTimersByTime(5 * 60_000);
+    expect(await readReview()).toContain(
+      `its review ${key} could not start (${SPENT}) and has waited 5m since its start was first refused`,
+    );
+    const early = datedReview();
+    expect(early).toContain(`has waited since ${refusedAt}, when its start was first refused`);
+    vi.advanceTimersByTime(32 * HOUR);
+    expect(await readReview()).toContain("has waited 1d 8h since its start was first refused");
+    expect(datedReview()).toBe(early);
   });
 
   it("wakes the first mate once its builder idles after its review's start was refused", async () => {

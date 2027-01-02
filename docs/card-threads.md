@@ -280,8 +280,7 @@ and the line about that card then tells the first mate that words such as "this"
 - A past card goes as `pastCardId`,
   and its own line names it as the one being read.
 
-The app reports nothing between messages,
-and a call names its card as a hint.
+A call names its card as a hint.
 
 ## Moving a card
 

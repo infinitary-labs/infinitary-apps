@@ -1364,6 +1364,7 @@ describe("past cards on the card stack", () => {
       text: "and now?",
       images: undefined,
       visibleCardId: "card-fm-1",
+      cardInFront: true,
       taskId: undefined,
       pastCardId: undefined,
     });
@@ -1739,6 +1740,7 @@ describe("a panel's cards on the card stack (docs/ui-plugins.md, \"A panel's car
       text: "and the card?",
       images: undefined,
       visibleCardId: "card-fm-1",
+      cardInFront: true,
       taskId: undefined,
       pastCardId: undefined,
     });

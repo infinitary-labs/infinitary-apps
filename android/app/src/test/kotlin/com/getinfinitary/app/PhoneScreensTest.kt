@@ -1542,7 +1542,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val sent = computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]
         assertEquals(words, sent["text"].text)
         // A card the box names is the one in front.
-        assertEquals(sent["visibleCardId"] != null, sent["cardInFront"] != null)
+        assertEquals(sent["visibleCardId"]?.let { JsonPrimitive(true) }, sent["cardInFront"])
         return listOf("taskId", "visibleCardId", "pastCardId").filter { sent[it] != null }.associateWith { sent[it].text }
     }
 

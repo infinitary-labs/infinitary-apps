@@ -64,7 +64,7 @@ export const talkChannels = {
             // A whole set to a home that lists `message-picture-sets`; the first four ride.
             .refine(picturesFit)
             .optional(),
-          /** The card currently on screen, if any. A hint, not the topic. */
+          /** The card currently on screen, if any: a hint, unless `cardInFront` says it is in front. */
           visibleCardId: z.string().min(1).max(128).optional(),
           /**
            * The sender shows that card in front of the person, so "this" means

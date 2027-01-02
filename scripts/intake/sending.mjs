@@ -11,7 +11,7 @@ const MINUTE = 60_000;
 /** This file, as a path from the project's top: the posting job reads it on main again (`readSetting`). */
 export const SETTING_FILE = "scripts/intake/sending.mjs";
 
-/** Off, GitHub's side stores its decisions and writes nothing, and the local rounds list every owed item. */
+/** Off, GitHub's side hands over and answers no owed item, and the local rounds list every owed item. */
 export const GITHUB_HANDS_OVER = true;
 
 /** Off while GITHUB_HANDS_OVER is on, a bug GitHub's side would answer is labeled for the local rounds instead. */

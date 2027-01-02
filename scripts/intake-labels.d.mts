@@ -9,6 +9,8 @@ export const PR_WELCOME: string;
 export const CLOSED_BY_TIMER: string;
 /** On an issue GitHub's side of intake closed as fixed or repeated, also once it is open again. */
 export const CLOSED_AS_SETTLED: string;
+/** On one of those whose close proved wrong, also once it closes again. */
+export const CLOSED_WRONGLY: string;
 /** The branch listing pull requests target, and the labels the registry's items carry. */
 export const REGISTRY_BRANCH: string;
 export const REGISTRY_LISTING: string;

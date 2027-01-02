@@ -24,6 +24,8 @@ export function renderThankYouBody(options: {
 export function renderWelcomeRelease(options: { author: string | null; release: string; releaseUrl: string; prerelease?: boolean; pagePath?: string }): string | null;
 export function renderBugWelcome(options: { author: string | null; reproducedOn?: string; seen?: string; repo?: string; pagePath?: string }): string;
 export function renderClosing(options: { author: string | null; release?: string; releaseUrl?: string; prerelease?: boolean; older?: number; pagePath?: string }): string;
+/** The reply that opens an issue GitHub closed wrongly again; `missed` is its one free paragraph. */
+export function renderReopening(options: { author: string | null; missed: string; reproduces?: boolean; repo?: string; pagePath?: string }): string;
 /** The reply with the page's `@author` placeholder replaced by the item author's login. */
 export function fillAuthor<T>(body: T, author: string | null | undefined): T;
 /** The reply as a person on Discord gets it: with no `@author`, and asked to answer in their thread. */
@@ -61,6 +63,8 @@ export function checkDraft(options: {
   stopped?: boolean;
   /** Whether the reply closes a fixed or repeated issue, whose words are the page's. */
   closing?: boolean;
+  /** Whether the reply opens an issue GitHub closed wrongly again, whose words but one paragraph are the page's. */
+  reopening?: boolean;
   older?: number;
   repo?: string;
   docsOrigin?: string;

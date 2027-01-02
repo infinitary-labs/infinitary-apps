@@ -314,7 +314,7 @@ describe("the intake shadow's workflow", () => {
   });
 });
 
-// INF-20605: the look for fixed and repeated issues runs after first replies and never answers.
+// INF-20605: the look for fixed and repeated issues runs after first replies.
 describe("the workflow that looks at welcomed issues", () => {
   it("starts on a timer and by hand, one run at a time, on main alone", () => {
     expect(Object.keys(closing.on).sort()).toEqual(["schedule", "workflow_dispatch"]);

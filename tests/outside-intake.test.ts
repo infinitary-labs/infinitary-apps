@@ -278,25 +278,33 @@ describe("the triage mark", () => {
   });
 
   // INF-20606: a close of GitHub's that proves wrong has to open again, though it says completed.
-  it("opens an issue GitHub closed as settled again when a new answer closes nothing, and keeps its label", async () => {
-    const closed = {
-      ...issue(["bug", "closed as settled"]),
-      state: "closed",
-      state_reason: "completed",
-    };
-    for (const [disposition, states] of [
-      ["pr-welcome", ["open"]],
-      ["answered", []],
-    ] as const) {
-      const api = gitHub(closed);
-      await applyMark({
-        github: api.github,
-        context: commented(closed, maintainer, mark(disposition)),
-        core,
-      });
-      expect(api.updates.map((update) => update.state)).toEqual(states);
-      expect([...api.labels]).toContain("closed as settled");
-    }
+  // Bounded check: every disposition of an issue, on one open or closed, closed by GitHub or not.
+  it("opens an issue GitHub closed as settled again when a new answer closes nothing, and labels that close wrong for good", async () => {
+    const closes = new Set(["duplicate", "declined", "answered", "released"]);
+    for (const disposition of Object.keys(DISPOSITIONS))
+      for (const settled of [true, false])
+        for (const state of ["open", "closed"]) {
+          if (disposition === "changes-requested") continue;
+          const item = {
+            ...issue(["bug", ...(settled ? ["closed as settled"] : [])]),
+            state,
+            state_reason: state === "closed" ? "completed" : null,
+          };
+          const api = gitHub(item);
+          await applyMark({
+            github: api.github,
+            context: commented(item, maintainer, mark(disposition)),
+            core,
+          });
+          const what = JSON.stringify({ disposition, settled, state });
+          const wrong = settled && !closes.has(disposition);
+          expect(
+            api.updates.some((update) => update.state === "open"),
+            what,
+          ).toBe(wrong && state === "closed");
+          expect(api.labels.has("closed wrongly"), what).toBe(wrong);
+          expect(api.labels.has("closed as settled"), what).toBe(settled);
+        }
   });
 
   // INF-15909's approved plan, part intake-send: every disposition takes both

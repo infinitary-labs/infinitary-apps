@@ -50,7 +50,7 @@ export type Saved = {
   /** The issues whose words were read for their Discord mark, by number, and the comments, by id. */
   discordRead?: number[];
   commentsRead?: string[];
-  /** The issues GitHub closed as fixed or repeated, and the events of each that is open again, by number. */
+  /** The issues GitHub closed as fixed or repeated, and the events of each that proved wrong, by number. */
   settled?: SettledItem[];
   settledEvents?: Record<string, LabelEvent[]>;
 };

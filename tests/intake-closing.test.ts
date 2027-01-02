@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scoreClosing } from "../scripts/evals/intake-closing";
 import { FILING_ACCOUNT, writeDiscordMark } from "../scripts/intake/discord-mark.mjs";
-import { checkDraft, renderClosing } from "../scripts/intake/draft-check.mjs";
+import { checkDraft, renderClosing, renderReopening } from "../scripts/intake/draft-check.mjs";
 import { GITHUB_CLOSES, readClosesSetting, SETTING_FILE } from "../scripts/intake/sending.mjs";
 import { readStream } from "../scripts/intake/shadow/agent.mjs";
 import { decideClosing } from "../scripts/intake/shadow/closing.mjs";
@@ -522,6 +522,45 @@ describe("a new bug's welcome", () => {
   it("goes out when the closers found neither, or none finished", () => {
     for (const find of [{ found: null }, null])
       expect(answered(find).action).toEqual({ post: true, label: null });
+  });
+});
+
+describe("the reopening reply", () => {
+  const MISSED = "v0.8.22 keeps the order in the list, but the report is about the board.";
+  const facts = { author: "octo-reporter", itemKind: "issue" as const, reopening: true };
+  const SETTLED = "closed as settled";
+  const draft = renderReopening({ author: "octo-reporter", missed: MISSED });
+  const check = (labels: string[], more = {}) => checkDraft({ ...facts, labels, draft, ...more });
+  const found = (labels: string[], more = {}) =>
+    check(labels, more).problems.map((problem) => problem.check);
+
+  it("passes once for any kind of issue GitHub closed, whether it was welcomed before or not", () => {
+    for (const labels of [["bug"], ["bug", PR_WELCOME], ["idea"], ["idea", PR_WELCOME], []])
+      for (const bug of [true, false]) {
+        expect(check([...labels, SETTLED], { bug })).toEqual({
+          ok: true,
+          disposition: PR_WELCOME,
+          problems: [],
+        });
+        expect(found([...labels, SETTLED, "closed wrongly"], { bug })).toEqual(["reopening"]);
+        expect(found(labels, { bug })).toEqual(["reopening"]);
+      }
+  });
+
+  it("holds the page's words and one paragraph of its own, and may say the crew will reproduce it", () => {
+    const takes = renderReopening({ author: "octo-reporter", missed: MISSED, reproduces: true });
+    expect(takes).toContain("will try to reproduce it");
+    expect(draft).not.toContain("reproduce");
+    expect(found([SETTLED], { draft: takes })).toEqual([]);
+    for (const other of [
+      draft.replace("Closing it was a mistake", "Sorry"),
+      draft.replace(MISSED, `${MISSED}\n\nMore.`),
+      draft.replace(`${MISSED}\n\n`, ""),
+    ])
+      expect(found([SETTLED], { draft: other })).toEqual(["reopening"]);
+    const discord = renderReopening({ author: null, missed: MISSED });
+    expect(discord).not.toContain("@");
+    expect(found([SETTLED], { author: undefined, fromDiscord: true, draft: discord })).toEqual([]);
   });
 });
 

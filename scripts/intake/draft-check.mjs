@@ -3,7 +3,7 @@
  * docs/outside-intake.md and scripts/triage-mark.mjs (INF-9438 part 2).
  *
  * docs/outside-intake.md stays the sole home of the crewmate line, the alpha
- * sentence, the thank-you templates, the reply to a bug the crew does not take and the words that end a reply turning
+ * sentence, the thank-you templates, the reply to a bug the crew does not take, the closing and reopening replies and the words that end a reply turning
  * an idea down; scripts/triage-mark.mjs stays the sole
  * home of the mark grammar and dispositions.
  */
@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { ACCEPTED, PR_WELCOME } from "../intake-labels.mjs";
+import { ACCEPTED, CLOSED_AS_SETTLED, CLOSED_WRONGLY, PR_WELCOME } from "../intake-labels.mjs";
 import { DISPOSITIONS, readMark } from "../triage-mark.mjs";
 
 export const DEFAULT_PAGE_PATH = fileURLToPath(
@@ -242,6 +242,22 @@ export function renderClosing({ author, release, releaseUrl, prerelease = false,
   return `${line}\n\n${said}\n\n${mark.replace(/^`|`$/g, "")}`;
 }
 
+const WILL_REPRODUCE = "[The maintainer's crew will try to reproduce it and will say here what it finds.]";
+
+/**
+ * The whole reply that opens an issue GitHub closed wrongly again ("Rechecked closes"), from the page's
+ * words. `missed` is the one paragraph that says what the close missed, `reproduces` whether the crew
+ * takes the bug, and `author` null is a person on Discord.
+ */
+export function renderReopening({ author, missed, reproduces = false, repo = DEFAULT_REPO, pagePath = DEFAULT_PAGE_PATH }) {
+  const section = readFileSync(pagePath, "utf8").split(/^### Rechecked closes\r?$/m)[1];
+  if (!section) throw new Error("docs/outside-intake.md has no '### Rechecked closes' section");
+  const [line, body, gap, mark] = extractBlockquoteAfter(section, "word for word but for its second paragraph:");
+  if (!mark || gap !== "**what the close missed**" || !body.includes("@author") || !body.includes(WILL_REPRODUCE)) throw new Error("Unexpected shape of the reopening reply in docs/outside-intake.md");
+  const said = addressed(body.replace(WILL_REPRODUCE, reproduces ? WILL_REPRODUCE.slice(1, -1) : "").trim(), author).replace(`github.com/${DEFAULT_REPO}/`, `github.com/${repo}/`);
+  return [line, said, missed, mark.replace(/^`|`$/g, "")].join("\n\n");
+}
+
 /**
  * Whether a bug with these labels may still get that reply: never one that heard it, nor one the
  * crew told its reporter it would fix.
@@ -388,6 +404,7 @@ export function checkDraft({
   maintainerNamed = false,
   stopped = false,
   closing = false,
+  reopening = false,
   older,
   repo = DEFAULT_REPO,
   docsOrigin = DEFAULT_DOCS_ORIGIN,
@@ -620,8 +637,20 @@ export function checkDraft({
     }
   }
 
+  // So is the reply that opens a wrongly closed issue again, but for what the close missed, which the send task judges
+  if (reopening) {
+    const refuse = (message) => problems.push({ check: "reopening", message });
+    if (itemKind !== "issue" || to === undefined || !labels) refuse("--reopening requires --item-kind issue, --author or --from-discord, and --labels.");
+    else {
+      if (!labels.includes(CLOSED_AS_SETTLED) || labels.includes(CLOSED_WRONGLY)) refuse(`Only an issue labeled ${CLOSED_AS_SETTLED}, and not yet ${CLOSED_WRONGLY}, gets the reopening reply.`);
+      const paragraphs = normalized.split(/\n{2,}/).map((p) => p.trim());
+      const expected = [false, true].map((reproduces) => renderReopening({ author: to, missed: paragraphs.length === 4 ? paragraphs[2] : "WHAT THE CLOSE MISSED", reproduces, repo, pagePath }));
+      if (!expected.includes(paragraphs.join("\n\n"))) refuse(`The reopening reply is word for word the page's, with one paragraph that says what the close missed. Expected: ${expected[0]}`);
+    }
+  }
+
   // 8. A bug's pull-request-welcome reply goes out with no click, so its words are the page's and it goes out once
-  if (bug && disposition === PR_WELCOME) {
+  if (bug && !reopening && disposition === PR_WELCOME) {
     const refuse = (message) => problems.push({ check: "bug-welcome", message });
     if (to === undefined) refuse("A bug's pull-request-welcome reply is checked with --author or --from-discord.");
     else if (reproducedOn !== undefined && !STEP_VERSION_RE.test(reproducedOn)) refuse(`"${reproducedOn}" is not a version a reproduce step names.`);
@@ -640,7 +669,7 @@ export function checkDraft({
   }
 
   // 9. An idea's pull-request-welcome reply names the line it fits (which 11 finds on main) or the file that already says it
-  if (!bug && disposition === PR_WELCOME && !maintainerNamed && extractStrategyQuotes(normalized).length === 0) {
+  if (!bug && !reopening && disposition === PR_WELCOME && !maintainerNamed && extractStrategyQuotes(normalized).length === 0) {
     const files = linkedFiles(urls, repo);
     if (!files.some((path) => holdsFile({ path, ref: strategyRef, cwd }))) {
       problems.push({
@@ -716,6 +745,7 @@ function main() {
       "maintainer-named": { type: "boolean", default: false },
       stopped: { type: "boolean", default: false },
       closing: { type: "boolean", default: false },
+      reopening: { type: "boolean", default: false },
       older: { type: "string" },
       repo: { type: "string", default: DEFAULT_REPO },
       "docs-origin": { type: "string", default: DEFAULT_DOCS_ORIGIN },
@@ -736,6 +766,7 @@ function main() {
         "       [--bug --labels \"needs triage,bug\" [--reproduced-on VERSION] [--allow-answer-paragraph]] for a reply to a bug",
         "       [--maintainer-named] for an idea's pr-welcome reply the maintainer's own words asked for",
         "       [--closing --item-kind issue (--older N | --release TAG --release-url URL --prerelease true|false)] for a reply that closes a fixed or repeated issue",
+        "       [--reopening --item-kind issue --labels \"closed as settled,bug\"] for the reply that opens an issue GitHub closed wrongly again",
         "       [--stopped] for the declined reply to work the maintainer stopped",
         "       --from-discord in place of --author for an issue from a person on Discord, whose reply mentions nobody",
         "Reads the draft from --file or stdin and prints JSON { ok, disposition, problems }. Exits 1 when any check fails.",
@@ -771,6 +802,7 @@ function main() {
     maintainerNamed: values["maintainer-named"],
     stopped: values.stopped,
     closing: values.closing,
+    reopening: values.reopening,
     older: values.older === undefined ? undefined : Number(values.older),
     labels: values.labels?.split(",").map((name) => name.trim()).filter(Boolean),
     repo: values.repo,

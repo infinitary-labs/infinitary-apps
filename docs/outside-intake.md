@@ -395,9 +395,10 @@ This direction covers no settings change, no merge, and no build of an idea befo
 It covers the first start of checks on an outside version only once a review passed that exact version and it changes nothing in `.github/` ("Check starts");
 a version that changes `.github/` keeps its own click.
 The direction does not reach GitHub's side:
-setting `GITHUB_REPLIES` in `scripts/intake/sending.mjs` to false on `main` keeps every job that has not begun its writes from replying,
+setting `GITHUB_REPLIES` in `scripts/intake/sending.mjs` to false on `main` keeps every job that has not begun its writes from giving a first reply,
 an older run started again included,
 since the posting job reads `main`'s setting just before its first write;
+setting `GITHUB_CLOSES` there to false keeps any further issue from closing with its reply ("Closed on GitHub");
 disabling the `intake-shadow` workflow on GitHub keeps any later run from starting ("On GitHub").
 A posting job already writing can still finish after either, so cancel a run in that step too.
 
@@ -461,8 +462,8 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `open-N` | `/repos/{owner}/{repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=N`, from page 1 until a page holds fewer than 100 items | `number`, `created_at`, `updated_at`, `comments`, `user.login`, `user.type`, `author_association`, `labels.name`, `pull_request.url` |
 | `closed-1` | `/repos/{owner}/{repo}/issues?state=closed&sort=updated&direction=desc&per_page=100` | the same, `closed_at`, `closed_by.login` and `closed_by.type` |
 | `closed-timer-N` | `/repos/{owner}/{repo}/issues?state=closed&labels=accepted,closed%20by%20timer&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100, since one the timer closed waits for its answer however many others changed since | those of `open-N` and `closed_at` |
-| `settled-N` | `/repos/{owner}/{repo}/issues?state=all&labels=closed%20as%20settled&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 ("Rechecked closes") | `number`, `state`, `closed_at` |
-| `settledevents-NUMBER` | `/repos/{owner}/{repo}/issues/{number}/events?per_page=100` for each of those that is open again | `event`, `label.name`, `created_at` |
+| `settled-N` | `/repos/{owner}/{repo}/issues?state=all&labels=closed%20as%20settled&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 ("Rechecked closes") | `number`, `state`, `closed_at`, `labels.name` |
+| `settledevents-NUMBER` | `/repos/{owner}/{repo}/issues/{number}/events?per_page=100` for each of those that is open again or labeled `closed wrongly` | `event`, `label.name`, `created_at` |
 | `comments-N` | `/repos/{owner}/{repo}/issues/comments?since=SINCE&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 | `issue_url`, `created_at`, `user.login`, `user.type`, `author_association`, `id` |
 | `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha`, `base.ref` |
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
@@ -1181,7 +1182,7 @@ a checked reply may go out with no maintainer's tick ("The send task"),
 so the line claims no approval.
 It thanks the author, says what was found in plain words, says what happens next and who acts, and ends with the triage mark that sets the labels (`<!-- infinitary-triage v1 disposition=NAME -->`).
 The mark does the labeling and closing,
-and opens an issue closed as not planned again when its disposition closes nothing,
+and opens an issue closed as not planned, or labeled `closed as settled`, again when its disposition closes nothing,
 so a round sends no label or close request of its own,
 except to finish a hand-over that is owed no reply ("The hand-off");
 every disposition also takes `needs reproduce` and `needs maintainer` off.
@@ -1340,6 +1341,7 @@ The picks task takes the recommendation after the checks unless the item is flag
   It says why and asks what the crew missed,
   and an answer has the idea judged again,
   both below.
+- **An idea GitHub closed wrongly gets the reopening reply**, which names no line or file ("Rechecked closes").
 - **The maintainer's own words come before this section.**
   An issue they name as one that welcomes a pull request gets that reply,
   whatever the recommendation ("After the click").
@@ -1596,6 +1598,8 @@ the bug counts as high priority.
   On a bug labeled `accepted`, or told that a fix is under way,
   the same reply takes that promise back,
   so it goes in the asks follow-up for the picks task to check against that promise ("What is odd"), without `--bug`.
+- **GitHub closed it, and that was wrong.**
+  It gets the reopening reply alone ("Rechecked closes").
 - **It is labeled `pr-welcome`.**
   It never gets the reply above again:
   what its reproduce step then finds,
@@ -2635,6 +2639,15 @@ It checks each draft:
   and each claim in it passes the checks above.
   A release it names as holding the waiting task's work does hold it,
   and that waiting task is dropped once the reply reached GitHub.
+- **The reopening reply** ("Rechecked closes"):
+  it passes though a crew reply already came after the newest outside act,
+  while the issue is closed and labeled `closed as settled` and not `closed wrongly`.
+  The entry names what the close missed and where the digest and the code, the release or the older issue show it,
+  and the send task judges that itself by "Fixed or repeated":
+  when it reads the close as right, or cannot tell, the reply is not sent and its report names the issue.
+  The reply has the sentence on reproducing exactly when the bug is high priority.
+  Run `draft-check.mjs` on it with `--reopening`, `--item-kind issue` and the issue's labels as just read,
+  never with `--bug`.
 - **A thank-you**,
   which the round drafts after a comment that came after the crew's last reply ("A comment after the crew's last reply") or,
   with no such comment,
@@ -2870,12 +2883,13 @@ GitHub’s own first-reply gate still treats odd signs as holds for hand-off; it
   except on a bug labeled `pr-welcome`:
   its reply asked for that comment,
   so both answers "Which bugs the crew takes" gives it are plain,
-  and except the reply that section gives a shipped fix that did not work, on a bug the crew never told it would fix;
+  except the reply that section gives a shipped fix that did not work, on a bug the crew never told it would fix,
+  and except the reopening reply ("Rechecked closes");
 - a claim that rests on nothing the send task checks ("The send task"): no waiting task in the task record, nothing in this project's own files or releases, and no issue or pull request of this project, such as how another project or service behaves;
 - a public report of a security problem;
 - an item no disposition fits, or two fit;
 - abusive, legal, licensing or money matters, or anything about a named person;
-- an idea's `pr-welcome` reply,
+- an idea's `pr-welcome` reply, but not the reopening one,
   the `accepted` one to an idea to consider rejecting,
   or the `declined` one while its issue is open ("Which ideas to start, welcome or reject");
 - one account opening or commenting on several items since the last round, beside another sign on this list; alone it holds nothing ("Standing answers");
@@ -3387,7 +3401,7 @@ Two settings in `scripts/intake/sending.mjs` say what else it does, and both sid
 `GITHUB_REPLIES`, which counts only while the first is on, is whether it also answers.
 Both are on.
 
-- **Neither, the shadow**: GitHub touches no item, label or comment, and the rounds list every owed item.
+- **Neither, the shadow**: GitHub hands over and answers no owed item, and the rounds list every one.
 - **Handing over**: GitHub labels each owed issue for the local rounds ("The hand-off"), and answers none.
 - **Handing over and replying**:
   GitHub also posts a bug's first reply when the reply plainly follows this method,
@@ -3399,7 +3413,7 @@ Both are on.
   only a fixed or repeated issue closes on GitHub, with a reply of its own ("Closed on GitHub").
 
 In the last two it leaves an issue labeled `pr-welcome` to the rounds with no word.
-A third setting of its own, `GITHUB_CLOSES`, is about issues a release already fixed and repeats, and is on ("Closed on GitHub").
+A third setting of its own, `GITHUB_CLOSES`, whatever the two above say, closes issues a release already fixed and repeats, each with its reply, and is on ("Closed on GitHub").
 
 Either way, pull requests, closed items, later replies, picks, reviews and merges are the local rounds' alone,
 but for two comments that scripts with no model post on an `accepted` pull request:
@@ -4092,7 +4106,10 @@ It labels the issue `closed as settled`,
 posts the reply once,
 and applies the reply's mark,
 since a workflow's own comment starts no workflow.
-When any of these goes wrong, the job hands that issue over with `needs maintainer` and closes no more in that run.
+It tries the mark up to three times.
+When any of these still goes wrong, the job closes no more in that run,
+and hands an issue that is still open over with `needs maintainer` and without `closed as settled`;
+one that closed all the same keeps that label, so it is counted and rechecked like any other.
 GitHub never closes an issue that carries `closed as settled` a second time.
 
 **What a closer gets.**
@@ -4159,21 +4176,43 @@ and one round reads them.
 `intake-closing-decisions` of `intake-closing.yml` or `intake-closing-decisions-N` of `intake-shadow.yml`,
 and reads no issue's own words.
 It judges the digest against the code, the release or the older open issue by "Fixed or repeated" before it reads the find's reasons.
-For a wrong close it puts a reply with the mark `pr-welcome` in its drafts follow-up,
-which says what the close missed and names the issue as open again ("The send task").
+For a wrong close it puts the reopening reply below in its drafts follow-up ("The send task").
 Its report says of each close whether it was right.
 
-**A wrong close is open again.**
-A maintainer's mark that closes nothing opens an issue labeled `closed as settled` again,
-whether a recheck or its reporter's answer led to it,
-and the label stays on.
+**A wrong close is open again**, whether a recheck found it or an answer of its reporter's or another outside account's did,
+which a round lists as any comment on a closed issue ("What a round lists").
+The round drafts the reopening reply for it, once,
+while the issue is closed and labeled `closed as settled` and not `closed wrongly`.
+It is the one reply for a bug or an idea there, whatever "Which bugs the crew takes" and "Which ideas to start, welcome or reject" would send,
+and whether or not the issue was welcomed before.
+It is word for word but for its second paragraph:
+
+> _Written by an Infinitary crewmate, an AI agent working for this project's maintainer._
+>
+> @author, this issue is open again. Closing it was a mistake, and the next paragraph says what the close missed. A pull request for it is welcome: [CONTRIBUTING.md](https://github.com/infinitary-labs/infinitary-apps/blob/main/CONTRIBUTING.md) says how to send it. [The maintainer's crew will try to reproduce it and will say here what it finds.]
+>
+> **what the close missed**
+>
+> `<!-- infinitary-triage v1 disposition=pr-welcome -->`
+
+The second paragraph says in a few plain words what the release or the older issue does not cover,
+and promises no fix, merge or date.
+The bracketed sentence is for a high priority bug ("Which bugs the crew takes"),
+whose reproduce step the round then files as for any such bug.
+An answer that shows nothing the close missed gets a short reply with no mark.
+
+The mark opens the issue and adds `closed wrongly`;
+both labels stay on, so the close still counts when a later fix closes the issue.
+An issue someone opens by hand counts while it is open,
+and any later mark that closes nothing labels it too.
 
 **Two wrong in any 20 closes in a row stop GitHub's closing** (`wrongCloses` in `scripts/intake/settled-closes.mjs`).
+A close is wrong when its issue is open again or labeled `closed wrongly`.
 GitHub checks this before its first close of every run and then closes none,
 and reads no welcomed issue on its timer.
 Every list says so,
 and the first mate starts one task that turns `GITHUB_CLOSES` off and finds why, and tells the maintainer on a card.
-That task takes the label off the wrong ones once their cause is fixed,
+That task takes both labels off the wrong ones once their cause is fixed,
 and turning the setting on again is the maintainer's choice.
 
 ### Every answer that fits

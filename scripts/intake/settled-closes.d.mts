@@ -1,10 +1,11 @@
 import type { GitHubReader } from "./shadow/github.mjs";
-export type SettledItem = { number: number; state: string; closed_at?: string | null };
+export type SettledItem = { number: number; state: string; closed_at?: string | null; labels?: { name: string }[] };
 export type LabelEvent = { event: string; label?: { name: string }; label_name?: string; created_at: string };
 export const ONE_IN: number;
 export const IN_A_ROW: number;
 export const MOST_WRONG: number;
 export function settledPath(base: string, page: number): string;
+export function provedWrong(item: SettledItem): boolean;
 export function labeledAt(events: LabelEvent[]): number;
 export function wrongCloses(items: SettledItem[], times: Record<number, number>): number[];
 export function readWrongCloses(gh: Pick<GitHubReader, "readAll">): Promise<number[]>;

@@ -22,6 +22,7 @@ import { type Closing, decideClosing, type Find } from "../scripts/intake/shadow
 import { readMetas } from "../scripts/intake/shadow/gate.mjs";
 import {
   CLOSED_AS_SETTLED,
+  CLOSED_WRONGLY,
   NEEDS_MAINTAINER,
   NEEDS_TRIAGE,
   PR_WELCOME,
@@ -66,7 +67,12 @@ const welcomed = (): Issue => ({
   comments: [{ login: BOT, type: "Bot", body: `${CREWMATE}\n\nWelcome.`, at: FILED + HOUR }],
 });
 
-type Row = { number: number; state: string; closed_at: string | null };
+type Row = {
+  number: number;
+  state: string;
+  closed_at: string | null;
+  labels?: { name: string }[];
+};
 /** One issue on GitHub beside the older one it may repeat and the issues GitHub closed before. */
 function setUp(
   issue: Issue,
@@ -110,7 +116,12 @@ const closeWith = (
     pause: async () => {},
   });
 const CLOSES = [`+${CLOSED_AS_SETTLED}`, "comment", "closed"];
-const WRONG = [700, 810].map((number) => ({ number, state: "open", closed_at: null }));
+const AGAIN = [{ name: CLOSED_AS_SETTLED }, { name: CLOSED_WRONGLY }];
+/** One open again, and one a later fix closed after it was opened again. */
+const WRONG: Row[] = [
+  { number: 700, state: "open", closed_at: null },
+  { number: 810, state: "closed", closed_at: iso(FILED + 900 * HOUR), labels: AGAIN },
+];
 
 describe("an issue that may close", () => {
   it.each([
@@ -158,6 +169,34 @@ describe("an issue that may close", () => {
     expect(owed).toBe(true);
   });
 
+  // The close landed, so no round would list the issue: its label is what counts it and names it for a recheck.
+  it.each([
+    ["for good", 9, { outcome: "closed", failed: true }, "left open"],
+    ["once", 1, { outcome: "closed", failed: false }, "left open"],
+  ])("keeps its label when a write after the close fails %s", async (_what, times, first, next) => {
+    const issue = welcomed();
+    let fails = times;
+    const api = setUp(issue, {
+      hook: async (write) => {
+        if (write === "+duplicate" && fails-- > 0)
+          throw Object.assign(new Error("no"), { status: 502 });
+      },
+    });
+    const { passed } = await decided(REPEATED, api.gh);
+    const { outcomes, owed } = await closeWith(api, [
+      { find: REPEATED, passed },
+      { find: REPEATED, passed },
+    ]);
+    expect(outcomes[0]).toMatchObject(first);
+    expect(outcomes[1]!.outcome).toBe(next);
+    expect(owed).toBe(false);
+    expect(issue.state).toBe("closed");
+    expect(issue.labels.has(CLOSED_AS_SETTLED)).toBe(true);
+    expect(issue.labels.has(NEEDS_MAINTAINER)).toBe(false);
+    expect(issue.labels.has("duplicate")).toBe(!first.failed);
+    expect(api.writes.filter((write) => write === "comment")).toHaveLength(1);
+  });
+
   it("is taken from the run's own files, and only when it may close", () => {
     const dir = join(scratch(), "closing");
     expect(readClosings(dir)).toEqual([]);
@@ -182,7 +221,7 @@ describe("an issue that may close", () => {
 
 /**
  * Formal verification, bounded check. The rule, from INF-20606's goal and the page: GitHub writes to
- * an issue only while main's setting is on, fewer than two of any 20 closes in a row are open again,
+ * an issue only while main's setting is on, fewer than two of any 20 closes in a row proved wrong,
  * and the facts read just before the write still let that same reply close it; otherwise it writes
  * nothing at all. Every combination below of those facts runs through the real posting code.
  */
@@ -272,14 +311,20 @@ describe("the closes that stop GitHub's closing", () => {
   const rows = (count: number, wrong: readonly number[]) => {
     const items = Array.from({ length: count }, (_, i) => ({
       number: 1000 - i,
-      state: wrong.includes(i) ? "open" : "closed",
-      closed_at: wrong.includes(i) ? null : iso(FILED + i * HOUR),
+      // Every other wrong one closed again since, for another reason and much later.
+      state: wrong.includes(i) && i % 2 === 0 ? "open" : "closed",
+      closed_at: wrong.includes(i)
+        ? i % 2
+          ? iso(FILED + 900 * HOUR)
+          : null
+        : iso(FILED + i * HOUR),
+      labels: wrong.includes(i) && i % 2 ? AGAIN : [{ name: CLOSED_AS_SETTLED }],
     }));
     return { items, times: Object.fromEntries(wrong.map((i) => [1000 - i, FILED + i * HOUR])) };
   };
 
   // Bounded check: every place of up to three wrong closes among up to 45 in a row.
-  it("are two open again within any 20 in a row, over every place of up to three", () => {
+  it("are two that proved wrong within any 20 in a row, open still or closed again, over every place of up to three", () => {
     expect([IN_A_ROW, MOST_WRONG]).toEqual([20, 2]);
     for (const count of [1, 2, 19, 20, 21, 22, 45])
       for (let a = 0; a < count; a++)
@@ -316,20 +361,24 @@ describe("the closes that stop GitHub's closing", () => {
       close(430, 21),
       close(440, 23),
       { number: 450, state: "open", closed_at: null },
+      { ...close(470, 1), labels: AGAIN },
     ];
     expect(closesToRecheck(settled, now)).toEqual([410, 430]);
     const labeled = [{ event: "labeled", label_name: CLOSED_AS_SETTLED, created_at: iso(FILED) }];
-    const one = { settled, settledEvents: { 450: labeled } };
+    const one = {
+      settled,
+      settledEvents: {
+        450: labeled,
+        470: [{ ...labeled[0]!, created_at: iso(FILED - 900 * HOUR) }],
+      },
+    };
     expect(settledLines(one, { now, firstToday: false })).toEqual([]);
     expect(settledLines(one, { now, firstToday: true })).toEqual([
       "For the first mate: recheck #410, #430",
     ]);
-    const two = {
-      settled: [...settled, { number: 460, state: "open", closed_at: null }],
-      settledEvents: { 450: labeled, 460: labeled },
-    };
+    const two = { settled, settledEvents: { 450: labeled, 470: labeled } };
     expect(settledLines(two, { now, firstToday: false })).toEqual([
-      "GitHub stopped closing issues, since these it closed are open again: #450, #460.",
+      "GitHub stopped closing issues, since these closes proved wrong: #450, #470.",
     ]);
   });
 });

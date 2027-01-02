@@ -22,6 +22,8 @@ import { gitHubReader } from "./github.mjs";
 const PAUSE_MS = 1_000;
 /** A post still unanswered then may have landed, so it is never sent again. */
 const WRITE_TIMEOUT_MS = 60_000;
+/** The mark's writes end the same however often they run, so a passing fault is tried again. */
+const MARK_TRIES = 3;
 
 /** Why an issue that may close by `decideClosing` is still left alone, or null. */
 export function heldNow({ decision, meta, now }) {
@@ -42,6 +44,7 @@ export async function postClosings({ github, gh, owner, repo, closings, mainClos
   /** Why every later issue is left open, and whether that is a failure. */
   let stopped = null;
   let wrong = null;
+  const readNow = async (number) => (await readMetas(gh, [number], { pulls: true }))[number];
   for (const { find, digest, passed } of closings) {
     const { number } = find;
     const left = (why, failed = false) => outcomes.push({ number, outcome: "left open", failed, why });
@@ -54,7 +57,7 @@ export async function postClosings({ github, gh, owner, repo, closings, mainClos
       else {
         // Once, before the first close: GitHub's lists can show one just closed as open for a moment.
         wrong ??= await readWrongCloses(gh);
-        if (wrong.length) stopped = { why: `closing stopped, since ${wrong.map((n) => `#${n}`).join(" and ")} are open again`, failed: false };
+        if (wrong.length) stopped = { why: `closing stopped, since the closes of ${wrong.map((n) => `#${n}`).join(" and ")} proved wrong`, failed: false };
       }
     } catch {
       stopped = { why: "main's setting or the earlier closes could not be read", failed: true };
@@ -63,7 +66,7 @@ export async function postClosings({ github, gh, owner, repo, closings, mainClos
       left(stopped.why, stopped.failed);
       continue;
     }
-    const meta = (await readMetas(gh, [number], { pulls: true }))[number];
+    const meta = await readNow(number);
     const older = find.older ? (await readMetas(gh, [find.older]))[find.older] : null;
     const decision = decideClosing({ find, digest, meta, older });
     const held = heldNow({ decision, meta, now: now() });
@@ -79,11 +82,27 @@ export async function postClosings({ github, gh, owner, repo, closings, mainClos
       reached = "comment";
       await github.rest.issues.createComment({ ...target, body: decision.body, request: { retries: 0, signal: AbortSignal.timeout(WRITE_TIMEOUT_MS) } });
       reached = "mark";
-      await applyDisposition({ github, owner, repo, issue: { number, state: meta.state, labels: meta.labels.map((name) => ({ name })) }, disposition: decision.disposition });
+      for (let attempt = 1, seen = meta; ; attempt++) {
+        try {
+          await applyDisposition({ github, owner, repo, issue: { number, state: seen.state, labels: seen.labels.map((name) => ({ name })) }, disposition: decision.disposition });
+          break;
+        } catch (error) {
+          if (error?.status === 403 || error?.status === 429 || attempt === MARK_TRIES) throw error;
+          await pause(PAUSE_MS * attempt);
+          seen = (await readNow(number)) ?? seen;
+        }
+      }
       outcomes.push({ number, outcome: "closed", disposition: decision.disposition, failed: false });
     } catch (error) {
       // Whatever went wrong would go wrong for the next one too, and each half-done close is a person's to read.
       stopped = { why: "an earlier close went wrong", failed: true };
+      const why = `GitHub answered ${error?.status ?? "nothing in time"}`;
+      // It closed all the same: a round lists no closed issue, and its label counts it and names it for a recheck.
+      if (reached === "mark" && (await readNow(number).catch(() => null))?.state === "closed") {
+        outcomes.push({ number, outcome: "closed", disposition: decision.disposition, failed: true, why: `${why}; its labels may be wrong` });
+        await pause(PAUSE_MS);
+        continue;
+      }
       let handed = true;
       try {
         await github.rest.issues.addLabels({ ...target, labels: [NEEDS_MAINTAINER] });
@@ -93,7 +112,7 @@ export async function postClosings({ github, gh, owner, repo, closings, mainClos
       } catch {
         handed = false;
       }
-      outcomes.push({ number, outcome: `${reached} failed`, failed: true, why: `GitHub answered ${error?.status ?? "nothing in time"}${handed ? "" : "; its labels may be wrong"}` });
+      outcomes.push({ number, outcome: `${reached} failed`, failed: true, why: `${why}${handed ? "" : "; its labels may be wrong"}` });
     }
     await pause(PAUSE_MS);
   }

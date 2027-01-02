@@ -32,6 +32,7 @@ import {
   ACCEPTED,
   CLOSED_AS_SETTLED,
   CLOSED_BY_TIMER,
+  CLOSED_WRONGLY,
   HANDOFF_LABELS,
   NEEDS_TRIAGE,
   PR_WELCOME,
@@ -117,6 +118,7 @@ export async function applyDisposition({ github, owner, repo, issue, disposition
   if (rule.only === "pull" && !isPull) return "not a pull request";
   if (rule.only === "issue" && isPull) return "not an issue";
   const { add, remove } = labeler({ github, owner, repo, issue });
+  const wronglyClosed = !rule.close && !isPull && (issue.labels ?? []).some((label) => label.name === CLOSED_AS_SETTLED);
   await remove([
     NEEDS_TRIAGE,
     CLOSED_BY_TIMER,
@@ -135,10 +137,10 @@ export async function applyDisposition({ github, owner, repo, issue, disposition
     });
   // A turned-down issue judged again after its author said more: the timer and the thank-yous pass
   // over one that stays closed as not planned. One GitHub closed as fixed or repeated was closed wrongly.
-  else if (!rule.close && !isPull && issue.state === "closed" && (issue.state_reason === "not_planned" || (issue.labels ?? []).some((label) => label.name === CLOSED_AS_SETTLED)))
+  else if (!rule.close && !isPull && issue.state === "closed" && (issue.state_reason === "not_planned" || wronglyClosed))
     await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: "open" });
   // Last, since the thank-yous pass over an item labeled "released": one whose close failed must not carry it.
-  await add(rule.add);
+  await add([...rule.add, ...(wronglyClosed ? [CLOSED_WRONGLY] : [])]);
   return disposition;
 }
 

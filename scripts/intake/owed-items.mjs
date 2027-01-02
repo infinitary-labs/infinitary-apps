@@ -20,7 +20,7 @@ import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, leftAlone, loginOf, mayWrite, WORKFLOW_BOT, WRITES } from "./outside.mjs";
 import { GITHUB_HANDS_OVER, LOCAL_AFTER, localFrom, onGitHubsList, windowOf } from "./sending.mjs";
-import { closesToRecheck, labeledAt, settledPath, wrongCloses } from "./settled-closes.mjs";
+import { closesToRecheck, labeledAt, provedWrong, settledPath, wrongCloses } from "./settled-closes.mjs";
 import { newestFirst } from "./shadow/newest-artifact.mjs";
 import { CHECK_FAILS, WHY } from "./whose-turn.mjs";
 
@@ -686,7 +686,7 @@ export function settledLines({ settled, settledEvents }, { now, firstToday }) {
   const name = (numbers) => numbers.map((number) => `#${number}`).join(", ");
   const wrong = wrongCloses(settled, Object.fromEntries(Object.entries(settledEvents).map(([number, events]) => [number, labeledAt(events)])));
   const recheck = firstToday ? closesToRecheck(settled, now) : [];
-  return [...(wrong.length ? [`GitHub stopped closing issues, since these it closed are open again: ${name(wrong)}.`] : []), ...(recheck.length ? [`For the first mate: recheck ${name(recheck)}`] : [])];
+  return [...(wrong.length ? [`GitHub stopped closing issues, since these closes proved wrong: ${name(wrong)}.`] : []), ...(recheck.length ? [`For the first mate: recheck ${name(recheck)}`] : [])];
 }
 
 /** The newest artifact kept that a listed run of its workflow made: its run, its id and the saved index. */
@@ -765,8 +765,8 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
     [...ITEM_FIELDS, "closed_at"],
   );
   // What became of the issues GitHub closed itself ("Rechecked closes").
-  if (paged("settled", (page) => settledPath(base, page), ["number", "state", "closed_at"]))
-    for (const { number } of (saved.settled ?? []).filter((item) => item.state === "open"))
+  if (paged("settled", (page) => settledPath(base, page), ["number", "state", "closed_at", "labels.name"]))
+    for (const { number } of (saved.settled ?? []).filter(provedWrong))
       want(`settledevents-${number}`, `${base}/issues/${number}/events?per_page=100`, ["event", "label.name", "created_at"]);
   const dayBefore = utc(Math.floor((now - 24 * HOUR) / HOUR) * HOUR);
   let commentsFrom = since === null ? undefined : utc(since);

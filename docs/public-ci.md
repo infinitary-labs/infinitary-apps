@@ -390,7 +390,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   | `released` | adds `released` | as completed, if still open |
   | `pr-welcome` (issues only) | adds `pr-welcome` and takes `accepted` off | no |
 
-  A disposition that closes nothing opens an issue closed as not planned again, or one labeled `closed as settled`,
+  A disposition that closes nothing opens an issue closed as not planned again, or one labeled `closed as settled`, which it also labels `closed wrongly`,
   such as a declined idea whose author said what the answer missed (`docs/outside-intake.md`,
   "The reply that turns an idea down").
   Every disposition also takes `closed by timer` off,
@@ -439,7 +439,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
 - **Intake on GitHub.**
   `intake-shadow.yml` runs outside intake's reading,
   drafting and checking on GitHub,
-  and writes nothing while `GITHUB_HANDS_OVER` in `scripts/intake/sending.mjs` is false (`docs/outside-intake.md`,
+  and hands over and answers nothing while `GITHUB_HANDS_OVER` in `scripts/intake/sending.mjs` is false (`docs/outside-intake.md`,
   "On GitHub").
   It starts on a new issue, a new comment, every 30 minutes and by hand, never on a pull request event, and checks out only the default branch.
   A list with no model reads metadata;
@@ -563,6 +563,7 @@ The labels are `needs triage`,
 `waiting on author`,
 `closed by timer`,
 `closed as settled` on an issue GitHub closed as fixed or repeated,
+`closed wrongly` beside it once that close proved wrong,
 `accepted`,
 `released`,
 `pr-welcome`,

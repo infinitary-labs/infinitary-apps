@@ -8,6 +8,7 @@ import type { TerminalStepResult } from "@shared/terminalStep";
 import type { TerminalChunk, TerminalRead, TerminalSize, TerminalStart } from "@shared/terminals";
 import { background, runsWithTheApp } from "../../background";
 import { runIdentity } from "../../helper/runHolder";
+import type { ShellGroups } from "../../placed/shellGroups";
 import { hostPlatform } from "../../platform";
 import type { PtyProgram } from "../pty";
 import type { AdoptedTerminal, Shells } from "../shells";
@@ -41,7 +42,10 @@ const START_MS = 45_000;
 const LOOK_MS = 50;
 /** How long a holder has to answer a connection. */
 const REACH_MS = 5000;
-/** How long a service that goes waits for the holders it ended. */
+/** How long a start tries a holder that runs and does not answer, as on a busy computer, and how often. */
+const FIND_MS = 60_000;
+const AGAIN_MS = 500;
+/** How long a holder told to end, or one still starting, is waited for. */
 const ENDS_MS = 6000;
 /** How long a holder that said goodbye may take to end. */
 const GONE_MS = 2000;
@@ -92,28 +96,29 @@ class HolderLink {
   }
 
   /** Connects, and hands it nothing before it proved it wrote the record. */
-  static reach(id: string, record: HolderRecord): Promise<HolderLink> {
-    return new Promise((resolve, reject) => {
+  static reach(id: string, record: HolderRecord): Promise<HolderLink | "late" | "foreign"> {
+    return new Promise((resolve) => {
       const socket = connect(record.port, "127.0.0.1");
-      const refuse = () => {
+      const give = (up: "late" | "foreign") => {
         clearTimeout(late);
         socket.destroy();
-        // i18n-exempt: read by the service alone
-        reject(new HolderGone("The holder did not answer."));
+        resolve(up);
       };
-      const late = setTimeout(refuse, REACH_MS);
-      socket.once("close", refuse);
+      const unanswered = () => give("late");
+      const late = setTimeout(unanswered, REACH_MS);
+      socket.once("close", unanswered);
       const own = freshNonce();
       let theirs: string | undefined;
       const line = new JsonLines(socket, (said) => {
         if (theirs === undefined) {
           theirs = String(said.nonce);
-          line.say({ nonce: own, proof: proof(record.key, "service", theirs, own) });
+          const given = proof(record.key, "service", theirs, own);
+          line.say({ nonce: own, proof: given, pid: process.pid });
           return;
         }
-        if (!proves(said.proof, proof(record.key, "holder", theirs, own))) return refuse();
+        if (!proves(said.proof, proof(record.key, "holder", theirs, own))) return give("foreign");
         clearTimeout(late);
-        socket.off("close", refuse);
+        socket.off("close", unanswered);
         resolve(new HolderLink(id, record, line));
       });
     });
@@ -144,7 +149,8 @@ class HolderLink {
  * This computer's shells, held by a program of their own (docs/terminals.md,
  * "The holder"). Each start takes up the ones an earlier service left there,
  * and one version's holder opens only that version's new terminals, so an
- * update starts another beside it and the old one goes with its last shell.
+ * update starts another beside it and the old one goes once nothing has run
+ * in it for a while.
  */
 export class HeldShells implements Shells {
   private readonly holders = new Map<string, HolderLink>();
@@ -154,10 +160,15 @@ export class HeldShells implements Shells {
   private starting: Promise<HolderLink> | undefined;
   private disposed = false;
 
-  /** `folder` is where its holders keep their records, in the data folder (`HOLDER_FOLDERS`). */
+  /**
+   * `folder` is where its holders keep their records, in the data folder
+   * (`HOLDER_FOLDERS`); `crew` the shells this service starts for its crew,
+   * whose programs a holder refuses.
+   */
   constructor(
     private readonly folder: string,
     private readonly host: HolderHost,
+    private readonly crew?: Pick<ShellGroups, "follow">,
   ) {
     this.found = this.find().catch((error: Error) => {
       console.warn(`[terminals] could not read what still runs: ${error.message}`);
@@ -173,9 +184,12 @@ export class HeldShells implements Shells {
     const ids = await holderIds(this.folder);
     const held = await Promise.all(
       ids.map(async (id) => {
-        const link = await reachHolder(this.folder, id);
-        if (link === "gone") await this.host.forget?.(this.folder, id).catch(() => undefined);
-        if (typeof link === "string") return [];
+        const link = await this.reachOnceItAnswers(id);
+        if (typeof link === "string") {
+          // Nothing reaches its terminals any more, so they end as the person is told they did.
+          if (!this.disposed) await this.forget(id);
+          return [];
+        }
         const runs = await link.ask("list").catch(() => []);
         if (this.disposed) {
           link.leave();
@@ -195,16 +209,37 @@ export class HeldShells implements Shells {
     return held.flat(2);
   }
 
+  /** The holder `id`, tried again while its program runs: its terminals are lost only once it is. */
+  private async reachOnceItAnswers(id: string): ReturnType<typeof reachHolder> {
+    const until = Date.now() + FIND_MS;
+    for (;;) {
+      const link = await reachHolder(this.folder, id);
+      if (link !== "late" || this.disposed || Date.now() >= until) return link;
+      await pause(AGAIN_MS);
+    }
+  }
+
   private take(link: HolderLink): void {
     this.holders.set(link.id, link);
+    const unfollow = this.crew?.follow((group, shell) => {
+      background.start(
+        "tell-a-holder-of-the-crew",
+        link.ask("crew", { group, shell }).catch(() => undefined),
+      );
+    });
     const gone = link.closed.then(async () => {
+      unfollow?.();
       this.holders.delete(link.id);
-      // Its record goes with it, and one that was ended outright leaves it behind.
-      if (this.disposed || !(await holderGone(this.folder, link.id))) return;
-      await rm(holderRecordPath(this.folder, link.id), { force: true });
-      await this.host.forget?.(this.folder, link.id).catch(() => undefined);
+      if (!this.disposed) await this.forget(link.id);
     });
     runsWithTheApp("forget-a-holder-once-gone", gone);
+  }
+
+  /** Clears away what a holder out of reach leaves: its program if it still runs, its record and its start. */
+  private async forget(id: string): Promise<void> {
+    await endProgram(this.folder, id);
+    if (await holderGone(this.folder, id))
+      await this.host.forget?.(this.folder, id).catch(() => undefined);
   }
 
   /** Knows `run` to be held by `link`, and hears its end from now, so it outlasts the holder. */
@@ -233,6 +268,8 @@ export class HeldShells implements Shells {
       ({ record, resting, reachable }) => reachable && !resting && record.build === this.host.build,
     );
     if (there) return there;
+    // i18n-exempt: read by the service alone
+    if (this.disposed) throw new Error("The service is going.");
     this.starting ??= this.startOne().finally(() => {
       this.starting = undefined;
     });
@@ -243,20 +280,15 @@ export class HeldShells implements Shells {
     await mkdir(this.folder, { recursive: true, mode: 0o700 });
     await chmod(this.folder, 0o700);
     const id = randomUUID().slice(0, 8);
-    let failed: Error | undefined;
-    const started = this.host.start(this.folder, id).catch((error: Error) => {
-      failed = error;
-    });
-    background.start("start-a-terminal-holder", started);
-    for (let waited = 0; waited < START_MS; waited += LOOK_MS) {
-      if (failed) throw failed;
-      if (await readRecord(this.folder, id)) {
-        const link = await reachHolder(this.folder, id);
-        if (typeof link === "string") break;
-        this.take(link);
-        return link;
-      }
-      await pause(LOOK_MS);
+    // Its own time, as long as Windows takes to copy the app first, is none of the wait.
+    await this.host.start(this.folder, id);
+    for (const until = Date.now() + START_MS; Date.now() < until; await pause(LOOK_MS)) {
+      if (!(await readRecord(this.folder, id))) continue;
+      const link = await reachHolder(this.folder, id);
+      if (link === "late") continue;
+      if (typeof link === "string") break;
+      this.take(link);
+      return link;
     }
     throw new Error("What holds this computer's terminals did not start.");
   }
@@ -361,8 +393,9 @@ export class HeldShells implements Shells {
   async dispose({ ends }: { ends: boolean } = { ends: false }): Promise<void> {
     this.disposed = true;
     if (ends) {
-      await this.starting?.catch(() => undefined);
-      await endHolders(this.folder, [...this.holders.values()]);
+      if (this.starting) await within(ENDS_MS, this.starting);
+      // It reads the folder itself, so one the start had not taken up yet ends too.
+      await endHolders(this.folder, this.holders);
     } else for (const link of this.holders.values()) link.leave();
   }
 }
@@ -375,34 +408,61 @@ export async function stopHolders(dataDir: string, host?: Partial<HolderHost>): 
   for (const name of HOLDER_FOLDERS) {
     const folder = join(dataDir, name);
     const ids = await holderIds(folder);
-    const links = await Promise.all(ids.map((id) => reachHolder(folder, id)));
-    await endHolders(
-      folder,
-      links.filter((link) => typeof link !== "string"),
-    );
+    await endHolders(folder, new Map());
     for (const id of ids) await host?.forget?.(folder, id).catch(() => undefined);
   }
 }
 
-async function endHolders(folder: string, links: readonly HolderLink[]): Promise<void> {
-  const limit = AbortSignal.timeout(ENDS_MS);
-  const late = new Promise<void>((resolve) => {
-    limit.addEventListener("abort", () => resolve());
-  });
-  const gone = links.map(async (link) => {
-    await link.ask("leave", { now: true }).catch(() => undefined);
-    await link.closed;
-  });
-  await Promise.race([Promise.all(gone), late]);
-  for (const link of links) link.leave();
-  // Windows keeps a running program's files, and a holder ends a moment after its goodbye.
-  for (let waited = 0; hostPlatform() === "win32" && waited < GONE_MS; waited += LOOK_MS) {
-    if (links.every(({ record }) => runIdentity(record.pid, record.birth) === false)) break;
-    await pause(LOOK_MS);
-  }
-  for (const { id } of links)
-    if (await holderGone(folder, id)) await rm(holderRecordPath(folder, id), { force: true });
+/** Ends each holder in `folder`: as asked over its link, `reached` already or not, and otherwise its program. */
+async function endHolders(folder: string, reached: ReadonlyMap<string, HolderLink>): Promise<void> {
+  const ids = new Set([...(await holderIds(folder)), ...reached.keys()]);
+  await Promise.all(
+    [...ids].map(async (id) => {
+      const link = reached.get(id) ?? (await reachHolder(folder, id));
+      if (typeof link !== "string") {
+        const left = link.ask("leave", { now: true }).then(() => link.closed);
+        await within(ENDS_MS, left);
+        link.leave();
+        // Windows keeps a running program's files, and a holder ends a moment after its goodbye.
+        if (hostPlatform() === "win32") await programEnds(link.record, GONE_MS);
+      }
+      await endProgram(folder, id);
+    }),
+  );
 }
+
+/**
+ * Ends the program a record still names, for a holder nothing can ask, and
+ * clears the record. A holder that left as asked took its record with it. It
+ * ends its shells itself when the system asks it to stop, and has to be ended
+ * outright when it does not answer that either.
+ */
+async function endProgram(folder: string, id: string): Promise<void> {
+  const record = await readRecord(folder, id);
+  // Never by a number alone, which another program may have by now, nor this one, as where a test holds.
+  if (record?.birth && record.pid !== process.pid)
+    for (const signal of ["SIGTERM", "SIGKILL"] as const) {
+      if (runIdentity(record.pid, record.birth) !== true) break;
+      try {
+        process.kill(record.pid, signal);
+      } catch {
+        break;
+      }
+      if (await programEnds(record, ENDS_MS + GONE_MS)) break;
+    }
+  if (await holderGone(folder, id)) await rm(holderRecordPath(folder, id), { force: true });
+}
+
+/** Whether the program a record names is over within `ms`. */
+async function programEnds({ pid, birth }: HolderRecord, ms: number): Promise<boolean> {
+  for (const until = Date.now() + ms; Date.now() < until; await pause(LOOK_MS))
+    if (runIdentity(pid, birth) === false) return true;
+  return false;
+}
+
+/** Waits for `what` to settle either way, and no longer than `ms`. */
+const within = (ms: number, what: Promise<unknown>): Promise<unknown> =>
+  Promise.race([what.catch(() => undefined), pause(ms, undefined, { ref: false })]);
 
 /** Each holder a file in the folder names, a record or what its start left with the system. */
 async function holderIds(folder: string): Promise<string[]> {
@@ -432,15 +492,17 @@ async function holderGone(folder: string, id: string): Promise<boolean> {
   return !record || runIdentity(record.pid, record.birth) === false;
 }
 
-/** The holder `id`, or why it is none: gone for good, or one this version cannot speak to or reach now. */
-async function reachHolder(folder: string, id: string): Promise<HolderLink | "gone" | "unread"> {
+/** The holder `id`, or why it is none: gone for good, late to answer, or none this version can speak to. */
+async function reachHolder(
+  folder: string,
+  id: string,
+): Promise<HolderLink | "gone" | "late" | "foreign"> {
   if (await holderGone(folder, id)) {
     await rm(holderRecordPath(folder, id), { force: true });
     return "gone";
   }
   const record = await readRecord(folder, id);
-  if (record?.protocol !== HOLDER_PROTOCOL) return "unread";
-  return HolderLink.reach(id, record).catch(() => "unread" as const);
+  return record?.protocol === HOLDER_PROTOCOL ? HolderLink.reach(id, record) : "foreign";
 }
 
 /** The program each live holder of a data folder runs from, whose folder must stay while it does. */

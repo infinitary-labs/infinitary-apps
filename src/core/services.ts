@@ -1015,6 +1015,7 @@ async function buildServices(
     ...homeUse,
     host,
     homeDevices,
+    shellGroups,
     repos,
     policy,
     emit,

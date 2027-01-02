@@ -1,9 +1,12 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { TERMINALS_PER_COMPUTER } from "@shared/personTerminals";
 import { expect, it } from "vitest";
+import { askHolder } from "../../../../tests/helpers/holderCaller.mjs";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import type { CallerReading } from "../../placed/loopbackCaller";
+import { ShellGroups } from "../../placed/shellGroups";
 import { PersonTerminals } from "../personTerminals";
 import type { PtyExit, PtyProcess } from "../pty";
 import { Terminals } from "../terminals";
@@ -16,10 +19,11 @@ import { SERVICE_HOLDERS } from "./holderLine";
 // what it shows reaches a window that reads on once and in order, and what is
 // typed reaches it once; one ask never has two shells, and opens another only once the first ended and the holder
 // that remembered it has gone; never a ninth runs; and once a policy turns the
-// terminal off or the computer is removed, no shell and no holder is left.
+// terminal off, the person quits or the computer is removed, no shell and no
+// holder is left; and no program of the crew's is answered.
 // Every order of the steps below, up to STEPS of them, runs on the real
 // holder, its real link and the real owner, from one short of the limit; only
-// the shells are stood in.
+// the shells are stood in, and what the system says of who connected.
 
 const STEPS = 3;
 const AT_ONCE = 64;
@@ -32,8 +36,16 @@ const ACTS = [
   "the service restarts",
   "the service comes back updated",
   "the policy turns it off and on",
+  "the service restarts to a holder that answers late",
+  "the person quits as it starts",
+  "a program of the crew's asks",
 ] as const;
 type Act = (typeof ACTS)[number];
+const ENDING = new Set<Act>([
+  "the first exits",
+  "the policy turns it off and on",
+  "the person quits as it starts",
+]);
 
 function* orders(steps: number): Generator<Act[]> {
   if (!steps) yield [];
@@ -57,6 +69,11 @@ async function play(order: readonly Act[]): Promise<string | undefined> {
   const holding = new Set<Promise<void>>();
   let off = false;
   let builds = 1;
+  // One of its shells is known to every holder, so each reads who connects.
+  const crew = new ShellGroups();
+  crew.add(process.pid, "task");
+  let readings: CallerReading[] = [];
+  const caller = async () => readings.shift() ?? ({ status: "checked", crew: false } as const);
   const spawn = async ({ env }: { env: NodeJS.ProcessEnv }, mine: Shell[]): Promise<PtyProcess> => {
     let shows: Shell["shows"] = () => {};
     let hear: (exit: PtyExit) => void = () => {};
@@ -93,22 +110,26 @@ async function play(order: readonly Act[]): Promise<string | undefined> {
   let asking = "";
   const service = () => {
     const build = `1.0.${builds}`;
-    const held = new HeldShells(folder, {
-      build,
-      start: async (at, id) => {
-        const mine: Shell[] = [];
-        const terminals = new Terminals(
-          {},
-          { spawn: (program) => spawn(program, mine), inFront: async () => "" },
-        );
-        const holds = holdTerminals({ folder: at, id, build, terminals });
-        holding.add(holds);
-        void holds.finally(() => {
-          holding.delete(holds);
-          for (const shell of mine) shell.remembered = false;
-        });
+    const held = new HeldShells(
+      folder,
+      {
+        build,
+        start: async (at, id) => {
+          const mine: Shell[] = [];
+          const terminals = new Terminals(
+            {},
+            { spawn: (program) => spawn(program, mine), inFront: async () => "" },
+          );
+          const holds = holdTerminals({ folder: at, id, build, terminals, caller });
+          holding.add(holds);
+          void holds.finally(() => {
+            holding.delete(holds);
+            for (const shell of mine) shell.remembered = false;
+          });
+        },
       },
-    });
+      crew,
+    );
     const person = new PersonTerminals(held, {
       off: () => off,
       env: () => ({ SHELL: "/bin/sh", PATH: "/usr/bin:/bin", RUN: asking }),
@@ -185,6 +206,28 @@ async function play(order: readonly Act[]): Promise<string | undefined> {
       else if (act === "the service comes back updated") {
         builds++;
         await restart();
+      } else if (act === "the service restarts to a holder that answers late") {
+        readings = [{ status: "unreadable" }, { status: "unreadable" }];
+        await restart();
+        readings = [];
+      } else if (act === "a program of the crew's asks") {
+        for (const name of records(folder)) {
+          readings = [{ status: "checked", crew: true }];
+          const heard = await askHolder(JSON.parse(readFileSync(join(folder, name), "utf8")));
+          if (heard.length !== 1) return said(order, step, "a holder answers the crew");
+        }
+        readings = [];
+      } else if (act === "the person quits as it starts") {
+        now.person.dispose();
+        await now.held.dispose({ ends: false });
+        now = service();
+        now.person.dispose();
+        await now.held.dispose({ ends: true });
+        await until(() => holding.size === 0);
+        if (shells.some((shell) => shell.live)) return said(order, step, "a shell outlives a quit");
+        if (holding.size) return said(order, step, "a holder outlives a quit");
+        now = service();
+        await now.person.ready;
       } else {
         off = true;
         now.person.policyChanged();
@@ -194,7 +237,7 @@ async function play(order: readonly Act[]): Promise<string | undefined> {
         if (holding.size) return said(order, step, "a holder outlives the policy");
         off = false;
       }
-      if (act !== "the first exits" && act !== "the policy turns it off and on")
+      if (!ENDING.has(act))
         if (ran.some((shell) => !shell.live)) return said(order, step, "ended a running shell");
       const fault = await wrong();
       if (fault) return said(order, step, fault);
@@ -205,7 +248,7 @@ async function play(order: readonly Act[]): Promise<string | undefined> {
     await until(() => holding.size === 0);
     if (shells.some((shell) => shell.live))
       return said(order, order.length, "a shell outlives removal");
-    if (holding.size || records(folder))
+    if (holding.size || records(folder).length)
       return said(order, order.length, "a holder outlives removal");
     return undefined;
   } finally {
@@ -216,11 +259,11 @@ async function play(order: readonly Act[]): Promise<string | undefined> {
 const said = (order: readonly Act[], step: number, fault: string) =>
   `${order.slice(0, step + 1).join(", ")}: ${fault}`;
 
-function records(folder: string): number {
+function records(folder: string): string[] {
   try {
-    return readdirSync(folder).length;
+    return readdirSync(folder);
   } catch {
-    return 0;
+    return [];
   }
 }
 

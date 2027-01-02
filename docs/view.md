@@ -923,6 +923,11 @@ for Update and restart and for a followed version alike (`src/core/helper/workFo
 `Shell.quitForUpdate`,
 which the update driver asks for in `src/main/host/macUpdates.ts`).
 Work that runs from a copy of its own, which `installed.json` names, holds nothing up and runs on.
+So does what holds the terminals (`docs/terminals.md`,
+"The holder"):
+it runs from the background file,
+which macOS lists apart from the app,
+and the installer waits only for copies listed at the app (`tests/mac-app-launcher.test.ts` runs the installer itself).
 
 1. The work folder gets a note, `stopped-for-update.json`, and a shell outside the app is left waiting five minutes to load the work's agent again.
 2. launchd lets the agent go.

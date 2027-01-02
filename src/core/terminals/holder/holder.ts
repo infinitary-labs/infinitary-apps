@@ -5,6 +5,9 @@ import type { TerminalSize } from "@shared/terminals";
 import { runsWithTheApp } from "../../background";
 import { writePrivate } from "../../devices/identity";
 import { ownBirth } from "../../helper/runHolder";
+import { loadGroupExists } from "../../placed/loadGroup";
+import { loopbackCaller } from "../../placed/loopbackCaller";
+import type { ShellGroup } from "../../placed/shellGroups";
 import { hostPlatform } from "../../platform";
 import type { PtyProgram } from "../pty";
 import { Terminals } from "../terminals";
@@ -33,6 +36,8 @@ export type HolderAsks = {
   kill: (ask: { run: string; signal?: string }) => void;
   ended: Terminals["ended"];
   inFront: Terminals["inFront"];
+  /** A shell its service started for the crew, or null once that shell's task closed. */
+  crew: (ask: { group: number; shell: ShellGroup | null }) => void;
   /** Ends every shell and goes at once, or goes once the last shell ended by itself. */
   leave: (ask: { now: boolean }) => void;
 };
@@ -54,7 +59,10 @@ const ENDED_LISTED = 50;
  * ends none. It decides nothing: which shell runs, for whom and until when is
  * the service's word, and everything typed or shown stays in this memory. It
  * goes by itself once no service came back or nothing runs, so none is left
- * behind. Resolves once every shell ended and its record is gone.
+ * behind. Programs of the service's crew read the key as the service does, so
+ * each connection's own program is read too, and the crew's is refused
+ * (docs/axi-commands.md, "Never the crew's"). Resolves once every shell ended
+ * and its record is gone.
  */
 export async function holdTerminals({
   folder,
@@ -63,6 +71,7 @@ export async function holdTerminals({
   leaveMs = HOLDER_LEAVE_MS,
   terminals = new Terminals(),
   signal,
+  caller = loopbackCaller,
 }: {
   folder: string;
   id: string;
@@ -71,11 +80,16 @@ export async function holdTerminals({
   terminals?: Terminals;
   /** The system asks this program to stop, as at a sign-out. */
   signal?: AbortSignal;
+  /** Reads which program connected; the system's own tables unless a test stands in. */
+  caller?: typeof loopbackCaller;
 }): Promise<void> {
   const key = freshNonce();
   const path = holderRecordPath(folder, id);
   const runs = new Map<string, { person?: HeldPersonTerminal; ended: boolean }>();
-  const services = new Set<Socket>();
+  /** Each service connected now, by its process. */
+  const services = new Map<Socket, number>();
+  /** The crew's shells, kept while no service is here: what one left running outlives the service too. */
+  const crewShells = new Map<number, ShellGroup>();
   let opening = 0;
   let away = 0;
   let idle = 0;
@@ -124,6 +138,10 @@ export async function holdTerminals({
     kill: ({ run, signal }) => terminals.kill(run, signal),
     ended: (run) => terminals.ended(run),
     inFront: (run) => terminals.inFront(run),
+    crew: ({ group, shell }) => {
+      if (shell) crewShells.set(group, shell);
+      else crewShells.delete(group);
+    },
     leave: ({ now }) => {
       if (now) go();
       resting = true;
@@ -131,20 +149,42 @@ export async function holdTerminals({
     },
   };
 
+  const refuses = async ({ remotePort, localPort }: Socket): Promise<boolean> => {
+    const apps = [...new Set(services.values())];
+    if (apps.length === 0 && crewShells.size === 0) return false;
+    const ends = { clientPort: Number(remotePort), serverPort: Number(localPort) };
+    const shells = (group: number) => crewShells.get(group);
+    // No process is number 0, so with no service here the shells' groups alone tell.
+    for (const appPid of apps.length > 0 ? apps : [0]) {
+      const reading = await caller(ends, { appPid, shells });
+      if (reading.status === "checked" && reading.crew) return true;
+      // Where Linux hides callers every reading fails, a service's own too, so what can be seen decides.
+      if (reading.status === "unreadable" && !reading.hidden) return true;
+    }
+    return false;
+  };
+
   const server = createServer((socket) => {
     const holderNonce = freshNonce();
     const late = setTimeout(() => socket.destroy(), PROOF_MS);
-    const line = new JsonLines(socket, ({ nonce, proof: given }) => {
+    const line = new JsonLines(socket, ({ nonce, proof: given, pid }) => {
       const serviceNonce = String(nonce);
       if (!proves(given, proof(key, "service", holderNonce, serviceNonce))) {
         socket.destroy();
         return;
       }
       clearTimeout(late);
-      services.add(socket);
-      away = 0;
-      line.trusted((ask) => runsWithTheApp("answer-the-service", answer(line, ask)));
-      line.say({ proof: proof(key, "holder", holderNonce, serviceNonce) });
+      const admitted = refuses(socket)
+        .catch(() => true)
+        .then((refused) => {
+          if (refused) socket.destroy();
+          if (socket.destroyed) return;
+          services.set(socket, Number(pid));
+          away = 0;
+          line.trusted((ask) => runsWithTheApp("answer-the-service", answer(line, ask)));
+          line.say({ proof: proof(key, "holder", holderNonce, serviceNonce) });
+        });
+      runsWithTheApp("admit-a-service", admitted);
     });
     socket.on("close", () => {
       clearTimeout(late);
@@ -154,7 +194,8 @@ export async function holdTerminals({
   });
 
   const answer = async (line: JsonLines, { ask, what, of }: Record<string, unknown>) => {
-    idle = 0;
+    // What the service tells of its crew is no use of a terminal.
+    if (what !== "crew") idle = 0;
     try {
       const reply = Object.hasOwn(asks, String(what)) ? asks[what as keyof HolderAsks] : undefined;
       if (!reply) throw new Error("This holder knows no such ask.");
@@ -182,6 +223,8 @@ export async function holdTerminals({
     () => {
       away = services.size > 0 ? 0 : away + 1;
       idle = quiet() ? idle + 1 : 0;
+      // The system gives an empty group's number to another program.
+      for (const group of crewShells.keys()) if (!loadGroupExists(group)) crewShells.delete(group);
       if (away >= LOOKS || idle >= LOOKS) go();
     },
     Math.ceil(leaveMs / LOOKS),
@@ -196,7 +239,7 @@ export async function holdTerminals({
     server.close();
     await endShells(terminals, [...runs.keys()]);
     await rm(path, { force: true });
-    for (const socket of services) socket.end();
+    for (const socket of services.keys()) socket.end();
   }
 }
 

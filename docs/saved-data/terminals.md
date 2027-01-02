@@ -27,5 +27,5 @@ and the program's path (`holderRecordSchema`,
 `src/core/terminals/holder/holderLine.ts`).
 On a Mac `<id>.plist` beside it is the launchd job that started it.
 None holds anything typed or shown, and none outlasts its holder: a holder removes its own, and the next start removes one whose program is gone.
-A service leaves a holder whose `protocol` it does not speak alone, and that holder goes by itself after 15 minutes.
-A build from before holders reads neither folder: after going back to one, a holder left running goes the same way.
+A service that starts ends the program of a holder whose `protocol` it does not speak, since nothing could reach its terminals.
+A build from before holders reads neither folder: after going back to one, a holder left running goes by itself after 15 minutes.

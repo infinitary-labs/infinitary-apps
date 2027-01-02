@@ -10,7 +10,11 @@ import { z } from "zod";
  * which only this account can.
  */
 
-/** Raised when a service of an earlier version could no longer use a holder, or a holder a service. */
+/**
+ * Raised when a service of an earlier version could no longer use a holder, or
+ * a holder a service. A record of any number keeps the names below: a service
+ * that cannot speak to a holder still ends it by its program.
+ */
 export const HOLDER_PROTOCOL = 1;
 
 /**

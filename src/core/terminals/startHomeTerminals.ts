@@ -3,6 +3,7 @@ import type { FmEvent } from "@shared/events";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
+import type { ShellGroups } from "../placed/shellGroups";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { startTerminalSteps } from "../terminalStep/startTerminalSteps";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -22,6 +23,7 @@ export function startHomeTerminals({
   policy,
   broadcastEvent,
   emit,
+  shellGroups,
   ...steps
 }: Omit<Parameters<typeof startTerminalSteps>[0], "devices" | "workDevices" | "terminals"> & {
   host: { app: Pick<HostCapabilities["app"], "userDataDir"> } & Pick<HostCapabilities, "terminals">;
@@ -30,10 +32,12 @@ export function startHomeTerminals({
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   broadcastEvent: (event: FmEvent) => void;
   emit: CoreEventSink;
+  /** The crew's shells here, whose programs never reach a holder. */
+  shellGroups: ShellGroups;
 }) {
   const { pairing: devices, work: workDevices, terminalFile: file } = homeDevices;
   const own = host.terminals
-    ? new HeldShells(join(host.app.userDataDir, SERVICE_HOLDERS), host.terminals)
+    ? new HeldShells(join(host.app.userDataDir, SERVICE_HOLDERS), host.terminals, shellGroups)
     : new Terminals();
   const routes = homeTerminals(own, workDevices, devices);
   const off = () => policy.current().effective.disableTerminal === true;

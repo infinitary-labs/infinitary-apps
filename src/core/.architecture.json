@@ -3330,7 +3330,7 @@
     {
       "from": "terminals",
       "to": "placed",
-      "why": "orders a work computer's terminal and hears it come back in reach"
+      "why": "orders a work computer's terminal, hears it come back in reach, and tells the crew's programs apart to refuse them"
     },
     {
       "from": "terminals",
@@ -5259,7 +5259,7 @@
         {
           "from": "open",
           "to": "ended",
-          "why": "its shell exits, the person quits Infinitary there, or the computer restarts or signs out",
+          "why": "its shell exits, the person quits Infinitary there, what holds it ends or cannot be used any more, or the computer restarts or signs out",
           "by": "terminals"
         },
         {

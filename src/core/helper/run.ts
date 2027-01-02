@@ -882,7 +882,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return conversations;
   };
   const terminals: Shells = options.terminals
-    ? new HeldShells(join(dataDir, SERVICE_HOLDERS), options.terminals)
+    ? new HeldShells(join(dataDir, SERVICE_HOLDERS), options.terminals, shellGroups)
     : new Terminals({}, options.spawnTerminal ? { spawn: options.spawnTerminal } : {});
   const openStep = (run: TerminalStepRun, opened?: () => void) =>
     runInTerminal(run, {

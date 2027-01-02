@@ -63,17 +63,29 @@ An update replaces or stops the service, so the holder starts outside it:
 | Linux | A scope of this user's systemd (`systemd-run --user --scope`), outside the service's own unit |
 | Windows | A program outside the service's scheduled task, from a copy in `InfinitaryWork` that the installer leaves alone (`docs/helper/copies-terminals-run-from.md`) |
 
+On a Mac it runs from the app's background file, so the system's installer replaces the app while it runs (`docs/view.md`, "Its work while its app updates").
 Where there is no session or no systemd to ask, and in a run from source, it is a plain program of its own that the service's end does not reach.
 It loads every part it needs before it takes a shell, so an app replaced under it breaks nothing.
 
 **How the service finds it.**
 Each holder writes one private file in the data folder's `terminal-holders/`: its version, its process, a loopback port and a key (`docs/saved-data/terminals.md`).
 A service that starts reads those files, proves to each holder that it read the key and has the holder prove the same, and only then asks what runs there.
-Nothing else on the computer can use the port: another account cannot read the key, and a connection with no proof is closed.
+Another account cannot read the key, and a connection with no proof is closed.
+The crew's programs run as the same account and could read it,
+so the holder also reads which program connected and refuses the crew's,
+as the local door does (`docs/axi-commands.md`,
+"Never the crew's").
+Its service tells it which shells it started for the crew, and it remembers them while no service is there.
+The same ways round stay open as at that door:
+a program in a group of its own,
+as `setsid` and tmux make,
+or one handed to the system to start,
+and any program where Linux hides other accounts' programs.
+Here one left running from before the service that started the holder, and one that connects before any service did, get past it too.
 The service takes up each of the person's terminals with the place and time it opened, and hears how one ended while it was away.
 
 **After an update** the new service keeps using the earlier version's holder for the shells in it and starts one of its own for new terminals.
-The earlier holder goes once its last shell ended.
+The earlier holder goes once nothing has run in it for 15 minutes.
 
 **When a holder ends:**
 
@@ -84,6 +96,8 @@ The earlier holder goes once its last shell ended.
   and the end of a run with no window leave it running (`src/core/terminals/leaving.ts`);
 - a policy turns the terminal off, or the computer is removed or reset, which ends every shell and every holder, of any version (`stopHolders`);
 - no service has come back to it for 15 minutes, or nothing has run in it for 15 minutes, neither counting time the computer sleeps (`HOLDER_LEAVE_MS`);
+- a service that starts cannot use it: it runs and answers nothing for a minute, or it speaks another version of the line (`HOLDER_PROTOCOL`).
+  Nothing could reach its terminals any more, so its program is ended;
 - the computer restarts or its account signs out.
   On Linux an account set to keep running with nobody signed in keeps its service, and so its terminals, through a sign-out.
 
@@ -91,11 +105,13 @@ After a restart or a sign-out Activity says that each of the person's terminals 
 
 **The rules**, across every stop, start and update of the service:
 
-- A shell runs on until it exits, someone ends it or a policy does.
+- A shell runs on until it exits, someone ends it or a policy does, or until its holder ends for a reason above.
+  Closing a task ends a terminal opened in that task's folder too (`docs/leftover-programs.md`, "What it leaves alone").
 - What it shows reaches a window that reads on once and in order, and what is typed reaches it once.
 - One ask never has two shells, and a computer never runs a ninth.
   The holder that ran a shell remembers it after it ended; only once that holder is gone too does the same ask, sent again, open another.
-- Once a policy turns the terminal off or the computer is removed, no shell and no holder is left.
+- Once a policy turns the terminal off, the person quits or the computer is removed, no shell and no holder is left.
+- No program known as the crew's is answered by a holder.
 
 `src/core/terminals/holder/heldShells.bounded.test.ts` checks them on the real holder,
 its real link and the real owner over every order of three steps,
@@ -268,7 +284,8 @@ and so does the Windows installer's journey.
 Each also leaves a counting command in a terminal while the app is replaced and started again,
 and reads the same session counting on with no number missing (`tests/installed/throughUpdate.ts`;
 on Windows `tests/windows/windows-update.spec.ts`,
-through a real update).
+and the AppImage through a real update).
+On a Mac `tests/mac-app-launcher.test.ts` runs the system's installer on a stand-in app that holds terminals.
 When the packaged Mac app's check fails,
 its job keeps the trace,
 a picture of the window where it stopped,

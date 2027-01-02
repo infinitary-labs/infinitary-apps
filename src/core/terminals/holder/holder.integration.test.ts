@@ -1,14 +1,19 @@
+import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { connect, createServer, type Socket } from "node:net";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { readyNodePty } from "../../../../scripts/ready-node-pty";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { posixBirthOf, runIdentity } from "../../helper/runHolder";
+import { ShellGroups } from "../../placed/shellGroups";
 import { PersonTerminals } from "../personTerminals";
 import { HeldShells, stopHolders } from "./heldShells";
 import { holdTerminals } from "./holder";
 import { HOLDER_PROTOCOL, SERVICE_HOLDERS } from "./holderLine";
+
+const CALLER = join(__dirname, "../../../../tests/helpers/holderCaller.mjs");
 
 // Real shells behind the real holder and its real loopback link, in this
 // program: what a program of its own adds is the journeys' to see
@@ -27,11 +32,13 @@ function computer(leaveMs?: number) {
   const dataDir = scratchDir("infinitary-holder-");
   const folder = join(dataDir, SERVICE_HOLDERS);
   const holding: Promise<void>[] = [];
+  const crew = new ShellGroups();
   ends.push(() => stopHolders(dataDir).then(() => Promise.all(holding)));
   return {
     dataDir,
     folder,
     holding,
+    crew,
     records: () => {
       try {
         return readdirSync(folder);
@@ -40,12 +47,16 @@ function computer(leaveMs?: number) {
       }
     },
     service(build = "1.0.0") {
-      const shells = new HeldShells(folder, {
-        build,
-        start: async (at, id) => {
-          holding.push(holdTerminals({ folder: at, id, build, ...(leaveMs ? { leaveMs } : {}) }));
+      const shells = new HeldShells(
+        folder,
+        {
+          build,
+          start: async (at, id) => {
+            holding.push(holdTerminals({ folder: at, id, build, ...(leaveMs ? { leaveMs } : {}) }));
+          },
         },
-      });
+        crew,
+      );
       const person = new PersonTerminals(shells, {
         off: () => false,
         env: () => ({ SHELL: "/bin/sh", PATH: "/usr/bin:/bin", HOME: homedir(), PS1: "" }),
@@ -117,6 +128,110 @@ describe("the terminals' holder", () => {
     expect(Object.keys(JSON.parse(heard))).toEqual(["nonce"]);
   });
 
+  it("refuses the crew's programs that read its key, also one left running while no service is here", async () => {
+    const at = computer();
+    const service = at.service();
+    await service.open("run");
+    const record = join(at.folder, at.records()[0] ?? "");
+    /** What a program of its own, in a process group of its own, hears with the key. */
+    const asks = (started?: (pid: number) => void) =>
+      new Promise<number>((resolve) => {
+        const wait = spawn(
+          "/bin/sh",
+          ["-c", `read go; "$0" "$1" "$2"`, process.execPath, CALLER, record],
+          {
+            detached: true,
+            stdio: ["pipe", "pipe", "inherit"],
+          },
+        );
+        let heard = "";
+        wait.stdout.on("data", (data) => {
+          heard += data;
+        });
+        wait.on("close", () => resolve(heard.trim().split("\n").length));
+        started?.(wait.pid as number);
+        setTimeout(() => wait.stdin.end("go\n"), 200);
+      });
+    // This program is the service, so what it starts is its crew's: it hears no proof and no answer.
+    expect(await asks()).toBe(1);
+
+    let task: (() => void) | undefined;
+    const left = asks((pid) => {
+      task = at.crew.add(pid, "task");
+    });
+    await service.shells.dispose({ ends: false });
+    expect(await left).toBe(1);
+    task?.();
+    // One that is neither hears both, as the next service does.
+    expect(await asks()).toBe(3);
+    const next = at.service();
+    await next.person.ready;
+    expect(next.person.list().map(({ run }) => run)).toEqual(["run"]);
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "ends a holder it cannot speak to by its own program, as the computer is removed and as a start finds it",
+    async () => {
+      const at = computer();
+      mkdirSync(at.folder, { recursive: true });
+      const other = (id: string, script: string) => {
+        const program = spawn("/bin/sh", ["-c", script], { stdio: "ignore" });
+        const pid = program.pid as number;
+        ends.push(async () => program.kill("SIGKILL"));
+        const gone = new Promise((resolve) => program.once("exit", resolve));
+        writeFileSync(
+          join(at.folder, `${id}.json`),
+          JSON.stringify({
+            protocol: HOLDER_PROTOCOL + 1,
+            build: "9.0.0",
+            pid,
+            birth: posixBirthOf(pid),
+            port: 1,
+            key: "k".repeat(43),
+            program: "x",
+          }),
+        );
+        return { gone, runs: () => runIdentity(pid) };
+      };
+      const removed = other("0badcafe", "exec sleep 60");
+      await stopHolders(at.dataDir);
+      await removed.gone;
+      const found = other("0badcafe", "exec sleep 60");
+      // Another program that took the number of a holder that is gone is none of it.
+      writeFileSync(
+        join(at.folder, "deadbeef.json"),
+        JSON.stringify({
+          ...JSON.parse(readFileSync(join(at.folder, "0badcafe.json"), "utf8")),
+          pid: process.ppid,
+          birth: "mac:1.1",
+        }),
+      );
+      await at.service().shells.adopted();
+      await found.gone;
+      expect(at.records()).toEqual([]);
+    },
+  );
+
+  it("waits for a copy of the app that takes longer than a holder's own start may", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const at = computer();
+      const shells = new HeldShells(at.folder, {
+        build: "1.0.0",
+        start: async (folder, id) => {
+          vi.setSystemTime(Date.now() + 10 * 60_000);
+          at.holding.push(holdTerminals({ folder, id, build: "1.0.0" }));
+        },
+      });
+      const person = new PersonTerminals(shells, { off: () => false });
+      expect(await person.open({ run: "run", folder: homedir(), ...SIZE })).toMatchObject({
+        opened: true,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("gives a program that took a dead holder's port nothing to type into", async () => {
     const at = computer();
     const said: string[] = [];
@@ -148,7 +263,7 @@ describe("the terminals' holder", () => {
     await service.shells.type("run", "typed\n");
     expect(said.join("")).not.toContain(key);
     expect(said).toHaveLength(1);
-    expect(Object.keys(JSON.parse(said[0] ?? ""))).toEqual(["nonce", "proof"]);
+    expect(Object.keys(JSON.parse(said[0] ?? ""))).toEqual(["nonce", "proof", "pid"]);
   });
 
   it("ends its shells and goes once no service came back, or once nothing runs in it", async () => {

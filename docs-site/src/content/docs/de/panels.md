@@ -102,6 +102,8 @@ Ein Crewmitglied baut es aus den eigenen Bausteinen der App, sodass es aussieht 
 Vielleicht hat es schon jemand gebaut: Sieh die Panels, die andere teilen, unter Einstellungen → **Community** durch oder bitte deinen ersten Offizier, für dich zu suchen.
 Die Karte für ein solches Panel nennt das GitHub-Konto des Autors und was das Panel liest, und nichts wird hinzugefügt, bevor du **Hinzufügen** drückst.
 
+Wenn du ein selbst gebautes Panel teilen möchtest, lies den Eintrag [„Teilen“ unter den mitgelieferten Leitfäden](/de/runbooks/#the-built-in-runbooks).
+
 Nachdem deine Crew drei Aufgaben abgeschlossen hat, erscheint oben auf der linken Leiste ein leerer Kasten **Eigenes Panel erstellen**.
 Klick darauf, um die Bitte im Nachrichtenfeld zu beginnen.
 Mit **Ausblenden** darin räumst du ihn für immer weg.

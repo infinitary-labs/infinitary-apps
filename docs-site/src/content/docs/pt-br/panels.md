@@ -102,6 +102,8 @@ Um tripulante o cria com as próprias peças do app, então ele fica com a mesma
 Talvez alguém já tenha feito: veja os painéis que as pessoas compartilham em Ajustes → **Comunidade**, ou peça ao seu imediato para procurar por você.
 O cartão de um deles diz a conta do GitHub do autor e o que o painel lê, e nada é adicionado até você pressionar **Adicionar**.
 
+Para compartilhar um painel que você fez, consulte [“Compartilhar” no guia de manuais](/pt-br/runbooks/#the-built-in-runbooks).
+
 Depois que sua tripulação termina três tarefas, uma caixa vazia **Crie seu próprio painel** aparece no alto da barra lateral esquerda.
 Clique nela para começar o pedido na caixa de mensagem.
 Clique em **Ocultar** nela para tirá-la de vez.

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panels-guide-sharing-link",
+      "reason": "Documentation only: the Panels guides link to existing sharing instructions; the shipped app is unchanged."
+    }
+  ]
+}

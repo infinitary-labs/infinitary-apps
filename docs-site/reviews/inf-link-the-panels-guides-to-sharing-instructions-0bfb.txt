@@ -1,0 +1,11 @@
+reviewed ar/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed de/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed es/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed fr/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed ja/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed ko/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed pt-br/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed ru/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed vi/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed zh-hans/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd
+reviewed zh-hant/panels.md #panels-your-first-mate-builds-for-you read=34ec3e204d2c469a lines=727416bd

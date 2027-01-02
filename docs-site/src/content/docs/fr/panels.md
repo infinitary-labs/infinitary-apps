@@ -102,6 +102,8 @@ Un équipier le construit à partir des éléments de l’app elle-même, si bie
 Quelqu’un l’a peut-être déjà créé : parcourez les panneaux que les gens partagent dans Réglages → **Communauté**, ou demandez à votre second de chercher pour vous.
 La carte d’un tel panneau indique le compte GitHub de son auteur et ce que le panneau lit, et rien n’est ajouté tant que vous n’avez pas appuyé sur **L’ajouter**.
 
+Pour partager un panneau que vous avez créé, consultez [« Partager » dans le guide des procédures](/fr/runbooks/#the-built-in-runbooks).
+
 Une fois que votre équipage a terminé trois tâches, un cadre vide **Créez votre propre panneau** apparaît en haut de la colonne de gauche.
 Cliquez dessus pour commencer la demande dans la zone de message.
 Cliquez sur son **Masquer** pour le ranger définitivement.

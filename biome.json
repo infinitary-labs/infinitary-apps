@@ -581,6 +581,7 @@
         "!src/core/orchestrator/crewBrief.context.test.ts",
         "!src/core/orchestrator/replacementBrief.test.ts",
         "!src/core/orchestrator/crewPrograms.test.ts",
+        "!src/core/orchestrator/crewPrograms.from.git.test.ts",
         "!src/core/orchestrator/crewmatePrograms.test.ts",
         "!src/core/orchestrator/crewTurns.whoseTurn.test.ts",
         "!src/core/orchestrator/crewTurns.workspace.test.ts",

@@ -464,7 +464,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/playwright-transform-cache.test.ts` | one Playwright run of a fixture config per case, with Node's module hooks and with Playwright's loader thread, each compiling its files anew | 10 s (Mac fastest per case 0.7 s) |
 | `src/core/orchestrator/captainOverrides.checks.test.ts` | real git in the kept merge fixture's project folder, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |
 | `src/core/orchestrator/crewBrief.context.test.ts` | real git in scratch projects for the brief's directions and knowledge, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |
-| `src/core/orchestrator/crewPrograms.test.ts` | real git and each program's own child process, at the run's own priority | 15 s on the four tests that start a part from other parts' saved work (Linux check fastest 2.6 s on the longest); 5 s default elsewhere (Mac slowest case 0.8 s) |
+| `src/core/orchestrator/crewPrograms.test.ts` | real git and each program's own child process, at the run's own priority | 5 s default (Mac slowest case 0.8 s) |
 | `src/core/orchestrator/crewmatePrograms.test.ts` | real git and each program's own child process, at the run's own priority | 5 s default (Mac slowest case 1.0 s) |
 | `src/core/orchestrator/crewTurns.whoseTurn.test.ts` | real git for a few cases, at the run's own priority, and a local HTTP server whose stream one case cuts for Pi's own retry | 5 s default; 30 s on the cut stream case, kept (Mac slowest case 1.0 s, the cut stream 0.1 s) |
 | `src/core/orchestrator/crewTurns.workspace.test.ts` | real git in the personal workspace's folder, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |

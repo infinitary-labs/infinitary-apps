@@ -46,11 +46,13 @@ let lists: Answer | undefined;
 let state: string;
 const machines = new Map<string, { labels: object; state: string }>();
 const SAID = "Settle this first.";
+/** An answer with one of these has no body, so it holds no code. */
+const BARE = new Set([204, 205, 304]);
 
 const answered = ({ status, code }: Answer, body: object = {}) => {
   const good = status < 300;
   const said = good ? body : { message: SAID, ...(code ? { code } : {}) };
-  return new Response(status === 204 || status === 205 ? null : JSON.stringify(said), {
+  return new Response(BARE.has(status) ? null : JSON.stringify(said), {
     status,
     // A limit that fills this late is not waited for, so no case here takes longer for it.
     headers: { "content-type": "application/json", "retry-after": "60" },
@@ -130,6 +132,7 @@ it("reads a refusal of the account apart from every other answer, at every provi
     for (const [name, run] of Object.entries(does))
       for (let status = 200; status < 600; status++)
         for (const code of CODES) {
+          if (code && BARE.has(status)) continue;
           // Agent37 asks again for two minutes while a machine still falls asleep.
           if (provider === "agent37" && name === "restart" && status === 409 && code) continue;
           const answer = { status, ...(code ? { code } : {}) };
@@ -214,6 +217,7 @@ class World {
 
   /** Two accounts, boat.dev first, and a task whose sandbox is there. */
   async connect() {
+    starts = { status: 201 };
     for (const provider of ["boat", "e2b"] as const)
       await this.cloud.add({ provider, key: "key" }, undefined, async () => provider);
     this.cloud.allow(["boat", "e2b"], ["r"]);

@@ -453,10 +453,13 @@ describe("an account whose provider tells its plan", () => {
     ["boat", LIMITS, 404, { message: "Not found" }],
     ["agent37", BILLING, 200, { past_due: false, balance_usd: 12 }],
     ["agent37", BILLING, 200, { past_due: false, balance_usd: 0, auto_top_up: { enabled: true } }],
-  ] as const)("is connected unmarked at %s when %s answers %i %j", async (...plan) => {
-    await at(...plan);
-    expect(unable()).toBeUndefined();
-  });
+  ] as const)(
+    "is connected unmarked at %s when %s answers %i %j",
+    async (provider, path, status, body) => {
+      await at(provider, path, status, body);
+      expect(unable()).toBeUndefined();
+    },
+  );
 });
 
 it("removes an account whose provider blocked it and so answers nothing of it", async () => {

@@ -54,7 +54,7 @@ test("an account that needs a plan says so as it is connected, and until the pro
   const { repo } = await page.evaluate(() =>
     window.infinitary.repos.setup({ kind: "init", name: "website" }),
   );
-  await page.evaluate((id) => window.infinitary.repos.update(id, { runsOn: "cloud" }), repo.id);
+  await page.evaluate((id) => window.infinitary.devices.runsOn(id, "cloud"), repo.id);
   await runFromSearch(app, page, "settings.integrations");
   const tab = settingsSection(page, "integrations");
   const row = cloudRow(page, "boat");

@@ -77,6 +77,7 @@
   "settleChangeClosesOnMerge": "o merge fecha-o",
   "settleChangeDraft": "rascunho, o seu clique marca-o como pronto",
   "settleChangeDraftAgain": "o pull request dela voltou a ser um rascunho",
+  "settleChangeDraftBy": "rascunho aberto por {who}, o seu clique marca-o como pronto",
   "settleChangeDraftUnanswered": "o pedido para o marcar como pronto ficou sem resposta, e continua a aparecer como rascunho",
   "settleChecksLabel": "Verificações",
   "settleChecksNotRead": "ainda não lidas",

@@ -19,6 +19,7 @@ import {
   copyHooksSchema,
   dispatchBaseSchema,
   keptWorkSchema,
+  lfsPointersSchema,
   ownEarlierAtSchema,
   readableRefSchema,
   sinceReadSchema,
@@ -157,6 +158,8 @@ export const workingCopyOrders = {
         cloned: z.boolean(),
         /** It cloned it with this computer's own sign-in where the project lives. */
         signedIn: z.boolean().optional(),
+        /** Files whose content did not come with the home's commit (`landing-branch-seed.md`); an older home ignores them. */
+        lfsPointers: lfsPointersSchema.optional(),
         /** How it got the working copy, absent when it was already there. */
         acquired: z
           .object({

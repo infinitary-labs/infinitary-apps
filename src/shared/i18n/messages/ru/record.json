@@ -632,6 +632,7 @@
   "recordNoteCrewGuidanceDropped": "Старпом отозвал сообщения, ждавшие члена экипажа: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "сообщения так и не доставлены — {why}: {guidance}",
   "recordNoteCrewHooksMissing": "в этой рабочей копии нет части Git-хуков проекта, поэтому коммит или отправка здесь пропускает их проверки; члену экипажа поручено их настроить",
+  "recordNoteCrewLfsFilesMissing": "Работа на компьютере {computer} начата с самой новой версии проекта {project}. В origin нет содержимого этих файлов Git LFS: {files}",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "линтер при коммите: {count} замечание — {summary}",

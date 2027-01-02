@@ -83,6 +83,7 @@ import {
 import { ReviewBases } from "./reviewBases";
 import { changedPaths, readBranchHead, readSince } from "./reviewRevision";
 import { type ScriptShell, scriptShell } from "./scriptShell";
+import { checkoutEnv } from "./sentLfsFiles";
 import { MergeSigner } from "./signedMerge";
 import { type ApprovedVersion, stackedBase } from "./stackedBase";
 import { type DispatchBase, type DispatchBaseOptions, StartBases } from "./startBases";
@@ -884,13 +885,15 @@ export class WorkspaceService {
                 named: fromBranch || this.options.workingBranch?.(repo, taskId) || undefined,
                 ...(startAt && "local" in startAt ? startAt : {}),
               });
+      const sent = startAt && "local" in startAt ? startAt.local : undefined;
+      const env = await checkoutEnv(repo, base.sha, sent);
       if (ownClone) {
         if (!existing) await git(repo, ["branch", "--no-track", branch, base.sha]);
         await markTaskBranch(repo, branch, taskId);
         if (unindexed) await clearCutMarks(cwd);
         if (leftover || standing) await this.discardDir(cwd);
         await git(repo, ["worktree", "prune"]);
-        await makeTaskClone({ cwd, taskId, repoDir: repo, branch });
+        await makeTaskClone({ cwd, taskId, repoDir: repo, branch, env });
         await markCopy(cwd, taskId);
         await bindCloneRemote(cwd, remote, branch);
         const acquired = { source: "new" as const, base, ms: Date.now() - started };
@@ -905,7 +908,7 @@ export class WorkspaceService {
       if (arrived) {
         try {
           if (unindexed) await finishIndex(cwd);
-          await git(cwd, ["checkout", "--quiet", ...checkout]);
+          await git(cwd, ["checkout", "--quiet", ...checkout], { env });
           source = arrived;
           switched = true;
         } catch (caught) {
@@ -921,7 +924,7 @@ export class WorkspaceService {
       let cloned = false;
       if (!switched && base.sha && (await this.seeds?.addDetached(repo, cwd, base.sha))) {
         try {
-          await git(cwd, ["checkout", "--quiet", ...checkout]);
+          await git(cwd, ["checkout", "--quiet", ...checkout], { env });
           cloned = true;
         } catch (caught) {
           console.warn(`[workspace] a cloned tree could not take ${branch}:`, caught);
@@ -929,7 +932,7 @@ export class WorkspaceService {
           await git(repo, ["worktree", "prune"]);
         }
       }
-      if (!switched && !cloned) await git(repo, ["worktree", "add", ...add]);
+      if (!switched && !cloned) await git(repo, ["worktree", "add", ...add], { env });
       await markCopy(cwd, taskId);
       if (switched) await finishHandover(cwd);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);

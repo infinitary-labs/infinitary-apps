@@ -639,6 +639,8 @@ export async function world(
   const bound: PlacedSpec["binding"][] = [];
   /** Every order the computer was sent, oldest first, by its channel. */
   const ordered: string[] = [];
+  /** What happens on the home before the computer acts on its next order of a channel, each once. */
+  const beforeOrder = new Map<string, () => Promise<unknown>>();
   /** Each spec the home asked the computer to open, oldest first. */
   const openedSpecs: PlacedSpec[] = [];
   const startComputer = (
@@ -836,7 +838,11 @@ export async function world(
           if (channel === "inf:session:open")
             openedSpecs.push((args as [{ spec: PlacedSpec }])[0].spec);
           if (workOrderRefusal) return Promise.reject(workOrderRefusal);
-          const answered = answer(channel, args);
+          const first = beforeOrder.get(channel);
+          beforeOrder.delete(channel);
+          const answered = first
+            ? first().then(() => answer(channel, args))
+            : answer(channel, args);
           stall.follow(channel, args, answered);
           return answered;
         };
@@ -953,6 +959,9 @@ export async function world(
     /** Every binding the home asked the computer to resolve, oldest first. */
     bound,
     ordered,
+    beforeOrder: (channel: string, run: () => Promise<unknown>) => {
+      beforeOrder.set(channel, run);
+    },
     openedSpecs,
     refuseOpens: (on: boolean) => {
       refusing = on;

@@ -22,12 +22,14 @@ import {
   type WorkOrderResponse,
   workOrders,
 } from "@shared/work";
-import type {
-  BundledRef,
-  CheckedOut,
-  OwnEarlierAt,
-  ReadableRef,
-  Unpushed,
+import {
+  type BundledRef,
+  type CheckedOut,
+  type LfsPointers,
+  lfsFileNames,
+  type OwnEarlierAt,
+  type ReadableRef,
+  type Unpushed,
 } from "@shared/workCopies";
 import { commitSchema } from "@shared/workIdentity";
 import {
@@ -112,6 +114,8 @@ export type PlacedCopy = {
   branch: string;
   /** How that computer got it, absent when it was already there. */
   acquired?: WorktreeAcquisition;
+  /** Files of the home's newest version whose content that computer could not get (`sentLfsFiles.ts`). */
+  lfsPointers?: LfsPointers;
 };
 
 export type PlacedCopiesOptions = {
@@ -345,13 +349,14 @@ export class PlacedCopies {
     // The preparation is asked for even when this fails: its clone may need
     // a sign-in there, which only the preparation's refusal names, and it
     // starts nothing from an older version while the commit is missing.
+    let starts = seed ?? ahead;
     if (ahead && repoId && project)
-      await this.seed(deviceId, taskId, repoId, { origin: project.origin, ...account }).catch(
-        (caught: unknown) => {
-          seedFailure = caught;
-        },
-      );
-    const starts = seed ?? ahead;
+      try {
+        // Newer than `ahead` when a merge landed here while that computer cloned the project.
+        starts = await this.seed(deviceId, taskId, repoId, { origin: project.origin, ...account });
+      } catch (caught) {
+        seedFailure = caught;
+      }
     const runsIn = workingCopyRunsIn(this.options, deviceId, taskId);
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {
@@ -422,9 +427,22 @@ export class PlacedCopies {
         text: `${name} cloned ${project.name}${signIn}.`,
       });
     }
+    const { lfsPointers } = answer;
+    if (lfsPointers && answer.acquired && project)
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        ...saidLine(
+          said("recordNoteCrewLfsFilesMissing", {
+            computer: name,
+            project: project.name,
+            files: lfsFileNames(lfsPointers),
+          }),
+        ),
+      });
     return {
       cwd: answer.dir,
       branch: answer.branch,
+      ...(lfsPointers ? { lfsPointers } : {}),
       ...(answer.acquired ? { acquired: answer.acquired } : {}),
     };
   }

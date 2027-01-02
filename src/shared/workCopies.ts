@@ -9,6 +9,19 @@ export const dispatchBaseSchema = z.object({
   fetchError: z.string().optional(),
 });
 
+/** The Git LFS files whose pointers stand in a working copy in place of their content, the first of them named. */
+export const lfsPointersSchema = z.object({
+  count: z.number().int().positive(),
+  files: z.array(z.string()).max(20),
+});
+export type LfsPointers = z.infer<typeof lfsPointersSchema>;
+
+/** Those files as a sentence ends with them, the unnamed ones as a number: `a.psd, b.psd, +3`. */
+export function lfsFileNames({ count, files }: LfsPointers): string {
+  const more = count - files.length;
+  return [...files, ...(more ? [`+${more}`] : [])].join(", ");
+}
+
 /** What a task's work saved as one commit on its kept ref before its working copy goes. */
 export const keptWorkSchema = z.object({
   ref: z.string().min(1).max(256),

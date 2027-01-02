@@ -36,11 +36,16 @@ export async function sentLanding(
   }
 }
 
+/** How git goes on past a Git LFS file only the home has the content of (`sentLfsFiles.ts`). */
+const LFS_POINTER_WORDS =
+  // i18n-exempt: served to the crewmate, not shown to a person
+  "If git stops there on a Git LFS file origin does not have, abort that and start it again, both with GIT_LFS_SKIP_DOWNLOAD_ERRORS=1, which leaves that file's pointer in its place.";
+
 /** What the agent repairing the change is told of that branch. */
 export function landingSentWords(into: string, sent: LandingSent): string {
   return "at" in sent
     ? // i18n-exempt: served to the crewmate, not shown to a person
-      `Your work merges on the first mate's computer, where ${into} stands at ${sent.at}. That commit is in your working copy's repository now: bring your branch onto it by its id, since origin's ${into} may be older.`
+      `Your work merges on the first mate's computer, where ${into} stands at ${sent.at}. That commit is in your working copy's repository now: bring your branch onto it by its id, since origin's ${into} may be older. ${LFS_POINTER_WORDS}`
     : // i18n-exempt: served to the crewmate, not shown to a person
       `Your work merges on the first mate's computer, and its ${into}, which your working copy may not hold, could not be sent: ${sent.unsent} Prepare the story again to have it sent.`;
 }

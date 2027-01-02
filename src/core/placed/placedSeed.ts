@@ -11,6 +11,9 @@ import { bundleRef, commitOf } from "../workspace/bundles";
 import { landingBranch } from "../workspace/localLand";
 import type { PlacedCopiesOptions } from "./placedCopies";
 
+/** A branch that moved while it was sent is sent again as it then stands, this many times in all. */
+const SEED_ATTEMPTS = 3;
+
 type SeedOrder = WorkOrderRequest<"inf:working-copy:seed">[0];
 type SeedAsk = (order: SeedOrder) => Promise<WorkOrderResponse<"inf:working-copy:seed">>;
 
@@ -56,23 +59,31 @@ export async function seedProject(
         : undefined;
     if (repoId && !branch) throw new Error(`${what} has no branch to start from.`);
     const ref = branch ? `refs/heads/${branch}` : "HEAD";
-    const sha = repoDir ? await commitOf(repoDir, ref) : null;
-    if (!repoDir || !sha) throw new Error(`${HERE.This} has no workspace to send.`);
     const project = !(repoId && branch)
       ? {}
       : clone
         ? { clone: { ...clone, branch } }
         : { project: { local: repoId, branch } };
-    await sendSeed({
-      repoDir,
-      ref,
-      order: { task: taskId, sha, ...project },
-      file: join(crewmatePlacedDir(options.paths, taskId), "seed.bundle"),
-      // i18n-exempt: error text the first mate words for the captain, as the seed's others.
-      what: repoId ? what : "The workspace",
-      ask,
-    });
-    return sha;
+    for (let attempt = 1; ; attempt++) {
+      const sha = repoDir ? await commitOf(repoDir, ref) : null;
+      if (!repoDir || !sha) throw new Error(`${HERE.This} has no workspace to send.`);
+      try {
+        await sendSeed({
+          repoDir,
+          ref,
+          order: { task: taskId, sha, ...project },
+          file: join(crewmatePlacedDir(options.paths, taskId), "seed.bundle"),
+          // i18n-exempt: error text the first mate words for the captain, as the seed's others.
+          what: repoId ? what : "The workspace",
+          ask,
+        });
+        return sha;
+      } catch (caught) {
+        // A merge here moves the branch while that computer answers, which takes
+        // as long as cloning the project; only the version it stands at can be bundled.
+        if (attempt >= SEED_ATTEMPTS || (await commitOf(repoDir, ref)) === sha) throw caught;
+      }
+    }
   } catch (caught) {
     throw new Error(
       `${name} could not take ${what}: ${caught instanceof Error ? caught.message : String(caught)}`,

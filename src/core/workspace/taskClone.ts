@@ -64,10 +64,15 @@ export async function repositoryAt(cwd: string): Promise<string> {
   return basename(common) === ".git" ? dirname(common) : common;
 }
 
-/** Makes the task's clone of `repoDir` at `cwd`, on `branch` as `repoDir` holds it. */
-export async function makeTaskClone({ cwd, ...clone }: TaskClone & { cwd: string }): Promise<void> {
+/** Makes the task's clone of `repoDir` at `cwd`, on `branch` as `repoDir` holds it; `env` is its checkout's. */
+export async function makeTaskClone({
+  cwd,
+  env,
+  ...clone
+}: TaskClone & { cwd: string; env?: NodeJS.ProcessEnv }): Promise<void> {
   const own = `refs/heads/${clone.branch}`;
   await placeClone(cwd, clone, {
+    env,
     checkOut: (gitDir) => git(gitDir, ["symbolic-ref", "HEAD", own]),
     settle: async (gitDir) => {
       await keepCloneSettings(cwd, gitDir);
@@ -106,7 +111,13 @@ async function makeCloneAgain(cwd: string, clone: TaskClone): Promise<void> {
 async function placeClone(
   cwd: string,
   { taskId, repoDir, branch }: TaskClone,
-  { checkOut, settle }: Record<"checkOut" | "settle", (gitDir: string) => Promise<unknown>>,
+  {
+    checkOut,
+    settle,
+    env,
+  }: Record<"checkOut" | "settle", (gitDir: string) => Promise<unknown>> & {
+    env?: NodeJS.ProcessEnv;
+  },
 ): Promise<void> {
   const making = join(dirname(cwd), `.cloning-${taskId}`);
   await rm(making, { recursive: true, force: true });
@@ -138,7 +149,7 @@ async function placeClone(
     }
     await checkOut(gitDir);
     await git(gitDir, ["config", "core.bare", "false"]);
-    await git(making, ["reset", "--quiet", "--hard"]);
+    await git(making, ["reset", "--quiet", "--hard"], { env });
     // Git makes these as it first needs them, but never through the app's links to them.
     for (const name of ["info", "logs"]) await mkdir(join(gitDir, name), { recursive: true });
     await settle(gitDir);

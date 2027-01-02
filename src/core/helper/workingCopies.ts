@@ -69,6 +69,7 @@ import {
   removeLeftBranch,
 } from "../workspace/ownCopy";
 import { sameProject } from "../workspace/repoFolders";
+import { lfsPointersIn } from "../workspace/sentLfsFiles";
 import type { ApprovedVersion } from "../workspace/stackedBase";
 import {
   branchOfTask,
@@ -610,7 +611,13 @@ export class WorkingCopies {
               ...(workingBranch ? { workingBranch } : {}),
               ...(project.account ? { account: project.account } : {}),
             });
-          return { dir: existing.cwd, branch: existing.branch, cloned: false };
+          const lfsPointers = seed && (await lfsPointersIn(existing.cwd));
+          return {
+            dir: existing.cwd,
+            branch: existing.branch,
+            cloned: false,
+            ...(lfsPointers ? { lfsPointers } : {}),
+          };
         }
       }
       if (local && (project || base || !seed))
@@ -646,6 +653,7 @@ export class WorkingCopies {
         workingBranch,
       );
       const host = project ? forgeOf(project.origin).host : null;
+      const lfsPointers = project && !base && seed ? await lfsPointersIn(made.cwd) : undefined;
       const cloned = this.clonedBySeed.delete(task) || (repo?.cloned ?? false);
       if (made.branch)
         await this.noteBranch(task, {
@@ -660,6 +668,7 @@ export class WorkingCopies {
         ...(base ? { headSha: await git(made.cwd, ["rev-parse", "HEAD"]) } : {}),
         cloned,
         ...(cloned && host && this.signedInTo(host) ? { signedIn: true } : {}),
+        ...(lfsPointers ? { lfsPointers } : {}),
         ...(made.acquired ? { acquired: made.acquired } : {}),
       };
     });

@@ -134,7 +134,7 @@ class PhoneSession(
             field = words
             _firstmateBusy.value = words.busy ?: false
             _firstmateObserved.value = words.busy != null
-            _firstmateTurn.value = words.turn
+            _firstmateTurn.value = PhoneIntentFold.running(words.turn, ledger.drawn)
         }
     private val _computers = MutableStateFlow<List<PhoneComputerPresence>>(emptyList())
     /** The joined home's computers and whether each is in reach, read where the home offers scene observations. */
@@ -434,6 +434,7 @@ class PhoneSession(
         ::readTurn,
         ::noteUsage,
     )
+    val tries = PhoneSessionTries(scope, ledger, strip, { syncedTurn }, { channel, args -> read(channel, args) }) { saw(it) }
     private var syncedCards: List<PhoneCard> = emptyList()
     private var syncedThreads: Map<String, JsonElement> = emptyMap()
     internal var welcomes = 0
@@ -1110,7 +1111,7 @@ class PhoneSession(
                 channel == "inf:card-links" && homeSharesCards -> PhoneCardLinks.View.read(payload)?.let { _cardLinks.value = it }
                 channel == "inf:browser:private-sites" && payload != null -> sites.heard(payload)
                 channel == "inf:card-link-input" && homeCountsLinkInput -> PhoneCardLinks.counts(payload)?.let { _cardLinkCounts.value = it }
-                channel == PhoneContract.firstmateTurn -> hear(holding) { it.heard(PhoneFirstmateTurn.read(payload["turn"])) }
+                channel == PhoneContract.firstmateTurn -> hearTurn(PhoneFirstmateTurn.read(payload["turn"]), replayed, holding)
                 channel == PhoneRequest.`callNow`.raw && homeSaysCallNow -> PhoneCallNow.read(payload)?.let { now ->
                     callNowPushes += 1
                     if (holding) held?.callNow = now else call.heardNow(now)
@@ -1136,7 +1137,15 @@ class PhoneSession(
     private fun hear(holding: Boolean, change: (PhoneFirstmateWords) -> PhoneFirstmateWords) {
         val words = change(held?.firstmate?.takeIf { holding } ?: firstmate)
         if (holding) held?.firstmate = words else tell(words)
-        if (words.whole && sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
+        // A replayed push can predate an interrupt whose answer was lost, so the read still settles that one.
+        val settled = words.turnCurrent || ledger.intents.none { it.kind is PhoneIntent.Kind.InterruptTurn && it.state is PhoneIntent.State.Unknown }
+        if (words.whole && sceneObservations && settled) supersede(PhoneRequest.`conversationState`.raw)
+    }
+
+    private fun hearTurn(turn: PhoneFirstmateTurn?, replayed: Boolean, holding: Boolean) {
+        hear(holding) { it.heard(turn, replayed) }
+        // A held replay speaks once it shows, or its turn would read as running again until then.
+        if (!holding) saw(PhoneSnapshot.Running(turn), replayed)
     }
 
     private fun tell(words: PhoneFirstmateWords) {
@@ -1206,7 +1215,11 @@ class PhoneSession(
                 val board = folded ?: answer
                 syncedBoard = board; saw(PhoneSnapshot.Board(board))
             }
-            PhoneRequest.`conversationState`.raw -> tell(firstmate.answered(value["busy"].bool, PhoneFirstmateTurn.read(value["turn"])))
+            PhoneRequest.`conversationState`.raw -> {
+                val tells = !firstmate.turnCurrent
+                tell(firstmate.answered(value["busy"].bool, PhoneFirstmateTurn.read(value["turn"])))
+                if (tells) saw(PhoneSnapshot.Running(firstmate.turn))
+            }
             PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
             PhoneRequest.`lastTurn`.raw -> { syncedTurn = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(syncedTurn)) }
             PhoneRequest.`firstRun`.raw -> _firstRun.value = PhoneFirstRun.read(value)
@@ -1276,7 +1289,7 @@ class PhoneSession(
         foldHeldBoard()
         val catchUp = held ?: return
         held = null
-        catchUp.firstmate?.let(::tell)
+        catchUp.firstmate?.let { tell(it); if (it.turnHeard) saw(PhoneSnapshot.Running(it.turn), replayed = true, show = false) }
         catchUp.computers?.let { _computers.value = it }
         catchUp.callNow?.let(call::heardNow)
         if (catchUp.cardsChanged) {
@@ -1418,28 +1431,13 @@ class PhoneSession(
     /** Takes back the newest message (`PhoneSessionTapChanges.takeBack`). */
     suspend fun takeBack(ask: String) = tapChanges.takeBack(ask)
 
-    /**
-     * Interrupts the turn this phone shows, by its id: one that ended meanwhile is left alone. The home's own push says
-     * what came of it, so a press that failed leaves the button to press again.
-     */
+    /** Interrupts the turn this phone shows, by its id: one that ended meanwhile is left alone (`PhoneSessionTapChanges.interrupt`). */
     suspend fun interruptFirstmate() {
-        val turn = _firstmateTurn.value
-        if (turn == null || turn.stopping) return
-        asked(PhoneRequest.`interruptFirstmate`, "turnId", turn.id)
+        _firstmateTurn.value?.takeIf { canChange && !it.stopping }?.let { tapChanges.interrupt(it.id) }
     }
 
-    /**
-     * Puts an interrupted message back to the first mate. Pressed on another screen first, it is gone from there too, so
-     * either answer reads the last turn again.
-     */
-    suspend fun tryAgain(ask: String) {
-        if (asked(PhoneRequest.`tryAgain`, "askId", ask)) readTurn()
-    }
-
-    /** Whether the home answered a change its own pushes report. */
-    private suspend fun asked(channel: PhoneRequest, name: String, id: String): Boolean =
-        try { ask(channel, listOf(PhoneJson.obj(name to JsonPrimitive(id)))); true }
-        catch (error: CancellationException) { throw error } catch (_: Exception) { false }
+    /** Puts an interrupted message back to the first mate (`PhoneSessionTapChanges.tryAgain`). */
+    suspend fun tryAgain(ask: String) { if (canChange) tapChanges.tryAgain(ask) }
 
     private val reports = PhoneSessionReports(isSample, { contact }, { _homeTakesReports.value }, { _access.value },
         { channel, args -> ask(channel, args) })
@@ -1707,6 +1705,7 @@ class PhoneSession(
         refold()
         // A card's press, a line under a card or a message each change the rounds; cards and threads push for the first two.
         if (snapshot is PhoneSnapshot.Cards || snapshot is PhoneSnapshot.Thread || snapshot is PhoneSnapshot.Turn) strip.readStrip()
+        if (snapshot is PhoneSnapshot.Turn) tries.readBack()
     }
 
     /** A record on screen draws its own reading, so a change to its task waits for that reading as well as the board's. */
@@ -1742,7 +1741,8 @@ class PhoneSession(
         // The last turn shows as soon as it is read, as it did before it held marks, catch-up or not.
         _lastTurn.value = PhoneIntentFold.lastTurn(syncedTurn, ledger.drawn)
         // The strip reads the folded turn, so a message taken back shows struck there at the tap too.
-        strip.folded(_lastTurn.value)
+        strip.folded(_lastTurn.value, ledger.drawn)
+        _firstmateTurn.value = PhoneIntentFold.running(firstmate.turn, ledger.drawn)
         if (held != null) return
         _cards.value = PhoneIntentFold.cards(syncedCards, ledger.drawn, _cards.value)
         _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.drawn)

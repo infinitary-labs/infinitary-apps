@@ -5,8 +5,10 @@ Both apps replay one fixture (`PhoneIntentFixtureTest`, `PhoneIntentFixtureTests
 
 - A task's moves show at the tap, on its row and in its open record.
   Start again and Show the card, which only the computer can judge, show Working… or a turning mark until the answer.
-- Pause, Resume, Pause all and a project's choices show at the tap over the page's last reading (`PhoneSettingDraws`).
+- Pause, Resume, Pause all, a project's choices and a runbook's switch show at the tap over the page's last reading (`PhoneSettingDraws`).
 - A sent message stands as the last turn (`PhoneIntentFold.lastTurn`).
+- Interrupt reads Interrupting… at the tap and settles on the computer's word of its turn.
+- Try again reads Sending… at the tap, on the strip and in the Conversation, and settles on the last turn, or on the conversation's page that holds an older message (`PhoneSessionTries`).
 - An accepted change is drawn for at most 15 seconds while no reading shows it.
 - A push the welcome replays never takes a change back.
 - A sighting the computer did not take says nothing.

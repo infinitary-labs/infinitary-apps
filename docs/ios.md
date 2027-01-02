@@ -2017,10 +2017,11 @@ before the one that puts the keyboard down while it is up,
 and before Call or Send.
 In an empty box it takes the field's end, so the hint stays where it was, or takes a shorter form that fits whole.
 A press names the turn the phone shows (`ReadOnlySession.interruptFirstmate`) and keeps the draft, its photos and its Replaces your last message mark.
-The button then rests and the first mate's line reads Interrupting… until the turn ends; a call goes on.
+From the tap the button rests and the first mate's line reads Interrupting… until the turn ends; a call goes on.
+An interrupt or a Try again that was not made goes back, and the message box's notice says why.
 Control-C on a hardware keyboard does the same while the box holds focus, before the button shows too, and a held key presses once.
 After three minutes without a word, a line under the box says for how long, with its own Interrupt, below any other notice there.
-Try again stands beside Interrupted on the strip and in the Conversation (`PhoneConversationRound.waitsAsk`), and the phone reads the last turn again after the press.
+Try again stands beside Interrupted on the strip and in the Conversation (`PhoneConversationRound.waitsAsk`), and reads Sending… from the tap until the phone has read the last turn again.
 When it was pressed on another screen, the next turn's start brings that read.
 Command-Return sends from either message field; native controls retain hardware-keyboard focus, VoiceOver and Dynamic Type.
 Send, and Command-Return through its shortcut, sends only what the button would, so a press that arrives before the emptied box draws, as a repeated key can, sends nothing (INF-7097).
@@ -2363,12 +2364,17 @@ A refused or unconfirmed press says so on the line and is never repeated on its 
 The changes below show at once and settle on the computer's own evidence (INF-2553, the captain's direction B).
 A press whose result only the computer can judge draws nothing as done: its control shows it is working at the tap, until the answer.
 Those are Start again, a panel's status buttons, turning on a drafted automation, Show the card on a task's row, and a card in a task's record that is still away being brought forward.
-What is on neither list waits for the computer's answer, such as Try again on a message, interrupting the first mate and a runbook's switch.
+What is on neither list waits for the computer's answer.
 The session (`ReadOnlySession`) keeps the computer's last snapshots untouched and a ledger of pending intents (`PhoneIntents.swift`), and every screen reads the snapshots with the intents drawn over them in the order they were sent.
 A close or a choice takes the card off Home and the next card is up; putting a card aside moves it to its task row, and bringing cards back puts them on Home with the first one up.
 A reply joins the card's thread marked Sending… where its time will be, and the draft and photos clear.
 A message clears the box and stands as the last turn, marked Sending… until the computer has it.
 Taking a message back, by the revert icon or a replacement's send, reads it Reverted at once, and settles on the last turn that marks it taken back; a last turn without that message voids it.
+Try again on an interrupted message reads Sending… in its round, on the strip and in the Conversation, and Interrupt reads Interrupting…, as in the window.
+An interrupt settles on the computer's word of its turn.
+Try again settles on the last turn that no longer marks the message interrupted;
+for a message older than the last turn's two, on the conversation's page that holds it,
+which an open Conversation reads itself and the session reads otherwise (`ReadOnlySession+Tries.swift`).
 Start, Start now and Continue read Starting on the record and its row, stopping a crewmate's turn reads Stopping, and a steer shows in the transcript marked Sending… as its draft clears.
 Queue it,
 Back to backlog,
@@ -2378,7 +2384,10 @@ and the moves the task offers follow,
 as the Mac's own reading of it would (`taskMovesOf`,
 `src/shared/taskMoves.ts`).
 A press on a task stays drawn over the board and an open record until each of them shows it.
-Pause, Resume and Pause all in Automation, and a project's choices in Projects, show at the tap over the computer's last reading of that page (`PhoneSettingDraws.swift`).
+Pause,
+Resume and Pause all in Automation,
+a project's choices in Projects,
+and a runbook's switch in Runbooks show at the tap over the computer's last reading of that page (`PhoneSettingDraws.swift`).
 Those presses leave one at a time in the order made, another control takes a press while one waits, and a reading that began before a press never undoes it.
 A shown, drawn card's sighting reads at once, so it leaves the new count and the chevrons' dots and N new walks on to the next card before the computer's seen mark comes back; a sighting the computer did not take leaves the card new, with no notice (INF-4541), and goes again once the computer is back in reach (INF-7399).
 An explicit Done or Decline shows its selected ending on the record and row at the tap, and settles only when the home's task reading carries the matching status and reason.
@@ -2426,7 +2435,7 @@ An accepted change waits up to 15 seconds for the snapshot that shows it, then g
 A change whose answer was lost to a disconnect stays shown until the first snapshot after reconnecting, which retires it or takes it back with "Could not confirm the change.
 Check your computer before sending it again."
 A push the welcome replays can predate the change, so it only retires; the snapshots that can take a change back are the reads after the welcome and the pushes newer than it.
-A replayed push never stands in for the reads sent at the welcome, so those reads still settle a lost change.
+A replayed push never stands in for the reads sent at the welcome, so those reads still settle a lost change, an interrupt's among them.
 A reply, message or steer the computer refused or never took stops counting toward the later ones in its place, so each still settles on its own entry.
 Nothing is queued or sent again:
 a press made while the computer is out of reach is refused where it was made,

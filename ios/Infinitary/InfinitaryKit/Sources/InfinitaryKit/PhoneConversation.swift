@@ -74,6 +74,8 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     public let spoken: Bool
     /// The call's turn it was said in (docs/live-voice.md, "Turns"); nil from an older computer.
     public let callTurn: String?
+    /// A Try again puts it back to the first mate and the computer has not shown it yet (`PhoneIntentFold.rounds`).
+    public internal(set) var sending = false
 
     /// The captain's words as the phone shows them: what they typed, never a file's preview the first mate read.
     public var shown: String { words ?? you }
@@ -114,7 +116,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         reply = round.reply.map(Reply.init); answer = nil; through = false; typedAsMessage = false
         takenBack = round.takenBack == true; replaces = nil; askId = round.askId; sentAt = round.sentAt
         sent = nil; files = round.files ?? []; words = round.words; spoken = round.spoken == true
-        callTurn = round.callTurn
+        callTurn = round.callTurn; sending = round.sending == true
     }
 
     /// The same round with what the last turn holds of it: the reply line, which a live reply reaches first, the id and
@@ -124,6 +126,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         round.reply = held.reply.map(Reply.init)
         round.askId = held.askId; round.sentAt = held.sentAt
         if held.takenBack == true { round.takenBack = true }
+        round.sending = held.sending == true
         return round
     }
 
@@ -150,6 +153,8 @@ public struct PhoneConversationPage: Decodable, Sendable, Equatable {
 public enum PhoneConversation {
     /// The plan's rounds at rest: the strip shows the last two.
     public static let roundsAtRest = 2
+    /// The most rounds one read answers (`CONVERSATION_PAGE_MAX`).
+    static let pageMost = 100
 
     /// Newest first: a later time, then the greater id (`newerRound`).
     public static func newer(_ a: PhoneConversationRound, _ b: PhoneConversationRound) -> Bool {
@@ -267,7 +272,8 @@ public enum PhoneConversation {
 extension ReadOnlySession {
     /// INF-6366: the newest recorded rounds the strip draws from, newest first.
     public var stripRounds: [PhoneConversationRound] {
-        PhoneConversation.strip(turn: lastTurn, page: stripPage, readAt: stripReadAt, count: PhoneConversation.roundsRead)
+        PhoneIntentFold.rounds(PhoneConversation.strip(turn: lastTurn, page: stripPage, readAt: stripReadAt,
+                                                       count: PhoneConversation.roundsRead), drawnIntents)
     }
 
     /// The strip's rounds, newest first, each turn of a call as one (docs/live-voice/the-words.md).

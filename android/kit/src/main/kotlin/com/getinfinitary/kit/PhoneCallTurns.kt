@@ -413,6 +413,8 @@ data class PhoneShownRound(
     /** When it stands in the day's order, in milliseconds; 0 where only the phone holds it. */
     val at: Double get() = parts.firstOrNull()?.at ?: live?.openedAt ?: 0.0
     val sentAsMessage: Boolean get() = isTurn || parts.lastOrNull()?.sentAsMessage == true
+    /** A Try again puts one of its messages back to the first mate, and the computer has not shown it yet. */
+    val sending: Boolean get() = standing.any { it.sending }
 }
 
 /**

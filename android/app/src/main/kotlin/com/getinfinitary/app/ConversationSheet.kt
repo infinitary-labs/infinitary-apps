@@ -30,6 +30,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -58,6 +59,7 @@ import com.getinfinitary.kit.PhoneConversationPage
 import com.getinfinitary.kit.PhoneConversationRound
 import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneFormats
+import com.getinfinitary.kit.PhoneIntentFold
 import com.getinfinitary.kit.PhoneLastTurn
 import com.getinfinitary.kit.PhoneCallTurns
 import com.getinfinitary.kit.PhoneMessages
@@ -182,6 +184,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
     val bringing by session.bringing.collectAsState()
     val notice by session.changeNotice.collectAsState()
     val revision by session.conversationRevision.collectAsState()
+    val drawn by session.intents.collectAsState()
     val turn = remember(lastTurnJson) { lastTurnJson?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
 
     var rounds by remember { mutableStateOf<List<PhoneConversationRound>>(emptyList()) }
@@ -201,6 +204,10 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
         return PhoneConversationPage.read(session.read(PhoneRequest.`conversation`.raw, listOf(JsonObject(query))))
     }
 
+    DisposableEffect(session) {
+        session.tries.conversationOpened()
+        onDispose { session.tries.conversationClosed() }
+    }
     // Read on opening, again whenever the last turn moved, the strip read a newest page unlike the one it held (a card
     // answered or a line under a card) or the focus moved, and once the computer is back in reach.
     LaunchedEffect(session, lastTurnJson, revision, focus.focus) {
@@ -209,14 +216,17 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
             val asked = turn
             try {
                 val newest = page(null, project)
+                val tried = session.tries.rounds()
                 // A page read across a message sent meanwhile cannot say which messages it holds; the turn's move reads again.
                 if (PhoneConversation.sentSince(asked, turn) != 0) return@follow
                 readAt = turn
                 val kept = read && !partial && readFor == project
                 val deeper = kept && rounds.size > newest.rounds.size
-                rounds = if (kept) PhoneConversation.merged(rounds, newest.rounds) else newest.rounds
+                val held = if (kept) PhoneConversation.merged(rounds, newest.rounds) else newest.rounds
+                rounds = PhoneConversation.merged(held, tried.filter { one -> held.any { it.id == one.id } })
                 if (!deeper) more = newest.more
                 read = true; partial = false; readFor = project
+                session.tries.heard(tried)
             } catch (refused: PhoneError.Refused) {
                 if (!read || partial) { read = true; partial = true; rounds = emptyList(); more = false }
             } catch (invalid: PhoneError.InvalidReply) {
@@ -239,7 +249,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
     }
 
     val turns by session.call.turns.collectAsState()
-    val shown = PhoneConversation.strip(turn, if (read && !partial) rounds else null, readAt, count = Int.MAX_VALUE)
+    val shown = PhoneIntentFold.rounds(PhoneConversation.strip(turn, if (read && !partial) rounds else null, readAt, count = Int.MAX_VALUE), drawn)
     PhoneSheet(frosted, onClose, tall = true) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f).testTag("conversation-sheet")) {
             Text(
@@ -427,6 +437,7 @@ private fun Recorded(session: PhoneSession, round: PhoneConversationRound, worki
     val reply = round.reply
     when {
         answer != null -> Mate(answer.text, problem = false, crewmate = answer.who == "crewmate", working = false)
+        round.sending -> Sending()
         reply != null -> Mate(reply.whole, problem = reply.problem == true, crewmate = false, working = false, tryAgain = round.waitsAsk, session = session)
         working -> Mate(null, problem = false, crewmate = false, working = true, session = session)
     }
@@ -447,6 +458,7 @@ private fun Turn(session: PhoneSession, shown: PhoneShownRound, working: Boolean
         Mate(reply.whole, problem = reply.problem == true, crewmate = false, working = busy && index == replies.lastIndex,
             tryAgain = answered[index].waitsAsk, session = session)
     }
+    if (shown.sending) return Sending()
     if (replies.isNotEmpty()) return
     when (val line = live?.let(PhoneCallTurns::line)) {
         is PhoneTurnLine.Answer -> Mate(line.text, problem = false, crewmate = false, working = working)
@@ -491,12 +503,18 @@ private fun You(session: PhoneSession, words: AnnotatedString?, round: PhoneConv
     }
 }
 
+/** A Try again on its way, as the strip's line says it. */
+@Composable
+private fun Sending() = Mate(null, problem = false, crewmate = false, working = false, waiting = PhoneMessages.`phoneCommonSendingEllipsis`())
+
 @Composable
 private fun Mate(
     words: String?, problem: Boolean, crewmate: Boolean, working: Boolean,
     /** The message an interrupt set aside, which these words answer. */
     tryAgain: String? = null,
     session: PhoneSession? = null,
+    /** What the line waits for while it has no words, when that is not the first mate's work. */
+    waiting: String? = null,
 ) {
     val stopping = session?.firstmateTurn?.collectAsState()?.value?.stopping == true
     val palette = LocalPalette.current
@@ -505,7 +523,7 @@ private fun Mate(
         else Box(Modifier.padding(top = 5.dp).size(10.dp).background(if (working) palette.hot else palette.accent, CircleShape))
         SelectionContainer(Modifier.weight(1f, fill = tryAgain == null)) {
             Text(
-                words ?: if (stopping) PhoneMessages.`shellInterrupting`() else PhoneMessages.`phoneComposerWorking`(), style = PhoneFonts.callout.ownDirectionFromLeading(),
+                words ?: waiting ?: if (stopping) PhoneMessages.`shellInterrupting`() else PhoneMessages.`phoneComposerWorking`(), style = PhoneFonts.callout.ownDirectionFromLeading(),
                 color = when { words == null -> palette.muted; problem -> palette.danger; else -> palette.text },
                 modifier = Modifier.testTag("conversation-words"),
             )

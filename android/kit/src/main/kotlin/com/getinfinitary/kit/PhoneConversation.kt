@@ -46,6 +46,8 @@ data class PhoneConversationRound(
     val spoken: Boolean = false,
     /** The call's turn it was asked in, which draws all its messages as one round (docs/live-voice/the-words.md). */
     val callTurn: String? = null,
+    /** A Try again puts it back to the first mate and the computer has not shown it yet (`PhoneIntentFold.rounds`). */
+    val sending: Boolean = false,
 ) {
     enum class Kind(val raw: String) {
         message("message"), choice("choice"), reply("reply");
@@ -116,7 +118,7 @@ data class PhoneConversationRound(
      */
     internal fun replying(held: PhoneLastRound): PhoneConversationRound = copy(
         reply = held.reply?.let(::Reply), askId = held.askId, sentAt = held.sentAt,
-        takenBack = takenBack || held.takenBack == true,
+        takenBack = takenBack || held.takenBack == true, sending = held.sending == true,
     )
 
     /** Sent as a message, as the strip's rounds are: one typed under the first mate's card included (`sentAsMessage`). */
@@ -164,7 +166,7 @@ data class PhoneConversationRound(
             id = id, at = 0.0, kind = Kind.message, you = round.you, card = null, reply = round.reply?.let(::Reply), answer = null,
             through = false, typedAsMessage = false, takenBack = round.takenBack == true, replaces = null, askId = round.askId,
             sentAt = round.sentAt, sent = null, files = round.files.orEmpty(), words = round.words,
-            spoken = round.spoken == true, callTurn = round.callTurn,
+            spoken = round.spoken == true, callTurn = round.callTurn, sending = round.sending == true,
         )
     }
 }
@@ -187,6 +189,8 @@ data class PhoneConversationPage(
 object PhoneConversation {
     /** The plan's rounds at rest: the strip shows the last two. */
     const val roundsAtRest = 2
+    /** The most rounds one read answers (`CONVERSATION_PAGE_MAX`). */
+    internal const val pageMost = 100
 
     /**
      * How many recorded rounds the strip reads (`STRIP_READ`, `src/renderer/src/app/strip.ts`): a call's turn may have sent

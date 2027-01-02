@@ -140,23 +140,51 @@ internal class PhoneSessionTapChanges(
      */
     suspend fun takeBack(ask: String) {
         if (!canTakeBack) return
-        val id = begin(PhoneIntent.Kind.TakeBack(ask), null)
-        val refusal = try {
+        val taken = settling(PhoneIntent.Kind.TakeBack(ask)) {
             val result = PhoneTakeBackResult.read(invoke(PhoneRequest.`takeBack`.raw, listOf(PhoneJson.obj("askId" to JsonPrimitive(ask)))))
             if (result.holds) null else PhoneMessages.`refuseNoMessageToRevert`()
+        }
+        // No push follows a take back, so the phone reads the last turn that holds the mark itself.
+        if (taken) readTurn()
+    }
+
+    /** The turn reads Interrupting at the tap and settles on the home's own push; a refusal gives the button back and says why. */
+    suspend fun interrupt(turn: String) {
+        settling(PhoneIntent.Kind.InterruptTurn(turn)) {
+            accepted(invoke(PhoneRequest.`interruptFirstmate`.raw, listOf(PhoneJson.obj("turnId" to JsonPrimitive(turn)))))
+            null
+        }
+    }
+
+    /**
+     * The message reads Sending at the tap. Pressed on another screen first, it is gone from there too, so either answer
+     * reads the last turn again.
+     */
+    suspend fun tryAgain(ask: String) {
+        if (ledger.drawn.any { it.triedAsk == ask }) return
+        val taken = settling(PhoneIntent.Kind.TryAgain(ask)) {
+            accepted(invoke(PhoneRequest.`tryAgain`.raw, listOf(PhoneJson.obj("askId" to JsonPrimitive(ask)))))
+            null
+        }
+        if (taken) readTurn()
+    }
+
+    /** Draws a press, sends it with `ask`, which answers why it was refused or null, and says whether the computer took it. */
+    private suspend fun settling(kind: PhoneIntent.Kind, ask: suspend () -> String?): Boolean {
+        val id = begin(kind, null)
+        val refusal = try {
+            ask()
         } catch (error: CancellationException) {
             lose(id); refold(); throw error
         } catch (error: PhoneError.Unconfirmed) {
-            lose(id); refold(); return
+            lose(id); refold(); return false
         } catch (error: Exception) {
-            error.message ?: PhoneMessages.`phoneSessionRequestRefused`(`computer` = computerName())
+            (if (error is PhoneError.Unavailable) changeRefusal else null)
+                ?: error.message ?: PhoneMessages.`phoneSessionRequestRefused`(`computer` = computerName())
         }
-        if (refusal != null) refuse(id, refusal) else {
-            accept(id)
-            // No push follows a take back, so the phone reads the last turn that holds the mark itself.
-            readTurn()
-        }
+        if (refusal != null) refuse(id, refusal) else accept(id)
         refold()
+        return refusal == null
     }
 
     /**

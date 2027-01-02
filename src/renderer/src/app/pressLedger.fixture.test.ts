@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Card } from "@shared/cards";
+import type { ConversationRound } from "@shared/conversation";
 import type { CrewTranscript } from "@shared/crewTranscript";
+import type { FirstmateTurnView } from "@shared/firstmateTurn";
 import type { LastTurn } from "@shared/lastTurn";
 import type { TaskView } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
@@ -35,6 +37,8 @@ type Seen = {
   crew?: string;
   lines?: string[];
   turn?: LastTurn;
+  pages?: ConversationRound[];
+  running?: FirstmateTurnView | null;
   board?: Entry | { without: string };
   record?: Entry;
 };
@@ -125,6 +129,14 @@ class Window {
     if (seen.turn) {
       this.lists = { ...this.lists, turn: seen.turn };
       return "turn";
+    }
+    if (seen.pages) {
+      this.lists = { ...this.lists, pages: seen.pages };
+      return "pages";
+    }
+    if (seen.running !== undefined) {
+      this.lists = { ...this.lists, running: seen.running };
+      return "running";
     }
     if (seen.board && "without" in seen.board) {
       this.rows.delete(seen.board.without);

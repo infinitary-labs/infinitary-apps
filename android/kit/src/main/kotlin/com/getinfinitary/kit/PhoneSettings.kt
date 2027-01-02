@@ -380,7 +380,8 @@ class PhoneSettings(
     // Runbooks
 
     private suspend fun readRunbooks() {
-        if (!keep(listOf(Reading.Books to ask(PhoneRequest.`runbooks`)))) {
+        val begun = draws.tick()
+        if (!keep(listOf(Reading.Books to ask(PhoneRequest.`runbooks`)), begun)) {
             if (!away) _runbooks.value = null
             return
         }
@@ -388,19 +389,22 @@ class PhoneSettings(
     }
 
     private suspend fun buildRunbooks() {
-        val books = answers[Reading.Books] ?: return
-        _runbooks.value = page("runbooks", PhoneJson.obj("books" to books, "home" to JsonPrimitive(home.name)),
-            PhoneRunbooksPage.serializer(), _runbooks.value)
+        building.withLock {
+            val books = shown(Reading.Books) ?: return
+            _runbooks.value = page("runbooks", PhoneJson.obj("books" to books, "home" to JsonPrimitive(home.name)),
+                PhoneRunbooksPage.serializer(), _runbooks.value)
+        }
     }
 
-    suspend fun setRunbook(id: String, on: Boolean): Boolean = change(id) {
-        answers[Reading.Books] = home.ask(PhoneRequest.`runbookSet`, listOf(JsonPrimitive(id), JsonPrimitive(on)))
-        buildRunbooks()
+    suspend fun setRunbook(id: String, on: Boolean): Boolean = press(Reading.Books, PhoneSettingPresses.runbook(id, on)) {
+        home.ask(PhoneRequest.`runbookSet`, listOf(JsonPrimitive(id), JsonPrimitive(on)))
     }
 
     /** Applies a project runbook's waiting change at the commit its row shows; the computer refuses one that moved since. */
     suspend fun applyRunbook(id: String, commit: String): Boolean = change(id) {
-        answers[Reading.Books] = home.ask(PhoneRequest.`runbookApply`, listOf(JsonPrimitive(id), JsonPrimitive(commit)))
+        val begun = draws.tick()
+        val books = home.ask(PhoneRequest.`runbookApply`, listOf(JsonPrimitive(id), JsonPrimitive(commit)))
+        keep(listOf(Reading.Books to Answer.Value(books)), begun)
         buildRunbooks()
     }
 
@@ -510,7 +514,11 @@ class PhoneSettings(
                         return@coroutineScope false
                     }
                 }
-                if (reading == Reading.Repos) readProjects() else readAutomation()
+                when (reading) {
+                    Reading.Repos -> readProjects()
+                    Reading.Books -> readRunbooks()
+                    else -> readAutomation()
+                }
                 error == null
             }
         }
@@ -523,7 +531,11 @@ class PhoneSettings(
         null
     } catch (error: Exception) { error }
 
-    private suspend fun build(reading: Reading) = if (reading == Reading.Repos) buildProjects() else buildAutomation()
+    private suspend fun build(reading: Reading) = when (reading) {
+        Reading.Repos -> buildProjects()
+        Reading.Books -> buildRunbooks()
+        else -> buildAutomation()
+    }
 
     /**
      * One change, only while the computer lets this phone change things and the same row is not already changing. A

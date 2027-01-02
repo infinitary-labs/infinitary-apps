@@ -4,6 +4,7 @@ While the first mate works, the message box offers Interrupt as the iPhone's doe
 The button is the first of the buttons after the words: before the one that puts the keyboard down while the keyboard is up, and before Call or Send.
 The small box beside a card's pager shows none until a tap opens it, as on the iPhone.
 The quiet line stands last under the box, and Try again stands beside Interrupted on the strip and in the Conversation.
+Both presses show at the tap ([how a press settles](how-a-press-settles.md)).
 On a phone on its side the box draws no quiet line, as it draws no rounds; the button stays.
 
 Ctrl+C in the message box, with nothing selected, presses it too, before the button shows as well; with words selected it copies.

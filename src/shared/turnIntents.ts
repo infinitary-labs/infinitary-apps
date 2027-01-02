@@ -7,9 +7,8 @@ import type { LastRound, LastTurn } from "./lastTurn";
  * The messages' half of the intent table (./intents.ts): the last turn above
  * the message box with a sent message or a take back drawn over it, as the
  * phone draws them (`ios/.../PhoneIntents.swift`), and a Try again; and the turn
- * the first mate runs with an interrupt drawn over it. The phones send those two
- * without drawing them at the press (`tryAgain`, `interruptFirstmate`). The
- * fixture is `PhoneIntents.json`, its `turns` and `running`.
+ * the first mate runs with an interrupt drawn over it. The fixture is
+ * `PhoneIntents.json`, its `turns` and `running`.
  */
 
 /** A round of the last turn as a window draws it: one of the home's, or a message on its way there. */

@@ -183,6 +183,27 @@ class PhoneSettingsTest {
         assertEquals(PhoneMessages.`phoneSessionOutOfReach`(`computer` = "Test Mac mini"), h.settings.problem.value)
     }
 
+    /** The ask: a runbook's switch moves at the tap, before the computer answers, and a refusal puts it back in words. */
+    @Test fun aRunbookSwitchMovesAtTheTapAndARefusalPutsItBack() = runTest {
+        val h = Harness(this)
+        h.reach("full")
+        val switches = PhoneSettingsScript { _, input ->
+            val on = PhoneJson.parse(input)["books"].list.single()["enabled"].bool
+            PhoneJson.write(StandInComputer.json(mapOf("summary" to "$on", "lead" to "", "groups" to emptyList<String>(), "foot" to "")))
+        }
+        val settings = PhoneSettings(h.session.settingsHome, switches, now = { testScheduler.currentTime })
+        h.answering { settings.refresh(PhoneSettings.Section.Runbooks) }
+        assertEquals("true", settings.runbooks.value?.summary)
+        backgroundScope.launch { settings.setRunbook("delivery", false) }
+        runCurrent()
+        assertEquals("Off while the computer has not answered", "false", settings.runbooks.value?.summary)
+        val press = h.computer.invokes.last { it["channel"].text == PhoneRequest.`runbookSet`.raw }["id"].whole
+        h.computer.frame("t" to "result", "id" to press, "ok" to false, "error" to mapOf("message" to "The computer is restarting."))
+        runCurrent()
+        assertEquals("true", settings.runbooks.value?.summary)
+        assertEquals("The computer is restarting.", settings.problem.value)
+    }
+
     /** INF-20467's plan, reconnecting: a press made just as the computer went out of reach is refused in words. */
     @Test fun aPressMadeOutOfReachSaysWhyItWasRefused() = runTest {
         val h = Harness(this)

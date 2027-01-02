@@ -5,13 +5,17 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * The computer's project settings and the connection to it, as the drawn Settings presses' bounded check drives them.
+ * The computer's settings, a project's choices and a runbook's switch, and the connection to it, as the drawn Settings
+ * presses' bounded check drives them.
  * Presses go one at a time, as `PhoneSettings` sends them; the computer may refuse any; two readings may be under way at
  * once and land in either order. A drop loses the press sent and the readings, and refuses the presses that waited. The
  * iPhone's `PhoneSettingOrders.swift` is the same.
  */
 internal class PhoneSettingOrders(private val script: List<Move>) {
-    enum class Move(val field: String, val value: String) { Reviewed("rigor", "reviewed"), Standard("rigor", "standard"), Queued("delivery", "queue-pr") }
+    enum class Move(val field: String, val value: JsonPrimitive) {
+        Reviewed("rigor", JsonPrimitive("reviewed")), Standard("rigor", JsonPrimitive("standard")), Queued("delivery", JsonPrimitive("queue-pr")),
+        Off("enabled", JsonPrimitive(false)), On("enabled", JsonPrimitive(true)),
+    }
     sealed interface Step {
         data object Press : Step
         data object Take : Step
@@ -38,6 +42,7 @@ internal class PhoneSettingOrders(private val script: List<Move>) {
     private var said = 0
     private var home: JsonElement = JsonArray(listOf(PhoneJson.obj(
         "id" to JsonPrimitive("buoys"), "rigor" to JsonPrimitive("standard"), "delivery" to JsonPrimitive("direct-pr"),
+        "enabled" to JsonPrimitive(true),
     )))
     private var held = home
     private val asked = mutableListOf<Asked>()
@@ -46,8 +51,11 @@ internal class PhoneSettingOrders(private val script: List<Move>) {
     private var linked = true
     private var dropped = false
 
-    private fun value(repos: JsonElement, move: Move) = repos.list[0][move.field].text
-    private fun draw(move: Move) = PhoneSettingPresses.project("buoys", PhoneJson.obj(move.field to JsonPrimitive(move.value)))
+    private fun value(repos: JsonElement, move: Move) = repos.list[0][move.field]
+    private fun draw(move: Move) = when (move) {
+        Move.Off, Move.On -> PhoneSettingPresses.runbook("buoys", move == Move.On)
+        else -> PhoneSettingPresses.project("buoys", PhoneJson.obj(move.field to move.value))
+    }
     private val shown get() = draws.over(held, "repos")
     /** The press sent and not answered. */
     private val going get() = pressed.firstOrNull { it.sent && it.heard == null }

@@ -89,6 +89,11 @@ class PhoneFirstmateTurnTest {
             "${press["channel"].text} ${named["turnId"].text ?: named["askId"].text}"
         }
 
+    private fun StandInComputer.refuse(channel: PhoneRequest, words: String) = frame(
+        "t" to "result", "id" to invokes.last { it["channel"].text == channel.raw }["id"].whole, "ok" to false,
+        "error" to mapOf("message" to words),
+    )
+
     /** The plan: a press "names the turn shown", and the button rests until the turn ends. */
     @Test fun aPressNamesTheTurnShownOnce() = runTest {
         val computer = StandInComputer()
@@ -131,6 +136,60 @@ class PhoneFirstmateTurnTest {
         assertEquals("the home has not answered yet", before, reads())
         computer.answer(only = PhoneRequest.`tryAgain`.raw); runCurrent()
         assertEquals(before + 1, reads())
+    }
+
+    /** The ask: a press shows at the tap, before the computer answers, and a refusal takes it back in words. */
+    @Test fun anInterruptShowsAtTheTapAndARefusalGivesTheButtonBack() = runTest {
+        val computer = StandInComputer()
+        val session = reached(computer)
+        computer.turn(1, mapOf("id" to "turn-7", "offered" to true)); runCurrent()
+        backgroundScope.launch { session.interruptFirstmate() }; runCurrent()
+        assertEquals("Interrupting while the computer has not answered", true, session.firstmateTurn.value?.stopping)
+        computer.refuse(PhoneRequest.`interruptFirstmate`, "The computer is restarting."); runCurrent()
+        assertEquals("the button is back", PhoneFirstmateTurn("turn-7", offered = true), session.firstmateTurn.value)
+        assertEquals("The computer is restarting.", session.changeNotice.value?.words)
+    }
+
+    /** The same for Try again: the round reads Sending at the tap, and Interrupted with Try again once refused. */
+    @Test fun aTryAgainShowsAtTheTapAndARefusalBringsItBack() = runTest {
+        fun turn(reply: Any?) = StandInComputer.json(mapOf(
+            "you" to "chart the open tasks", "askId" to "ask-hung", "sentAt" to 5, "reply" to reply, "previous" to null,
+        ))
+        val served = mutableMapOf(PhoneRequest.`lastTurn`.raw to turn(mapOf("text" to "Interrupted", "interrupted" to true)))
+        val computer = StandInComputer(served)
+        val session = reached(computer)
+        fun round() = session.stripRounds.value.first()
+        assertEquals("ask-hung", round().waitsAsk)
+
+        backgroundScope.launch { session.tryAgain("ask-hung") }; runCurrent()
+        assertTrue(round().sending)
+        assertNull(round().waitsAsk)
+        backgroundScope.launch { session.tryAgain("ask-hung") }; runCurrent()
+        assertEquals("a message on its way is not sent twice", 1, computer.presses().size)
+        computer.refuse(PhoneRequest.`tryAgain`, "The computer is restarting."); runCurrent()
+        assertEquals("ask-hung", round().waitsAsk)
+        assertEquals("The computer is restarting.", session.changeNotice.value?.words)
+
+        backgroundScope.launch { session.tryAgain("ask-hung") }; runCurrent()
+        served[PhoneRequest.`lastTurn`.raw] = turn(null)
+        val press = computer.invokes.last { it["channel"].text == PhoneRequest.`tryAgain`.raw }["id"].whole
+        computer.frame("t" to "result", "id" to press, "ok" to true, "value" to mapOf("outcome" to "trying")); runCurrent()
+        computer.answer(only = PhoneRequest.`lastTurn`.raw); runCurrent()
+        assertTrue("the last turn read again shows it", session.intents.value.isEmpty())
+        assertEquals(false to null, round().sending to round().waitsAsk)
+    }
+
+    /** A message older than the last turn's two rounds settles on the conversation's page that holds it. */
+    @Test fun aTryAgainOnAnOlderMessageSettlesOnItsPage() = runTest {
+        val page = mapOf("rounds" to listOf(mapOf("kind" to "message", "id" to "9", "askId" to "ask-old", "you" to "chart the tides",
+            "at" to 5, "reply" to null)), "more" to false)
+        val computer = StandInComputer(mapOf(PhoneRequest.`conversation`.raw to StandInComputer.json(page)))
+        val session = reached(computer)
+        backgroundScope.launch { session.tryAgain("ask-old") }; runCurrent()
+        assertEquals(listOf("ask-old"), session.intents.value.map { it.triedAsk })
+        repeat(4) { computer.answer(); runCurrent() }
+        assertTrue(session.intents.value.isEmpty())
+        assertNull(session.changeNotice.value)
     }
 
     /** The core's own reading of a message whose turn was interrupted (`scripts/generate-phone-conversation.ts`). */

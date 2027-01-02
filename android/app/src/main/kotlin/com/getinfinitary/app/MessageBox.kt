@@ -577,6 +577,7 @@ private sealed interface MateLine {
 }
 
 private fun mateLine(shown: PhoneShownRound, busy: Boolean, sending: Boolean): MateLine? {
+    if (shown.sending) return MateLine.Sending
     shown.round?.reply?.takeIf { shown.sentAsMessage }?.let { return MateLine.Reply(it) }
     shown.live?.let { live ->
         return when (val line = PhoneCallTurns.line(live)) {

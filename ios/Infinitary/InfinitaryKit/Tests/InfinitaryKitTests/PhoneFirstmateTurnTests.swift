@@ -54,14 +54,26 @@ import Testing
         #expect(cases == 19_531 + 22_461)
     }
 
-    /// The sample home's end of one connection, which keeps what the phone sent on the two interrupt channels.
+    /// The sample home's end of one connection, which keeps what the phone sent on the two interrupt channels and, while
+    /// it `holds`, answers those only when it is told to.
     private final class Computer: PhoneSocket, @unchecked Sendable {
         private let home = PhoneSampleHome(), socket: PhoneSampleSocket, access: String
         private let lock = NSLock()
-        private var asked: [String] = [], turns = 0, seq = 0
+        private var asked: [String] = [], turns = 0, seq = 0, holding = false, waiting: [(id: Int, answer: String)] = []
+        private var lastTurnHeld: Any?, pageHeld: Any?
         /// Each press as "channel id".
         var presses: [String] { lock.withLock { asked } }
         var turnReads: Int { lock.withLock { turns } }
+        /// Answers of this computer's own, in place of the sample home's.
+        func serves(lastTurn: Any) { lock.withLock { lastTurnHeld = lastTurn } }
+        func serves(page: Any) { lock.withLock { pageHeld = page } }
+        func holds() { lock.withLock { holding = true } }
+        /// Takes the press that waits, or refuses it in `words`.
+        func settles(refusing words: String? = nil) throws {
+            let press = try lock.withLock { try #require(waiting.isEmpty ? nil : waiting.removeFirst(), "No press waits") }
+            if let words { say(["t": "result", "id": press.id, "ok": false, "error": ["message": words]]) }
+            else { say(["t": "result", "id": press.id, "ok": true, "value": ["outcome": press.answer]]) }
+        }
         init(access: String = "full") { self.access = access; socket = home.connect() }
 
         func send(_ message: URLSessionWebSocketTask.Message) async throws {
@@ -74,11 +86,18 @@ import Testing
             } else if channel == "inf:firstmate:interrupt" || channel == "inf:firstmate:try-again" {
                 let interrupts = channel == "inf:firstmate:interrupt"
                 let id = named?[interrupts ? "turnId" : "askId"] as? String ?? "none"
-                lock.withLock { asked.append("\(channel) \(id)") }
-                say(["t": "result", "id": frame["id"] ?? 0, "ok": true, "value": ["outcome": interrupts ? "interrupted" : "trying"]])
+                let held = lock.withLock { () -> Bool in
+                    asked.append("\(channel) \(id)")
+                    waiting.append((frame["id"] as? Int ?? 0, interrupts ? "interrupted" : "trying"))
+                    return holding
+                }
+                if !held { try settles() }
             } else {
-                if channel == PhoneRequest.lastTurn.rawValue { lock.withLock { turns += 1 } }
-                try await socket.send(message)
+                let held = lock.withLock { () -> Any? in
+                    if channel == PhoneRequest.lastTurn.rawValue { turns += 1; return lastTurnHeld }
+                    return channel == PhoneRequest.conversation.rawValue ? pageHeld : nil
+                }
+                if let held { say(["t": "result", "id": frame["id"] ?? 0, "ok": true, "value": held]) } else { try await socket.send(message) }
             }
         }
         func turn(_ payload: Any) {
@@ -152,6 +171,67 @@ import Testing
         await session.tryAgain(ask: "ask-hung")
         #expect(computer.presses == ["inf:firstmate:try-again ask-hung"])
         try await until("the last turn read again") { computer.turnReads > reads }
+    }
+
+    /// The ask: a press shows at the tap, before the computer answers, and a refusal takes it back in words.
+    @Test func anInterruptShowsAtTheTapAndARefusalGivesTheButtonBack() async throws {
+        let computer = Computer(), session = try await reached(computer)
+        defer { session.stop() }
+        computer.holds()
+        computer.turn(["id": "turn-7", "offered": true])
+        try await until("the turn") { session.firstmateTurn?.id == "turn-7" }
+        let press = Task { await session.interruptFirstmate() }
+        try await until("the press sent") { computer.presses.count == 1 }
+        #expect(session.firstmateTurn?.isStopping == true, "Interrupting while the computer has not answered")
+        try computer.settles(refusing: "The computer is restarting.")
+        await press.value
+        #expect(session.firstmateTurn?.isStopping == false, "The button is back")
+        #expect(session.changeNotice?.words == "The computer is restarting.")
+    }
+
+    /// The same for Try again: the round reads Sending at the tap, and Interrupted with Try again once refused.
+    @Test func aTryAgainShowsAtTheTapAndARefusalBringsItBack() async throws {
+        let computer = Computer()
+        func turn(_ reply: Any) -> [String: Any] { ["you": "chart the open tasks", "askId": "ask-hung", "sentAt": 5, "reply": reply, "previous": NSNull()] }
+        computer.serves(lastTurn: turn(["text": "Interrupted", "interrupted": true]))
+        computer.holds()
+        let session = try await reached(computer)
+        defer { session.stop() }
+        try await until("the interrupted message") { session.stripRounds.first?.waitsAsk == "ask-hung" }
+
+        let refused = Task { await session.tryAgain(ask: "ask-hung") }
+        try await until("the press sent") { computer.presses.count == 1 }
+        #expect(session.stripRounds.first?.sending == true && session.stripRounds.first?.waitsAsk == nil)
+        await session.tryAgain(ask: "ask-hung")
+        #expect(computer.presses.count == 1, "A message on its way is not sent twice")
+        try computer.settles(refusing: "The computer is restarting.")
+        await refused.value
+        #expect(session.stripRounds.first?.waitsAsk == "ask-hung")
+        #expect(session.changeNotice?.words == "The computer is restarting.")
+
+        let taken = Task { await session.tryAgain(ask: "ask-hung") }
+        try await until("the second press sent") { computer.presses.count == 2 }
+        computer.serves(lastTurn: turn(NSNull()))
+        try computer.settles()
+        await taken.value
+        try await until("the last turn read again") { session.drawnIntents.isEmpty }
+        #expect(session.stripRounds.first?.sending == false && session.stripRounds.first?.waitsAsk == nil)
+    }
+
+    /// A message older than the last turn's two rounds settles on the conversation's page that holds it.
+    @Test func aTryAgainOnAnOlderMessageSettlesOnItsPage() async throws {
+        let computer = Computer(), session = try await reached(computer)
+        defer { session.stop() }
+        computer.holds()
+        computer.serves(page: ["rounds": [["kind": "message", "id": "9", "askId": "ask-old", "you": "chart the tides", "at": 5,
+                                           "reply": NSNull()] as [String: Any]], "more": false])
+        let press = Task { await session.tryAgain(ask: "ask-old") }
+        try await until("the press sent") { computer.presses.count == 1 }
+        #expect(session.drawnIntents.contains { $0.triedAsk == "ask-old" })
+        try computer.settles()
+        await press.value
+        try await until("the page that holds it") { session.drawnIntents.isEmpty }
+        #expect(session.changeNotice == nil)
     }
 
     /// The core's own reading of a message whose turn was interrupted (`scripts/generate-phone-conversation.ts`).

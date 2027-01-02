@@ -26,11 +26,23 @@ struct PhonePressOrdersTests {
         for end in ["accepted held", "refused refused", "lost held", "lost unconfirmed"] { #expect(found.ends.contains(end)) }
     }
 
+    /// Bounded check, on the real ledger and folds: every order in which one or two Try agains or an interrupt are pressed,
+    /// taken or refused, answered, read and cut off by one drop, with the first mate's turn ending by itself at any point.
+    /// A press is drawn at the tap and never reads as unpressed again unless it was refused or never made; one the
+    /// computer made is never said to have been taken back; every press ends, and a lost one never made says so.
+    /// Not reached: two drops, and a Try again on one message from two devices.
+    @Test(arguments: [[.newest], [.older], [.past], [.newest, .older], [.older, .past], [.interrupt]] as [[PhoneTurnPressOrders.Move]])
+    func everyOrderOfTryAgainAndInterruptKeepsTheRules(_ script: [PhoneTurnPressOrders.Move]) {
+        let found = PhoneTurnPressOrders.everyOrder(script)
+        #expect(found.broken == nil)
+        for end in ["accepted held", "refused refused", "lost held", "lost unconfirmed"] { #expect(found.ends.contains(end)) }
+    }
+
     /// Bounded check, on the real drawn Settings presses: every order of one or two presses, their answers, one drop and up
     /// to two readings at once. A press is drawn at the tap and until a reading asked for after its answer; a refused one
     /// never stays; the screen ends as the computer holds it; and a lost press says it was not made only when it was not.
     /// Not reached: a change made on another device meanwhile.
-    @Test(arguments: [[.reviewed], [.reviewed, .standard], [.reviewed, .queued]] as [[PhoneSettingOrders.Move]])
+    @Test(arguments: [[.reviewed], [.reviewed, .standard], [.reviewed, .queued], [.off, .on]] as [[PhoneSettingOrders.Move]])
     func everyOrderOfSettingsPressesKeepsTheRules(_ script: [PhoneSettingOrders.Move]) {
         let found = PhoneSettingOrders.everyOrder(script)
         #expect(found.broken == nil)

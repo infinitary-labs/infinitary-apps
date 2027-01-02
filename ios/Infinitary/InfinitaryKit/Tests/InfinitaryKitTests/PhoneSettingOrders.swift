@@ -1,14 +1,21 @@
 @testable import InfinitaryKit
 
-/// The computer's project settings and the connection to it, as the drawn Settings presses' bounded check drives them.
+/// The computer's settings, a project's choices and a runbook's switch, and the connection to it, as the drawn Settings presses' bounded check drives them.
 /// Presses go one at a time, as `PhoneSettings` sends them; the computer may refuse any; two readings may be under way
 /// at once and land in either order. A drop loses the press sent and the readings, and refuses the presses that waited.
 /// Android's `PhoneSettingOrders.kt` is the same.
 struct PhoneSettingOrders {
     enum Move: String, CaseIterable, Sendable {
-        case reviewed, standard, queued
-        var field: String { self == .queued ? "delivery" : "rigor" }
-        var value: String { switch self { case .reviewed: "reviewed"; case .standard: "standard"; case .queued: "queue-pr" } }
+        case reviewed, standard, queued, off, on
+        var field: String {
+            switch self { case .reviewed, .standard: "rigor"; case .queued: "delivery"; case .off, .on: "enabled" }
+        }
+        var value: PhoneJSON {
+            switch self {
+            case .reviewed: .string("reviewed"); case .standard: .string("standard"); case .queued: .string("queue-pr")
+            case .off: .bool(false); case .on: .bool(true)
+            }
+        }
     }
     enum Step: Equatable { case press, take, refuse, answer, ask, serve(Int), land(Int), drop, back }
     enum Heard { case accepted, refused, lost }
@@ -22,7 +29,7 @@ struct PhoneSettingOrders {
     }
     private struct Asked { let begun: Int; let after: [Int]; var holds: PhoneJSON? }
 
-    static let first = PhoneJSON.array([.object(["id": .string("buoys"), "rigor": .string("standard"), "delivery": .string("direct-pr")])])
+    static let first = PhoneJSON.array([.object(["id": .string("buoys"), "rigor": .string("standard"), "delivery": .string("direct-pr"), "enabled": .bool(true)])])
 
     let script: [Move]
     private(set) var pressed: [Pressed] = []
@@ -35,9 +42,12 @@ struct PhoneSettingOrders {
 
     init(_ script: [Move]) { self.script = script }
 
-    private static func value(_ repos: PhoneJSON, _ move: Move) -> String? { repos.list[0][move.field].text }
+    private static func value(_ repos: PhoneJSON, _ move: Move) -> PhoneJSON { repos.list[0][move.field] }
     private static func draw(_ move: Move) -> (PhoneJSON) -> PhoneJSON {
-        PhoneSettingPresses.project("buoys", .object([move.field: .string(move.value)]))
+        switch move {
+        case .off, .on: PhoneSettingPresses.runbook("buoys", move == .on)
+        default: PhoneSettingPresses.project("buoys", .object([move.field: move.value]))
+        }
     }
     private var shown: PhoneJSON { draws.over(held, "repos") }
     /// The press sent and not answered.
@@ -96,7 +106,7 @@ struct PhoneSettingOrders {
     /// The last press on each field that was not refused is what the screen shows, until a reading asked for after its
     /// answer is kept; a field whose every press was refused shows what the computer last said.
     private func broken() -> String? {
-        for field in ["rigor", "delivery"] {
+        for field in ["rigor", "delivery", "enabled"] {
             let here = pressed.filter { $0.move.field == field }
             guard let last = here.last(where: { $0.heard != .refused }) else {
                 if let any = here.last, Self.value(shown, any.move) != Self.value(held, any.move) { return "\(any.move) stays drawn, refused" }

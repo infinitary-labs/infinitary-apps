@@ -28,6 +28,8 @@ data class PhoneLastTurn(
     val spoken: Boolean? = null,
     /** The call's turn it was asked in. */
     val callTurn: String? = null,
+    /** A Try again puts it back to the first mate and the computer has not shown it yet (`PhoneTryAgain.marking`). */
+    val sending: Boolean? = null,
 ) {
     data class Reply(
         val text: String,
@@ -66,7 +68,7 @@ data class PhoneLastTurn(
 
     /** This newest round as the older one, once a newer message is sent. */
     val round: PhoneLastRound
-        get() = PhoneLastRound(you, reply, askId, sentAt, takenBack, words, files, spoken, callTurn)
+        get() = PhoneLastRound(you, reply, askId, sentAt, takenBack, words, files, spoken, callTurn, sending)
 
     companion object {
         fun read(value: JsonElement): PhoneLastTurn {
@@ -75,6 +77,7 @@ data class PhoneLastTurn(
                 f.string("you"), f.objOr("reply", Reply::read), f.objOr("previous", PhoneLastRound::read),
                 f.stringOr("askId"), f.doubleOr("sentAt"), f.boolOr("takenBack"), f.stringOr("words"),
                 f.listOr("files", PhoneSentFile::read), f.boolOr("spoken"), f.stringOr("callTurn"),
+                f.boolOr("sending"),
             )
         }
     }
@@ -91,6 +94,7 @@ data class PhoneLastRound(
     val files: List<PhoneSentFile>? = null,
     val spoken: Boolean? = null,
     val callTurn: String? = null,
+    val sending: Boolean? = null,
 ) {
     /** The strip's line for the message, by the Conversation's rule (`PhoneConversationRound.cue`). */
     val cue: String get() = PhoneConversationRound.cueOf(words ?: you, files.orEmpty())
@@ -101,7 +105,7 @@ data class PhoneLastRound(
             return PhoneLastRound(
                 f.string("you"), f.objOr("reply", PhoneLastTurn.Reply::read), f.stringOr("askId"), f.doubleOr("sentAt"),
                 f.boolOr("takenBack"), f.stringOr("words"), f.listOr("files", PhoneSentFile::read), f.boolOr("spoken"),
-                f.stringOr("callTurn"),
+                f.stringOr("callTurn"), f.boolOr("sending"),
             )
         }
     }

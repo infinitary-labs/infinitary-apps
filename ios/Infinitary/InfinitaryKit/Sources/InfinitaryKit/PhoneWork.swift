@@ -2,9 +2,9 @@ import Foundation
 
 public struct PhoneLastTurn: Decodable, Sendable {
     public let you: String
-    public let reply: Reply?
+    public internal(set) var reply: Reply?
     /// INF-1771: the round before the newest, absent from an older Mac and null before a second message.
-    public let previous: PhoneLastRound?
+    public internal(set) var previous: PhoneLastRound?
     /// The message's id, which a take back names (docs/task-capture.md, "Taking back a message"); absent from an older
     /// computer.
     public internal(set) var askId: String? = nil
@@ -19,6 +19,8 @@ public struct PhoneLastTurn: Decodable, Sendable {
     /// With `files`: what the captain typed, without the previews `you` holds for the first mate (`sent-files`).
     public internal(set) var words: String? = nil
     public internal(set) var files: [PhoneSentFile]? = nil
+    /// A Try again puts it back to the first mate and the computer has not shown it yet (`PhoneIntentFold`); never sent.
+    public internal(set) var sending: Bool? = nil
     public struct Reply: Decodable, Sendable {
         public let text: String
         public let problem: Bool?
@@ -45,6 +47,7 @@ public struct PhoneLastTurn: Decodable, Sendable {
     public var round: PhoneLastRound {
         var round = PhoneLastRound(you: you, reply: reply, askId: askId, sentAt: sentAt, takenBack: takenBack)
         round.words = words; round.files = files; round.spoken = spoken; round.callTurn = callTurn
+        round.sending = sending
         return round
     }
 }
@@ -52,7 +55,7 @@ public struct PhoneLastTurn: Decodable, Sendable {
 /// One round of the last turn: a message of the captain's and the reply line kept beside it.
 public struct PhoneLastRound: Decodable, Sendable {
     public let you: String
-    public let reply: PhoneLastTurn.Reply?
+    public internal(set) var reply: PhoneLastTurn.Reply?
     public internal(set) var askId: String? = nil
     public internal(set) var sentAt: Double? = nil
     public internal(set) var takenBack: Bool? = nil
@@ -61,6 +64,8 @@ public struct PhoneLastRound: Decodable, Sendable {
     public internal(set) var callTurn: String? = nil
     public internal(set) var words: String? = nil
     public internal(set) var files: [PhoneSentFile]? = nil
+    /// As `PhoneLastTurn.sending`.
+    public internal(set) var sending: Bool? = nil
     public init(you: String, reply: PhoneLastTurn.Reply?, askId: String? = nil, sentAt: Double? = nil, takenBack: Bool? = nil) {
         self.you = you; self.reply = reply; self.askId = askId; self.sentAt = sentAt; self.takenBack = takenBack
     }

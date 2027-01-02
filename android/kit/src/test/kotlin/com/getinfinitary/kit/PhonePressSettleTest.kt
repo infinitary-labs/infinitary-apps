@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,7 +43,7 @@ class PhonePressSettleTest {
         )
         val shown: List<String> get() = session.cards.value.map { it.id }
 
-        fun computer() = StandInComputer().also { dials += it }
+        fun computer(served: Map<String, JsonElement> = emptyMap()) = StandInComputer(served).also { dials += it }
 
         fun reach(): StandInComputer {
             val computer = computer()
@@ -70,8 +71,8 @@ class PhonePressSettleTest {
         }
 
         /** The connection ends and the phone dials the next computer's end, which replays up to `seq`. */
-        fun returns(from: StandInComputer, seq: Int): StandInComputer {
-            val next = computer()
+        fun returns(from: StandInComputer, seq: Int, to: StandInComputer = computer()): StandInComputer {
+            val next = to
             from.cancel(1001)
             test.advanceTimeBy(PhoneSession.PATIENCE_MS + 1)
             test.runCurrent()
@@ -123,6 +124,40 @@ class PhonePressSettleTest {
         assertEquals("The card is back in its place", stage, h.shown)
         assertEquals(PhoneError.Unconfirmed.message, h.session.changeNotice.value?.words)
         assertFalse("Never sent again", second.invokes.any { it["channel"].text == PhoneCardRequest.`act`.raw })
+    }
+
+    /** Presses Interrupt, loses its answer, and returns to a computer that replays the turn and reads it as `then`. */
+    private fun TestScope.interruptLost(then: Map<String, Any>?): Harness {
+        val h = Harness(this)
+        val first = h.reach()
+        val running = mapOf("turn" to mapOf("id" to "turn-7", "offered" to true))
+        first.frame("t" to "push", "seq" to 1, "channel" to "inf:firstmate:turn", "payload" to running)
+        runCurrent()
+        backgroundScope.launch { h.session.interruptFirstmate() }
+        runCurrent()
+        assertEquals("Interrupting at the tap", true, h.session.firstmateTurn.value?.stopping)
+        val read = mapOf(PhoneRequest.`conversationState`.raw to StandInComputer.json(mapOf("busy" to (then != null), "turn" to then)))
+        val second = h.returns(first, seq = 2, to = h.computer(read))
+        second.frame("t" to "push", "seq" to 2, "channel" to "inf:firstmate:turn", "payload" to running)
+        runCurrent()
+        assertEquals("Still drawn as pressed over the replay", true, h.session.firstmateTurn.value?.stopping)
+        assertNull("Not called unconfirmed by an older push", h.session.changeNotice.value)
+        second.answer()
+        runCurrent()
+        assertTrue("The read settles it", h.session.intents.value.isEmpty())
+        return h
+    }
+
+    @Test fun aLostInterruptTheNextReadStillRunsIsTakenBackAsUnconfirmed() = runTest {
+        val h = interruptLost(then = mapOf("id" to "turn-7", "offered" to true))
+        assertEquals("The button is back", PhoneFirstmateTurn("turn-7", offered = true), h.session.firstmateTurn.value)
+        assertEquals(PhoneError.Unconfirmed.message, h.session.changeNotice.value?.words)
+    }
+
+    @Test fun aLostInterruptWhoseTurnEndedSaysNothing() = runTest {
+        val h = interruptLost(then = null)
+        assertNull(h.session.firstmateTurn.value)
+        assertNull(h.session.changeNotice.value)
     }
 
     @Test fun aSightingWhoseAnswerWasLostSaysNothing() = runTest {

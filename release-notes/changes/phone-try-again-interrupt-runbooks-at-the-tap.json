@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "phone-try-again-interrupt-runbooks-at-the-tap",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Interrupt, Try again and a runbook's switch show at your tap in the phone apps",
+      "body": "On a slow connection, the iPhone, iPad and Android apps now say Interrupting… as soon as you interrupt your first mate and Sending… as soon as you tap Try again on a message, and a runbook's switch moves at once. If your computer says no, the change goes back and the app says why.",
+      "noPicture": "The controls look the same; they change at the tap instead of after the answer.",
+      "noDocsSite": "No page says how fast these controls answer; what each tap does is unchanged.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

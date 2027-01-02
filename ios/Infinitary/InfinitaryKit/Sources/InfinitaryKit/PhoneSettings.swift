@@ -284,7 +284,8 @@ import Observation
     // MARK: - Runbooks
 
     private func readRunbooks() async {
-        guard keep([(.books, await ask(.runbooks))]) else {
+        let begun = draws.tick()
+        guard keep([(.books, await ask(.runbooks))], begun: begun) else {
             if !away { runbooks = nil }
             return
         }
@@ -292,23 +293,22 @@ import Observation
     }
 
     private func buildRunbooks() {
-        guard let books = answers[.books] else { return }
+        guard let books = shown(.books) else { return }
         runbooks = page("runbooks", ["books": books, "home": .string(session.mac.name)], keeping: runbooks)
     }
 
     public func setRunbook(_ id: String, on: Bool) async {
-        await change(id) {
-            let books = try await self.session.request(.runbookSet, args: [id, on], as: PhoneJSON.self)
-            self.answers[.books] = books
-            self.buildRunbooks()
+        await press(.books, PhoneSettingPresses.runbook(id, on)) {
+            let _: PhoneJSON = try await self.session.request(.runbookSet, args: [id, on])
         }
     }
 
     /// Applies a project runbook's waiting change at the commit its row shows; the computer refuses one that moved since.
     public func applyRunbook(_ id: String, commit: String) async {
         await change(id) {
+            let begun = self.draws.tick()
             let books = try await self.session.request(.runbookApply, args: [id, commit], as: PhoneJSON.self)
-            self.answers[.books] = books
+            _ = self.keep([(.books, .value(books))], begun: begun)
             self.buildRunbooks()
         }
     }
@@ -410,10 +410,20 @@ import Observation
                 return
             }
         }
-        await reading == .repos ? readProjects() : readAutomation()
+        switch reading {
+        case .repos: await readProjects()
+        case .books: await readRunbooks()
+        default: await readAutomation()
+        }
     }
 
-    private func build(_ reading: Reading) { reading == .repos ? buildProjects() : buildAutomation() }
+    private func build(_ reading: Reading) {
+        switch reading {
+        case .repos: buildProjects()
+        case .books: buildRunbooks()
+        default: buildAutomation()
+        }
+    }
 
     @discardableResult
     private func change(_ id: String, _ work: @escaping @MainActor () async throws -> Void) async -> Bool {

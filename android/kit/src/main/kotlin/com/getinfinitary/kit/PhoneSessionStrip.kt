@@ -28,6 +28,8 @@ internal class PhoneSessionStrip(
 
     /** `lastTurn` read, for the strip; null when the computer holds none or sent a shape this phone cannot read. */
     private var turn: PhoneLastTurn? = null
+    /** The presses drawn over the page, as `turn` already holds them. */
+    private var drawn: List<PhoneIntent> = emptyList()
     private val _stripRounds = MutableStateFlow<List<PhoneConversationRound>>(emptyList())
     val stripRounds: StateFlow<List<PhoneConversationRound>> = _stripRounds.asStateFlow()
     private val _conversationRevision = MutableStateFlow(0)
@@ -50,11 +52,12 @@ internal class PhoneSessionStrip(
     }
 
     fun clear() {
-        turn = null; stripPage = null; stripReadAt = null; stripFocus = null; conversationReadable = true; restrip()
+        turn = null; drawn = emptyList(); stripPage = null; stripReadAt = null; stripFocus = null; conversationReadable = true; restrip()
     }
 
-    fun folded(lastTurn: JsonElement?) {
+    fun folded(lastTurn: JsonElement?, intents: List<PhoneIntent>) {
         val before = turn
+        drawn = intents
         turn = lastTurn?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() }
         turned(before, turn)
         restrip()
@@ -72,8 +75,14 @@ internal class PhoneSessionStrip(
 
     /** The strip's rounds from the last turn and the page as they stand now. */
     private fun restrip() {
-        _stripRounds.value = PhoneConversation.strip(turn, stripPage, stripReadAt, count = PhoneConversation.roundsRead)
+        _stripRounds.value = PhoneIntentFold.rounds(PhoneConversation.strip(turn, stripPage, stripReadAt, count = PhoneConversation.roundsRead), drawn)
     }
+
+    /** An open Conversation reads its newest page again. */
+    fun readAgain() { _conversationRevision.value += 1 }
+
+    /** Waits out a read under way. */
+    suspend fun settled() { stripReading?.join() }
 
     /**
      * Reads the strip's page again, as many rounds as the strip draws from; asks made while a read is out are owed one read

@@ -90,6 +90,10 @@ class InterruptScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("interrupt-first-mate").performClick()
         until { interrupts(computer).isNotEmpty() }
         assertEquals(listOf("turn-7"), interrupts(computer))
+        compose.waitForIdle()
+        compose.onNodeWithTag("interrupt-first-mate").assertIsNotEnabled()
+        compose.onNodeWithTag("last-turn-reply", useUnmergedTree = true).assertTextEquals(PhoneMessages.`shellInterrupting`())
+        picture("interrupt-pressed-$look")
 
         computer.turn("offered" to true, "stopping" to true, "quietMinutes" to 4)
         until { compose.onNodeWithTag("interrupt-first-mate").fetchSemanticsNode().config.contains(SemanticsProperties.Disabled) }
@@ -181,6 +185,10 @@ class InterruptScreensTest : PhoneScreenFixture() {
         compose.onNode(hasTestTag("try-again") and hasAnyAncestor(hasTestTag("conversation-sheet")), useUnmergedTree = true).performClick()
         until { asked(computer, PhoneRequest.`tryAgain`).isNotEmpty() }
         assertEquals("ask-hung", asked(computer, PhoneRequest.`tryAgain`).single()["args"].list.single()["askId"].text)
+        compose.waitForIdle()
+        assertFalse("Try again rests while it is on its way", showing("try-again"))
+        compose.onNodeWithTag("conversation-words", useUnmergedTree = true).assertTextEquals(PhoneMessages.`phoneCommonSendingEllipsis`())
+        picture("interrupted-sending-$look")
     }
 
     @Test fun anInterruptedMessageOffersTryAgain() = triesAgain(dark = false, look = "light")

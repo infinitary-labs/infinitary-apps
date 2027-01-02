@@ -6,9 +6,7 @@
       "tags": "The phones show a task's tags and never change them.",
       "model": "The phones switch no task to another model.",
       "modelSwitch": "The phones switch no task to another model.",
-      "effortSwitch": "The phones switch no task to another effort.",
-      "tryAgain": "The phones send a Try again and draw the home's turn for it.",
-      "interruptTurn": "The phones send the interrupt and draw the home's turn for it."
+      "effortSwitch": "The phones switch no task to another effort."
     },
     "fields": {
       "tags": "No press on a phone changes them.",
@@ -202,7 +200,7 @@
     }
   ],
   "turns": {
-    "about": "The last turn above the message box with a message or a take back drawn over it (src/shared/turnIntents.ts). `shows` lists the drawn rounds newest first, each [words, state]; state is sending, reverted or said.",
+    "about": "The last turn above the message box with a message, a take back or a Try again drawn over it (src/shared/turnIntents.ts). `shows` lists the drawn rounds newest first, each [words, state]; state is sending, reverted or said.",
     "home": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "It left at first light.", "eligibility": "completed"}, "previous": {"you": "Count the buoys again", "askId": "ask-buoys", "reply": {"text": "Forty-two are on station.", "eligibility": "completed"}}},
     "folds": [
       {"name": "nothing pending shows the home's turn", "intents": [], "shows": [["Has the survey boat left?", "said"], ["Count the buoys again", "said"]]},
@@ -229,7 +227,7 @@
     ]
   },
   "running": {
-    "about": "The turn the first mate runs with an interrupt drawn over it (src/shared/turnIntents.ts), which the phones send without drawing it at the press. `shows` is the turn as drawn and `says` what the turn told says of the press.",
+    "about": "The turn the first mate runs with an interrupt drawn over it (src/shared/turnIntents.ts). `shows` is the turn as drawn and `says` what the turn told says of the press.",
     "cases": [
       {"name": "an interrupt reads as ending at once, and its quiet line goes", "intent": {"kind": "interruptTurn", "turn": "turn-boat"}, "running": {"id": "turn-boat", "offered": false, "quietMinutes": 3}, "shows": {"id": "turn-boat", "offered": true, "stopping": true}, "says": "lacks"},
       {"name": "a turn told as ending holds the interrupt", "intent": {"kind": "interruptTurn", "turn": "turn-boat"}, "running": {"id": "turn-boat", "offered": true, "stopping": true}, "shows": {"id": "turn-boat", "offered": true, "stopping": true}, "says": "holds"},
@@ -316,7 +314,7 @@
     ]
   },
   "settles": {
-    "about": "What becomes of presses as their answers and the home's readings arrive (stepLedger in src/renderer/src/app/pressLedger.ts; `PhoneIntentLedger` on the phones), one step at a time. `pending` names the presses drawn after a step and `told` those said to have been taken back by then. A reading is a `push`, one asked for `after` every answer before it, on a phone's next connection, or a list that connection's welcome `replayed`, which says nothing against a lost press. A thread, transcript or turn holds the person's words alone, and a board `without` a task has no row for it.",
+    "about": "What becomes of presses as their answers and the home's readings arrive (stepLedger in src/renderer/src/app/pressLedger.ts; `PhoneIntentLedger` on the phones), one step at a time. `pending` names the presses drawn after a step and `told` those said to have been taken back by then. A reading is a `push`, one asked for `after` every answer before it, on a phone's next connection, or a list that connection's welcome `replayed`, which says nothing against a lost press. `running` is the turn the first mate runs, null for none, and `pages` the rounds of a page of the conversation. A thread, transcript or turn holds the person's words alone, and a board `without` a task has no row for it.",
     "cases": [
       {
         "name": "a list that shows a close ends it before its answer",
@@ -615,6 +613,89 @@
           {"do": "press", "press": "stop", "intent": {"task": "t-buoys", "kind": "interrupt"}},
           {"do": "lose", "press": "stop"},
           {"do": "see", "read": "after", "board": {"of": "t-buoys", "with": {}}, "pending": [], "told": ["stop"]}
+        ]
+      },
+      {
+        "name": "a Try again stays drawn over the turn that still holds its message set aside, until a turn that does not",
+        "steps": [
+          {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
+          {"do": "see", "read": "push", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}, "pending": ["try"]},
+          {"do": "accept", "press": "try", "pending": ["try"]},
+          {"do": "see", "read": "after", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": null, "previous": null}, "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a refused Try again is taken back and told",
+        "steps": [
+          {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
+          {"do": "refuse", "press": "try", "pending": [], "told": ["try"]}
+        ]
+      },
+      {
+        "name": "a lost Try again the next turn read does not show is taken back and told",
+        "steps": [
+          {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
+          {"do": "lose", "press": "try", "pending": ["try"]},
+          {"do": "see", "read": "after", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}, "pending": [], "told": ["try"]}
+        ]
+      },
+      {
+        "name": "a lost Try again the next turn read shows was made",
+        "steps": [
+          {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
+          {"do": "lose", "press": "try", "pending": ["try"]},
+          {"do": "see", "read": "after", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": null, "previous": null}, "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a Try again on an older message waits for a page that holds it",
+        "steps": [
+          {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-lamps"}, "pending": ["try"]},
+          {"do": "accept", "press": "try", "pending": ["try"]},
+          {"do": "see", "read": "after", "turn": {"you": "Good night", "askId": "ask-night", "reply": null, "previous": null}, "pending": ["try"]},
+          {"do": "see", "read": "after", "pages": [{"kind": "message", "id": "a:0000000000000000042", "askId": "ask-lamps", "at": 1791200000000, "you": "Trim the lamps", "reply": null}], "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a lost Try again on an older message is told once a page shows it still set aside",
+        "steps": [
+          {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-lamps"}, "pending": ["try"]},
+          {"do": "lose", "press": "try", "pending": ["try"]},
+          {"do": "see", "read": "after", "turn": {"you": "Good night", "askId": "ask-night", "reply": null, "previous": null}, "pending": ["try"], "told": []},
+          {"do": "see", "read": "after", "pages": [{"kind": "message", "id": "a:0000000000000000042", "askId": "ask-lamps", "at": 1791200000000, "you": "Trim the lamps", "reply": {"text": "Interrupted", "interrupted": true}}], "pending": [], "told": ["try"]}
+        ]
+      },
+      {
+        "name": "an interrupt stays drawn until its turn reads as ending",
+        "steps": [
+          {"do": "press", "press": "interrupt", "intent": {"kind": "interruptTurn", "turn": "turn-boat"}, "pending": ["interrupt"]},
+          {"do": "see", "read": "push", "running": {"id": "turn-boat", "offered": true}, "pending": ["interrupt"]},
+          {"do": "see", "read": "push", "running": {"id": "turn-boat", "offered": true, "stopping": true}, "pending": []},
+          {"do": "accept", "press": "interrupt", "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a refused interrupt is taken back and told",
+        "steps": [
+          {"do": "press", "press": "interrupt", "intent": {"kind": "interruptTurn", "turn": "turn-boat"}, "pending": ["interrupt"]},
+          {"do": "refuse", "press": "interrupt", "pending": [], "told": ["interrupt"]}
+        ]
+      },
+      {
+        "name": "an interrupt whose turn ended by itself goes without a word",
+        "steps": [
+          {"do": "press", "press": "interrupt", "intent": {"kind": "interruptTurn", "turn": "turn-boat"}, "pending": ["interrupt"]},
+          {"do": "see", "read": "push", "running": null, "pending": []},
+          {"do": "accept", "press": "interrupt", "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a lost interrupt is told only by a reading after it, never by a replayed turn",
+        "steps": [
+          {"do": "press", "press": "interrupt", "intent": {"kind": "interruptTurn", "turn": "turn-boat"}, "pending": ["interrupt"]},
+          {"do": "lose", "press": "interrupt", "pending": ["interrupt"]},
+          {"do": "see", "read": "replayed", "running": {"id": "turn-boat", "offered": true}, "pending": ["interrupt"], "told": []},
+          {"do": "see", "read": "after", "running": {"id": "turn-boat", "offered": true}, "pending": [], "told": ["interrupt"]}
         ]
       }
     ]

@@ -24,12 +24,29 @@ class PhonePressOrdersTest {
     }
 
     /**
+     * Bounded check, on the real ledger and folds: every order in which one or two Try agains or an interrupt are pressed,
+     * taken or refused, answered, read and cut off by one drop, with the first mate's turn ending by itself at any point.
+     */
+    @Test fun everyOrderOfTryAgainAndInterruptKeepsTheRules() {
+        val newest = PhoneTurnPressOrders.Move.Newest
+        val older = PhoneTurnPressOrders.Move.Older
+        val past = PhoneTurnPressOrders.Move.Past
+        for (script in listOf(listOf(newest), listOf(older), listOf(past), listOf(newest, older), listOf(older, past), listOf(PhoneTurnPressOrders.Move.Interrupt))) {
+            val found = PhoneTurnPressOrders.everyOrder(script)
+            assertNull("$script", found.broken)
+            val missed = listOf("Accepted Held", "Refused Refused", "Lost Held", "Lost Unconfirmed") - found.ends
+            assertTrue("$script never ended $missed", missed.isEmpty())
+        }
+    }
+
+    /**
      * Bounded check, on the real drawn Settings presses: every order of one or two presses, their answers, one drop and up
      * to two readings at once.
      */
     @Test fun everyOrderOfSettingsPressesKeepsTheRules() {
         val reviewed = PhoneSettingOrders.Move.Reviewed
-        for (script in listOf(listOf(reviewed), listOf(reviewed, PhoneSettingOrders.Move.Standard), listOf(reviewed, PhoneSettingOrders.Move.Queued))) {
+        for (script in listOf(listOf(reviewed), listOf(reviewed, PhoneSettingOrders.Move.Standard), listOf(reviewed, PhoneSettingOrders.Move.Queued),
+            listOf(PhoneSettingOrders.Move.Off, PhoneSettingOrders.Move.On))) {
             val found = PhoneSettingOrders.everyOrder(script)
             assertNull("$script", found.broken)
             val missed = listOf("Accepted, made, read", "Refused, read", "Lost, made, read", "Lost, read") - found.ends

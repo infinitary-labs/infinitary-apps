@@ -76,6 +76,11 @@ enum PhoneSettingPresses {
         }
     }
 
+    /// A runbook's switch: on or off, whatever else its row says.
+    static func runbook(_ id: String, _ on: Bool) -> (PhoneJSON) -> PhoneJSON {
+        { books in .array(books.list.map { $0["id"].text == id ? $0.with("enabled", .bool(on)) : $0 }) }
+    }
+
     private static func paused(_ rule: PhoneJSON) -> PhoneJSON {
         rule.with("state", .string("paused")).with("nextFire", .null).with("failing", nil)
     }

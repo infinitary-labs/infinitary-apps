@@ -83,8 +83,10 @@ import Observation
     /// The project `stripPage` was read for (`conversationFocus`).
     @ObservationIgnored private var stripFocus: String?
     /// Moves each time the newest rounds read differently, so an open Conversation reads its newest page again.
-    public private(set) var conversationRevision = 0
-    @ObservationIgnored private var stripReading: Task<Void, Never>?
+    public internal(set) var conversationRevision = 0
+    /// The Conversation sheets on screen, which read for a Try again themselves (`readTries`).
+    @ObservationIgnored var conversationsOpen = 0
+    @ObservationIgnored private(set) var stripReading: Task<Void, Never>?
     @ObservationIgnored private var stripOwed = false
     /// False once this connection's computer refused the read: an older one, which answers it at no later ask.
     @ObservationIgnored private var conversationReadable = true
@@ -121,7 +123,7 @@ import Observation
     public var firstmateBusy: Bool { firstmate.busy ?? false }
     public var firstmateObserved: Bool { firstmate.busy != nil }
     /// What the message box can interrupt, or nil while there is nothing.
-    public var firstmateTurn: PhoneFirstmateTurn? { firstmate.turn }
+    public var firstmateTurn: PhoneFirstmateTurn? { PhoneIntentFold.running(firstmate.turn, drawnIntents) }
     private(set) var firstmate = PhoneFirstmateWords()
     /// INF-3011: the first mate is shortening its conversation (`firstmate_state` folding), heard live only;
     /// `firstmateFoldStarts` counts each start, so one heard starting and ending at once still plays the cinch.
@@ -704,13 +706,14 @@ import Observation
         if !show { return }
         // A press, a line under a card or a message each change the rounds; cards and threads push for the first two.
         switch snapshot { case .cards, .thread, .turn: readStrip(); default: break }
+        if case .turn = snapshot { readTries() }
         if moved { refold(); return }
         switch snapshot {
         case .cards: cards = PhoneIntentFold.cards(syncedCards, drawnIntents)
         case .thread: threads = PhoneIntentFold.threads(syncedThreads, drawnIntents)
         case .board: if !boardAwaitsRead { board = PhoneIntentFold.board(syncedBoard, drawnIntents) }
         case .turn: lastTurn = PhoneIntentFold.lastTurn(syncedTurn, drawnIntents)
-        case .task, .crew: break
+        case .task, .crew, .page, .running: break
         }
     }
 
@@ -747,7 +750,10 @@ import Observation
         }
         refold(); readStrip()
         if fold.work { workRevision += 1 }
-        if let words = fold.firstmate { tell(words) }
+        if let words = fold.firstmate {
+            tell(words)
+            if words.turnHeard { saw(.running(words.turn), replayed: true) }
+        }
         if let computers = fold.computers { self.computers = computers }
         if let now = fold.callNow { call.heardNow(now) }
         if !fold.panelPushes.isEmpty { onPanelPush?(fold.panelPushes) }
@@ -1401,7 +1407,9 @@ import Observation
             }
             if frame["channel"] as? String == PhoneContract.firstmateTurn {
                 let turn = try decoded.turn()
-                hear(holding: holding) { $0.heard(turn: turn) }
+                hear(holding: holding) { $0.heard(turn: turn, replayed: replayed) }
+                // A held replay speaks once it shows, or its turn would read as running again until then.
+                if !holding { saw(.running(turn), replayed: replayed) }
             }
             if homeSaysCallNow, frame["channel"] as? String == PhoneRequest.callNow.rawValue, let payload = frame["payload"],
                let now = (try? PhoneJSON.read(payload)).flatMap(PhoneCallNow.read) {
@@ -1548,8 +1556,10 @@ import Observation
                 saw(.board(syncedBoard!)); workRevision += 1
             case PhoneRequest.conversationState.rawValue:
                 var words = firstmate
+                let tells = !words.turnCurrent
                 words.answered(try decoded.conversation())
                 tell(words)
+                if tells { saw(.running(words.turn)) }
             case PhoneRequest.computers.rawValue: computers = try decoded.computers()
             case PhoneRequest.lastTurn.rawValue: syncedTurn = try decoded.lastTurn(); saw(.turn(syncedTurn))
             case PhoneRequest.firstRun.rawValue: firstRun = try decoded.firstRun()
@@ -1599,7 +1609,12 @@ import Observation
         var words = (holding ? held?.firstmate : nil) ?? firstmate
         change(&words)
         if holding { held?.firstmate = words } else { tell(words) }
-        if words.whole, sceneObservations { supersede(PhoneRequest.conversationState.rawValue) }
+        // A replayed push can predate an interrupt whose answer was lost, so the read still settles that one.
+        if words.whole, sceneObservations, words.turnCurrent || !interruptLost { supersede(PhoneRequest.conversationState.rawValue) }
+    }
+
+    private var interruptLost: Bool {
+        ledger.intents.contains { if case .interruptTurn = $0.kind, case .unknown = $0.state { true } else { false } }
     }
 
     private func tell(_ words: PhoneFirstmateWords) {

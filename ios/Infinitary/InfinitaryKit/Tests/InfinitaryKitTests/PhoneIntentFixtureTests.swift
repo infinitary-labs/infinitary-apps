@@ -33,6 +33,8 @@ enum PhoneIntentFixture {
             let send = PhoneIntent.Kind.send(text: json["round"]["you"].text!, before: mark)
             return (json["replaces"].text.map { [.takeBack(ask: $0)] } ?? []) + [send]
         case "takeBack": return [.takeBack(ask: json["ask"].text!)]
+        case "tryAgain": return [.tryAgain(ask: json["ask"].text!)]
+        case "interruptTurn": return [.interruptTurn(turn: json["turn"].text!)]
         case "start": return [.start(task: task, move: json["move"].text!)]
         case "finish": return [.finish(task: task, ending: PhoneTaskEnding(rawValue: json["ending"].text!)!, note: json["note"].text)]
         case "drop": return [.drop(task: task)]
@@ -82,10 +84,10 @@ struct PhoneIntentFixtureTests {
             let intents = Table.ledger(fold["intents"].list).intents
             let sending = intents.filter { if case .send = $0.kind { true } else { false } }.count
             let turn = try #require(PhoneIntentFold.lastTurn(home, intents))
-            var rounds = [(turn.you, turn.takenBack)]
-            if let previous = turn.previous { rounds.append((previous.you, previous.takenBack)) }
+            var rounds = [turn.round]
+            if let previous = turn.previous { rounds.append(previous) }
             let shown = rounds.enumerated().map { place, round in
-                [round.0, place < sending ? "sending" : round.1 == true ? "reverted" : "said"]
+                [round.you, place < sending || round.sending == true ? "sending" : round.takenBack == true ? "reverted" : "said"]
             }
             #expect(shown == fold["shows"].list.map { $0.list.compactMap(\.text) }, "\(fold["name"])")
         }
@@ -94,7 +96,31 @@ struct PhoneIntentFixtureTests {
     @Test func readsATurnAsTheWindowDoes() throws {
         for entry in table["turns"]["evidence"].list where Table.isPhones(entry["intent"]) {
             let turn: PhoneLastTurn = try Table.read(entry["turn"])
-            let says = PhoneIntentLedger.evidence(Table.kinds(entry["intent"])[0], .turn(turn))
+            var ledger = PhoneIntentLedger()
+            let kind = Table.kinds(entry["intent"])[0]
+            var says = PhoneIntentLedger.evidence(kind, .turn(turn))
+            if entry["pages"] != .null {
+                #expect(says == nil, "\(entry["name"]): only the page holds it")
+                says = PhoneIntentLedger.evidence(kind, .page(try Table.read(entry["pages"])))
+            } else if says == nil {
+                // A turn that says nothing of the message leaves its press drawn, as one that lacks it does.
+                ledger.add(kind)
+                #expect(ledger.step(.heard(.turn(turn), welcome: 1)).isEmpty, "\(entry["name"])")
+                says = .lacks
+            }
+            #expect(says.map { "\($0)" } == entry["says"].text, "\(entry["name"])")
+        }
+    }
+
+    @Test func drawsTheFirstMatesTurnAsTheWindowDoes() throws {
+        let cases = table["running"]["cases"].list
+        #expect(!cases.isEmpty)
+        for entry in cases {
+            let running: PhoneFirstmateTurn? = try Table.read(entry["running"]), shows: PhoneFirstmateTurn? = try Table.read(entry["shows"])
+            let drawn = PhoneIntentFold.running(running, Table.ledger([entry["intent"]]).intents)
+            #expect(drawn?.id == shows?.id && drawn?.offered == shows?.offered && drawn?.isStopping == shows?.isStopping
+                && drawn?.quietMinutes == shows?.quietMinutes, "\(entry["name"])")
+            let says = PhoneIntentLedger.evidence(Table.kinds(entry["intent"])[0], .running(running))
             #expect(says.map { "\($0)" } == entry["says"].text, "\(entry["name"])")
         }
     }
@@ -194,6 +220,8 @@ struct PhoneIntentFixtureTests {
             }
             return .crew(try Table.read(.object(["taskId": step["crew"], "earlier": .number(0), "lines": .array(lines)])))
         }
+        if step["pages"] != .null { return .page(try Table.read(step["pages"])) }
+        if case .object(let fields) = step, fields["running"] != nil { return .running(try Table.read(step["running"])) }
         if step["turn"] != .null { return .turn(try Table.read(step["turn"])) }
         if step["board"]["without"] != .null { return .board(try board()) }
         if step["board"] != .null { return .board(try board(Table.read(Table.of(table["tasks"]["home"], step["board"])))) }

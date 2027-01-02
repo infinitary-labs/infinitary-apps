@@ -42,15 +42,18 @@ import SwiftUI
         let focus = session.conversationFocus
         do {
             let page = try await session.readConversation(limit: Self.pageSize, projectId: focus)
+            let tried = (try? await session.triedRounds()) ?? []
             // A page read across a message sent meanwhile cannot say which messages it holds; the strip's next read
             // moves `conversationRevision`, which reads it again. A focus moved meanwhile reads again by itself.
             guard PhoneConversation.sentSince(turn, session.lastTurn) == 0, focus == session.conversationFocus else { return }
             readAt = session.lastTurn
             let kept = read && !partial && readFor == focus
             let deeper = kept && rounds.count > page.rounds.count
-            rounds = kept ? PhoneConversation.merged(rounds, page.rounds) : page.rounds
+            let held = kept ? PhoneConversation.merged(rounds, page.rounds) : page.rounds
+            rounds = PhoneConversation.merged(held, tried.filter { one in held.contains { $0.id == one.id } })
             if !deeper { more = page.more }
             read = true; partial = false; readFor = focus
+            session.heard(tried)
         } catch PhoneError.refused, PhoneError.invalidReply {
             // Only a computer that never answered is one from before the Conversation; a later refusal keeps what was read.
             guard !read || partial else { return }
@@ -125,10 +128,11 @@ struct PhoneConversationSheet: View {
         .presentationSizing(.page)
         .phoneSheetSurface()
         .onAppear {
+            session.conversationOpened()
             pending = landing
             position = landing.map { PhoneConversation.drawnUnder($0, in: shown) } ?? model.place ?? shown.first?.id
         }
-        .onDisappear { model.place = position }
+        .onDisappear { model.place = position; session.conversationClosed() }
         // Read on opening, again whenever the newest rounds changed or the project focus moved, once the computer is
         // back in reach after a read that could not finish, and for a reading the composer started afresh while the
         // sheet stayed up.
@@ -151,7 +155,7 @@ struct PhoneConversationSheet: View {
 
     /// What Everything draws, newest first: the record's rounds, each turn of a call as one with its live words.
     private var shown: [PhoneShownRound] {
-        PhoneConversation.shown(model.shown(session.lastTurn), turns: session.call.turns)
+        PhoneConversation.shown(PhoneIntentFold.rounds(model.shown(session.lastTurn), session.drawnIntents), turns: session.call.turns)
     }
 
     private var everything: some View {
@@ -311,6 +315,8 @@ private struct PhoneConversationRoundView: View {
             round: round, spoken: round.spoken)
         if let answer = round.answer {
             mate(answer.text, problem: false, crewmate: answer.who == "crewmate", working: working)
+        } else if round.sending {
+            sending
         } else if let reply = round.reply {
             mate(reply.whole, problem: reply.problem == true, crewmate: false, working: working, tryAgain: round.waitsAsk)
         } else if working {
@@ -333,7 +339,9 @@ private struct PhoneConversationRoundView: View {
             mate(replies[index].whole, problem: replies[index].problem == true, crewmate: false, working: busy && index == replies.count - 1,
                  tryAgain: answered[index].waitsAsk)
         }
-        if replies.isEmpty {
+        if shown.sending {
+            sending
+        } else if replies.isEmpty {
             switch shown.live.flatMap(PhoneCallTurns.line) {
             case .answer(let text), .said(let text, _): mate(text, problem: false, crewmate: false, working: working)
             case .working, nil: if busy { mate(nil, problem: false, crewmate: false, working: true) }
@@ -386,14 +394,21 @@ private struct PhoneConversationRoundView: View {
         }
     }
 
-    private func mate(_ words: String?, problem: Bool, crewmate: Bool, working: Bool, tryAgain: String? = nil) -> some View {
+    /// A Try again on its way, as the strip's line says it.
+    private var sending: some View {
+        mate(nil, problem: false, crewmate: false, working: false, waiting: PhoneMessages.phoneCommonSendingEllipsis())
+    }
+
+    /// Without `words` yet, the line says what it waits for.
+    private func mate(_ words: String?, problem: Bool, crewmate: Bool, working: Bool, tryAgain: String? = nil,
+                      waiting: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
             if crewmate {
                 Text(PhoneMessages.shellConversationCrewmate()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
             } else {
                 MateMark(working: working, still: false).frame(width: 16, height: 16).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
             }
-            Text(words ?? (session.firstmateTurn?.isStopping == true ? PhoneMessages.shellInterrupting() : PhoneMessages.phoneComposerWorking())).font(PhoneFont.callout)
+            Text(words ?? waiting ?? (session.firstmateTurn?.isStopping == true ? PhoneMessages.shellInterrupting() : PhoneMessages.phoneComposerWorking())).font(PhoneFont.callout)
                 .foregroundStyle(words == nil ? PhoneTheme.muted : problem ? PhoneTheme.danger : PhoneTheme.text)
                 .textSelection(.enabled).frame(maxWidth: tryAgain == nil ? .infinity : nil, alignment: .leading)
                 .accessibilityIdentifier("conversation-words")

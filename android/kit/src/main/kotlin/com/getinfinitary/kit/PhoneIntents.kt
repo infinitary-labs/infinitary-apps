@@ -64,6 +64,12 @@ data class PhoneIntent(
         /** Take back the newest message: the strip reads it Reverted, its words struck. */
         data class TakeBack(val ask: String) : Kind
 
+        /** Put a message an interrupt set aside back to the first mate: its round reads Sending. */
+        data class TryAgain(val ask: String) : Kind
+
+        /** Interrupt the first mate's turn, by the id its computer gave it: the turn reads Interrupting. */
+        data class InterruptTurn(val turn: String) : Kind
+
         /** The card a press answers and the opening it was made on: a choice, or a note's own button. */
         val press: Pair<String, String?>?
             get() = when (this) {
@@ -114,6 +120,8 @@ data class PhoneIntent(
             is Kind.Reply -> "thread:${kind.card}"
             is Kind.Send -> "send"
             is Kind.TakeBack -> "takeBack:${kind.ask}"
+            is Kind.TryAgain -> "tryAgain:${kind.ask}"
+            is Kind.InterruptTurn -> "running:${kind.turn}"
             is Kind.Steer -> "steer:${kind.task}"
             is Kind.Pin -> "pin:${kind.task}"
             is Kind.Interrupt -> "interrupt:${kind.task}"
@@ -128,7 +136,14 @@ data class PhoneIntent(
     internal val isLine: Boolean get() = kind is Kind.Reply || kind is Kind.Send || kind is Kind.Steer
 
     /** Where the words saying why it was taken back belong: its card's own line, or the message box's. */
-    val place: String? get() = if (kind is Kind.Send || kind is Kind.TakeBack) MESSAGE_PLACE else cardId
+    val place: String?
+        get() = when (kind) {
+            is Kind.Send, is Kind.TakeBack, is Kind.TryAgain, is Kind.InterruptTurn -> MESSAGE_PLACE
+            else -> cardId
+        }
+
+    /** The message a Try again is about. */
+    internal val triedAsk: String? get() = (kind as? Kind.TryAgain)?.ask
 
     companion object {
         const val MESSAGE_PLACE = "message"
@@ -183,6 +198,10 @@ sealed interface PhoneSnapshot {
         internal val read: PhoneTask? by lazy { runCatching { PhoneTask.read(task) }.getOrNull() }
     }
     data class Turn(val turn: JsonElement?) : PhoneSnapshot
+    /** Rounds of the conversation just read, which may hold a message older than the last turn's two. */
+    data class Page(val rounds: List<PhoneConversationRound>) : PhoneSnapshot
+    /** The first mate's turn, which an interrupt would end. */
+    data class Running(val turn: PhoneFirstmateTurn?) : PhoneSnapshot
     data class Crew(val crew: PhoneCrew) : PhoneSnapshot
 }
 
@@ -236,6 +255,8 @@ class PhoneIntentLedger {
         data object Board : Part
         data class Record(val task: String?) : Part
         data object Turn : Part
+        data object Page : Part
+        data object Running : Part
         data class Crew(val task: String) : Part
     }
 
@@ -396,10 +417,11 @@ class PhoneIntentLedger {
 
     /**
      * What the parts that speak of one change say together. A task shows on its row and its record, each read on its own,
-     * so its change stays drawn until none of them lacks it; a reply's thread and its card speak of the same words.
+     * so its change stays drawn until none of them lacks it; a reply's thread and its card speak of the same words, and a
+     * tried message's last turn and page of the same round.
      */
     private fun together(kind: PhoneIntent.Kind, said: List<Said>): IntentEvidence {
-        val order = if (kind is PhoneIntent.Kind.Reply) listOf(IntentEvidence.Holds, IntentEvidence.Void)
+        val order = if (kind is PhoneIntent.Kind.Reply || kind is PhoneIntent.Kind.TryAgain) listOf(IntentEvidence.Holds, IntentEvidence.Void)
             else listOf(IntentEvidence.Lacks, IntentEvidence.Holds, IntentEvidence.Void)
         return order.firstOrNull { says -> said.any { it.says == says } } ?: IntentEvidence.Lacks
     }
@@ -410,6 +432,8 @@ class PhoneIntentLedger {
         is PhoneSnapshot.Board -> Part.Board
         is PhoneSnapshot.Task -> Part.Record(snapshot.task["id"].text)
         is PhoneSnapshot.Turn -> Part.Turn
+        is PhoneSnapshot.Page -> Part.Page
+        is PhoneSnapshot.Running -> Part.Running
         is PhoneSnapshot.Crew -> Part.Crew(snapshot.crew.taskId)
     }
 
@@ -497,6 +521,12 @@ class PhoneIntentLedger {
                     null -> IntentEvidence.Void
                 }
             }
+            kind is PhoneIntent.Kind.TryAgain && snapshot is PhoneSnapshot.Turn -> PhoneTryAgain.evidence(snapshot.turn, kind.ask)
+            kind is PhoneIntent.Kind.TryAgain && snapshot is PhoneSnapshot.Page ->
+                snapshot.rounds.firstOrNull { it.askId == kind.ask }?.let { PhoneTryAgain.evidence(it.takenBack, it.reply?.interrupted == true) }
+            kind is PhoneIntent.Kind.InterruptTurn && snapshot is PhoneSnapshot.Running ->
+                if (snapshot.turn?.id != kind.turn) IntentEvidence.Void
+                else if (snapshot.turn.stopping) IntentEvidence.Holds else IntentEvidence.Lacks
             else -> null
         }
 
@@ -564,11 +594,23 @@ object PhoneIntentFold {
                     (turn as? JsonObject)?.let { put("previous", JsonObject(it - "previous")) }
                 })
                 is PhoneIntent.Kind.TakeBack -> turn = PhoneTakeBack.marking(turn, kind.ask)
+                is PhoneIntent.Kind.TryAgain -> turn = PhoneTryAgain.marking(turn, kind.ask)
                 else -> {}
             }
         }
         return turn
     }
+
+    /** Rounds of the conversation with each message a Try again puts back drawn on its way (`foldPage`). */
+    fun rounds(synced: List<PhoneConversationRound>, intents: List<PhoneIntent>): List<PhoneConversationRound> {
+        val tries = intents.mapNotNull { it.triedAsk }
+        if (tries.isEmpty()) return synced
+        return synced.map { if (it.askId in tries && it.reply?.interrupted == true) it.copy(reply = null, sending = true) else it }
+    }
+
+    /** The first mate's turn, interrupted once a press ends it. */
+    fun running(synced: PhoneFirstmateTurn?, intents: List<PhoneIntent>): PhoneFirstmateTurn? =
+        synced?.takeIf { turn -> !turn.stopping && intents.any { it.kind == PhoneIntent.Kind.InterruptTurn(turn.id) } }?.interrupted ?: synced
 
     /** The board with each press on a task drawn on its row at the tap, as the iPhone's fold draws them. */
     fun board(synced: PhoneBoard?, intents: List<PhoneIntent>): PhoneBoard? {

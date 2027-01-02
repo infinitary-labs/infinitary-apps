@@ -47,6 +47,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // Interrupt in every part's message box, and the turn it names (MessageComposer.swift).
     "ios/Infinitary/InfinitaryApp/PhoneInterrupt.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneFirstmateTurn.swift",
+    // What a Try again on an older message reads, from every part's conversation (PhoneConversationSheet.swift).
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Tries.swift",
     "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/include/tailscale.h",
     "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/shim.c",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTailscale.swift",

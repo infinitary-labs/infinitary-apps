@@ -94,6 +94,11 @@ internal object PhoneSettingPresses {
         })
     }
 
+    /** A runbook's switch: on or off, whatever else its row says. */
+    fun runbook(id: String, on: Boolean): (JsonElement) -> JsonElement = { books ->
+        JsonArray(books.list.map { if (it["id"].text == id) it.with("enabled", JsonPrimitive(on)) else it })
+    }
+
     private fun paused(rule: JsonElement): JsonElement =
         rule.with("state", JsonPrimitive("paused")).with("nextFire", JsonNull).with("failing", null)
 }

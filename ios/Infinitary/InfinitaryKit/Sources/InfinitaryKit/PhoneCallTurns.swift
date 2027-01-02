@@ -388,6 +388,8 @@ public struct PhoneShownRound: Identifiable, Sendable, Equatable {
     /// When it stands in the day's order, in milliseconds; 0 where only the phone holds it.
     public var at: Double { parts.first?.at ?? (live?.openedAt.timeIntervalSince1970 ?? 0) * 1000 }
     public var sentAsMessage: Bool { isTurn || parts.last?.sentAsMessage == true }
+    /// A Try again is putting a message of this round back to the first mate.
+    public var sending: Bool { standing.contains(where: \.sending) }
 }
 
 extension PhoneConversation {

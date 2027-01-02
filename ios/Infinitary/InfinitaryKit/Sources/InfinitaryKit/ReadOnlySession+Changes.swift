@@ -65,18 +65,27 @@ extension ReadOnlySession {
         } catch { settle(id, after: error) }
     }
 
-    /// Interrupts the turn this phone shows, by its id: one that ended meanwhile is left alone. The home's own push says
-    /// what came of it, so a press that failed leaves the button to press again.
+    /// Interrupts the turn this phone shows, by its id: one that ended meanwhile is left alone. The turn reads
+    /// Interrupting at the tap and settles on the home's own push; a refusal gives the button back and says why.
     public func interruptFirstmate() async {
-        guard let turn = firstmateTurn, !turn.isStopping else { return }
-        let _: PhoneJSON? = try? await request(.interruptFirstmate, args: [["turnId": turn.id]])
+        guard canChange, let turn = firstmateTurn, !turn.isStopping else { return }
+        let id = begin(.interruptTurn(turn: turn.id), nil)
+        do {
+            let _: PhoneJSON = try await request(.interruptFirstmate, args: [["turnId": turn.id]])
+            accept(id)
+        } catch { settle(id, after: error) }
     }
 
-    /// Puts an interrupted message back to the first mate. Pressed on another screen first, it is gone from there too,
-    /// so either answer reads the last turn again.
+    /// Puts an interrupted message back to the first mate: its round reads Sending at the tap. Pressed on another screen
+    /// first, it is gone from there too, so either answer reads the last turn again.
     public func tryAgain(ask: String) async {
-        let answer: PhoneJSON? = try? await request(.tryAgain, args: [["askId": ask]])
-        if answer != nil { readTurn() }
+        guard canChange, !drawnIntents.contains(where: { $0.triedAsk == ask }) else { return }
+        let id = begin(.tryAgain(ask: ask), nil)
+        do {
+            let _: PhoneJSON = try await request(.tryAgain, args: [["askId": ask]])
+            accept(id)
+            readTurn()
+        } catch { settle(id, after: error) }
     }
 
     /// A message that replaces the newest one (`replaces` on `inf:converse`): the computer takes that one back as it

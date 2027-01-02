@@ -43,6 +43,10 @@ public struct PhoneIntent: Sendable, Equatable, Identifiable {
         case steer(task: String, text: String, before: Int)
         /// Take back the newest message (INF-6763's plan): the strip reads it Reverted, its words struck.
         case takeBack(ask: String)
+        /// Put a message an interrupt set aside back to the first mate: its round reads Sending.
+        case tryAgain(ask: String)
+        /// Interrupt the first mate's turn, by the id its computer gave it: the turn reads Interrupting.
+        case interruptTurn(turn: String)
 
         /// The card a press answers and the opening it was made on: a choice, or a note's own button.
         var press: (card: String, lifecycle: String?)? {
@@ -126,6 +130,10 @@ public enum PhoneSnapshot: Sendable {
     case board(PhoneBoard)
     case task(PhoneTask)
     case turn(PhoneLastTurn?)
+    /// Rounds of the conversation just read, which may hold a message older than the last turn's two.
+    case page([PhoneConversationRound])
+    /// The first mate's turn, which an interrupt would end.
+    case running(PhoneFirstmateTurn?)
     case crew(PhoneCrew)
 }
 
@@ -163,7 +171,7 @@ public struct PhoneIntentLedger: Sendable {
         public let intent: PhoneIntent
         public let end: PhoneIntentEnd
     }
-    private enum Part: Hashable { case cards, thread(String), board, record(String), turn, crew(String) }
+    private enum Part: Hashable { case cards, thread(String), board, record(String), turn, page, running, crew(String) }
 
     public private(set) var intents: [PhoneIntent] = []
     private var lastID = 0
@@ -316,9 +324,13 @@ public struct PhoneIntentLedger: Sendable {
     }
 
     /// What the parts that speak of one change say together. A task shows on its row and its record, each read on its own,
-    /// so its change stays drawn until none of them lacks it; a reply's thread and its card speak of the same words.
+    /// so its change stays drawn until none of them lacks it; a reply's thread and its card speak of the same words, and a
+    /// tried message's last turn and page of the same round.
     private static func together(_ kind: PhoneIntent.Kind, _ said: [PhoneIntentEvidence]) -> PhoneIntentEvidence {
-        let order: [PhoneIntentEvidence] = if case .reply = kind { [.holds, .void] } else { [.lacks, .holds, .void] }
+        let order: [PhoneIntentEvidence] = switch kind {
+        case .reply, .tryAgain: [.holds, .void]
+        default: [.lacks, .holds, .void]
+        }
         return order.first(where: said.contains) ?? .lacks
     }
 
@@ -329,6 +341,8 @@ public struct PhoneIntentLedger: Sendable {
         case .board: .board
         case .task(let task): .record(task.id)
         case .turn: .turn
+        case .page: .page
+        case .running: .running
         case .crew(let crew): .crew(crew.taskId)
         }
     }
@@ -397,6 +411,12 @@ public struct PhoneIntentLedger: Sendable {
             // A last turn that no longer holds the message moved past it; a message it holds settles by its mark.
             guard let turn else { return .lacks }
             return turn.takenBack(ask).map { $0 ? .holds : .lacks } ?? .void
+        case let (.tryAgain(ask), .turn(turn)): return turn?.triedAgain(ask)
+        case let (.tryAgain(ask), .page(rounds)):
+            return rounds.first { $0.askId == ask }.map { .triedAgain(takenBack: $0.takenBack, interrupted: $0.reply?.interrupted == true) }
+        case let (.interruptTurn(id), .running(turn)):
+            guard turn?.id == id else { return .void }
+            return turn?.isStopping == true ? .holds : .lacks
         default: return nil
         }
     }
@@ -459,10 +479,29 @@ public enum PhoneIntentFold {
             switch intent.kind {
             case let .send(text, _): turn = PhoneLastTurn(you: text, reply: nil, previous: turn?.round)
             case let .takeBack(ask): turn = turn?.marking(ask)
+            case let .tryAgain(ask): turn = turn?.tryingAgain(ask)
             default: break
             }
         }
         return turn
+    }
+
+    /// Rounds of the conversation with each message a Try again puts back drawn on its way (`foldPage`).
+    public static func rounds(_ synced: [PhoneConversationRound], _ intents: [PhoneIntent]) -> [PhoneConversationRound] {
+        let tries = Set(intents.compactMap(\.triedAsk))
+        guard !tries.isEmpty else { return synced }
+        return synced.map { round in
+            guard let ask = round.askId, tries.contains(ask), round.reply?.interrupted == true else { return round }
+            var round = round
+            round.reply = nil; round.sending = true
+            return round
+        }
+    }
+
+    /// The first mate's turn, interrupted once a press ends it.
+    public static func running(_ synced: PhoneFirstmateTurn?, _ intents: [PhoneIntent]) -> PhoneFirstmateTurn? {
+        guard let turn = synced, !turn.isStopping, intents.contains(where: { $0.kind == .interruptTurn(turn: turn.id) }) else { return synced }
+        return turn.interrupted
     }
 
     public static func board(_ synced: PhoneBoard?, _ intents: [PhoneIntent]) -> PhoneBoard? {
@@ -512,6 +551,8 @@ extension PhoneIntent {
         case let .reply(id, _, _): "thread:\(id)"
         case .send: "send"
         case let .takeBack(ask): "takeBack:\(ask)"
+        case let .tryAgain(ask): "tryAgain:\(ask)"
+        case let .interruptTurn(turn): "running:\(turn)"
         case let .steer(id, _, _): "steer:\(id)"
         case let .pin(id, _): "pin:\(id)"
         case let .interrupt(id): "interrupt:\(id)"
@@ -531,11 +572,14 @@ extension PhoneIntent {
     /// message.
     public var place: String? {
         switch kind {
-        case .send, .takeBack: return Self.messagePlace
+        case .send, .takeBack, .tryAgain, .interruptTurn: return Self.messagePlace
         default: return cardID
         }
     }
     public static let messagePlace = "message"
+
+    /// The message a Try again is about.
+    var triedAsk: String? { if case .tryAgain(let ask) = kind { ask } else { nil } }
 
     public var cardID: String? {
         switch kind {

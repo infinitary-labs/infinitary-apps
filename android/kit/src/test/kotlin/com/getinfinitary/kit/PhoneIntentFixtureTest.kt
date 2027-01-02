@@ -38,6 +38,8 @@ internal object PhoneIntentFixture {
                 PhoneIntent.Kind.Send(json["round"]["you"].text!!, before["you"].text?.let { TurnMark(it, before["previous"].text, before["ask"].text) }),
             )
             "takeBack" -> listOf(PhoneIntent.Kind.TakeBack(json["ask"].text!!))
+            "tryAgain" -> listOf(PhoneIntent.Kind.TryAgain(json["ask"].text!!))
+            "interruptTurn" -> listOf(PhoneIntent.Kind.InterruptTurn(json["turn"].text!!))
             "start" -> listOf(PhoneIntent.Kind.Start(task, json["move"].text!!))
             "finish" -> listOf(PhoneIntent.Kind.Finish(task, TaskEnding.entries.first { it.raw == json["ending"].text }, json["note"].text))
             "drop" -> listOf(PhoneIntent.Kind.Drop(task))
@@ -75,7 +77,7 @@ class PhoneIntentFixtureTest {
             val sending = intents.count { it.kind is PhoneIntent.Kind.Send }
             val turn = PhoneIntentFold.lastTurn(PhoneIntentFixture.with(turns["home"]!!, fold["with"]), intents)
             val shown = listOfNotNull(turn, turn["previous"].takeUnless { it is JsonNull }).mapIndexed { place, round ->
-                listOf(round["you"].text, if (place < sending) "sending" else if (round["takenBack"] == JsonPrimitive(true)) "reverted" else "said")
+                listOf(round["you"].text, if (place < sending || round["sending"] == JsonPrimitive(true)) "sending" else if (round["takenBack"] == JsonPrimitive(true)) "reverted" else "said")
             }
             assertEquals(fold["name"].text, fold["shows"].list.map { row -> row.list.map { it.text } }, shown)
         }
@@ -83,7 +85,31 @@ class PhoneIntentFixtureTest {
 
     @Test fun readsATurnAsTheWindowDoes() {
         for (entry in table["turns"]["evidence"].list.filter { PhoneIntentFixture.isPhones(it["intent"]!!) }) {
-            val says = PhoneIntentLedger.evidence(PhoneIntentFixture.kinds(entry["intent"]!!).first(), PhoneSnapshot.Turn(entry["turn"]))
+            val kind = PhoneIntentFixture.kinds(entry["intent"]!!).first()
+            var says = PhoneIntentLedger.evidence(kind, PhoneSnapshot.Turn(entry["turn"]))
+            if (entry["pages"] != null) {
+                assertEquals("${entry["name"].text}: only the page holds it", null, says)
+                says = PhoneIntentLedger.evidence(kind, page(entry["pages"]))
+            } else if (says == null) {
+                // A turn that says nothing of the message leaves its press drawn, as one that lacks it does.
+                val ledger = PhoneIntentLedger().apply { add(kind, 0) }
+                assertTrue(entry["name"].text, ledger.step(PhoneIntentLedger.Event.Heard(PhoneSnapshot.Turn(entry["turn"]), 1)).isEmpty())
+                says = IntentEvidence.Lacks
+            }
+            assertEquals(entry["name"].text, entry["says"].text, says?.name?.lowercase())
+        }
+    }
+
+    private fun page(rounds: JsonElement?) = PhoneSnapshot.Page(rounds.list.map(PhoneConversationRound::read))
+
+    @Test fun drawsTheFirstMatesTurnAsTheWindowDoes() {
+        val cases = table["running"]["cases"].list
+        assertTrue(cases.isNotEmpty())
+        for (entry in cases) {
+            val running = PhoneFirstmateTurn.read(entry["running"])
+            assertEquals(entry["name"].text, PhoneFirstmateTurn.read(entry["shows"]),
+                PhoneIntentFold.running(running, PhoneIntentFixture.ledger(listOf(entry["intent"]!!)).intents))
+            val says = PhoneIntentLedger.evidence(PhoneIntentFixture.kinds(entry["intent"]!!).first(), PhoneSnapshot.Running(running))
             assertEquals(entry["name"].text, entry["says"].text, says?.name?.lowercase())
         }
     }
@@ -182,6 +208,8 @@ class PhoneIntentFixtureTest {
             "taskId" to step["crew"].text, "earlier" to 0,
             "lines" to step["lines"].list.mapIndexed { place, words -> mapOf("id" to "s-$place", "kind" to "sent", "from" to "captain", "text" to words.text) },
         ))))
+        step["pages"] != null -> page(step["pages"])
+        "running" in (step as JsonObject) -> PhoneSnapshot.Running(PhoneFirstmateTurn.read(step["running"]))
         step["turn"] != null -> PhoneSnapshot.Turn(step["turn"])
         step["board"]["without"] != null -> PhoneSnapshot.Board(board())
         step["board"] != null -> PhoneSnapshot.Board(board(PhoneIntentFixture.of(table["tasks"]["home"], step["board"])))

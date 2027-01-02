@@ -316,9 +316,12 @@ export class FileRouter {
       // As that user resolved it, links followed; what it may not copy shows as protected.
       const closed = await this.options.here.closedToAnotherUser(listing.folder, path);
       if (closed) throw closed;
-      for (const [at, entry] of listing.entries.entries()) {
-        if (await this.options.here.closedToAnotherUser(join(listing.folder, entry.name)))
-          listing.entries[at] = { name: entry.name, kind: "protected" };
+      const refusals = await this.options.here.closedAmong(
+        listing.entries.map((entry) => ({ path: join(listing.folder, entry.name) })),
+      );
+      for (const [at, refusal] of refusals.entries()) {
+        const entry = listing.entries[at];
+        if (refusal && entry) listing.entries[at] = { name: entry.name, kind: "protected" };
       }
     }
     return {

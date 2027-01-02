@@ -13,6 +13,7 @@ import {
   fileOrders,
 } from "@shared/files";
 import { englishOf, said } from "@shared/i18n/said";
+import { readTogether } from "@shared/readTogether";
 import { USER_DATA_FOLDERS } from "@shared/userDataFolders";
 import type { HostChildSpawner } from "../host";
 import { readableAppPath, readableWorkPath } from "../paths";
@@ -209,28 +210,30 @@ export class FileReach {
     }
     // Its names were read by its path, so it must still be the folder checked.
     await stillChecked(path, folder, checked);
-    const entries: FileListing["entries"] = [];
-    for (const entry of names.sort((a, b) => a.name.localeCompare(b.name))) {
-      const full = join(folder, entry.name);
-      if (await this.isProtected(full)) {
-        entries.push({ name: entry.name, kind: "protected" });
-        continue;
-      }
-      const facts = await lstat(full).catch(() => undefined);
-      const kind = entry.isSymbolicLink()
-        ? "link"
-        : entry.isDirectory()
-          ? "folder"
-          : entry.isFile()
-            ? "file"
-            : "other";
-      entries.push({
-        name: entry.name,
-        kind,
-        ...(kind === "file" && facts ? { size: facts.size } : {}),
-        ...(facts ? { modified: Math.round(facts.mtimeMs) } : {}),
-      });
-    }
+    const closed = await this.closedNow();
+    const entries = await readTogether(
+      names.sort((a, b) => a.name.localeCompare(b.name)),
+      async (entry): Promise<FileListing["entries"][number]> => {
+        const full = join(folder, entry.name);
+        if (await closed(full)) {
+          return { name: entry.name, kind: "protected" as const };
+        }
+        const facts = await lstat(full).catch(() => undefined);
+        const kind = entry.isSymbolicLink()
+          ? "link"
+          : entry.isDirectory()
+            ? "folder"
+            : entry.isFile()
+              ? "file"
+              : "other";
+        return {
+          name: entry.name,
+          kind,
+          ...(kind === "file" && facts ? { size: facts.size } : {}),
+          ...(facts ? { modified: Math.round(facts.mtimeMs) } : {}),
+        };
+      },
+    );
     return { folder, entries };
   }
 
@@ -309,9 +312,12 @@ export class FileReach {
   /** The folders this computer holds named like `name`, as locate_project finds them, none of the app's own. */
   async find(name: string): Promise<string[]> {
     const { found } = await locateProject(name, { managed: [], home: this.options.home });
-    const folders: string[] = [];
-    for (const one of found) if (!(await this.isProtected(one.path))) folders.push(one.path);
-    return folders.slice(0, 16);
+    const closed = await this.closedNow();
+    const open = await readTogether(found, async (one) => !(await closed(one.path)));
+    return found
+      .filter((_, index) => open[index])
+      .map((one) => one.path)
+      .slice(0, 16);
   }
 
   /**
@@ -339,17 +345,9 @@ export class FileReach {
    * a folder can hold tens of thousands of files.
    */
   private async bundlesProtected(folder: string, inside: readonly string[]): Promise<boolean> {
-    const places = this.options.protectedPlaces;
-    this.protectedReal ??= resolvedRoots(places);
-    const resolved = await this.protectedReal;
-    const ids = await placeIdentities(places);
-    const looked = new Map<string, Promise<Stats | undefined>>();
-    for (const relative of inside) {
-      const full = join(folder, relative);
-      if (closedByName(full, places, resolved, this.caseInsensitive)) return true;
-      if (await reachesIdentities(full, ids, places, looked)) return true;
-    }
-    return false;
+    const closed = await this.closedNow();
+    const hits = await readTogether(inside, (relative) => closed(join(folder, relative)));
+    return hits.some(Boolean);
   }
 
   private setAside(order: SetAsideOrder): Promise<SetAsideAnswer> {
@@ -414,16 +412,35 @@ export class FileReach {
    * resolved it, links followed (`as` is the path the crewmate named).
    */
   async closedToAnotherUser(path: string, as = path): Promise<FileRefusal | undefined> {
-    const named = normalize(this.named(path));
-    const real = await realpath(named).catch(() => named);
-    if ((await this.isProtected(named)) || (await this.isProtected(real)))
-      return protectedRefusal(as);
-    const places = this.options.privatePlaces ?? [];
-    this.privateReal ??= this.keysOf(places);
+    const [one] = await this.closedAmong([{ path, as }]);
+    return one;
+  }
+
+  /**
+   * The same refusal as `closedToAnotherUser` for each path, in that order.
+   * Closed-place identities are read once, and the paths are checked together.
+   */
+  async closedAmong(
+    paths: readonly { path: string; as?: string }[],
+  ): Promise<(FileRefusal | undefined)[]> {
+    const closed = await this.closedNow();
+    const privatePlaces = this.options.privatePlaces ?? [];
+    this.privateReal ??= this.keysOf(privatePlaces);
     const keys = await this.privateReal;
-    if (this.within(named, keys) || this.within(real, keys) || (await reachesPlace(real, places)))
-      return privateRefusal(as);
-    return undefined;
+    const privateIds = await placeIdentities(privatePlaces);
+    const privateLooked = new Map<string, Promise<Stats | undefined>>();
+    return readTogether(paths, async ({ path, as = path }) => {
+      const named = normalize(this.named(path));
+      const real = await realpath(named).catch(() => named);
+      if ((await closed(named)) || (await closed(real))) return protectedRefusal(as);
+      if (
+        this.within(named, keys) ||
+        this.within(real, keys) ||
+        (await reachesIdentities(real, privateIds, privatePlaces, privateLooked))
+      )
+        return privateRefusal(as);
+      return undefined;
+    });
   }
 
   /**
@@ -452,10 +469,18 @@ export class FileReach {
     return { real, checked };
   }
 
-  private async isProtected(path: string): Promise<boolean> {
+  /** The app's closed places, roots and identities read once, for every path that calls it. */
+  private async closedNow(): Promise<(path: string) => Promise<boolean>> {
     const places = this.options.protectedPlaces;
     this.protectedReal ??= resolvedRoots(places);
-    return closed(path, places, await this.protectedReal, this.caseInsensitive);
+    const resolved = await this.protectedReal;
+    const ids = await placeIdentities(places);
+    const looked = new Map<string, Promise<Stats | undefined>>();
+    return (path) => closedAgainst(path, places, resolved, this.caseInsensitive, ids, looked);
+  }
+
+  private async isProtected(path: string): Promise<boolean> {
+    return (await this.closedNow())(path);
   }
 
   private within(path: string, places: readonly string[]): boolean {
@@ -558,7 +583,28 @@ async function closed(
   resolved: ProtectedPlaces,
   insensitive: boolean,
 ): Promise<boolean> {
-  return closedByName(path, places, resolved, insensitive) || reachesPlace(path, places);
+  return closedAgainst(
+    path,
+    places,
+    resolved,
+    insensitive,
+    await placeIdentities(places),
+    new Map(),
+  );
+}
+
+/** `closed`'s rule against identities read once and paths looked at once in `looked`. */
+function closedAgainst(
+  path: string,
+  places: ProtectedPlaces,
+  resolved: ProtectedPlaces,
+  insensitive: boolean,
+  ids: ReadonlyMap<string, Place[]>,
+  looked: Map<string, Promise<Stats | undefined>>,
+): Promise<boolean> {
+  return closedByName(path, places, resolved, insensitive)
+    ? Promise.resolve(true)
+    : reachesIdentities(path, ids, places, looked);
 }
 
 /** `closed`'s rules a path's own name and folders settle, with no look at the disk. */
@@ -599,18 +645,6 @@ function privateRefusal(path: string): FileRefusal {
   );
 }
 
-/**
- * Check closed roots by device and inode, applying each matching root's
- * read exceptions and checking hard links to loose files in those roots.
- * A folder has more than one path - macOS reaches every one on
- * its data volume under /System/Volumes/Data too - so a place matched by
- * its path alone could be reached by another. Each place is looked at as
- * it is now, so one made since is found too.
- */
-async function reachesPlace(path: string, places: ProtectedPlaces): Promise<boolean> {
-  return reachesIdentities(path, await placeIdentities(places), places, new Map());
-}
-
 /** Each place there now, by its device and inode. */
 async function placeIdentities(places: ProtectedPlaces): Promise<Map<string, Place[]>> {
   const ids = new Map<string, Place[]>();
@@ -625,7 +659,15 @@ async function placeIdentities(places: ProtectedPlaces): Promise<Map<string, Pla
   return ids;
 }
 
-/** `reachesPlace` against identities read once; each path is looked at once in `looked`. */
+/**
+ * Check closed roots by device and inode, applying each matching root's
+ * read exceptions and checking hard links to loose files in those roots.
+ * A folder has more than one path - macOS reaches every one on
+ * its data volume under /System/Volumes/Data too - so a place matched by
+ * its path alone could be reached by another. The places are looked at as
+ * they are when a check begins, and that one look serves a whole listing.
+ * Each path is looked at once in `looked`.
+ */
 async function reachesIdentities(
   path: string,
   ids: ReadonlyMap<string, Place[]>,

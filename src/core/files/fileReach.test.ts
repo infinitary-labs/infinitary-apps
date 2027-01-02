@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import { FILE_PIECE_BYTES } from "@shared/files";
 import Database from "better-sqlite3";
 import { describe, expect, it, vi } from "vitest";
+import { busyTurnsDuring } from "../../../tests/helpers/busyTurns";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { FileReach, privateFolders, protectedPlaces } from "./fileReach";
 
@@ -101,6 +102,26 @@ describe("one computer's files", () => {
     ]);
     const app = await reach.list(dirname(userData));
     expect(app.entries).toEqual([{ name: "infinitary", kind: "protected" }]);
+  });
+
+  it("lists a folder's names together while the main process is busy", async () => {
+    const { home, reach } = computer();
+    const count = 48;
+    const names = Array.from(
+      { length: count },
+      (_, index) => `note-${String(index).padStart(2, "0")}.txt`,
+    );
+    for (const name of names) writeFileSync(join(home, "Documents", name), name);
+    const turns = await busyTurnsDuring(() =>
+      reach.list(join(home, "Documents")).then((listing) => {
+        expect(listing.entries.map((entry) => entry.name)).toEqual(
+          [...names].sort((a, b) => a.localeCompare(b)),
+        );
+        expect(listing.entries.every((entry) => entry.kind === "file")).toBe(true);
+      }),
+    );
+    // Checking one name at a time takes more than two turns a name.
+    expect(turns).toBeLessThan(count * 2);
   });
 
   it("sets a file aside whole, reads it in pieces that match its sha256, and lets it go", async () => {

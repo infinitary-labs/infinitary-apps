@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { readTogether } from "@shared/readTogether";
 import { type SecretConsumer, secretConsumerSchema, secretRefSchema } from "@shared/secrets";
 import { canonical, type RootKeys, sha256, writePrivateFile } from "./custody";
 
@@ -229,17 +230,12 @@ export class SecretVault {
   }
 
   /** Each file's record in the files' order, undefined for one that fails its check. */
-  private async readAll(files: readonly string[]): Promise<(Stored | undefined)[]> {
-    const records: (Stored | undefined)[] = [];
-    for (let at = 0; at < files.length; at += RECORDS_AT_ONCE)
-      records.push(
-        ...(await Promise.all(
-          files
-            .slice(at, at + RECORDS_AT_ONCE)
-            .map((file) => this.read(join(this.dir, "values", file))),
-        )),
-      );
-    return records;
+  private readAll(files: readonly string[]): Promise<(Stored | undefined)[]> {
+    return readTogether(
+      files,
+      (file) => this.read(join(this.dir, "values", file)),
+      RECORDS_AT_ONCE,
+    );
   }
 
   private async read(path: string): Promise<Stored | undefined> {

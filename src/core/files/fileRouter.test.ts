@@ -15,6 +15,7 @@ import type { FileOrderChannel } from "@shared/files";
 import { englishOf } from "@shared/i18n/said";
 import Database from "better-sqlite3";
 import { describe, expect, it, vi } from "vitest";
+import { busyTurnsDuring } from "../../../tests/helpers/busyTurns";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { placeLocalityChallenge } from "../devices/locality";
@@ -489,6 +490,29 @@ describe("the files command at the home", () => {
     });
     expect(homeReads).toHaveBeenCalledTimes(1);
   });
+
+  it("lists another user's folder together while the main process is busy", async () => {
+    const { home, router } = setUp({ otherUsers: true });
+    const count = 48;
+    const batch = join(home.home, "Public", "batch");
+    mkdirSync(batch, { recursive: true });
+    const manyNames = Array.from(
+      { length: count },
+      (_, index) => `shared-${String(index).padStart(2, "0")}.txt`,
+    );
+    for (const name of manyNames) writeFileSync(join(batch, name), name);
+    const turns = await busyTurnsDuring(async () => {
+      const many = await router.forTask("task-builder").list("home:~/Public/batch");
+      expect(
+        ((many.data?.entries ?? []) as { name: string; kind: string }[]).map((entry) => [
+          entry.name,
+          entry.kind,
+        ]),
+      ).toEqual([...manyNames].sort((a, b) => a.localeCompare(b)).map((name) => [name, "file"]));
+    });
+    // Checking one name at a time takes more than eight turns a name.
+    expect(turns).toBeLessThan(count * 8);
+  }, 20_000);
 
   // The reach INF-2468 set for a task that runs as another user on this Mac (docs/files.md, "Another user on this Mac").
   it("shows a task that runs as another user on this Mac every computer but the home and its own as closed", async () => {

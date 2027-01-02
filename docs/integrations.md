@@ -772,10 +772,11 @@ and `offline_access` beside them when the sign-in's own document lists that scop
 since some sign-ins give a lasting key only for it (`scopeToAsk`);
 the page then asks for consent at each sign-in.
 An app of the person's own asks it too,
-unless the app was made from a fixed list (Slack, X).
+unless the app was made from a fixed list (Slack, X),
+but forces no consent page for it, since a company may let only an administrator approve apps;
+a strict OpenID sign-in then gives that app no lasting key, and it lasts as long as its access key.
 A sign-in that refuses it runs once more without it, and then lasts as long as its access key:
-the page sends the browser back with `invalid_scope`, or the registration or the key trade is refused
-for a reason that may be the scope (`mayRefuseScope`), never for passing trouble such as a 503.
+the page sends the browser back with `invalid_scope`, or the registration or the key trade is refused for a reason that may be the scope (`mayRefuseScope`), never for passing trouble such as a 503.
 PKCE (S256) ties the code to the sign-in, the state ties the browser's answer to the page, the issuer the browser brings back is checked (RFC 9207), and the keys are asked for this server alone (RFC 8707).
 A sign-in that does not let Infinitary register itself is refused before the browser opens, in words saying to register an app of the person's own there and connect with it under "Use an app of your own".
 Every request of the sign-in goes through `guardedSignInFetch`, ending at Cancel or after 30 seconds without an answer, at whatever address the documents name, since a sign-in often lives at another address than the server: each is https, resolves its name again, connects only to the checked addresses and follows no redirect.

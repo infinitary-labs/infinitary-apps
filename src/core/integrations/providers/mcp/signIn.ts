@@ -205,6 +205,11 @@ async function signInOnce(options: SignInOptions, lasting: boolean): Promise<Mcp
     const clientAuth = app
       ? (client.token_endpoint_auth_method as McpSavedSignIn["clientAuth"])
       : clientAuthOf(client, metadata);
+    // The library forces a consent page for offline_access. An app of the
+    // person's own may be one only an administrator can approve, whose page
+    // would then never come back, so its page is asked without forcing one.
+    const unforced = app && added;
+    const pageScope = unforced ? plain : scope;
     const { authorizationUrl, codeVerifier } = await startAuthorization(
       info.authorizationServerUrl,
       {
@@ -212,11 +217,12 @@ async function signInOnce(options: SignInOptions, lasting: boolean): Promise<Mcp
         clientInformation: client,
         redirectUrl: redirectUri,
         state,
-        ...(scope ? { scope } : {}),
+        ...(pageScope ? { scope: pageScope } : {}),
         ...(resource ? { resource } : {}),
       },
     );
-    if (added) joinPrompts(authorizationUrl);
+    if (unforced && scope) authorizationUrl.searchParams.set("scope", scope);
+    joinPrompts(authorizationUrl);
     await options.open(
       authorizationUrl.href,
       { port: loopback.port, ended: ended.signal },

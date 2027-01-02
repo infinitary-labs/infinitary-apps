@@ -71,6 +71,23 @@ describe("the offline_access an MCP sign-in asks", () => {
     expect(pages[0]?.getAll("prompt")).toEqual(["login consent"]);
   });
 
+  it("joins it too where the server itself names offline_access", async () => {
+    const { pages, signedIn } = await signIn({
+      listed: ["notes:read", "offline_access"],
+      prompt: "login",
+    });
+    await signedIn;
+    expect(pages[0]?.getAll("prompt")).toEqual(["login consent"]);
+  });
+
+  it("forces no consent page for the person's own app, which an administrator may have approved", async () => {
+    const { pages, signedIn } = await signIn({ offline: true }, ["notes:read", "offline_access"]);
+    expect((await signedIn).refreshToken).toEqual(expect.any(String));
+    expect(pages.map((page) => [page.get("scope"), page.get("prompt")])).toEqual([
+      ["notes:read offline_access", null],
+    ]);
+  });
+
   it("is asked for the person's own app, and left out once its page refuses the app that scope", async () => {
     const allowed = await signIn({ offline: true }, ["notes:read", "offline_access"]);
     expect((await allowed.signedIn).refreshToken).toEqual(expect.any(String));

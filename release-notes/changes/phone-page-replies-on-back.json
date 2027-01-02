@@ -22,6 +22,7 @@
       "area": "cards",
       "title": "Cards and panels move again in a browser",
       "body": "With Infinitary open in a browser, cards now slide and menus grow as they do in the app's own window. Before, each of these moves was over at once. With reduced motion on, nothing moves, as before.",
+      "noPicture": "A still picture looks the same with the move as without it.",
       "noDocsSite": "No docs site page describes how the app moves.",
       "provenance": {
         "origin": "change"

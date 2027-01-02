@@ -103,7 +103,7 @@ import Testing
         var heard: [PhonePanelPush] = []
         session.onPanelPush = { heard += $0 }
         for _ in 0..<2 { _ = session.hearReads(push: { heard.append($0) }, resync: {}) }
-        computer.push("inf:cards", #"[{"id":"card-1","title":"Chart the sounding","body":"<p>Twelve fathoms.</p>","actions":[]}]"#)
+        computer.push("inf:cards", #"[{"id":"card-1","author":"firstmate","title":"Chart the sounding","body":"<p>Twelve fathoms.</p>","actions":[]}]"#)
         try await until("the card list") { !heard.isEmpty }
         #expect(heard.count == 3)
         let places = heard.map { push in push.written.utf8.withContiguousStorageIfAvailable { $0.baseAddress } }

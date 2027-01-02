@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.FACT_GAP
 import com.getinfinitary.kit.PhoneConversation
 import com.getinfinitary.kit.PhoneConversationPage
 import com.getinfinitary.kit.PhoneConversationRound
@@ -142,7 +143,6 @@ fun ConversationKept.openOnHome(id: String, session: PhoneSession, focus: Projec
 fun openCardOnHome(id: String, session: PhoneSession, focus: ProjectFocus, scope: CoroutineScope, before: () -> Unit = {}) {
     fun show() { before(); session.show(id) }
     if (session.cards.value.any { it.id == id && it.comesForward(session.taskBoard.value) }) {
-        if (!session.canChange) return
         scope.launch {
             if (attempt { session.bringForward(id) }.isSuccess) { focus.letThrough(id); show() }
         }
@@ -151,7 +151,11 @@ fun openCardOnHome(id: String, session: PhoneSession, focus: ProjectFocus, scope
     // The stage's own rule (`onStage`): a card awaiting its author is off the stage unless it was sent back.
     val live = session.cards.value.firstOrNull { it.id == id && !it.isPast && (it.awaiting == null || it.sentBackAt != null) }
     if (live != null) {
-        if (live.minimized) scope.launch { attempt { session.bringBack(id) } }
+        if (live.minimized) {
+            scope.launch { attempt { session.bringBack(id) } }
+            // Out of reach the session refuses that in words, which show where the person pressed.
+            if (!session.canChange) return
+        }
         focus.letThrough(id)
         show()
         return
@@ -175,6 +179,8 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
     val lastTurnJson by session.lastTurn.collectAsState()
     val busy by session.firstmateBusy.collectAsState()
     val cards by session.cards.collectAsState()
+    val bringing by session.bringing.collectAsState()
+    val notice by session.changeNotice.collectAsState()
     val revision by session.conversationRevision.collectAsState()
     val turn = remember(lastTurnJson) { lastTurnJson?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
 
@@ -258,10 +264,17 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
                     ) { Text(label, style = PhoneFonts.subheadline) }
                 }
             }
-            if (kept.cards) {
-                CardsView(cards, focus, shown, openCard)
-            } else {
-                Everything(session, PhoneConversation.shown(shown, turns), partial, more, read || turn == null, busy, ::readEarlier, openCard)
+            Box(Modifier.weight(1f)) {
+                if (kept.cards) {
+                    CardsView(cards, focus, shown, bringing, openCard)
+                } else {
+                    Everything(session, PhoneConversation.shown(shown, turns), partial, more, read || turn == null, busy, ::readEarlier, openCard)
+                }
+            }
+            // Home's own notice is under this sheet, so why a tile's card did not come is said here.
+            notice?.let {
+                Text(it.words, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space5, vertical = PhoneTheme.space3).testTag("conversation-change-notice"))
             }
         }
     }
@@ -315,6 +328,8 @@ private fun CardsView(
     cards: List<com.getinfinitary.kit.PhoneCard>,
     focus: ProjectFocus,
     rounds: List<PhoneConversationRound>,
+    /** The cards the computer is bringing forward (`PhoneSession.bringing`). */
+    bringing: Set<String>,
     openCard: (String) -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -331,16 +346,16 @@ private fun CardsView(
         }
         if (waiting.isNotEmpty()) Section(PhoneMessages.`shellConversationWaitingOnYou`(), "waiting") {
             for (card in waiting) {
-                Tile(card.id, card.title, PhoneConversation.presentation(card), null, openCard)
+                Tile(card.id, card.title, PhoneConversation.presentation(card), null, bringing, openCard)
                 (card.value["createdAt"] as? JsonPrimitive)?.content?.toDoubleOrNull()?.let { Text(ConversationTime.whenAt(it), style = PhoneFonts.caption, color = palette.muted) }
             }
         }
         if (answered.isNotEmpty()) Section(PhoneMessages.`shellConversationAnswered`(), "answered") {
             for (done in answered) {
-                Tile(done.card.id, done.card.title, done.card.presentation, done.card.taskKey, openCard)
+                Tile(done.card.id, done.card.title, done.card.presentation, done.card.taskKey, bringing, openCard)
                 val act = if (done.round.kind == PhoneConversationRound.Kind.choice) PhoneMessages.`shellConversationYouChose`(`label` = done.round.you)
                 else PhoneMessages.`shellConversationYouReplied`(`words` = done.round.cue)
-                Text("$act · ${ConversationTime.whenAt(done.at)}", style = PhoneFonts.caption, color = palette.muted, maxLines = 2,
+                Text("$act${FACT_GAP}${ConversationTime.whenAt(done.at)}", style = PhoneFonts.caption, color = palette.muted, maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
             }
         }
@@ -351,7 +366,7 @@ private fun CardsView(
 private fun Section(title: String, id: String, rows: @Composable () -> Unit) {
     val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().testTag("conversation-section-$id"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-        Text(title.uppercase(), style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.semantics { heading() })
+        Text(title, style = PhoneFonts.caption, color = palette.muted, modifier = Modifier.semantics { heading() })
         rows()
     }
 }
@@ -402,7 +417,8 @@ private fun RoundView(session: PhoneSession, shown: PhoneShownRound, before: Pho
 
 @Composable
 private fun Recorded(session: PhoneSession, round: PhoneConversationRound, working: Boolean, openCard: (String) -> Unit) {
-    round.card?.let { Tile(it.id, it.title, it.presentation, it.taskKey, openCard) }
+    val bringing by session.bringing.collectAsState()
+    round.card?.let { Tile(it.id, it.title, it.presentation, it.taskKey, bringing, openCard) }
     // A message that sent only pictures or files shows what it sent alone, as on the Mac.
     val choice = round.kind == PhoneConversationRound.Kind.choice
     val rowsOnly = !choice && round.shown.isBlank() && (round.sent != null || round.files.isNotEmpty())
@@ -446,7 +462,7 @@ private fun You(session: PhoneSession, words: AnnotatedString?, round: PhoneConv
     var showsReplaced by remember(round?.id) { mutableStateOf(false) }
     val struck = round?.takenBack == true
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (round?.through == true) Text(PhoneMessages.`shellLastTurnFromCommand`(`command` = "infinitary-axi"), style = PhoneFonts.micro, color = palette.muted)
+        if (round?.through == true) Text(PhoneMessages.`shellLastTurnFromCommand`(`command` = "infinitary-axi"), style = PhoneFonts.caption, color = palette.muted)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (struck) Text(PhoneMessages.`shellLastTurnReverted`(), style = PhoneFonts.caption, color = palette.muted,
                 modifier = Modifier.testTag("conversation-reverted"))
@@ -465,7 +481,7 @@ private fun You(session: PhoneSession, words: AnnotatedString?, round: PhoneConv
             SentRows(session, round.sent, round.files)
             round.replaces?.let { replaced ->
                 Text(
-                    PhoneMessages.`shellConversationEdited`() + if (showsReplaced) " ▴" else " ▾", style = PhoneFonts.micro, color = palette.muted,
+                    PhoneMessages.`shellConversationEdited`() + if (showsReplaced) " ▴" else " ▾", style = PhoneFonts.caption, color = palette.muted,
                     modifier = Modifier.clickable(role = Role.Button) { showsReplaced = !showsReplaced }.testTag("conversation-edited"),
                 )
                 if (showsReplaced) Text(replaced.ifBlank { PhoneMessages.`phoneComposerPictureOnly`() }, style = PhoneFonts.caption.ownDirectionFromLeading(),
@@ -485,7 +501,7 @@ private fun Mate(
     val stopping = session?.firstmateTurn?.collectAsState()?.value?.stopping == true
     val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-        if (crewmate) Text(PhoneMessages.`shellConversationCrewmate`(), style = PhoneFonts.mono, color = palette.muted)
+        if (crewmate) Text(PhoneMessages.`shellConversationCrewmate`(), style = PhoneFonts.caption, color = palette.muted)
         else Box(Modifier.padding(top = 5.dp).size(10.dp).background(if (working) palette.hot else palette.accent, CircleShape))
         SelectionContainer(Modifier.weight(1f, fill = tryAgain == null)) {
             Text(
@@ -503,7 +519,7 @@ private val BUBBLE = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottom
 
 /** A card the captain acted on, drawn small: its kind's chip, its title and its task's key; a press opens it on Home. */
 @Composable
-private fun Tile(id: String, title: String, presentation: String, taskKey: String?, open: (String) -> Unit) {
+private fun Tile(id: String, title: String, presentation: String, taskKey: String?, bringing: Set<String>, open: (String) -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
     Row(
@@ -523,9 +539,10 @@ private fun Tile(id: String, title: String, presentation: String, taskKey: Strin
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Box(Modifier.size(6.dp).background(tone, CircleShape))
-            Text(kind, style = PhoneFonts.micro, color = tone)
+            Text(kind, style = PhoneFonts.caption, color = tone)
         }
         Text(title, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (id in bringing) WorkingMark()
         taskKey?.let { Text(it, style = PhoneFonts.mono, color = palette.muted) }
         Spacer(Modifier.size(0.dp))
     }

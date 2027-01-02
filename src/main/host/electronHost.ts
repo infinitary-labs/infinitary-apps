@@ -1,8 +1,12 @@
+import { relaunchHoldingProxy } from "@core/helper/carriedProxy";
 import { packageLauncher } from "@core/helper/launcher";
 import type { HostCapabilities } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import { macGraphics } from "@core/placed/macGraphics";
+import { networkReader } from "@core/placed/networkReader";
 import type { SecretClipboard } from "@core/secrets/clipboard";
+import type { SecretCustody } from "@core/secrets/custody";
+import { UnsentWords } from "@core/update/unsentWords";
 import * as m from "@shared/i18n/messages.generated";
 import { type BuildFlavor, userDataFolderFor } from "@shared/userDataFolders";
 import {
@@ -15,11 +19,11 @@ import {
   shell,
 } from "electron";
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
-import { relaunchInstalledCopy } from "../appImageRestart";
 import { electronAwakePort } from "../awakeHold";
 import { createLinkPreviewDrawer } from "../linkPreview/draw";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
+import { relaunchInstalledCopy } from "../relaunchInstalledCopy";
 import { needsLinger } from "../startAtBootContext";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
@@ -115,6 +119,8 @@ export type ElectronHostOptions = {
   autostartName?: string | undefined;
   /** The flavor of this run's folders (../workContext.ts `ownRunFlavor`), when the window knows it. */
   flavor?: BuildFlavor | undefined;
+  /** Where the app's key to its extension in the person's Chrome is kept (./nativeSecrets.ts `ownChromeKeyStore`). */
+  ownChromeKeyStore?: SecretCustody | undefined;
   /** A run from source on the person's own data folder (`HostAppInfo.sourceOnOwnData`). */
   sourceOnOwnData?: boolean | undefined;
   /**
@@ -283,6 +289,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     })(),
     ...(options.openOwnWindow ? { openOwnWindow: options.openOwnWindow } : {}),
     ...(options.resetForController ? { resetForController: options.resetForController } : {}),
+    unsentWords: new UnsentWords(),
     needsLinger: () => needsLinger(app.getPath("userData")),
     ...(options.installedKeys ? { installedKeys: options.installedKeys } : {}),
     // An isolated run is started from outside, which starts it again; only a
@@ -298,7 +305,6 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
           isolated: Boolean(isolatedUserDataDir),
           execPath,
           args: [],
-          env: hostEnv(),
           pid: process.pid,
           electronRelaunch: (next, args) => {
             app.relaunch(next ? { execPath: next, args: [...args] } : undefined);
@@ -309,7 +315,8 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     // A Windows installer's hand-over opens the new copy: a window only quits,
     // and a command ends as its own update ends it, for its starter.
     endForInstaller: () => {
-      if (options.relaunch) options.relaunch();
+      const { relaunch } = options;
+      if (relaunch) void relaunchHoldingProxy(app.getPath("userData"), () => relaunch());
       else app.quit();
     },
     // Every notification this computer posts passes here, so its words hide what the window hides (docs/private-details.md).
@@ -398,16 +405,27 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     // A page the captain holds that asks for a file gets it from the app's own
     // picker, a sheet over the app's window, never one on the page's hidden
     // window (docs/task-browser.md, "A page that asks for a file").
-    browser: createTaskBrowserHost(async ({ multiple }) => {
-      const owner = frontWindows().find((win) => win.isFocused()) ?? frontWindows()[0];
-      if (!owner) return [];
-      const picked = await dialog.showOpenDialog(owner, {
-        properties: multiple ? ["openFile", "multiSelections"] : ["openFile"],
-        buttonLabel: m.dialogAttach(),
-      });
-      return picked.canceled ? [] : picked.filePaths;
-    }, openExternal),
+    browser: createTaskBrowserHost(
+      async ({ multiple }) => {
+        const owner = frontWindows().find((win) => win.isFocused()) ?? frontWindows()[0];
+        if (!owner) return [];
+        const picked = await dialog.showOpenDialog(owner, {
+          properties: multiple ? ["openFile", "multiSelections"] : ["openFile"],
+          buttonLabel: m.dialogAttach(),
+        });
+        return picked.canceled ? [] : picked.filePaths;
+      },
+      openExternal,
+      undefined,
+      options.ownChromeKeyStore,
+    ),
     ...(diskVolumeProcessPath ? { diskDiscovery: diskDiscovery(diskVolumeProcessPath) } : {}),
+    networkReader: () =>
+      networkReader({
+        packaged: app.isPackaged,
+        resourcesDir: process.resourcesPath,
+        appDir: app.getAppPath(),
+      }),
     ...(hostPlatform() === "darwin"
       ? {
           graphicsProcess: macGraphics({

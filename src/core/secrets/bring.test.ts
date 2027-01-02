@@ -4,6 +4,7 @@ import type { Card } from "@shared/cards";
 import { SECRET_BRING_CARD_WORDS, secretBringRows } from "@shared/secretBring";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
+import { untilReleased } from "../../../tests/helpers/heldProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import {
@@ -431,7 +432,7 @@ describe("bringing secrets from another tool", () => {
       const av = tool(
         f.project,
         "av",
-        `: > '${started}'; while [ ! -e '${go}' ]; do sleep 0.05; done; printf 'A=${MARKER}\\0'`,
+        `: > '${started}'\n${untilReleased(go, BUDGET.timeout)}\nprintf 'A=${MARKER}\\0'`,
       );
       await f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
       const raised = f.cards.length;

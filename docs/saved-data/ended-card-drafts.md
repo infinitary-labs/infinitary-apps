@@ -21,7 +21,26 @@ so every pick it holds counts as the captain's.
 Its ended card still up has no rows,
 so the next start puts the put-off's draft back on it (`EndedCards.restore`).
 
+`card_drafts` takes three kinds of row with no migration, for picks a repeated question starts with (`docs/card-authoring.md`,
+"A question asked again").
+`brought:<name>` on the new card holds the option values the question had when its pick came over,
+and goes with the captain's first change to that question.
+`moved:<name>` on the ended card holds the answer given away,
+so that answer is not counted as unsent while it stands.
+`carry-decided` on a card opened under an ended card's own id says what it starts with is settled,
+and goes as the card first reaches the stage.
+A build that does not know them keeps the picks, shows no line about them and counts the ended card's pick as unsent.
+
 A card ended before this change has no rows and no `quiet`,
 and reads as it did.
 A build without the step refuses the record,
 as for any step it does not know.
+
+`card_drafts` takes one more kind of row with no migration, `waiting:<device>`:
+how many pictures and files wait for the card on each page of that device,
+and when the device was last heard,
+its id empty for the first mate's own computer (`docs/card-authoring.md`,
+"Files that wait elsewhere").
+It goes with the card's other rows,
+and holds no file name or byte.
+A build that does not know it reads the card's draft as it did.

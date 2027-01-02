@@ -45,6 +45,7 @@ function home() {
           },
         },
       },
+      appDownload: "",
       userData,
       worktreesDir: join(userData, "worktrees"),
       beforeUse: async () => {},

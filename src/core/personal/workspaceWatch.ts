@@ -1,8 +1,8 @@
 import { realpathSync } from "node:fs";
-import { readdir, stat } from "node:fs/promises";
+import { readdir, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { FolderWatcher } from "../folderWatch";
-import { watchTree } from "../treeWatch";
+import { TREE_SKIPPED, watchTree } from "../treeWatch";
 import { errorText } from "./errorText";
 import { isPanelFolder } from "./liveWorkspace";
 import type { PersonalExtensionsOptions } from "./personalExtensionsOptions";
@@ -14,7 +14,7 @@ const SETTLE_MS = 5_000;
 
 /** What the workspace watch reads of the personal extension host, and the host's rescan. */
 export type WorkspaceWatchHost = {
-  options: PersonalExtensionsOptions;
+  options: Pick<PersonalExtensionsOptions, "workspaceDir" | "debounceMs" | "pollMs" | "settleMs">;
   log: (message: string) => void;
   readonly enabled: boolean;
   readonly disposed: boolean;
@@ -22,8 +22,11 @@ export type WorkspaceWatchHost = {
 };
 
 /**
- * The watch on the personal workspace: a change rescans it after a short
- * debounce.
+ * The watch on the personal workspace: after a short debounce, a folder
+ * event compares the files of the panels and of the person's own runbooks,
+ * which can bring panels, with what the rails were last built from, and only
+ * a difference rescans them. An event alone proves no change: a
+ * Mac's clonefile(2) reports one on a file it only read (issue #3619).
  * The watch (../treeWatch.ts) skips installed packages and `.git`, and
  * runs on a thread of its own on Linux, where a large removal on the main
  * thread held it for seconds. It can miss a save on a Mac: a new watch
@@ -31,7 +34,7 @@ export type WorkspaceWatchHost = {
  * the disk is busy without naming them. A missed save
  * would leave the old panel drawing, so for a few seconds after each
  * sign of activity (the watch opening, a folder event, a crewmate's
- * write) the source mtimes are read again on a short clock, and once
+ * write) the files are compared again on a short clock, and once
  * more when a window comes to the front. At rest no clock runs.
  */
 export class WorkspaceWatch {
@@ -121,7 +124,7 @@ export class WorkspaceWatch {
     if (this.debounce) clearTimeout(this.debounce);
     this.debounce = setTimeout(() => {
       this.debounce = null;
-      void this.host.refresh();
+      void this.pollWorkspace();
     }, this.host.options.debounceMs ?? DEBOUNCE_MS);
     this.debounce.unref?.();
   }
@@ -134,12 +137,12 @@ export class WorkspaceWatch {
     void this.host.refresh();
   }
 
-  /** mtime+size of every non-hidden file under each loaded extension. */
+  /** What tells a change in each file and link under each panel's folder and under `runbooks/`. */
   async workspaceFingerprint(): Promise<string> {
-    const ids = await this.discover();
+    const folders = [...(await this.discover()), "runbooks"];
     const parts: string[] = [];
-    for (const id of ids) {
-      await walkSourceStats(join(this.host.options.workspaceDir, id), id, parts);
+    for (const folder of folders) {
+      await walkSourceStats(join(this.host.options.workspaceDir, folder), folder, parts);
     }
     return parts.join("\n");
   }
@@ -176,16 +179,18 @@ async function walkSourceStats(dir: string, rel: string, parts: string[]): Promi
   }
   entries.sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
-    if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+    if (TREE_SKIPPED.includes(entry.name)) continue;
     const path = join(dir, entry.name);
-    const child = rel ? `${rel}/${entry.name}` : entry.name;
+    const child = `${rel}/${entry.name}`;
     if (entry.isDirectory()) await walkSourceStats(path, child, parts);
-    else if (entry.isFile()) {
+    else if (entry.isFile() || entry.isSymbolicLink()) {
       try {
         const info = await stat(path);
-        parts.push(`${child}:${info.mtimeMs}:${info.size}`);
+        if (entry.isSymbolicLink()) parts.push(`${child} -> ${await realpath(path)}`);
+        if (info.isFile())
+          parts.push(`${child}:${info.ino}:${info.size}:${info.mtimeMs}:${info.ctimeMs}`);
       } catch {
-        // The file left between readdir and stat; skip it.
+        // The file left between readdir and stat, or a link leads nowhere; skip it.
       }
     }
   }

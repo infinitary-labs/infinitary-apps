@@ -81,6 +81,8 @@ const isolatedUnit = [
   // Loses every folder event by mocking node:fs, whose silent watch folderWatch.ts
   // would keep for every later file of a shared worker.
   "src/core/personal/personalExtensions.lostEvent.test.ts",
+  // Mocks treeWatch.ts, which a shared worker would keep for every later file.
+  "src/core/personal/workspaceWatch.bounded.test.ts",
   // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/workspace/heldReads.test.ts",
   // Holds each step of the pool of working copies by mocking ./git, ./linkOut and

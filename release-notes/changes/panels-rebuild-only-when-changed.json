@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "panels-rebuild-only-when-changed",
+      "kind": "fix",
+      "area": "other",
+      "title": "Your panels rebuild only when one of them changes",
+      "body": "Infinitary used to read all your panels again whenever any other file in the panels' folder was touched. On a Mac, if another computer keeps a copy of your first mate, that could repeat for a while and keep your Mac busy for nothing. Now only a change to a panel's own files, or to one of your own runbooks, makes the app read your panels again.",
+      "noPicture": "No screen changes: the panels look the same, and only how often they rebuild differs.",
+      "noDocsSite": "No page describes when panels rebuild.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

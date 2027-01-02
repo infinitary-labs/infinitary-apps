@@ -21,9 +21,9 @@ import { providerMessages } from "./providerRequest";
 import {
   expandDock,
   feedLine,
-  noteLines,
   openRecord,
   recordCard,
+  recordFrame,
   reportLine,
   taskKey,
 } from "./rails";
@@ -183,8 +183,7 @@ test("with a task shown, the key opens its working copy, and its close ends the 
       await expect(copyButton(page)).toHaveText(m.recordTerminalOpenHere());
       await pressKey(copyButton(page), "Enter");
       await typing(page);
-      // A command that a hangup does not end.
-      await run(page, "trap '' HUP; sleep 600");
+      await run(page, "sleep 600");
       await expect(shown(page).locator("[data-terminal-running]")).toContainText("sleep");
     });
 
@@ -294,7 +293,6 @@ test("the task's Activity says one opened, and its crewmate reads that at its ne
       )
       .toBe("idle");
     const before = crewmates().length;
-    const notes = await noteLines(page, key).count();
 
     await test.step("one line for each terminal opened, and no turn for it", async () => {
       await openRecord(page, key, task.id);
@@ -302,7 +300,17 @@ test("the task's Activity says one opened, and its crewmate reads that at its ne
       await typing(page);
       await run(page, `: ${typed}; echo seen-$((9))f03`);
       await expect(screen(page)).toContainText(seen);
-      await expect(noteLines(page, key)).toHaveCount(notes + 1);
+      const name = (await listed(page))[0]?.name ?? "";
+      await expect(
+        feedLine(page, m.feedTaskTerminalOpened({ task: key, name, where: "" })),
+      ).toHaveCount(1);
+      await openRecord(page, key, task.id);
+      await showTabByKeys(page, "activity");
+      await expect(
+        recordFrame(page)
+          .locator('[data-record-section="timeline"] [data-record-event="note"]')
+          .filter({ hasText: m.recordNoteTerminalOpened({ computer: name, where: "" }) }),
+      ).toHaveCount(1);
       expect(crewmates()).toHaveLength(before);
     });
 

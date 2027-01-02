@@ -572,6 +572,7 @@
   "devicesTakesNoWork": "{device} ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.",
   "devicesTerminalContainerAlone": "Infinitary n’a pas pu lire ce que contient le conteneur ou la machine virtuelle {name} dans {app}, et sa copie de travail n’existe plus ; tout est donc conservé.",
   "devicesTerminalContainerHolds": "Le conteneur ou la machine virtuelle {name} dans {app} contient du travail qui ne peut pas en sortir et reste donc en place : {holds}. Le reste de ce travail est dans {folder}.",
+  "devicesTerminalContainerHoldsAlone": "Le conteneur ou la machine virtuelle {name} dans {app} contient du travail qui ne peut pas en sortir et reste donc en place : {holds}. Sa copie de travail n’existe plus.",
   "devicesTerminalContainerUnknown": "Infinitary n’a pas pu lire dans quel conteneur ou quelle machine virtuelle la tâche de {folder} a tourné ; les deux sont donc conservés.",
   "devicesTerminalContainerUnread": "Infinitary n’a pas pu lire ce que contient le conteneur ou la machine virtuelle {name} dans {app} ; tout est donc conservé, avec sa copie de travail dans {folder}.",
   "devicesTerminalControlOnly": "Il peut contrôler votre second depuis Infinitary ouvert sur {here}, et ne prend aucun travail.",

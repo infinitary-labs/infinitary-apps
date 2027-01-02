@@ -1,6 +1,6 @@
-import { basename, dirname, join } from "node:path";
+import { join } from "node:path";
 import type { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
-import { setAsideFoldersOf } from "../homeMove/setAsideTasks";
+import { setAsideIn } from "../homeMove/setAsideTasks";
 import type { LoadLine } from "../placed/loadLine";
 import { configureInsideCopies } from "../workspace/insideCopy";
 import { containerOwner, ENVIRONMENTS_DIR, foldersIn } from "./environmentFolders";
@@ -15,7 +15,7 @@ import {
  * nothing of it runs: no task of its own closes them any more. One that holds
  * work nothing here can read stays, and is answered (`TaskEnvironments.endAll`),
  * as long as its task's folder in `tasksDir` keeps the record that names it, or
- * one a change of first mate set aside does (`asideOf`). While
+ * one a change of first mate set aside does (`setAsideIn`). While
  * those records cannot be listed, or nothing may be asked any more, none ends
  * and `staying` is null: nobody can say which stay. `ended` is false while a
  * runtime that did not answer, or failed at one, may still hold others. Its
@@ -97,9 +97,7 @@ function profileEnvironments(options: ProfileEnvironments): TaskEnvironments {
     scriptsDir: join(resourcesDir, "worker-environments"),
     owner: containerOwner(dataDir),
     folderOf,
-    // A computer's work sits in the app's own data folder, which holds what was set aside.
-    asideOf: (taskId) =>
-      setAsideFoldersOf(basename(dataDir) === "work" ? dirname(dataDir) : dataDir, taskId),
+    asideIn: () => setAsideIn(dataDir),
     runsInside,
     ...(load ? { load: (taskId: string) => load.forTask(taskId) } : {}),
     // A reading someone else asked for serves the line too, so none is taken beside it.

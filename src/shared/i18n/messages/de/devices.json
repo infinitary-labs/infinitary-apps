@@ -563,6 +563,7 @@
   "devicesTakesNoWork": "{device} übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.",
   "devicesTerminalContainerAlone": "Infinitary konnte nicht lesen, was der Container oder die virtuelle Maschine {name} in {app} enthält, und die Arbeitskopie dazu gibt es nicht mehr. Deshalb bleibt alles bestehen.",
   "devicesTerminalContainerHolds": "Der Container oder die virtuelle Maschine {name} in {app} enthält Arbeit, die sich nicht herausholen lässt, und bleibt deshalb bestehen: {holds}. Der Rest dieser Arbeit liegt in {folder}.",
+  "devicesTerminalContainerHoldsAlone": "Der Container oder die virtuelle Maschine {name} in {app} enthält Arbeit, die sich nicht herausholen lässt, und bleibt deshalb bestehen: {holds}. Die Arbeitskopie dazu gibt es nicht mehr.",
   "devicesTerminalContainerUnknown": "Infinitary konnte nicht lesen, in welchem Container oder welcher virtuellen Maschine die Aufgabe in {folder} lief. Deshalb bleibt beides bestehen.",
   "devicesTerminalContainerUnread": "Infinitary konnte nicht lesen, was der Container oder die virtuelle Maschine {name} in {app} enthält. Deshalb bleibt alles bestehen, auch die Arbeitskopie in {folder}.",
   "devicesTerminalControlOnly": "Er kann deinen ersten Offizier über das auf {here} geöffnete Infinitary steuern und übernimmt keine Arbeit.",

@@ -19,6 +19,7 @@ import {
 import { folderEntries, holdsNoFiles, isFindersNote } from "../files/holdsNoFiles";
 import { refuseMounts } from "../folderMounts";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
+import { setAsideIn } from "../homeMove/setAsideTasks";
 import { RECEIVER_SETTINGS_FILE } from "../paths";
 import { removeUnlocking } from "../removePastRefusals";
 import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
@@ -202,9 +203,19 @@ export type CleanUpResult = {
   claude?: MachineLoginOutcome | "later";
 };
 
-/** The containers a removal left here, by the records it kept with them, for `status` to name. */
-export const containersKept = async (dataDir: string): Promise<KeptContainer[]> =>
-  besideCopies(dataDir, await stayingIn(join(dataDir, "tasks"), containerOwner(dataDir)));
+/**
+ * The containers a removal left here, for `status` to name: by the records it
+ * kept with them, and by those a change of first mate set aside. The latter
+ * outlive their containers, which a removal that kept none shows by taking
+ * the list of what ran here.
+ */
+export async function containersKept(dataDir: string): Promise<KeptContainer[]> {
+  const ran = await isThere(join(dataDir, ENVIRONMENTS_DIR));
+  const aside = ran ? await setAsideIn(dataDir).catch(() => []) : [];
+  const places = [join(dataDir, "tasks"), ...aside.flatMap(({ dir, own }) => (own ? [dir] : []))];
+  const each = places.map((place) => stayingIn(place, containerOwner(dataDir)));
+  return besideCopies(dataDir, (await Promise.all(each)).flat());
+}
 
 const besideCopies = (
   dataDir: string,
@@ -313,7 +324,8 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   for (const entry of inTasks ?? []) {
     const path = join(tasksDir, entry.name);
     if (isFindersNote(entry.name)) continue;
-    const stays = contained.has(entry.name);
+    // One whose record was set aside has none here.
+    const stays = contained.has(entry.name) && (await isThere(join(path, KEPT_FILE)));
     if (entry.name === KEPT_INDEX_DIR) await remove(path);
     else if (entry.isDirectory() && isTaskName(entry.name) && isTaskFolder(path)) {
       const refusals = await removeTaskFolder(path, stays ? KEPT_FILE : undefined);

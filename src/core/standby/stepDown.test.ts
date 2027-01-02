@@ -190,6 +190,23 @@ describe("an old home that returns", () => {
     ]);
   });
 
+  it("lists every task whose work is only in a folder there, however many, and no feed line past the twentieth", () => {
+    const home = setUp({ copies: [studio()], answers: {} });
+    const titles = Array.from({ length: 21 }, (_, n) => `Never pushed ${n}`);
+    for (const [n, title] of titles.entries()) {
+      const worktreeDir = join(home.userData, "worktrees", `t-${n}`);
+      mkdirSync(worktreeDir, { recursive: true });
+      seedTask(home.tasks, { id: `t-${n}`, title, status: "idle", worktreeDir, branch: `b-${n}` });
+    }
+    home.at(6_000);
+    home.tasks.note("t-0", "Merged", { news: false, feed: true });
+
+    const lines = home.neverSent(5_000);
+
+    expect(lines.map(({ task }) => task).sort()).toEqual([...titles].sort());
+    expect(lines.map(({ text }) => text)).not.toContain("Merged");
+  });
+
   it("dials no copy in its reach, and keeps its place when no copy answers as a home", async () => {
     const home = setUp({
       copies: [

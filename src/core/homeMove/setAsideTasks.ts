@@ -1,8 +1,8 @@
 import type { Dirent } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { crewStore, removeStore } from "../antigravity/antigravityHomes";
 import { foldersIn as allFoldersIn, KEPT_FILE } from "../environments/environmentFolders";
-import { stayingIn } from "../environments/taskEnvironments";
+import { type AsideIn, stayingIn } from "../environments/taskEnvironments";
 import { readdir } from "../plainFs";
 import { MADE_SINCE_DIR, MOVED_AWAY_DIR } from "./record";
 
@@ -60,15 +60,24 @@ export async function setAsideTasks(homeData: string): Promise<SetAsideTask[]> {
 /** A task's folders made again more than once before a move was undone (`moveMadeSince`). */
 const MADE_AGAIN = /^\d+-crewmates$/;
 
+/** The work service's tasks in a move's folder; every other place there is the first mate's. */
+const WORK_TASKS = join("work", "tasks");
+
 /**
- * Every place the folder of `taskId` may have under `moved-away/`. It throws
- * while one of them cannot be listed, since nobody can say then that none
- * holds it.
+ * Every place under `moved-away/` that may hold the folders of tasks, `own`
+ * those of the app profile at `dataDir`, whose containers carry its mark. It
+ * throws while one of them cannot be listed, since nobody can say then that
+ * none holds a task's.
  */
-export async function setAsideFoldersOf(homeData: string, taskId: string): Promise<string[]> {
-  const away = join(homeData, MOVED_AWAY_DIR);
+export async function setAsideIn(dataDir: string): Promise<AsideIn[]> {
+  // A computer's work sits in the app's own data folder, which holds what was set aside.
+  const ofWork = basename(dataDir) === "work";
+  const away = join(ofWork ? dirname(dataDir) : dataDir, MOVED_AWAY_DIR);
   const each = (await allFoldersIn(away)).map(async (move) =>
-    (await taskParentsIn(join(away, move))).map((parent) => join(away, move, parent, taskId)),
+    (await taskParentsIn(join(away, move))).map((parent) => ({
+      dir: join(away, move, parent),
+      own: (parent === WORK_TASKS) === ofWork,
+    })),
   );
   return (await Promise.all(each)).flat();
 }

@@ -563,6 +563,7 @@
   "devicesTakesNoWork": "{device} takes no work. Turn on Can take work for it in Settings → Devices.",
   "devicesTerminalContainerAlone": "Infinitary could not read what the container or virtual machine {name} in {app} holds, and its working copy is gone, so it stays.",
   "devicesTerminalContainerHolds": "The container or virtual machine {name} in {app} holds work that cannot come out, so it stays: {holds}. The rest of that work is in {folder}.",
+  "devicesTerminalContainerHoldsAlone": "The container or virtual machine {name} in {app} holds work that cannot come out, so it stays: {holds}. Its working copy is gone.",
   "devicesTerminalContainerUnknown": "Infinitary could not read which container or virtual machine ran the task in {folder}, so both stay.",
   "devicesTerminalContainerUnread": "Infinitary could not read what the container or virtual machine {name} in {app} holds, so it stays, with its working copy in {folder}.",
   "devicesTerminalControlOnly": "It can control your first mate from Infinitary opened on {here}, and takes no work.",

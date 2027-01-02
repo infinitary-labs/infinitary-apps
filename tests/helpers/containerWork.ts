@@ -19,6 +19,7 @@ import { TaskEnvironments } from "@core/environments/taskEnvironments";
 import { PlacedTasks } from "@core/helper/placedTasks";
 import { WorkingCopies } from "@core/helper/workingCopies";
 import { configureGitRoute } from "@core/hostEnv";
+import { KeyedTurns } from "@core/keyedTurns";
 import { git } from "@core/workspace/git";
 import { forgetInside } from "@core/workspace/insideCopy";
 import { expect } from "vitest";
@@ -66,6 +67,13 @@ export const TASK = "t1";
 /** How often a container app answers that never falls silent. */
 export const ANSWERS_ALL = Number.POSITIVE_INFINITY;
 const PERSON = ["Crew", "crew@example.test"];
+
+/**
+ * The worlds whose container is open, one at a time: the insides here share
+ * this computer's loopback, where each container's git relay takes the one
+ * port the way to the code hosts has.
+ */
+const opening = new KeyedTurns();
 
 export type ContainerWorld = Awaited<ReturnType<typeof containerWorld>>;
 
@@ -162,9 +170,12 @@ export async function containerWorld(
     });
   const environments = inApp();
   const task = { taskId: TASK, runtime: "docker" as const, cwd: dir, folders: [evidence] };
-  const { enter } = await environments.open(task);
-  await run(enter, make, dir);
-  await environments.dispose();
+  await opening.run("the port", async () => {
+    const { enter } = await environments.open(task);
+    await run(enter, make, dir);
+    await environments.dispose();
+    await Promise.all(ends);
+  });
   before?.({ homeData, dataDir, dir });
 
   const { id } = JSON.parse(readFileSync(join(record, "environment.json"), "utf8")) as {

@@ -118,8 +118,11 @@ const WORDS = {
     "This task has no working copy of its own to put inside its container or virtual machine",
 };
 
-/** What a sweep left: one task's container, or whatever a runtime that did not say holds. */
-type Left = { runtime: EnvironmentKind; taskId?: string };
+/**
+ * What a sweep left: one task's container, or whatever a runtime that did not
+ * say holds. No later sweep learns more of a `settled` one.
+ */
+type Left = { runtime: EnvironmentKind; taskId?: string; id?: string; settled?: true };
 
 /** A container or virtual machine here that stays with work that only it may hold. */
 export type StayingContainer = {
@@ -131,6 +134,9 @@ export type StayingContainer = {
   /** The files or repositories it stays for (`Saved`), as a refusal names them; absent while its work could not be read. */
   holds?: string;
 };
+
+/** A folder that holds set-aside folders of tasks: this app profile's `own`, or another's. */
+export type AsideIn = { dir: string; own: boolean };
 
 /** The app's commands hold a task's folders in this computer's form, and what one starts inside needs the other. */
 const pathsOf = ({ cwd, folders, lent = [] }: OpenTask) =>
@@ -154,8 +160,8 @@ export type TaskEnvironmentsOptions = {
   owner: string;
   /** A task's own folder on this computer. Nothing directly in it is shared. */
   folderOf: (taskId: string) => string;
-  /** Where else that folder may be, once a change of first mate set it aside. It throws while that cannot be told. */
-  asideOf?: (taskId: string) => Promise<readonly string[]>;
+  /** Where the folders of tasks are that a change of first mate set aside (`setAsideIn`). It throws while that cannot be told. */
+  asideIn?: () => Promise<readonly AsideIn[]>;
   /** Whether the task's commands run in a container, as its own record says, whether or not one is open. */
   runsInside: (taskId: string) => boolean;
   /** The computer's line of heavy runs, which counts each container once; none where it has no line. */
@@ -1125,9 +1131,10 @@ export class TaskEnvironments {
 
   /**
    * `sweep` with no task open, for an app profile whose work here is over.
-   * Answers which of `taskIds` have a container that stays with work only it
-   * may hold, and whether those that say what they stay for are all that is
-   * left (`ended`): a later try has to ask again for any other. With `anew`,
+   * Answers which containers stay with work only they may hold, by the
+   * records of `taskIds` and those set aside, and whether a later try has
+   * nothing to ask of any (`ended`): each says what it stays for, or is one
+   * that no sweep reads (`#heldByAside`). With `anew`,
    * as at a removal, one that stopped with what it holds is started and asked
    * again, since a person may have taken that out of it. The removal then
    * sends a person to the folder here of each that stays, so how that stands
@@ -1145,21 +1152,49 @@ export class TaskEnvironments {
     });
     const silent = left.filter(({ taskId }) => taskId === undefined);
     const staying: StayingContainer[] = [];
+    /** Each one named, by its id, and whether it says what it holds. */
+    const named = new Map<string, boolean>();
+    const name = ({ taskId, kept, own }: OnRecord): boolean => {
+      // One that shares this computer's folders, or never took the copy in, has no work they lack.
+      if (kept === undefined || (kept && !kept.entered)) return false;
+      // Not here: a cloud sandbox stops by its own lease.
+      if (kept?.runtime === CLOUD || (kept && named.has(kept.id))) return false;
+      const stays =
+        left.some((one) => (kept ? one.id === kept.id : one.taskId === taskId)) ||
+        (own && silent.some(({ runtime }) => !kept || sameApp(runtime, kept.runtime)));
+      if (!stays) return false;
+      const one = stayingOf(taskId, kept, this.#options.owner);
+      staying.push(one);
+      if (kept) named.set(kept.id, one.holds !== undefined);
+      return true;
+    };
     for (const taskId of taskIds) {
       const kept = await readKept(this.#keptFile(taskId)).catch(() => null);
-      const stays =
-        left.some((one) => one.taskId === taskId) ||
-        silent.some(({ runtime }) => !kept || sameApp(runtime, kept.runtime));
-      // One that shares this computer's folders, or never took the copy in, has no work they lack.
-      if (!stays || kept === undefined || (kept && !kept.entered)) continue;
-      // Not here: a cloud sandbox stops by its own lease.
-      if (kept?.runtime === CLOUD) continue;
-      staying.push(stayingOf(taskId, kept, this.#options.owner));
+      if (!name({ taskId, kept, own: true })) continue;
       // Its runtime may have stopped answering before the sweep came to it.
       if (anew && kept && !kept.stood && !answered(kept)) await this.#leaveTo(taskId);
     }
-    const told = new Set(staying.flatMap(({ taskId, holds }) => (holds ? [taskId] : [])));
-    return { ended: left.every(({ taskId = "" }) => told.has(taskId)), staying };
+    const aside = left.length
+      ? await this.#asideOnRecord().catch((error: unknown): undefined => {
+          // i18n-exempt: a log line
+          log?.(`the records set aside were not all read: ${String(error)}`);
+          return undefined;
+        })
+      : [];
+    for (const one of aside ?? []) name(one);
+    const ended = aside && left.every(({ id = "", settled }) => settled || named.get(id));
+    return { ended: Boolean(ended), staying };
+  }
+
+  /** Every record of a container in a task's folder set aside. It throws while one of those cannot be listed. */
+  async #asideOnRecord(): Promise<OnRecord[]> {
+    const found: OnRecord[] = [];
+    for (const { dir, own } of (await this.#options.asideIn?.()) ?? [])
+      for (const taskId of await foldersIn(dir)) {
+        const kept = await readKept(join(dir, taskId, KEPT_FILE)).catch(() => null);
+        if (kept !== undefined) found.push({ taskId, kept, own });
+      }
+    return found;
   }
 
   /**
@@ -1169,8 +1204,8 @@ export class TaskEnvironments {
    * name it, so it counts.
    */
   async #heldByAside(taskId: string, id: string): Promise<boolean> {
-    for (const folder of (await this.#options.asideOf?.(taskId)) ?? []) {
-      const kept = await readKept(join(folder, KEPT_FILE)).catch(() => null);
+    for (const { dir } of (await this.#options.asideIn?.()) ?? []) {
+      const kept = await readKept(join(dir, taskId, KEPT_FILE)).catch(() => null);
       if (kept === null) return true;
       if (kept?.id !== id || !kept.entered) continue;
       const { repositories, unread = repositories } = saidOf(kept);
@@ -1209,14 +1244,16 @@ export class TaskEnvironments {
             if (kept?.id !== id) {
               if (!(await this.#heldByAside(taskId, id))) return await host.destroy(id);
               if (at.runtime !== CLOUD) await host.stop(id);
+              unanswered.push({ runtime: at.runtime, taskId, id, settled: true });
               // i18n-exempt: a log line
-              throw new Error("a change of first mate set aside the record of work it may hold");
+              log?.(`${id} stays: a change of first mate set aside the record of work it may hold`);
+              return;
             }
             await this.#endClosed(taskId, kept, anew);
             await this.#forget(taskId);
           } catch (error) {
             // It may still hold work, and the next start tries again.
-            unanswered.push({ runtime: at.runtime, taskId });
+            unanswered.push({ runtime: at.runtime, taskId, id });
             // i18n-exempt: a log line
             log?.(`${id} stays: ${String(error)}`);
           }
@@ -1318,6 +1355,9 @@ export class TaskEnvironments {
     return ended;
   }
 }
+
+/** A task's record of its container, null for one that cannot be read. `own` is one of this app profile's tasks. */
+type OnRecord = { taskId: string; kept: Kept | null | undefined; own: boolean };
 
 /** What a copy that stopped said would be lost with it, or nothing where it was not asked. */
 const saidOf = ({ home }: Kept) => (typeof home === "object" ? home : {});

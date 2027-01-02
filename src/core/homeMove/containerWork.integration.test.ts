@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import type { SteppedDown } from "@shared/devices";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { type SteppedDown, steppedDownSchema } from "@shared/devices";
 import { saidLine, wordedLine } from "@shared/i18n/said";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -16,7 +16,12 @@ import {
   WORK,
 } from "../../../tests/helpers/containerWork";
 import { DEVICE, MOVE } from "../../../tests/helpers/workTakeoverWorld";
+import { JoinedHome } from "../devices/joinedHome";
 import { endEveryContainer } from "../environments/computerEnvironments";
+import { cleanUp, containersKept } from "../helper/cleanUp";
+import { PlacedTasks } from "../helper/placedTasks";
+import { helperStatus } from "../helper/run";
+import { helperWords } from "../helper/words";
 import { openDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -246,3 +251,116 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     });
   },
 );
+
+describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+  "a computer that is removed once its first mate came and left again",
+  () => {
+    /** One try of the removal, and what it says: each line of it on the container, which `status` says after it too. */
+    const remove = async (one: ContainerWorld, answers: number, at: string) => {
+      const { dataDir, resourcesDir, hostOf, container } = one;
+      answering(one, answers);
+      const result = await cleanUp({ dataDir, resourcesDir, background: null, hostOf });
+      const naming = (lines: readonly string[]) => lines.filter((line) => line.includes(container));
+      const said = naming(helperWords.cleanUpSaid(result));
+      const containers = await containersKept(dataDir);
+      expect(naming(helperStatus(dataDir, { containers })), at).toEqual(said);
+      return { ...result, said: said.join("\n") };
+    };
+    const leftAgain = async (one: ContainerWorld, answers: number) => {
+      one.start();
+      await takeOver(answering(one, answers));
+      const { silent } = one.app;
+      setAsideRecord(one.homeData, "left-again");
+      // The same task ran on there, in no container.
+      const tasks = new PlacedTasks(one.dataDir, dirname(one.dir));
+      tasks.ensure(TASK);
+      tasks.writeState(TASK, { turn: 2, seq: 1, kept: 1, closed: false });
+      const note = { name: "Mac Studio", reason: "removed", at: 1 } as const;
+      new JoinedHome(one.dataDir, () => {}).leave(note, []);
+      return { silent };
+    };
+    const here = () => worlds.get("one takes its work over") as Map<string, ContainerWorld>;
+
+    it("finishes, and names each container that stays, wherever its app stopped answering", async () => {
+      const counts = await inEach(here(), async (kind, one) => {
+        const { files, holds } = WORK[kind] as HeldWork;
+        for (let answers = 0; ; answers++) {
+          const at = `${kind}, cut after ${answers}`;
+          const { silent } = await leftAgain(one, answers);
+          const unheard = await remove(one, 0, `${at}, silent`);
+          expect(unheard.unremoved, at).toEqual([join(one.dataDir, "environments")]);
+          if (containerOf(one)) expect(unheard.said, at).toContain(one.dir);
+
+          const done = await remove(one, ANSWERS_ALL, at);
+          expect(done.unremoved, at).toBeUndefined();
+          expect(existsSync(join(one.dataDir, "tasks")), at).toBe(false);
+          const stays = containerOf(one);
+          expect(stays?.running, at).toBe(stays && false);
+          expect(done.said.includes(one.container), at).toBe(stays !== undefined);
+          expect(done.said.includes(one.dir), at).toBe(stays !== undefined);
+          if (!silent && holds) expect(done.said, at).toContain(`so it stays: ${holds}.`);
+          for (const [file, held] of Object.entries(files)) {
+            const where = stays ? one.inContainer(file) : join(one.dir, file);
+            expect(textAt(where, held !== null), at).toBe(held);
+          }
+          if (!silent) return answers;
+        }
+      });
+      expect(Math.min(...counts)).toBeGreaterThan(5);
+    });
+
+    it("says what a container holds whose working copy is gone, and nothing of it once it is gone too", async () => {
+      const one = here().get("both of these") as ContainerWorld;
+      await leftAgain(one, ANSWERS_ALL);
+      rmSync(one.dir, { recursive: true });
+      const { unremoved, said } = await remove(one, ANSWERS_ALL, "its copy gone");
+      expect(unremoved).toBeUndefined();
+      expect(said).toContain("so it stays: tools/kit, closed.txt.");
+      expect(said).not.toContain(one.dir);
+      // The person ends it in its own app, and something else still keeps the note of the removal.
+      one.computer().containers.delete(one.container);
+      const other = join(dirname(one.dir), "t2");
+      mkdirSync(other);
+      writeFileSync(join(other, "mine.txt"), "mine\n");
+      const { containers, kept, left } = await remove(one, ANSWERS_ALL, "ended by hand");
+      expect(containers).toBeUndefined();
+      expect([...kept, ...(left ?? [])]).toContain(other);
+    });
+  },
+);
+
+it("names every container that stays at a step-down, however many, beside each line on work that is only here", async () => {
+  const one = worlds.get("its own steps down")?.get("both of these") as ContainerWorld;
+  one.start();
+  const record = JSON.parse(readFileSync(join(one.record, "environment.json"), "utf8"));
+  const tasks = Array.from({ length: 25 }, (_, n) => `many-${n}`);
+  for (const task of tasks) {
+    mkdirSync(join(dirname(one.record), task));
+    writeFileSync(
+      join(dirname(one.record), task, "environment.json"),
+      JSON.stringify({ ...record, id: `${task}-0000` }),
+    );
+  }
+  const lines = Array.from({ length: 20 }, (_, n) => ({ task: `Ahead ${n}`, at: 1, text: "2" }));
+  const kept: SteppedDown[] = [];
+  const { dataDir: userData, resourcesDir, hostOf } = answering(one, 0);
+  await endSteppedDownContainers({
+    userData,
+    resourcesDir,
+    hostOf,
+    steppedDown: { from: "Mac Studio", at: 2, since: 1, lines },
+    keep: (each) => kept.push(steppedDownSchema.parse(each)),
+    titleOf: (taskId) => taskId,
+    log,
+  });
+  for (const each of kept) {
+    expect(
+      each.lines
+        .slice(0, -lines.length)
+        .map(({ task }) => task)
+        .sort(),
+    ).toEqual([TASK, ...tasks].sort());
+    expect(each.lines.slice(-lines.length)).toEqual(lines);
+  }
+  expect(kept).toHaveLength(2);
+});

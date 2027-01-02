@@ -554,6 +554,7 @@
   "devicesTakesNoWork": "{device} 不接工作。請在設定 → 裝置中為它開啟「可以接工作」。",
   "devicesTerminalContainerAlone": "Infinitary 無法讀取 {app} 中的容器或虛擬機器 {name} 裡的內容，而它的工作副本已不存在，因此會保留它。",
   "devicesTerminalContainerHolds": "{app} 中的容器或虛擬機器 {name} 裡有無法取出的工作內容，因此會保留：{holds}。其餘工作內容在 {folder} 中。",
+  "devicesTerminalContainerHoldsAlone": "{app} 中的容器或虛擬機器 {name} 裡有無法取出的工作內容，因此會保留：{holds}。它的工作副本已不存在。",
   "devicesTerminalContainerUnknown": "Infinitary 無法讀取 {folder} 中的任務是在哪個容器或虛擬機器中執行的，因此兩者都會保留。",
   "devicesTerminalContainerUnread": "Infinitary 無法讀取 {app} 中的容器或虛擬機器 {name} 裡的內容，因此它會與 {folder} 中的工作副本一起保留。",
   "devicesTerminalControlOnly": "它可以在 {here} 上開啟的 Infinitary 中控制你的大副，不接工作。",

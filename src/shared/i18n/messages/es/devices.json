@@ -572,6 +572,7 @@
   "devicesTakesNoWork": "{device} no acepta trabajo. Activa Puede aceptar trabajo para él en Configuración → Dispositivos.",
   "devicesTerminalContainerAlone": "Infinitary no pudo leer lo que contiene el contenedor o la máquina virtual {name} de {app} y su copia de trabajo ya no existe, así que se conserva.",
   "devicesTerminalContainerHolds": "El contenedor o la máquina virtual {name} de {app} contiene trabajo que no se puede sacar, así que se conserva: {holds}. El resto de ese trabajo está en {folder}.",
+  "devicesTerminalContainerHoldsAlone": "El contenedor o la máquina virtual {name} de {app} contiene trabajo que no se puede sacar, así que se conserva: {holds}. Su copia de trabajo ya no existe.",
   "devicesTerminalContainerUnknown": "Infinitary no pudo leer en qué contenedor o máquina virtual se ejecutó la tarea de {folder}, así que se conservan ambos.",
   "devicesTerminalContainerUnread": "Infinitary no pudo leer lo que contiene el contenedor o la máquina virtual {name} de {app}, así que se conserva, con su copia de trabajo en {folder}.",
   "devicesTerminalControlOnly": "Puede controlar a tu primer oficial desde Infinitary abierto en {here} y no acepta trabajo.",

@@ -26,7 +26,10 @@ export function containerStays({ at, holds, folder, gone }: KeptContainer): Said
   if (!at) return said("devicesTerminalContainerUnknown", { folder });
   const container = { name: at.name, app: RUNTIME_APPS[at.runtime] };
   // What had come out went with that folder, so only the container has the work.
-  if (gone) return said("devicesTerminalContainerAlone", container);
+  if (gone)
+    return holds
+      ? said("devicesTerminalContainerHoldsAlone", { ...container, holds })
+      : said("devicesTerminalContainerAlone", container);
   const where = { ...container, folder };
   return holds
     ? said("devicesTerminalContainerHolds", { ...where, holds })

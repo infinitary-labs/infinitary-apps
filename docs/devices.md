@@ -2393,7 +2393,8 @@ which never reached it,
 beside its record (`never-sent.json`),
 after each open task whose work is only in its folder there:
 how many commits were never pushed,
-or that no pushed version is on record (`workOnlyHere`);
+or that no pushed version is on record (`workOnlyHere`),
+each such task whatever their number;
 it then ends its tasks' containers and names each that stays with work before those lines (`docs/worker-environments.md`,
 "When the first mate changes"),
 sets its record aside as after a move,

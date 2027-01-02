@@ -62,7 +62,11 @@ export const takeOverOfferSchema = z.strictObject({
 });
 export type TakeOverOffer = z.infer<typeof takeOverOfferSchema>;
 
-/** The most lines a stepped-down home lists of what never reached the copy that took over. */
+/**
+ * The feed lines a stepped-down home lists of what never reached the copy that
+ * took over, fewer by each line on work only it has: those come first, and
+ * none of them is left out.
+ */
 export const STEPPED_DOWN_LINES = 20;
 /** The longest of those lines: one on a container names its folder whole, in every language. */
 export const STEPPED_DOWN_CHARS = 600;
@@ -77,15 +81,13 @@ export const steppedDownSchema = z.strictObject({
   from: z.string().min(1).max(160),
   at: z.number().int().nonnegative(),
   since: z.number().int().nonnegative().nullable(),
-  lines: z
-    .array(
-      z.strictObject({
-        task: z.string().max(160),
-        at: z.number().int().nonnegative(),
-        text: z.string().max(STEPPED_DOWN_CHARS),
-      }),
-    )
-    .max(STEPPED_DOWN_LINES),
+  lines: z.array(
+    z.strictObject({
+      task: z.string().max(160),
+      at: z.number().int().nonnegative(),
+      text: z.string().max(STEPPED_DOWN_CHARS),
+    }),
+  ),
 });
 export type SteppedDown = z.infer<typeof steppedDownSchema>;
 

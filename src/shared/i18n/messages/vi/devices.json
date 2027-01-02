@@ -554,6 +554,7 @@
   "devicesTakesNoWork": "{device} không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.",
   "devicesTerminalContainerAlone": "Infinitary không đọc được những gì bên trong container hoặc máy ảo {name} trong {app}, và bản sao làm việc của nó không còn nữa, nên nó được giữ lại.",
   "devicesTerminalContainerHolds": "Container hoặc máy ảo {name} trong {app} có phần công việc không thể đưa ra ngoài, nên được giữ lại: {holds}. Phần còn lại của công việc đó nằm trong {folder}.",
+  "devicesTerminalContainerHoldsAlone": "Container hoặc máy ảo {name} trong {app} có phần công việc không thể đưa ra ngoài, nên được giữ lại: {holds}. Bản sao làm việc của nó không còn nữa.",
   "devicesTerminalContainerUnknown": "Infinitary không đọc được tác vụ trong {folder} đã chạy trong container hoặc máy ảo nào, nên cả hai được giữ lại.",
   "devicesTerminalContainerUnread": "Infinitary không đọc được những gì bên trong container hoặc máy ảo {name} trong {app}, nên nó được giữ lại cùng bản sao làm việc trong {folder}.",
   "devicesTerminalControlOnly": "Máy này có thể điều khiển thuyền phó của bạn từ Infinitary mở trên {here}, và không nhận công việc.",

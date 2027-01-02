@@ -340,8 +340,7 @@ function workOnlyHere(db: AppDatabase): SteppedDown["lines"] {
           : m.settingsSteppedDownUnpushed({ count, folder });
       return [{ task: record.title.slice(0, 160), at: record.updatedAt, text: text.slice(0, 300) }];
     })
-    .sort((a, b) => b.at - a.at)
-    .slice(0, STEPPED_DOWN_LINES);
+    .sort((a, b) => b.at - a.at);
 }
 
 /**
@@ -360,7 +359,7 @@ export function neverSentLines(db: AppDatabase, since: number | null): SteppedDo
         ORDER BY e.at DESC, e.id DESC
         LIMIT ?`,
     )
-    .all(since ?? 0, STEPPED_DOWN_LINES - work.length) as {
+    .all(since ?? 0, Math.max(0, STEPPED_DOWN_LINES - work.length)) as {
     taskId: string;
     at: number;
     text: string;

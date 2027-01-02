@@ -1,6 +1,6 @@
 import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { STEPPED_DOWN_CHARS, STEPPED_DOWN_LINES, type SteppedDown } from "@shared/devices";
+import { STEPPED_DOWN_CHARS, type SteppedDown } from "@shared/devices";
 import { type Said, saidLine, saidSchema, wordedLine } from "@shared/i18n/said";
 import { cutText } from "@shared/textCut";
 import { worktreesDirOf } from "@shared/work";
@@ -113,10 +113,7 @@ export async function endSteppedDownContainers(
         text: cutText(inWords(await besideCopy(one, worktreesDirOf(userData))), STEPPED_DOWN_CHARS),
       })),
     );
-    keep({
-      ...steppedDown,
-      lines: [...lines, ...steppedDown.lines].slice(0, STEPPED_DOWN_LINES),
-    });
+    keep({ ...steppedDown, lines: [...lines, ...steppedDown.lines] });
     return lines.map(({ text }) => text);
   };
   const before = await stayingIn(tasksDir, containerOwner(userData));

@@ -54,6 +54,19 @@ so `status` says it too, from the records that stay (`containersKept`).
 A container that shares this computer's folders holds no work they lack,
 so nothing stays for it.
 
+A computer that runs work can still have a container whose record a change of first mate set aside (`docs/worker-environments.md`, "When the first mate changes"),
+as when a first mate arrived there and later left again.
+A removal names it like any other that stays, by that record (`TaskEnvironments.endAll`),
+keeps its working copy where that is still there,
+and says what it holds also where that copy is gone.
+It stops the container and never reads it, since that folder may be another task's or the person's by now.
+No later try would learn more, so once its app answered it leaves no removal unfinished, whether or not anyone could ever read what it holds.
+Its record outlives the container,
+so `status` names it only while the app's own list of what it ran containers in stands, which a removal that kept no container takes.
+
+`src/core/homeMove/containerWork.integration.test.ts` removes a computer whose first mate came and left again,
+for every kind of work and after every answer at which the container's app stopped while the work was taken over.
+
 `src/core/helper/cleanUpContainers.integration.test.ts` tries the removal again for every kind of work a container can hold,
 with its working copy there or gone,
 after every answer at which its app stops,

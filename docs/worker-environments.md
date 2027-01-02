@@ -393,8 +393,9 @@ and a container goes only after that.
   so before a step-down sets the first mate's record aside and before a hand-over moves the service's tasks.
 - **One that holds a file or a repository that cannot come out stays**, stopped, as after a close ("The copy inside").
   So does one whose app does not answer, or whose work could not be read for another reason.
-- **The person is told of each that stays**: its task, its name in its own app, what it holds and the folder with the rest.
-  A step-down says it under Controlling in Settings, before the feed lines the new home never got, and a run with no window as it ends.
+- **The person is told of each that stays**: its name in its own app, what it holds and the folder with the rest.
+  A step-down says it under Controlling in Settings with its task's title, before the feed lines the new home never got, and a run with no window as it ends.
+  However many stay, each has its line there.
   It first names every container that may stay, so a quit part way leaves none unnamed.
   A hand-over keeps it in `containers-left.json` until the first mate's first start there says it once in Activity, and an undo takes that note back.
 - **Its record goes aside with the rest of the work**, in `moved-away/` (`docs/devices.md`, "What a move set aside").
@@ -403,6 +404,7 @@ and a container goes only after that.
   since the folder its work would land in is another task's or the person's by then.
   One with no such record goes.
   While that folder cannot be listed, or a record in it cannot be read, no such container goes.
+  A removal of the computer names it again (`docs/helper/container-work-at-a-removal.md`).
 
 A cloud sandbox is left to its lease ("Cloud sandboxes").
 

@@ -17,17 +17,23 @@ so every caller says where they are (`shippedIn`).
   stays for the next try.
 
 A reading makes the working copy what the container holds, so it would replace what a person did there since.
-Terminal sends them to that folder,
-so a removal keeps how the folder of each container that stays then stands (`stood` in `environment.json`):
+Terminal, and a task's close before it, send them to that folder.
+So how the folder then stands is kept (`stood` in `environment.json`),
+by the close or the start of the app that hears what the container stays for,
+and by a removal for each container that stays:
 its files, what is staged, its checkout, branches, tags and saved work.
-Once any of that differs, no later removal and no start of the app reads that container.
-It and the folder stay as they are, whether it was asked before or not,
+Once any of that differs, nothing reads that container, no removal, no start of the app and no look at the task's work.
+Its files and the folder stay as they are, whether it was asked before or not,
 and Terminal names both again, with what the container was last known to hold.
+The same holds for a container that said what it stays for with no word of how the folder stood then,
+as an earlier version left it, or where that could not be kept:
+nobody can tell then whether a person worked there, so a removal does not take the folder as it is for how it was left.
 One that no try could read yet leaves the removal unfinished.
 The next try reads the container once the folder stands as it did, or is gone.
 A person who needs nothing more in the container removes it in its own app,
 and the next removal judges the folder alone.
 What git ignores in the folder, and Finder's own note there, count for nothing here.
+A container left alone like this is stopped once its app answers, also one a person started by hand.
 
 With each that stays,
 the record that names it (`environment.json`),
@@ -53,6 +59,9 @@ with its working copy there or gone,
 after every answer at which its app stops,
 and reads `status` after each.
 It does the same with a container a person took all that out of while it was stopped.
-Between two removals it also edits, commits, stages and stashes in the folder that stayed,
-beside a container that was asked and one that no try could read yet,
-and finds the folder and the container untouched.
+It also edits, commits, stages and stashes in the folder that stayed,
+beside a container that a removal asked, one that no try could read yet, one that stayed when its task closed
+and one of those as an earlier version left it, each running again.
+It then removes the computer, also with an app that answers only at the second try,
+starts the app, looks at the task's work,
+and finds the folder untouched and the container stopped with all it held.

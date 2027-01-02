@@ -82,7 +82,7 @@ type Kept = At & {
    * says so as `aside` (`Saved`).
    */
   home?: true | (Partial<Uncarried> & { unread?: readonly string[] });
-  /** How its folder here stood (`standingOf`) when a removal of this computer left it to a person (`endAll`). */
+  /** How its folder here stood (`standingOf`) when its task's close or a removal of this computer left it to a person (`#leaveTo`). */
   stood?: string;
 };
 /**
@@ -569,9 +569,9 @@ export class TaskEnvironments {
    * work from, or nothing while the clone on this computer is the copy that
    * counts: a task with none inside, or whose container is gone for good. A
    * runtime that does not answer throws, since that says nothing of either,
-   * and so does one that stopped here with work that could not be read, or
-   * whose work came to a clone that is gone since: nobody starts it again for
-   * a reading.
+   * and so does one that stopped here, or was left to a person, with work that
+   * could not be read, or whose work came to a clone that is gone since:
+   * nobody starts it again for a reading.
    */
   async copyInside(taskId: string): Promise<InsideCopy | undefined> {
     const kept = await readKept(this.#keptFile(taskId));
@@ -579,7 +579,8 @@ export class TaskEnvironments {
     if (this.#aside.has(taskId)) throw this.#aside.get(taskId);
     const environment = hosts && (await found(hosts.work, kept));
     if (!environment) return undefined;
-    if (kept.runtime !== CLOUD && environment.state === "stopped" && !(await isHome(kept))) {
+    const left = environment.state === "stopped" || kept.stood;
+    if (kept.runtime !== CLOUD && left && !(await isHome(kept))) {
       const { repositories = [], unread } = saidOf(kept);
       throw unread
         ? new CopyHoldsUnreadFiles(unread, undefined, repositories)
@@ -592,18 +593,23 @@ export class TaskEnvironments {
    * Destroys a container once everything inside that only it holds is here:
    * the work, and the task's folders. One that cannot be read, or that holds
    * a file git there cannot or a repository's work that comes with no reading
-   * (`syncTaskClone`'s `whole`), is not destroyed.
+   * (`syncTaskClone`'s `whole`), is not destroyed. `reads` is `#asks`'s, for a
+   * caller that has asked.
    */
-  async #end(taskId: string, kept: Kept): Promise<void> {
+  async #end(taskId: string, kept: Kept, reads?: boolean): Promise<void> {
     const host = this.#hostOf(kept)?.work;
     const { repositories, unread = repositories } = saidOf(kept);
-    // One that stopped with its work home starts again only when it did not say what would be lost, or that work is no longer here.
-    if (!repositories || !(await isHome(kept)) || (await this.#startedSince(kept)))
+    if (reads ?? (await this.#asks(kept)))
       await this.#bringAll(taskId, unasked(kept), { whole: true });
     else if (unread?.length) await this.#bringAll(taskId, kept, { whole: true });
     await host?.destroy(kept.id);
     this.#files.delete(kept.id);
     forgetInside(kept.id);
+  }
+
+  /** Whether what it holds is read before it goes: one that stopped with its work home starts again only when it did not say what would be lost, or that work is no longer here. */
+  async #asks(kept: Kept): Promise<boolean> {
+    return !saidOf(kept).repositories || !(await isHome(kept)) || this.#startedSince(kept);
   }
 
   /** Whether a container here runs again since it was set aside, so that a person may have changed what it holds. */
@@ -616,34 +622,70 @@ export class TaskEnvironments {
    * `#end` for a task nobody works in. One that stays is stopped, so that it
    * uses nothing of this computer's until something here needs it. What the
    * refusal named is kept, so that the next start of the app need not start
-   * it to hear the same. A cloud machine stops by its lease.
+   * it to hear the same, and with it how the task's folder here stands: from
+   * then on a person may work there, and only a reading would replace that.
+   * `anew` reads whatever it said before. A cloud machine stops by its lease.
    */
-  async #endClosed(taskId: string, kept: Kept): Promise<void> {
+  async #endClosed(taskId: string, kept: Kept, anew = false): Promise<void> {
+    const reads = anew || (await this.#asks(kept));
+    if (reads) await this.#refuseWorkedIn(kept);
+    if (anew) await this.#works(kept.id);
+    const asked = anew ? unasked(kept) : kept;
     try {
-      await this.#end(taskId, kept);
+      await this.#end(taskId, asked, reads);
     } catch (error) {
-      if (kept.runtime !== CLOUD) await this.#setAside(taskId, kept, error);
+      const said = kept.runtime !== CLOUD && (await this.#setAside(taskId, asked, error));
+      if (said || (reads && (anew || kept.stood))) await this.#leaveTo(taskId);
       throw error;
     }
   }
 
-  async #setAside(taskId: string, kept: Kept, why: unknown): Promise<void> {
+  /**
+   * Refuses to read one whose folder here a person may have worked in since it
+   * was left to them, and stops it like any other that stays. One that said
+   * what it holds with no word of how that folder stood then, as from an
+   * earlier version, counts as such.
+   */
+  async #refuseWorkedIn(kept: Kept): Promise<void> {
+    if (!kept.stood && !answered(kept)) return;
+    try {
+      const now = await standingOf(folderHere(kept));
+      if (!now || now === kept.stood) return;
+      // i18n-exempt: a log line
+      throw new Error(`a person may have worked in ${folderHere(kept)} since it was left to them`);
+    } catch (error) {
+      if (kept.runtime !== CLOUD)
+        await this.#host(kept)
+          .work.stop(kept.id)
+          .catch((caught: unknown) => this.#runsOn(kept, caught));
+      throw error;
+    }
+  }
+
+  #runsOn(kept: Kept, why: unknown): void {
+    // i18n-exempt: a log line
+    this.#options.log?.(`${kept.id} runs on: ${String(why)}`);
+  }
+
+  /** Stops it and keeps what it said it holds, or that it did not say. Answers whether it now says so. */
+  async #setAside(taskId: string, kept: Kept, why: unknown): Promise<boolean> {
     let home: Kept["home"];
     if (why instanceof CopyHoldsRepositories) home = { repositories: [...why.repositories] };
     if (why instanceof CopyHoldsUnreadFiles)
       home = { unread: why.left, repositories: [...why.repositories] };
     try {
       // What one that stayed stopped said still holds, whatever else failed here.
-      if (kept.home && !(await this.#startedSince(kept))) return;
+      if (kept.home && !(await this.#startedSince(kept))) return false;
       await this.#host(kept).work.stop(kept.id);
       await writeKept(this.#keptFile(taskId), home ? { ...kept, home } : unasked(kept));
       if (home) this.#aside.delete(taskId);
       else this.#aside.set(taskId, why);
+      return home !== undefined;
     } catch (error) {
       // One that an earlier close stopped is still started for no reading, which says what kept it last.
       if (this.#aside.has(taskId)) this.#aside.set(taskId, why);
-      // i18n-exempt: a log line
-      this.#options.log?.(`${kept.id} runs on: ${String(error)}`);
+      this.#runsOn(kept, error);
+      return false;
     }
   }
 
@@ -1059,7 +1101,7 @@ export class TaskEnvironments {
    * as at a removal, one that stopped with what it holds is started and asked
    * again, since a person may have taken that out of it. The removal then
    * sends a person to the folder here of each that stays, so how that stands
-   * is kept: once they worked in it, neither is touched again (`#sweep`).
+   * is kept: once they worked in it, neither is touched again (`#endClosed`).
    */
   async endAll(
     taskIds: readonly string[],
@@ -1082,7 +1124,7 @@ export class TaskEnvironments {
       if (!stays || kept === undefined || (kept && !kept.entered)) continue;
       staying.push(stayingOf(taskId, kept, this.#options.owner));
       // Its runtime may have stopped answering before the sweep came to it.
-      if (anew && kept && !kept.stood) await this.#leaveTo(taskId);
+      if (anew && kept && !kept.stood && !answered(kept)) await this.#leaveTo(taskId);
     }
     const told = new Set(staying.flatMap(({ taskId, holds }) => (holds ? [taskId] : [])));
     return { ended: left.every(({ taskId = "" }) => told.has(taskId)), staying };
@@ -1115,17 +1157,7 @@ export class TaskEnvironments {
             if ((await readKept(this.#leftFile(taskId)))?.id === id)
               return await this.#deleteLeft(taskId);
             if (kept?.id !== id) return await host.destroy(id);
-            const now = kept.stood && (await standingOf(folderHere(kept)));
-            if (now && now !== kept.stood)
-              // i18n-exempt: a log line
-              throw new Error(`a person worked in ${folderHere(kept)} since it was left to them`);
-            if (anew) await this.#works(id);
-            try {
-              await this.#endClosed(taskId, anew ? unasked(kept) : kept);
-            } catch (error) {
-              if (anew || kept.stood) await this.#leaveTo(taskId);
-              throw error;
-            }
+            await this.#endClosed(taskId, kept, anew);
             await this.#forget(taskId);
           } catch (error) {
             // It may still hold work, and the next start tries again.
@@ -1234,6 +1266,9 @@ export class TaskEnvironments {
 
 /** What a copy that stopped said would be lost with it, or nothing where it was not asked. */
 const saidOf = ({ home }: Kept) => (typeof home === "object" ? home : {});
+
+/** Whether a container here was set aside with what it holds said. A cloud machine's `home` is its rest's. */
+const answered = (kept: Kept) => kept.runtime !== CLOUD && kept.home !== undefined;
 
 /** The record of one that is to be asked itself. */
 function unasked<K extends Kept>(kept: K): K {

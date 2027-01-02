@@ -31,6 +31,7 @@ import { TaskEnvironments } from "../environments/taskEnvironments";
 import { configureGitRoute } from "../hostEnv";
 import { git } from "../workspace/git";
 import { forgetInside } from "../workspace/insideCopy";
+import { syncTaskClone } from "../workspace/taskClone";
 import { cleanUp } from "./cleanUp";
 import { runCli } from "./cli";
 import { PlacedTasks } from "./placedTasks";
@@ -102,6 +103,21 @@ const WORKED_THERE: Record<string, string> = {
   "a staged file, taken away again": "echo mine >mine.txt; git add mine.txt; rm mine.txt",
 };
 
+const ANSWERS_ALL = Number.POSITIVE_INFINITY;
+
+/** How a container that holds `both of these` came to stay beside the folder a person then works in. */
+const LEFT = {
+  "a removal asked": (one: World) => answering(one, ANSWERS_ALL).remove(),
+  "no try could read yet": (one: World) => answering(one, 0).remove(),
+  "stayed when its task closed": (one: World) => answering(one, ANSWERS_ALL).restart(),
+  "an earlier version kept": async (one: World) => {
+    await answering(one, ANSWERS_ALL).restart();
+    const file = join(one.record, "environment.json");
+    const { stood: _, ...kept } = JSON.parse(readFileSync(file, "utf8")) as { stood?: string };
+    writeFileSync(file, JSON.stringify(kept));
+  },
+};
+
 const TASK = "t1";
 const PERSON = ["Crew", "crew@example.test"];
 const path = process.env.PATH;
@@ -169,15 +185,17 @@ async function world(make: string) {
   const tasks = new PlacedTasks(dataDir, copies.worktreesDir);
   const { root: record, evidence } = tasks.ensure(TASK);
   tasks.writeState(TASK, { turn: 1, seq: 1, kept: 1, closed: false });
-  const environments = new TaskEnvironments({
-    stateDir: join(dataDir, "environments"),
-    scriptsDir: scripts,
-    owner: "this-app",
-    folderOf: (taskId) => join(dataDir, "tasks", taskId),
-    runsInside: () => true,
-    copyInside: true,
-    hostOf,
-  });
+  const inApp = () =>
+    new TaskEnvironments({
+      stateDir: join(dataDir, "environments"),
+      scriptsDir: scripts,
+      owner: "this-app",
+      folderOf: (taskId) => join(dataDir, "tasks", taskId),
+      runsInside: () => true,
+      copyInside: true,
+      hostOf,
+    });
+  const environments = inApp();
   const task = { taskId: TASK, runtime: "docker" as const, cwd: dir, folders: [evidence] };
   const { enter } = await environments.open(task);
   await run(enter, make, dir);
@@ -205,6 +223,13 @@ async function world(make: string) {
     remove: () => cleanUp({ dataDir, resourcesDir, background: null, hostOf }),
     /** What a start of the app here does, as once the computer joined again. */
     restart: () => endEveryContainer({ dataDir, resourcesDir, hostOf, log: () => {} }),
+    /** What anything else does that asks for the task's work, such as its home. */
+    look: async () => {
+      const copy = await inApp().copyInside(TASK);
+      if (copy) await syncTaskClone(dir, { copy });
+    },
+    /** The next try is another process, which remembers nothing of what came out. */
+    forget: () => forgetInside(id),
     start: (gone = THERE) => {
       for (const folder of [dataDir, inside]) {
         rmSync(folder, { recursive: true, force: true });
@@ -302,6 +327,12 @@ async function statusOf(dataDir: string): Promise<string> {
   return said;
 }
 
+/** From here the container app answers `answers` times. */
+function answering(one: World, answers: number): World {
+  Object.assign(one.app, { asked: 0, answers, silent: false });
+  return one;
+}
+
 /** One try of the removal, with the container app answering `answers` times, and what must hold after it. */
 async function tryRemoval(
   kind: string,
@@ -312,8 +343,7 @@ async function tryRemoval(
   const one = worlds.get(kind) as World;
   const { files, holds } = work;
   const { dir, dataDir, app } = one;
-  Object.assign(app, { asked: 0, answers, silent: false });
-  const result = await one.remove();
+  const result = await answering(one, answers).remove();
   const said = helperWords.cleanUpSaid(result).join("\n");
   const container = one.computer().containers.get(one.container);
 
@@ -357,11 +387,11 @@ async function cutEverywhere(kind: string, one: World, gone: string): Promise<nu
     const at = `${kind}, cut after ${answers}`;
     await tryRemoval(kind, answers, at);
     const whole = !one.app.silent;
-    await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, answering`);
+    await tryRemoval(kind, ANSWERS_ALL, `${at}, answering`);
     // By now a folder that was gone is there again, or nothing needs it: once is enough for the rest.
     if (whole || gone === THERE) {
       await tryRemoval(kind, 0, `${at}, answering, silent`);
-      await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, answering, silent, answering`);
+      await tryRemoval(kind, ANSWERS_ALL, `${at}, answering, silent, answering`);
     }
     if (whole) return answers;
   }
@@ -411,49 +441,67 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
       for (let answers = 0, whole = false; !whole; answers++) {
         const at = `taken out, cut after ${answers}`;
         one.start();
-        await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, before`);
+        await tryRemoval(kind, ANSWERS_ALL, `${at}, before`);
         takeOut(one);
         // Finder's note of a folder the person only looked at is no work of theirs.
         writeFileSync(join(one.dir, ".DS_Store"), "Bud1");
         await tryRemoval(kind, answers, at, TAKEN_OUT);
         whole = !one.app.silent;
-        if (!whole) await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, answering`, TAKEN_OUT);
+        if (!whole) await tryRemoval(kind, ANSWERS_ALL, `${at}, answering`, TAKEN_OUT);
         expect(one.computer().containers.has(one.container), at).toBe(false);
       }
+      // So is one that stayed when its task closed, beside a folder nobody worked in since.
+      one.start();
+      await answering(one, ANSWERS_ALL).restart();
+      takeOut(one);
+      await tryRemoval(kind, ANSWERS_ALL, "taken out since the close", TAKEN_OUT);
+      expect(one.computer().containers.has(one.container)).toBe(false);
     });
 
     it.each([
-      ["asked before", Number.POSITIVE_INFINITY],
-      ["that no try could read yet", 0],
-    ])(
-      "leaves a folder a person worked in since as it is, beside a container %s",
-      async (_, answers) => {
-        const kind = "both of these";
-        const one = worlds.get(kind) as World;
+      ["a removal asked", "is silent", [0, ANSWERS_ALL]],
+      ["no try could read yet", "is silent", [0, ANSWERS_ALL]],
+      ["stayed when its task closed", "answers", [ANSWERS_ALL]],
+      ["stayed when its task closed", "is silent", [0, ANSWERS_ALL]],
+      ["an earlier version kept", "is silent", [0, ANSWERS_ALL]],
+    ] as const)(
+      "leaves a folder a person worked in since as it is, beside a container %s, whose app first %s",
+      async (left, _, tries) => {
+        const one = worlds.get("both of these") as World;
         for (const [did, command] of Object.entries(WORKED_THERE)) {
           one.start();
-          await tryRemoval(kind, answers, `${did}, before`);
+          await LEFT[left](one);
           await run("/bin/sh", command, one.dir);
           const seen = seenIn(one.dir);
           // With nothing left that keeps it, a container that is asked goes.
           takeOut(one);
-          const was = { ...one.computer().containers.get(one.container) };
-          // A try whose app is silent does not take the folder as it is now for how it was left.
-          for (const [again, answering] of [
-            [one.remove, 0],
-            [one.remove, Number.POSITIVE_INFINITY],
-            [one.restart, Number.POSITIVE_INFINITY],
-          ] as const) {
-            Object.assign(one.app, { asked: 0, answers: answering, silent: false });
-            const result = await again();
+          const container = () => one.computer().containers.get(one.container);
+          const was = { ...container() };
+          const staysAsItIs = (running: boolean) => {
             expect(seenIn(one.dir), did).toBe(seen);
-            expect(one.computer().containers.get(one.container), did).toEqual(was);
+            expect(container(), did).toEqual({ ...was, running });
             expect(readdirSync(one.record), did).toEqual(["environment.json"]);
-            if (!("kept" in result)) continue;
+          };
+          const byHand = () => Object.assign(container() as object, { running: true });
+          byHand();
+          // A try whose app is silent does not take the folder as it is now for how it was left.
+          for (const answers of tries) {
+            one.forget();
+            const result = await answering(one, answers).remove();
+            // One that answers is stopped, whoever had started it.
+            staysAsItIs(answers === 0);
             expect(result.kept, did).toEqual([one.dir]);
             const said = helperWords.cleanUpSaid(result).join("\n");
             for (const named of [one.container, one.dir]) expect(said, did).toContain(named);
           }
+          // A start that reads nothing takes the folder for no other than it was either.
+          await one.restart();
+          byHand();
+          await one.restart();
+          staysAsItIs(false);
+          byHand();
+          await one.look().catch(() => {});
+          staysAsItIs(true);
           // The person ends the container in its own app, and the folder is judged by itself.
           one.computer().containers.delete(one.container);
           const alone = await one.remove();
@@ -467,7 +515,7 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     it("ends nothing and removes no record while the tasks' folder cannot be listed", async () => {
       await inEach(async (kind, one) => {
         one.start();
-        Object.assign(one.app, { asked: 0, answers: Number.POSITIVE_INFINITY, silent: false });
+        answering(one, ANSWERS_ALL);
         const { dataDir, dir, record } = one;
         const tasks = join(dataDir, "tasks");
         // Each record in it can still be read, by its name alone.
@@ -479,7 +527,7 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
           expect(existsSync(left), `${kind}: ${left}`).toBe(true);
         expect(result.unremoved, kind).toEqual([join(dataDir, "environments"), tasks]);
         expect(await statusOf(dataDir), kind).toContain(tasks);
-        await tryRemoval(kind, Number.POSITIVE_INFINITY, `${kind}, listed again`);
+        await tryRemoval(kind, ANSWERS_ALL, `${kind}, listed again`);
       });
     });
   },

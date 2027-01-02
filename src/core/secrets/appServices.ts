@@ -291,11 +291,15 @@ export class SecretAppServices {
     this.unwritten.delete(ref);
   }
 
-  /** A reference no entry, rule, history or other unwritten fresh reference names; `written` lets it go. */
+  /**
+   * A reference no entry, rule, history or other unwritten fresh reference
+   * names, nor a copy an earlier version's Forget left in use, which would
+   * follow a new secret there; `written` lets it go.
+   */
   async freshReference(owner: Pick<Owner, "protected">, label: string): Promise<string> {
     const entries = await owner.protected.metadata();
     const ref = newReference(label, [
-      ...entries.map((entry) => entry.ref),
+      ...entries.flatMap(({ ref, source }) => (source ? [ref, source.ref] : [ref])),
       ...namedSecrets(owner.protected.authority()),
       ...owner.protected.history().flatMap((item) => item.secrets),
       ...this.unwritten,

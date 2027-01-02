@@ -16,13 +16,13 @@ export type TypedKey = {
   replaces?: string;
 };
 
-/** The entries a keep wrote, so one whose connection could not be saved leaves nothing. */
-export type MadeKey = { copy: string; secret?: { ref: string; revision: string } };
+/** What a keep answers: the connection's copy, and what takes the keep back where the connection could not be saved. */
+export type KeptKey = { copy: string; undo: () => Promise<void> };
 
 /** A hidden key a service uses, with the name its secret takes. */
 export type NamedKey = { ref: string; name: string };
 
-/** A reference no entry, rule or history names. */
+/** A reference no entry, copy, rule or history names. */
 type Reference = (name: string) => Promise<string>;
 
 /**
@@ -60,31 +60,34 @@ export class SharedKeys {
    * copy. Where the connection's earlier key follows a secret, that secret
    * takes the value and the same copy is answered.
    */
-  keep(key: TypedKey, reference: Reference): Promise<MadeKey | { inPlace: string } | undefined> {
+  keep(key: TypedKey, reference: Reference): Promise<KeptKey | undefined> {
     return this.turn(async (vault) => {
       const entries = await vault.list();
       const earlier = entries.find((entry) => entry.ref === key.replaces);
       const secret = sourceOf(entries, earlier);
       if (earlier && secret) {
+        const before = await vault.held(secret.ref);
+        if (!before) return undefined;
         await this.replace(vault, secret, key.value, entries);
-        return { inPlace: earlier.ref };
+        const typed = await vault.held(secret.ref);
+        return { copy: earlier.ref, undo: () => this.putBack(secret.ref, before, typed) };
       }
       const same = await holding(vault, entries, key.value);
       // The secret's first, so its reference, which the crew reads, takes the plain name.
       const ref = same?.ref ?? (await reference(key.name));
       const copy = await reference(key.label);
       return this.host.writing(same ? [copy] : [copy, ref], async () => {
-        // The copy first: one left alone by a stop here is named by no connection, and is swept.
+        // The copy first: one left alone by a stop here is named by no connection, so nothing uses it.
         await vault.put(copy, key.label, key.value, {
           discoverable: false,
           ...(key.forProgram ? { forProgram: key.forProgram } : {}),
           ...(key.consumer ? { consumer: key.consumer } : {}),
           source: { ref, version: same?.version ?? 1 },
         });
-        if (same) return { copy };
+        if (same) return { copy, undo: () => this.takeBack(copy) };
         try {
           const made = await vault.put(ref, key.name, key.value, { discoverable: true });
-          return { copy, secret: { ref, revision: made.revision } };
+          return { copy, undo: () => this.takeBack(copy, made) };
         } catch (error) {
           await vault.remove(copy);
           throw error;
@@ -93,22 +96,40 @@ export class SharedKeys {
     });
   }
 
-  /** Forget what a keep made, for a connection that could not be saved. */
-  undo(made: MadeKey): Promise<boolean | undefined> {
-    return this.turn(async (vault) => {
+  /** Forget the copy a keep made, and the secret made with it unless something else came to use it. */
+  private async takeBack(copy: string, made?: VaultEntry): Promise<void> {
+    await this.turn(async (vault) => {
       const entries = await vault.list();
       const secret = entries.find(
-        (entry) => entry.ref === made.secret?.ref && entry.revision === made.secret.revision,
+        (entry) => entry.ref === made?.ref && entry.revision === made.revision,
       );
-      const alone = secret && copiesOf(entries, secret.ref).every(({ ref }) => ref === made.copy);
-      return this.remove(vault, [made.copy, ...(alone ? [secret.ref] : [])]);
+      const alone = secret && copiesOf(entries, secret.ref).every(({ ref }) => ref === copy);
+      return this.remove(vault, [copy, ...(alone ? [secret.ref] : [])]);
+    });
+  }
+
+  /** Give a secret and its copies the value they had `before`, while it still holds the one `typed`. */
+  private async putBack(ref: string, before: HeldRecord, typed?: HeldRecord): Promise<void> {
+    await this.turn(async (vault) => {
+      const earlier = before();
+      const later = typed?.();
+      try {
+        const entries = await vault.list();
+        const now = entries.filter((entry) => entry.ref === ref);
+        const secret = later && (await holding(vault, now, later.value));
+        if (earlier && secret) await this.replace(vault, secret, earlier.value, entries);
+      } finally {
+        earlier?.value.fill(0);
+        later?.value.fill(0);
+      }
     });
   }
 
   /**
    * Make a hidden key already in use a secret's copy: one typed for a program
    * that had to start with it first. `replaces` is the key it took the place
-   * of, whose secret then takes this value.
+   * of, whose secret then takes this value, unless another connection uses
+   * that secret too: what a person edits on one server changes that server alone.
    */
   async share(key: NamedKey & { replaces?: string }, reference: Reference): Promise<void> {
     await this.turn(async (vault) => {
@@ -119,7 +140,9 @@ export class SharedKeys {
         entries,
         entries.find((entry) => entry.ref === key.replaces),
       );
-      if (!secret) return this.link(vault, copy, key.name, entries, reference);
+      const others =
+        secret && copiesOf(entries, secret.ref).some(({ ref }) => ref !== key.replaces);
+      if (!secret || others) return this.link(vault, copy, key.name, entries, reference);
       await opened(vault, copy.ref, async (value) => {
         const saved = await this.replace(vault, secret, value, entries, [key.replaces ?? ""]);
         if (saved) await this.follow(vault, copy, saved, value);
@@ -201,7 +224,11 @@ export class SharedKeys {
     return saved;
   }
 
-  /** The secret first: a stop before its copy names it repeats onto the same secret, by its value. */
+  /**
+   * The secret first: a stop before its copy names it repeats onto the same
+   * secret, by its value. A program's key never joins a secret another
+   * program's follows: two servers that merely say the same value each have their own.
+   */
   private async link(
     vault: SecretVault,
     copy: VaultEntry,
@@ -210,7 +237,10 @@ export class SharedKeys {
     reference: Reference,
   ): Promise<void> {
     await opened(vault, copy.ref, async (value) => {
-      let secret = await holding(vault, entries, value);
+      const open = copy.forProgram
+        ? entries.filter(({ ref }) => !copiesOf(entries, ref).some((each) => each.forProgram))
+        : entries;
+      let secret = await holding(vault, open, value);
       if (!secret) {
         const ref = await reference(name);
         secret = await this.host.writing([ref], () =>
@@ -247,6 +277,8 @@ export class SharedKeys {
     if (levelled.length > 0) this.host.replaced(levelled);
   }
 }
+
+type HeldRecord = NonNullable<Awaited<ReturnType<SecretVault["held"]>>>;
 
 /** The visible secret holding exactly this value, which a second one is never made beside. */
 async function holding(

@@ -89,7 +89,7 @@ export const SECRET_GIVE_WORDS = {
     return m.secretsGiveConfirm();
   },
   failed: (name: string, connection: string) => m.secretsGiveFailed({ name, connection }),
-  /** Said once a replaced secret is saved: which connections got it, then which kept the earlier value. */
+  /** Said once a replaced secret is saved: which connections got it, then which it reaches at their next use. */
   saved: (updated: readonly string[], held: readonly string[], saved: string): string =>
     [
       updated.length ? m.secretsGiveSavedUpdated({ connections: formatList(updated) }) : saved,

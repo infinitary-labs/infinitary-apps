@@ -312,7 +312,7 @@ Uma linha do Discord cobre todos os servidores em que o bot está.
 6. Pressione **Adicionar a um servidor**, escolha um servidor e pressione **Authorize**. Para adicionar um bot, é preciso a permissão **Manage Server** nesse servidor.
 7. Pressione **Verificar agora** para listar os servidores do bot e depois **Concluído**.
 
-O Infinitary guarda o token em [Segredos](/pt-br/secrets/) e o envia só para o Discord; seu imediato e sua tripulação nunca o veem.
+O Infinitary guarda o token em [Segredos](/pt-br/secrets/), onde sua tripulação também pode pedir para usá-lo; seu imediato e sua tripulação nunca o veem.
 Enquanto **Message Content Intent** está desativado, o bot lê as mensagens sem o texto delas, e a configuração e a linha avisam com **Abrir a página do bot**.
 O bot publica com o próprio nome, nunca com o seu, e lê só os canais em que um servidor o deixa entrar.
 O convite dele não pede nenhum ajuste de moderação, cargos, canais ou servidor, então seu imediato e sua tripulação não podem fazer nada disso.

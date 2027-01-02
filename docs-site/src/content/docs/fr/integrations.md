@@ -312,7 +312,7 @@ Une seule ligne Discord couvre chaque serveur où se trouve le bot.
 6. Appuyez sur **Ajouter à un serveur**, choisissez un serveur et appuyez sur **Authorize**. Ajouter un bot demande l’autorisation **Manage Server** dans ce serveur.
 7. Appuyez sur **Vérifier maintenant** pour lister les serveurs du bot, puis sur **Terminé**.
 
-Infinitary garde le jeton dans [Secrets](/fr/secrets/) et ne l’envoie qu’à Discord ; votre second et votre équipage ne le voient jamais.
+Infinitary garde le jeton dans [Secrets](/fr/secrets/), où votre équipage peut aussi demander à l’utiliser ; votre second et votre équipage ne le voient jamais.
 Tant que **Message Content Intent** est désactivé, le bot lit les messages sans leur texte, et la configuration et la ligne l’indiquent avec **Ouvrir la page du bot**.
 Le bot publie sous son propre nom, jamais sous le vôtre, et ne lit que les salons dans lesquels un serveur le laisse entrer.
 Son invitation ne demande aucun réglage de modération, de rôles, de salons ou de serveur, donc votre second et votre équipage ne peuvent rien faire de tout cela.

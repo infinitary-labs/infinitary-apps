@@ -9,6 +9,8 @@ import {
 } from "@shared/secretRecovery";
 import {
   decisionWords,
+  KEY_PLACE,
+  type KeyPlaceId,
   SECRET_COPY_WORDS,
   SECRET_ROW_ITEM,
   SECRETS_AREAS,
@@ -47,7 +49,6 @@ import { thisDesktop } from "../design/core/desktop";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
-import { KEY_PLACE } from "./KeyInSecrets";
 import {
   KeyringNotice,
   KeyringPasswordForm,
@@ -1023,7 +1024,7 @@ function OwnSecret({
 }
 
 /** Where each connection that uses a secret is managed, by its place (docs/secrets.md, "One key for a connection and your crewmates"). */
-const MANAGED_AT: Record<string, (id: string) => void> = {
+const MANAGED_AT: Record<KeyPlaceId, (id: string) => void> = {
   [KEY_PLACE.cloud]: openIntegration,
   [KEY_PLACE.discord]: openIntegration,
   [KEY_PLACE.mcp]: openIntegration,
@@ -1031,13 +1032,17 @@ const MANAGED_AT: Record<string, (id: string) => void> = {
   [KEY_PLACE.decisions]: openDecisionModels,
   [KEY_PLACE.liveVoice]: openLiveVoiceKey,
   [KEY_PLACE.reporting]: openUsageConnection,
-  "custom-api": openCustomApis,
+  [KEY_PLACE.customApi]: openCustomApis,
+  [KEY_PLACE.google]: openIntegration,
+  [KEY_PLACE.mcpApp]: openIntegration,
+  [KEY_PLACE.codeHost]: openIntegration,
 };
 
 /** The connections that use this secret without asking, each with the way to where it is managed. */
 function UsedBy({ entry }: { entry: Entry }) {
   return (entry.usedBy ?? []).map(({ place, id, name }) => {
-    const manage = MANAGED_AT[place];
+    // A newer home may name a place this window does not know.
+    const manage = (MANAGED_AT as Partial<Record<string, (id: string) => void>>)[place];
     return (
       <div
         key={`${place} ${id}`}

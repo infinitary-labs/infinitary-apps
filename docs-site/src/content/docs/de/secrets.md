@@ -179,6 +179,7 @@ Ein Schlüssel, den du für eine Verbindung eingibst, etwa für eine Cloud-Sandb
 Die Verbindung erhält ihn ohne Nachfrage, und deine Crew fragt danach wie nach jedem anderen Geheimnis, sodass ein Schlüssel für beide reicht.
 Die Zeile des Geheimnisses nennt die Verbindungen, die es verwenden, und die Verbindung nennt das Geheimnis und öffnet es.
 **Ersetzen** ändert von beiden Stellen aus, was beide verwenden.
+Jeder MCP-Server hat ein eigenes Geheimnis, auch wenn zwei denselben Schlüssel verwenden. Ein Schlüssel, den du in der Zeile **Führt aus** eines Servers änderst, ändert also nur diesen Server.
 Wenn du die Verbindung entfernst, bleibt das Geheimnis, außer du wählst **Auch den Schlüssel aus Geheimnisse löschen**.
 Schlüssel, die du in einer früheren Version eingegeben hast, werden beim Aktualisieren von Infinitary von selbst zu Geheimnissen.
 

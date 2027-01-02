@@ -150,6 +150,8 @@ export type DiscordStandIn = {
   failChannelReads: () => void;
   /** Discord no longer takes the token, as after Reset Token: every request answers 401. */
   resetToken: (next: string) => void;
+  /** The same bot also answers to this token, so which one a request carried tells which is kept. */
+  alsoTakes: (token: string) => void;
   /** Turn Message Content Intent on or off, as the Bot page does. */
   messageContent: (on: boolean) => void;
   /** A Discord team owns the application, with the owner and a teammate as its members. */
@@ -185,6 +187,7 @@ export async function serveDiscord(
   options: { token?: string; messageContent?: boolean; inServer?: boolean } = {},
 ): Promise<DiscordStandIn> {
   let token = options.token ?? "MTMxMjE1NDQ4NzM2NTUzNzgxMg.GqZ3vX.stand-in-bot-token";
+  const also = new Set<string>();
   let content = options.messageContent ?? true;
   let team = false;
   let joined = options.inServer ?? true;
@@ -743,8 +746,8 @@ export async function serveDiscord(
         body,
       });
       const other = request.headers.authorization === `Bot ${OTHER_TOKEN}`;
-      if (request.headers.authorization !== `Bot ${token}` && !other)
-        return answer(401, { message: "401: Unauthorized", code: 0 });
+      const taken = [token, ...also].some((one) => request.headers.authorization === `Bot ${one}`);
+      if (!taken && !other) return answer(401, { message: "401: Unauthorized", code: 0 });
       const queued = next.shift();
       if (queued) return answer(queued.status, queued.body, queued.headers);
       const route = [...allowed.keys()].find((tail) => path.endsWith(tail));
@@ -804,6 +807,9 @@ export async function serveDiscord(
     },
     resetToken: (value) => {
       token = value;
+    },
+    alsoTakes: (value) => {
+      also.add(value);
     },
     messageContent: (on) => {
       content = on;

@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { SECRET_GIVE_COMMAND_WORDS } from "../../src/core/secrets/commandWords";
 import type { CustodySlot } from "../../src/core/secrets/custody";
 import type { SecretGiveRequest } from "../../src/core/secrets/give";
@@ -44,8 +44,9 @@ import {
 // over the disposable custody and confirmation of `launchSecrets`; each
 // service is a local stand-in that takes one key and refuses any other.
 // Completion: the stand-in took the key in the service's next request, and
-// the command's status reads how the give ended; once the secret is forgotten,
-// no service is sent its key again. Prerequisites: Electron and
+// the command's status reads how the give ended; each typed kind's row names the
+// secret and is opened from it; once the secret is forgotten, those rows ask for
+// another key and no service is sent its key again. Prerequisites: Electron and
 // the built renderer; no account, native store or network. Shared resources:
 // the MCP sign-in's fixed return port, for that sign-in's few seconds.
 const TASK = { id: "secret-give-places-task", title: "Connect the services" };
@@ -457,7 +458,43 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     await runFromSearch(again.app, again.page, "settings.secrets");
     const section = settingsSection(again.page, "secrets");
     const row = section.getByRole("listitem").filter({ hasText: SECRET.label });
-    await pressKey(row.locator("summary"), "Enter");
+    const openRow = async () => {
+      await runFromSearch(again.app, again.page, "settings.secrets");
+      const details = row.locator("details");
+      if (!(await details.evaluate((one: HTMLDetailsElement) => one.open)))
+        await pressKey(row.locator("summary"), "Enter");
+    };
+    const toggleOf = (id: string) => again.page.locator(`[data-integration-toggle="${id}"]`);
+    const expanded = async (toggle: Locator) => {
+      await expect(toggle).toBeVisible();
+      if ((await toggle.getAttribute("aria-expanded")) !== "true") await pressKey(toggle, "Enter");
+    };
+    /** Each kind of key a person types, by the id its own row in Settings reads Secrets with. */
+    const typed = ["brave", "jev", "gemini", "connection", "discord"];
+    for (const id of typed)
+      await test.step(`${id}'s row names its secret, and each opens the other`, async () => {
+        await openRow();
+        await pressKey(
+          row.locator(`[data-secret-used-by-connection="${id}"]`).getByRole("button"),
+          "Enter",
+        );
+        if (id === "discord") await expanded(toggleOf(id));
+        const line = again.page.locator(`[data-key-in-secrets="${id}"]`);
+        await expect(line).toContainText(SECRET.label);
+        await pressKey(line.locator("[data-key-open]"), "Enter");
+        await expect(row.locator("details")).toHaveAttribute("open", "");
+      });
+    await test.step("a code host's use opens its own row too", async () => {
+      const rows = await again.page.evaluate(() => window.infinitary.integrations.list());
+      const id = rows.integrations.find((one) => one.kind === "gitlab")?.id ?? "";
+      await openRow();
+      await pressKey(
+        row.locator(`[data-secret-used-by-connection="${id}"]`).getByRole("button"),
+        "Enter",
+      );
+      await expect(toggleOf(id)).toBeFocused();
+    });
+    await openRow();
     await pressKey(row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true }), "Enter");
     for (const name of names) await expect(row).toContainText(name);
     const sealed = h.copies();
@@ -468,6 +505,23 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     await expect(section.getByRole("status")).toHaveText(SECRET_QUESTION_WORDS.forgotten);
     // The secret and the copy each place held; what a service itself gave, such as a sign-in, is not one.
     await expect.poll(() => sealed - h.copies()).toBeGreaterThanOrEqual(places.length + 1);
+    await test.step("each of those rows asks for another key", async () => {
+      await runFromSearch(again.app, again.page, "settings.integrations");
+      await expanded(toggleOf("discord"));
+      const bot = again.page.locator('[data-integration-discord-row="discord"]');
+      await expect(bot).toContainText(m.secretsKeyMissing());
+      await expect(bot.getByLabel(m.integrationsDiscordNewToken())).toBeVisible();
+      const intelligence = again.page.locator('[role="tab"][id$="-tab-subscriptions"]');
+      await focusOn(intelligence);
+      await pressKey(intelligence, "Enter");
+      await expanded(
+        again.page
+          .locator('[data-intelligence-block="models"]')
+          .getByRole("button", { name: /^Models/ }),
+      );
+      for (const id of typed.filter((one) => one !== "discord"))
+        await expect(again.page.locator(`[data-key-missing="${id}"]`)).toBeVisible();
+    });
     const keyed = [brave, jev, voice, collector, gitlab];
     const before = keyed.map((stand) => stand.asked.filter(({ key }) => key).length);
     await again.app.evaluate(

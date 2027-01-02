@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, rmdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { integrationLines } from "@shared/integrationActions";
+import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { allowIntegrationReads } from "../../../../../tests/helpers/integrationApprovals";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
@@ -20,7 +22,8 @@ import {
   serveNotesHttp,
 } from "../../../../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
-import { IntegrationSettingsStore } from "../../index";
+import { fixture } from "../../../secrets/settingsTestKit";
+import { IntegrationSettingsStore, type IntegrationsService } from "../../index";
 import { McpServerStore } from "./store";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -555,5 +558,125 @@ describe("an MCP server's key", () => {
     expect(refused.text).toContain(
       "Kept notes keeps its keys in Secrets, which this computer does not offer, so it cannot start here.",
     );
+  });
+});
+
+// The captain's answer on INF-25948: "Only the setting you edit changes" and "different mcp
+// servers should by default have separate secrets in the first place" (docs/secrets.md,
+// "One key for a connection and your crewmates").
+describe("the keys of two servers", () => {
+  const FIRST = "nk_live_invented-first-key";
+  const SECOND = "nk_live_invented-second-key";
+  const THIRD = "nk_live_invented-third-key";
+
+  async function servers() {
+    const root = scratchDir("mcp-two-servers-");
+    let service: IntegrationsService | undefined;
+    const given: string[] = [];
+    const f = fixture({
+      joined: {
+        connections: () => service?.keyHandOver,
+        gave: (_task, { state }) => given.push(state),
+      },
+    });
+    const home = serviceIn(root, f.settings);
+    service = home.service;
+    opened.push(home);
+    const starts = join(root, "starts.log");
+    const noting = join(root, "noting.mjs");
+    writeFileSync(
+      noting,
+      `import { appendFileSync } from "node:fs";
+appendFileSync(process.argv[6], process.argv[5] + " " + process.env.${NOTES_KEY_VARIABLE} + "\\n");
+await import(${JSON.stringify(pathToFileURL(STAND_IN).href)});
+`,
+    );
+    const book = join(root, "notes.json");
+    publishNotes(book, { notes: [...SAMPLE_NOTES] });
+    const line = (name: string, key?: string) =>
+      `${key ? `${NOTES_KEY_VARIABLE}=${key} ` : ""}'${process.execPath}' '${noting}' stdio modern '${book}' ${name} '${starts}'`;
+    const add = async (name: string, key?: string) => {
+      const added = await home.service.add("mcp", { name, runs: line(name, key) });
+      return added.id;
+    };
+    const notes = await add("Notes", FIRST);
+    /** Each server's secrets, by the server's name. */
+    const secretsOf = async (name: string) =>
+      (await f.settings.view()).entries
+        .filter(({ usedBy }) => usedBy?.some((use) => use.name === name))
+        .map(({ ref }) => ref);
+    return {
+      f,
+      add,
+      secretsOf,
+      edit: async () => {
+        writeFileSync(starts, "");
+        await home.service.editRuns(notes, line("Notes", SECOND));
+      },
+      give: async (secret: string) => {
+        await f.settings.commandFor({ task: "task-1" }).give?.({
+          id: "give",
+          reason: "The mail needs the same key",
+          secret,
+          to: { connection: "Mail", variable: NOTES_KEY_VARIABLE },
+        });
+        await f.click(SECRET_GIVE_WORDS.allow, f.up().at(-1));
+        await vi.waitFor(() => expect(given).toEqual(["given"]));
+      },
+      replace: async (ref: string, value: string) => {
+        const kept = (await f.entries()).find((entry) => entry.ref === ref);
+        await f.settings.put({
+          ref,
+          label: kept?.label ?? "",
+          value,
+          expectedVersion: kept?.version ?? 0,
+          expectedRevision: kept?.revision ?? null,
+          environment: "",
+        });
+      },
+      started: () => new Set(readFileSync(starts, "utf8").split("\n").filter(Boolean)),
+    };
+  }
+
+  it("are two secrets though the values are equal, and an edited line replaces its own alone", async () => {
+    const world = await servers();
+    await world.add("Mail", FIRST);
+    const [notes, mail] = [await world.secretsOf("Notes"), await world.secretsOf("Mail")];
+    expect(new Set([...notes, ...mail]).size).toBe(2);
+    await world.edit();
+    expect(await world.secretsOf("Notes")).toEqual(notes);
+    expect(await world.secretsOf("Mail")).toEqual(mail);
+    await world.replace(mail[0] ?? "", THIRD);
+    await vi.waitFor(() => expect(world.started()).toContain(`Mail ${THIRD}`));
+    expect(world.started()).toEqual(new Set([`Notes ${SECOND}`, `Mail ${THIRD}`]));
+  });
+
+  it("come apart where one secret was given to both and one server's line is edited", async () => {
+    const world = await servers();
+    await world.add("Mail");
+    const shared = await world.secretsOf("Notes");
+    await world.give(shared[0] ?? "");
+    expect(await world.secretsOf("Mail")).toEqual(shared);
+    await world.edit();
+    expect(await world.secretsOf("Mail")).toEqual(shared);
+    expect(await world.secretsOf("Notes")).not.toEqual(shared);
+    await world.replace(shared[0] ?? "", THIRD);
+    await vi.waitFor(() => expect(world.started()).toContain(`Mail ${THIRD}`));
+    expect(world.started()).toEqual(new Set([`Notes ${SECOND}`, `Mail ${THIRD}`]));
+  });
+
+  it("stay each server's own when the app stops between an edited line's save and its secret's", async () => {
+    const world = await servers();
+    const earlier = await world.secretsOf("Notes");
+    vi.spyOn(world.f.settings, "shareTyped").mockResolvedValueOnce();
+    await world.edit();
+    await world.f.settings.settleTyped();
+    const now = await world.secretsOf("Notes");
+    expect(now).toHaveLength(1);
+    expect(now).not.toEqual(earlier);
+    await world.replace(earlier[0] ?? "", THIRD);
+    await world.replace(now[0] ?? "", FIRST);
+    await vi.waitFor(() => expect(world.started()).toContain(`Notes ${FIRST}`));
+    expect(world.started()).toEqual(new Set([`Notes ${SECOND}`, `Notes ${FIRST}`]));
   });
 });

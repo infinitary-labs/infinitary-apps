@@ -312,7 +312,7 @@ Una fila de Discord cubre todos los servidores en los que está el bot.
 6. Pulsa **Añadir a un servidor**, elige un servidor y pulsa **Authorize**. Para añadir un bot necesitas el permiso **Manage Server** en ese servidor.
 7. Pulsa **Comprobar ahora** para ver los servidores del bot y luego **Hecho**.
 
-Infinitary guarda el token en [Secretos](/es/secrets/) y solo lo envía a Discord; tu primer oficial y tu tripulación nunca lo ven.
+Infinitary guarda el token en [Secretos](/es/secrets/), donde tu tripulación también puede pedir usarlo; tu primer oficial y tu tripulación nunca lo ven.
 Mientras **Message Content Intent** está desactivado, el bot lee los mensajes sin su texto, y la configuración y la fila lo dicen con **Abrir la página del bot**.
 El bot publica con su propio nombre, nunca con el tuyo, y solo lee los canales a los que un servidor lo deja entrar.
 Su invitación no pide ajustes de moderación, roles, canales ni del servidor, así que tu primer oficial y tu tripulación no pueden hacer nada de eso.

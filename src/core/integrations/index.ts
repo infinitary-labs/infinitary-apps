@@ -56,7 +56,7 @@ export {
   type DiscordBinding,
   discordIntegration,
 } from "./providers/discord/discordIntegration";
-export { forgeHostIntegration, forgeIntegrationId } from "./providers/forgeHosts";
+export { forgeHostIntegration } from "./providers/forgeHosts";
 export {
   type GithubIntegrationGateway,
   type GithubIntegrationOptions,

@@ -179,6 +179,7 @@ Uma chave que você digita para uma conexão, como um sandbox na nuvem, um servi
 A conexão a recebe sem perguntar, e sua tripulação a pede como qualquer outro segredo, então uma chave serve para as duas.
 A linha do segredo mostra as conexões que o usam, e a conexão diz o nome do segredo e o abre.
 **Substituir**, em qualquer um dos dois lugares, muda o que ambas usam.
+Cada servidor MCP tem o próprio segredo, mesmo que dois usem a mesma chave, então uma chave que você edita na linha **Executa** de um servidor muda só esse servidor.
 Remover a conexão mantém o segredo, a menos que você marque **Excluir também a chave de Segredos**.
 As chaves que você digitou em uma versão anterior viram segredos sozinhas quando o Infinitary é atualizado.
 

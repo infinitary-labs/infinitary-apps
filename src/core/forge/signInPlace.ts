@@ -1,5 +1,7 @@
+import { SERVER_INTEGRATION_KINDS, serverIntegrationHost } from "@shared/forgeKinds";
 import { FORGE_SECTION_WORDS } from "@shared/forges";
 import type { KeyPlace } from "../secrets/keyPlaces";
+import { forgeIntegrationId } from "./integrationRow";
 import type { ForgeSignIns } from "./signIns";
 
 /** What the place reads and calls on the home's sign-ins. */
@@ -13,7 +15,14 @@ export type SignInPlaceReach = Pick<
   | "accounts"
   | "signInOn"
   | "nameOf"
+  | "view"
 >;
+
+/** The account's own row in Settings → Integrations, which Secrets names it by. */
+function rowOf(key: string, kind: string | undefined): string {
+  const row = SERVER_INTEGRATION_KINDS.find((each) => serverIntegrationHost(each).kind === kind);
+  return row ? forgeIntegrationId(row, key) : key;
+}
 
 /**
  * A kept secret given as a code host's access key (docs/secrets.md, "The
@@ -82,10 +91,16 @@ export function signInPlace(signIns: SignInPlaceReach): KeyPlace {
           ),
       };
     },
-    keys: () =>
-      signIns
-        .keptSecrets()
-        .map(({ key, ref }) => ({ ref, id: key, name: signIns.nameOf(key) ?? key })),
+    keys: () => {
+      const kept = signIns.keptSecrets();
+      if (kept.length === 0) return [];
+      const kinds = new Map(signIns.view().signIns.map(({ key, server }) => [key, server?.kind]));
+      return kept.map(({ key, ref }) => ({
+        ref,
+        id: rowOf(key, kinds.get(key)),
+        name: signIns.nameOf(key) ?? key,
+      }));
+    },
     replaced: (refs) => signIns.valuesReplaced(refs),
     forgotten: (refs) => signIns.valuesReplaced(refs),
   };

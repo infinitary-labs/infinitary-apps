@@ -312,7 +312,7 @@ Một hàng Discord áp dụng cho mọi máy chủ mà bot đang ở trong.
 6. Nhấn **Thêm vào một máy chủ**, chọn một máy chủ rồi nhấn **Authorize**. Muốn thêm bot, bạn cần quyền **Manage Server** trong máy chủ đó.
 7. Nhấn **Kiểm tra ngay** để liệt kê các máy chủ của bot, rồi nhấn **Xong**.
 
-Infinitary giữ token trong [Bí mật](/vi/secrets/) và chỉ gửi nó tới Discord; thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.
+Infinitary giữ token trong [Bí mật](/vi/secrets/), nơi thủy thủ đoàn của bạn cũng có thể xin dùng nó; thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.
 Khi **Message Content Intent** đang tắt, bot đọc tin nhắn mà không có nội dung chữ, và phần thiết lập cùng hàng sẽ báo điều đó kèm **Mở trang của bot**.
 Bot đăng bằng tên riêng của nó, không bao giờ bằng tên của bạn, và chỉ đọc những kênh mà máy chủ cho nó vào.
 Lời mời của bot không xin quyền kiểm duyệt, vai trò, cài đặt kênh hay cài đặt máy chủ nào, nên thuyền phó và thủy thủ đoàn của bạn không làm được những việc đó.

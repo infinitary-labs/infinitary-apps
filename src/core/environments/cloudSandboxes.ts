@@ -467,7 +467,14 @@ export function cloudSandboxes(options: {
       if (!one) throw new Error(`No cloud connection ${id}.`);
       const key = given.trim();
       await test(one.provider, key);
-      const replaced = store.setKey(id, (await kept(one, key, keep, one.ref)).ref);
+      const { ref, undo } = await kept(one, key, keep, one.ref);
+      let replaced: string | undefined;
+      try {
+        replaced = store.setKey(id, ref);
+      } catch (error) {
+        await undo();
+        throw error;
+      }
       // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
       if (replaced) await secrets.forgetHidden(replaced).catch(() => false);
       changed();

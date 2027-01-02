@@ -8,12 +8,13 @@ import { formatUsd } from "@shared/costLimit";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { INTEGRATIONS_MCP_WORDS, type IntegrationsView } from "@shared/integrations";
+import { KEY_PLACE } from "@shared/secrets";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { sendForAnswer } from "../app/predictedCards";
 import { Button, Input, SecretField } from "../design";
 import { typedBudgetUsd } from "./BudgetSheet";
 import { type CloudProjectAsk, type CloudRow, projectsToAllow } from "./cloudConnections";
-import { KEY_PLACE, useKeyRemoval, useKeysInSecrets } from "./KeyInSecrets";
+import { useKeyRemoval, useKeysInSecrets } from "./KeyInSecrets";
 import { PolicyRow } from "./PolicyRow";
 import { useDraft } from "./useDraft";
 

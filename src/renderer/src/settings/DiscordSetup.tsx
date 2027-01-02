@@ -1,10 +1,11 @@
 import { DISCORD_APPLICATIONS_PAGE, discordBotPage, discordInvite } from "@shared/discord";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView, IntegrationView } from "@shared/integrations";
+import { KEY_PLACE } from "@shared/secrets";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { sendForAnswer } from "../app/predictedCards";
 import { Button, Input } from "../design";
-import { KEY_PLACE, useKeysInSecrets } from "./KeyInSecrets";
+import { useKeysInSecrets } from "./KeyInSecrets";
 
 const RADIO_ROW = { display: "flex", gap: "var(--space-2)", alignItems: "center" } as const;
 const HINT = { fontSize: "var(--text-sm)", color: "var(--fg-3)" } as const;

@@ -179,6 +179,7 @@ A key you type for a connection, such as a cloud sandbox, a web search service o
 The connection gets it without asking, and your crew asks for it like any other secret, so one key serves both.
 The secret's row lists the connections that use it, and the connection names the secret and opens it.
 **Replace** from either place changes what both use.
+Each MCP server has a secret of its own, even where two use the same key, so a key you edit on one server's **Runs** line changes that server alone.
 Removing the connection keeps the secret, unless you tick **Delete the key from Secrets too**.
 Keys you typed in an earlier version become secrets on their own when Infinitary updates.
 

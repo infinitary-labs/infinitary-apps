@@ -182,6 +182,19 @@ describe("an account at a cloud provider", () => {
     expect(cloud.connections()).toEqual([]);
   });
 
+  it("keeps using the earlier key, in its secret too, when the account cannot be saved", async () => {
+    await cloud.add(e2b);
+    stand.takes("e2b_a-newer-key");
+    vi.spyOn(CloudConnectionStore.prototype, "setKey").mockImplementationOnce(() => {
+      throw new Error("The disk is full.");
+    });
+    await expect(cloud.setKey("e2b", "e2b_a-newer-key")).rejects.toThrow("The disk is full.");
+    expect(stand.asked.at(-1)?.key).toBe("e2b_a-newer-key");
+    await cloud.reaches("e2b");
+    expect(stand.asked.at(-1)?.key).toBe(KEY);
+    expect(await secrets.entries()).toHaveLength(2);
+  });
+
   // The driver asks a provider that does not answer five times over five seconds.
   it("forgets nothing on Remove while its provider does not answer", {
     timeout: 20_000,

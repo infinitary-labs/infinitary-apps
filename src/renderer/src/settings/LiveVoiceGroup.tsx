@@ -23,13 +23,14 @@ import {
 import type { LiveVoiceSample } from "@shared/liveVoiceSample";
 import type { LiveVoiceStyleSet } from "@shared/liveVoiceStyle";
 import { BEDROCK_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
+import { KEY_PLACE } from "@shared/secrets";
 import { Fragment, useEffect, useState } from "react";
 import { CustomApiDialog, CustomApiForm } from "../accounts/CustomApiForm";
 import { useShellStore } from "../app/store";
 import { RowMenu, type RowMenuItem, WorkingMark } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
 import { arrivalOf } from "./accountArrival";
-import { KEY_PLACE, KeyLine, KeyRemoveDialog, keysOf, useSecretsView } from "./KeyInSecrets";
+import { KeyLine, KeyRemoveDialog, keysOf, useSecretsView } from "./KeyInSecrets";
 import {
   KEYED_VOICE_SOURCES,
   type KeyedVoiceSource,

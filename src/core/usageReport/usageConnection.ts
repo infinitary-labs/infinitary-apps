@@ -410,7 +410,8 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
         await commit(next);
         return { saved: true, view: viewOf(saved) };
       } catch (caught) {
-        for (const one of undo) await one();
+        // The newest first: a later header may share the secret an earlier one made or changed.
+        for (const one of undo.reverse()) await one();
         if (caught instanceof Refused) return { saved: false, problem: caught.problem };
         throw caught;
       }

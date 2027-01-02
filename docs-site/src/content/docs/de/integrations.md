@@ -312,7 +312,7 @@ Eine Zeile für Discord deckt jeden Server ab, auf dem der Bot ist.
 6. Drück **Zu einem Server hinzufügen**, wähl einen Server und drück **Authorize**. Um einen Bot hinzuzufügen, brauchst du auf diesem Server die Berechtigung **Manage Server**.
 7. Drück **Jetzt prüfen**, um die Server des Bots aufzulisten, dann **Fertig**.
 
-Infinitary bewahrt das Token in [Geheimnisse](/de/secrets/) auf und sendet es nur an Discord; dein erster Offizier und deine Crew sehen es nie.
+Infinitary bewahrt das Token in [Geheimnisse](/de/secrets/) auf, wo auch deine Crew seine Nutzung anfragen kann; dein erster Offizier und deine Crew sehen es nie.
 Solange **Message Content Intent** aus ist, liest der Bot Nachrichten ohne ihren Text, und die Einrichtung und die Zeile sagen das mit **Seite des Bots öffnen**.
 Der Bot postet unter seinem eigenen Namen, nie unter deinem, und liest nur die Kanäle, in die ein Server ihn lässt.
 Seine Einladung verlangt keine Einstellungen für Moderation, Rollen, Kanäle oder Server, deshalb können dein erster Offizier und deine Crew nichts davon tun.

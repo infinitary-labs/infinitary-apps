@@ -220,6 +220,22 @@ test("Replace updates the connection and names it, and Forget names the connecti
   );
   await expect.poll(h.addNote).toContain(addedNote(SAMPLE_NOTES.length + 1));
 
+  // The server's own row names the secret and opens it, and the secret's row leads back.
+  const id = (await h.row())?.id ?? "";
+  const toggle = h.page.locator(`[data-integration-toggle="${id}"]`);
+  const openServer = async () => {
+    await expect(toggle).toBeVisible();
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await pressKey(toggle, "Enter");
+  };
+  const manage = row.locator(`[data-secret-used-by-connection="${id}"]`).getByRole("button");
+  await expect(row.locator("summary")).toBeVisible();
+  if (!(await manage.isVisible())) await pressKey(row.locator("summary"), "Enter");
+  await pressKey(manage, "Enter");
+  await openServer();
+  const line = h.page.locator(`[data-key-in-secrets="${id}"]`);
+  await expect(line).toContainText(SECRET.label);
+  await pressKey(line.locator("[data-key-open]"), "Enter");
+
   await expect(row.locator("summary")).toBeVisible();
   const forget = row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true });
   if (!(await forget.isVisible())) await pressKey(row.locator("summary"), "Enter");
@@ -232,6 +248,9 @@ test("Replace updates the connection and names it, and Forget names the connecti
   await expect(section.getByRole("status")).toHaveText(SECRET_QUESTION_WORDS.forgotten);
   // Its program started again with no key, as the question said, and the saved line stays for another.
   await expect.poll(async () => (await h.row())?.health).not.toBe("ok");
+  await runFromSearch(h.app, h.page, "settings.integrations");
+  await openServer();
+  await expect(h.page.locator(`[data-key-missing="${id}"]`)).toBeVisible();
   h.leaksNothing();
 });
 

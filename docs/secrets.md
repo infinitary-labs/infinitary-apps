@@ -468,6 +468,7 @@ Opening a row offers Copy value, Replace, Forget and that secret's saved decisio
 The row of a secret a connection uses names it ("One key for a connection and your crewmates").
 A hidden entry's row (the view's `kept`, "App sign-ins") instead says Infinitary keeps it for a sign-in made in Integrations and offers Manage in Integrations; the controller refuses Replace and Forget on it.
 A server's key (the view's `kept` with `forProgram`, "Programs that keep running") says Infinitary keeps it for a server added in Integrations and gives it to the server each time it starts, without asking, and offers Copy value and Manage in Integrations with no saved decisions; the controller refuses Replace and Forget on it too.
+A key typed on that server's line has no such row: it is the copy of a secret, whose own row replaces and forgets it ("One key for a connection and your crewmates").
 Secure entry asks for a name, the masked value and an optional place, never a reference: the controller makes one from the name when saving.
 Both places that take a value, secure entry and an ask's fields, draw it in `SecretField` (`src/renderer/src/design/core/SecretField.tsx`): a password input that holds the value itself, so a pasted key or certificate keeps its line breaks, which a plain password input drops, while the value stays as hidden from accessibility as any password field.
 The form locates the returned entry through the controller's `saved` receipt; replacements keep their existing reference and exact-record checks.
@@ -872,8 +873,13 @@ A custom API's typed key stays in the connection's own file ([Custom APIs](custo
 On a computer that only runs work, a connection's key stays there.
 
 - **Typing one** (`keepTyped`) tries it with the service as before, then writes the copy and the secret, both or neither.
-  The secret takes the name of the key and its service, such as "boat.dev API key"; where a secret already holds the same value, that one is used and keeps its name.
+  The secret takes the name of the key and its service, such as "boat.dev API key"; where a secret already holds the same value, that one is used and keeps its name, unless another MCP server uses it.
   Typing another key for a connection whose copy follows a secret replaces that secret, as Replace does.
+  Where the connection cannot be saved after that,
+  the keep is taken back (`undo`):
+  a new pair is forgotten,
+  and a replaced secret and its copies get their earlier value again,
+  unless another value was saved there since.
 - **Who asks.**
   The connection's own use asks nothing ("App sign-ins"), and a crewmate's asks as any secret's does.
   Never on the secret stops the crew alone, since a saved rule names the secret and never its copy.
@@ -884,8 +890,13 @@ On a computer that only runs work, a connection's key stays there.
   A copy has no row.
   Its secret's row names each connection that uses it (the view's `usedBy`) and opens where that connection is managed; the connection's row names the secret and opens it.
   The crew's list names them too (`usedBy`), by name only.
-- **Replace**, from either place, writes the secret and every copy in one step.
+- **Replace**, on the secret's row or its connection's, writes the secret and every copy in one step.
   A copy that could not be written still names the version it holds: a use brings it level first (`SharedKeys.level`), and one that cannot be brought level is not used, so the old value is never sent.
+- **Each MCP server has a secret of its own**, even where two lines hold the same value (`SharedKeys.link`).
+  Two servers use one secret only where a person gave it to both.
+  A new value on a server's Runs line changes that server alone (`SharedKeys.share`):
+  it replaces the server's own secret, or gets a new one where another connection uses that secret too.
+  Replace on a shared secret's row still changes every connection on it.
 - **Forget** asks, naming the connections, and then ends both uses: the copies go first, then the secret.
   Each connection stays, says its key was forgotten (the view's `missingKeys`) and asks for another.
 - **Removing a connection** forgets its copy and keeps the secret,
@@ -894,7 +905,7 @@ On a computer that only runs work, a connection's key stays there.
   which refuses one that something uses).
 - **Keys an earlier version kept hidden** get their secret when Secrets opens and once every connection's file is read (`settle`):
   the value is compared inside the protected owner alone,
-  equal values become one secret,
+  equal values become one secret except between MCP servers,
   nothing is asked and no approval is made.
   A step that stops part way repeats at the next opening onto the same secret, by its value.
 
@@ -957,7 +968,7 @@ The copy records its source's reference and version (`source` on `VaultEntry`).
 Replace on the kept secret writes the new value into each copy in the same turn (`putWithCopies`,
 `secretGiveCopies.ts`),
 starts those connections again and names them,
-along with any whose copy kept the earlier value.
+along with any it reaches at their next use, since the copy could not be written now.
 Forget asks first, naming the connections that hold a copy, and takes the copies with it, so each asks for another key; removing the connection forgets its copy.
 A secret kept later under a forgotten one's reference is another secret, so the copies stop naming that reference before it is saved (`detachCopies`).
 Editing a connection's command keeps its saved keys, the copy included.
@@ -2099,14 +2110,14 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 | --- | --- | --- |
 | Google sign-in (migrated) | `src/core/integrations/secrets.ts`; `providers/google/{googleIntegration,movedKeys,store}.ts` | The lasting key is a hidden entry used through the `google-sign-in` broker ("App services"); the access key stays in memory, one renewer at a time replaces the entry in place, and an earlier version's key file moves once and is removed. A person's own Google client keeps its secret as a second hidden entry, labelled Google client, which the same broker adds to the sign-in's code exchange, each renewal and the renewal to revoke; removing the connection forgets both. |
 | MCP server sign-ins (migrated) | `src/core/integrations/providers/mcp/{signIn,store,mcpSignIns,mcpIntegration}.ts` | The lasting key, and any key the sign-in gave the app or the secret of the person's own app, are hidden entries used through the `mcp-sign-in` broker ("App sign-ins") to renew and revoke, and to trade a sign-in again's code for keys with the person's own app's secret; the access key stays in memory, one renewer per server replaces the lasting key in place, and removal forgets both. |
-| Connected programs (migrated) | `src/core/integrations/providers/mcp/{runs,store,mcpIntegration}.ts`; `src/core/secrets/programBroker.ts` | Each `NAME=value` on a server's Runs line but `PATH` is a hidden `forProgram` entry the line names as `NAME={secret:REF}`, handed to the server's program at each start, with no question, through the `mcp-server-keys` broker ("Programs that keep running"); an earlier version's line moves once at launch, and a computer without Secrets keeps the values on the line as before. |
-| Reporting connection (migrated) | `src/core/usageReport/usageConnection.ts` | Each header value is a hidden entry the saved file names by reference, sent with each ten-minute batch through the `usage-report` broker ("App sign-ins"); Remove and a replaced header forget theirs, and a computer without Secrets saves no headers. |
-| Web search services (migrated) | `src/core/search/{searchKeys,keyedSearch}.ts` | Each added service's API key is a hidden entry the saved Web search list names by reference, sent with each search through the `web-search` broker ("App sign-ins"); Remove and a key added again forget theirs, and a computer without Secrets offers no service to add. |
+| Connected programs (migrated) | `src/core/integrations/providers/mcp/{runs,store,mcpIntegration}.ts`; `src/core/secrets/programBroker.ts` | Each `NAME=value` on a server's Runs line but `PATH` is a hidden `forProgram` entry the line names as `NAME={secret:REF}`, handed to the server's program at each start, with no question, through the `mcp-server-keys` broker ("Programs that keep running"); each is the copy of a secret, which a new value on the line replaces where no other connection uses it ("One key for a connection and your crewmates"); an earlier version's line moves once at launch, and a computer without Secrets keeps the values on the line as before. |
+| Reporting connection (migrated) | `src/core/usageReport/usageConnection.ts` | Each header value is a hidden entry the saved file names by reference, sent with each ten-minute batch through the `usage-report` broker ("App sign-ins"); each is the copy of a secret, which a new value replaces in place; Remove and a header left out forget the copy alone, and a computer without Secrets saves no headers. |
+| Web search services (migrated) | `src/core/search/{searchKeys,keyedSearch}.ts` | Each added service's API key is a hidden entry the saved Web search list names by reference, sent with each search through the `web-search` broker ("App sign-ins"); each is the copy of a secret, which a key added again replaces in place; Remove forgets the copy alone, and a computer without Secrets offers no service to add. |
 | Pi accounts | `src/core/pi/{accountVault,piAccountBackend,piAuth,modelRuntime}.ts` | Inject a Secrets-backed CredentialStore for account and base auth stores; retain serialized refresh and account lifecycle. |
 | Usage, Copilot and models | `src/core/quota/{auth,fetchQuota,http}.ts`; `src/core/pi/copilotMeter.ts`; model/account readers | Use the same account adapter; remove direct-file routes without confusing unavailable with signed out or adding renewal. |
 | Custom APIs (given values migrated) | `src/core/pi/{customApiAccounts,customApiKeys,customApiTransport,customApiPi}.ts` | A key or secret header given from Secrets is a hidden entry the connection's file names by reference, read through the `custom-api` broker ("App sign-ins"); a typed one stays in that file until it moves into custody; credential-free Pi configuration and existing destination policy; Settings-approved Custom connection shell token commands retain their renewal and output isolation, outside the protected-recipient boundary. |
-| Decision model keys (migrated) | `src/core/decisions/{decisionKeys,decisionModel}.ts`; `jev/jevKeyStore.ts` | Each native decision model's key is a hidden entry the saved `decision-keys` setting names by reference, sent with each decision through the `decision-models` broker ("App sign-ins"); a key an earlier version kept in its 0600 file moves once at launch and answers from that file until Secrets takes it, a replaced or removed key forgets its entry, and a computer without Secrets keeps the key in that file. A provider's decision model answers on the person's Pi account (`providerDecisionModel.ts`), which the Pi accounts row covers. |
-| Cloud sandbox providers' keys (migrated) | `src/core/environments/cloudKeys.ts`; `src/core/storage/cloudConnectionStore.ts` | Each account's key is a hidden entry `cloud_connections` names by reference, sent with each request through the `cloud-sandboxes` broker ("App sign-ins"); Remove and a replaced key forget it, and no program or machine is given it. |
+| Decision model keys (migrated) | `src/core/decisions/{decisionKeys,decisionModel}.ts`; `jev/jevKeyStore.ts` | Each native decision model's key is a hidden entry the saved `decision-keys` setting names by reference, sent with each decision through the `decision-models` broker ("App sign-ins"); a key an earlier version kept in its 0600 file moves once at launch and answers from that file until Secrets takes it, each is the copy of a secret, which another key replaces in place; Remove forgets the copy alone, and a computer without Secrets keeps the key in that file. A provider's decision model answers on the person's Pi account (`providerDecisionModel.ts`), which the Pi accounts row covers. |
+| Cloud sandbox providers' keys (migrated) | `src/core/environments/cloudKeys.ts`; `src/core/storage/cloudConnectionStore.ts` | Each account's key is a hidden entry `cloud_connections` names by reference, sent with each request through the `cloud-sandboxes` broker ("App sign-ins"); each is the copy of a secret, which another key replaces in place and a crewmate's program may be allowed to use; Remove forgets the copy alone, and no machine is given it. |
 | Claude | `src/core/claude/{claudeAuth,claudeQuota,claudeStoreLease,session}.ts`; `src/main/host/{darwinKeychain,claudeKeychainTool}.ts` | Delegated vendor custody through one access adapter; installed client and renewal remain vendor-owned, with no copied permanent token store. |
 | Forge and Git (migrated) | `src/core/forge/{signIns,signInStore,signInValues}.ts`; `providers/`; `src/core/workspace/forgeAuth.ts`; `src/core/forge/gitEndpoint/` | One per-host credential route for APIs, attachments and Git: git reaches a host only through the app's git endpoint, which adds the sign-in in the app's process, and a child holds only its own key (`docs/forge.md`, "Crew git through the app"). Each sign-in's lasting value - its refresh token, or its token where nothing renews it - is one hidden entry per sign-in, not per host, which the sign-in's file names by reference beside the sign-in's own id, used through the `forge-sign-in` broker ("App sign-ins"); the access token stays in memory, one renewer per host replaces the entry in place, sign-out forgets it, and an earlier version's file moves once at launch and loses its token fields (`docs/forge.md`, "Where a sign-in is kept"). A computer that runs work seals its own under a key in its native store's `forge-sign-ins` slot; a computer without a native store keeps the token in its file as before. GitHub CLI's way keeps no token. |
 | Remembered websites | `src/core/browser/{webSignIns,taskBrowsers,endedBrowsers,savedSignInGrants}.ts`; `src/core/placed/placedBrowsers.ts`; `src/main/host/taskBrowser.ts` | Each computer's kept browser profile, its explicit grants and per-site rules, with no sign-in copied to a file or between computers. |

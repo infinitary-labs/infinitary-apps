@@ -179,6 +179,7 @@ Una clave que escribes para una conexión, como un sandbox en la nube, un servic
 La conexión la recibe sin preguntar, y tu tripulación la pide como cualquier otro secreto, así que una sola clave sirve para ambas.
 La fila del secreto indica las conexiones que lo usan, y la conexión nombra el secreto y lo abre.
 **Reemplazar** desde cualquiera de los dos lugares cambia lo que usan ambas.
+Cada servidor MCP tiene su propio secreto, aunque dos usen la misma clave, así que una clave que editas en la línea **Ejecuta** de un servidor cambia solo ese servidor.
 Quitar la conexión conserva el secreto, a menos que marques **Eliminar también la clave de Secretos**.
 Las claves que escribiste en una versión anterior se convierten solas en secretos cuando Infinitary se actualiza.
 

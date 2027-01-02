@@ -901,7 +901,7 @@ export class SecretsSettings {
     return saved ? { ...view, saved } : view;
   }
 
-  /** Saved, with the connections the replaced secret went on to and any that kept the earlier value. */
+  /** Saved, with the connections the replaced secret went on to and any it reaches at their next use. */
   private async savedWords(owner: Owner, ref: string, version: number): Promise<string> {
     const { updated, held } = this.holders(await owner.protected.metadata(), ref, version);
     return SECRET_GIVE_WORDS.saved(updated, held, SECRETS_WORDS.saved);

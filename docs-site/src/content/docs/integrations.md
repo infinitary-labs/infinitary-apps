@@ -312,7 +312,7 @@ One Discord row covers every server the bot is in.
 6. Press **Add to a server**, pick a server and press **Authorize**. Adding a bot needs the **Manage Server** permission in that server.
 7. Press **Check now** to list the bot's servers, then **Done**.
 
-Infinitary keeps the token in [Secrets](/secrets/) and sends it only to Discord; your first mate and your crew never see it.
+Infinitary keeps the token in [Secrets](/secrets/), where your crew can ask to use it too; your first mate and your crew never see it.
 While **Message Content Intent** is off, the bot reads messages without their words, and the setup and the row say so with **Open the bot's page**.
 The bot posts under its own name, never yours, and reads only the channels a server lets it into.
 Its invite asks for no moderation, role, channel or server settings, so your first mate and crew can do none of those.

@@ -300,6 +300,35 @@ describe("usageConnection", () => {
     expect(received).toEqual([]);
   });
 
+  it("keeps sending the earlier header when a save cannot keep every new one", async () => {
+    const { url, received } = await collector();
+    const { secrets, connection, usage } = setup();
+    await save(connection, url);
+    const before = await secrets.labels();
+    const { keys } = secrets;
+    const keepTyped = keys.keepTyped.bind(keys);
+    vi.spyOn(keys, "keepTyped").mockImplementation(async (key) =>
+      key.label.includes("X-Scope") ? undefined : keepTyped(key),
+    );
+    const failed = await connection.save({
+      endpoint: url,
+      format: "standard",
+      headers: [
+        { name: "Authorization", value: "Bearer glc_invented-rotated-token" },
+        { name: "X-Scope", value: "invented-scope" },
+      ],
+    });
+    expect(failed.saved).toBe(false);
+    expect(await secrets.labels()).toEqual(before);
+    usage.recordUsage(CODEX_CALL);
+    await usage.usageReporter.flush();
+    await connection.stop();
+    expect(received.map((entry) => entry.headers.authorization)).toEqual(
+      received.map(() => `Bearer ${TOKEN}`),
+    );
+    expect(received.length).toBeGreaterThan(0);
+  });
+
   // INF-6587's approved plan, piece 3: "If the content choice is offered: off by default."
   it("keeps prompts and replies off unless the person turns them on, and drops what waits when they turn them off", async () => {
     const { url, received } = await collector();

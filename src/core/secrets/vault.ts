@@ -30,9 +30,9 @@ export type VaultEntry = {
    */
   consumer?: SecretConsumer;
   /**
-   * The kept secret a program's key was copied from, and its version then
-   * (docs/secrets.md, "Handing a kept secret to a connection"): replacing that
-   * secret replaces this copy, and forgetting it names who holds one.
+   * The kept secret a connection's key is a copy of, and its version then
+   * (docs/secrets.md, "One key for a connection and your crewmates"): replacing
+   * that secret replaces this copy, and forgetting it forgets this one too.
    */
   source?: SecretSource;
 };
@@ -73,6 +73,8 @@ export type SecretMetadataInput = {
  * links: they stay in its authenticated bytes and are never read as metadata.
  */
 type Stored = { entry: Omit<VaultEntry, "revision">; mac: string; sealed: string };
+
+type Opened = { entry: VaultEntry; value: Buffer };
 
 /**
  * Derived, not persisted: old sealed records retain their authenticated encoding,
@@ -197,10 +199,21 @@ export class SecretVault {
   }
 
   /** The owner's delivery read. The caller zeroes the buffer when the recipient has it. */
-  async open(ref: string): Promise<{ entry: VaultEntry; value: Buffer } | undefined> {
+  async open(ref: string): Promise<Opened | undefined> {
+    return (await this.held(ref))?.();
+  }
+
+  /**
+   * This record as it stands now, to open later whatever replaces it
+   * meanwhile: only its sealed bytes are held, never its value.
+   */
+  async held(ref: string): Promise<(() => Opened | undefined) | undefined> {
     if (!validRef(ref)) return undefined;
     const stored = await this.read(this.path(ref));
-    if (!stored) return undefined;
+    return stored && (() => this.unseal(stored));
+  }
+
+  private unseal(stored: Stored): Opened | undefined {
     const raw = Buffer.from(stored.sealed, "base64");
     if (raw.length < 29) return undefined;
     try {

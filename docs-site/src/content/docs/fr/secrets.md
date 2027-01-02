@@ -179,6 +179,7 @@ Une clé que vous saisissez pour une connexion, comme une sandbox cloud, un serv
 La connexion la reçoit sans demander, et votre équipage la demande comme tout autre secret : une seule clé sert aux deux.
 La ligne du secret indique les connexions qui l’utilisent, et la connexion nomme le secret et l’ouvre.
 **Remplacer**, depuis l’un ou l’autre endroit, change ce que les deux utilisent.
+Chaque serveur MCP a son propre secret, même si deux serveurs utilisent la même clé : une clé que vous modifiez sur la ligne **Exécute** d’un serveur ne change que ce serveur.
 Retirer la connexion garde le secret, sauf si vous cochez **Supprimer aussi la clé de Secrets**.
 Les clés saisies dans une version antérieure deviennent d’elles-mêmes des secrets quand Infinitary se met à jour.
 

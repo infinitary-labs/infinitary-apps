@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import { KEY_PLACE } from "@shared/secrets";
 import type {
   UsageConnectionFormat,
   UsageConnectionProblem,
@@ -8,7 +9,7 @@ import type {
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Input, SecretField, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
-import { KEY_PLACE, KeyLine, useKeyRemoval } from "./KeyInSecrets";
+import { KeyLine, useKeyRemoval } from "./KeyInSecrets";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { SettingError, SettingRow } from "./settingRows";
 import "./usageConnection.css";

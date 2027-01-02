@@ -1,5 +1,6 @@
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
+import { KEY_PLACE } from "@shared/secrets";
 import {
   isSearchService,
   SEARCH_SERVICES,
@@ -11,7 +12,7 @@ import {
 } from "@shared/webSearch";
 import { useEffect, useId, useState } from "react";
 import { Button, SecretField, Switch } from "../design";
-import { KEY_PLACE, KeyLine, useKeyRemoval, useKeysInSecrets } from "./KeyInSecrets";
+import { KeyLine, useKeyRemoval, useKeysInSecrets } from "./KeyInSecrets";
 import {
   ROW_GAP,
   SECTION_GAP,

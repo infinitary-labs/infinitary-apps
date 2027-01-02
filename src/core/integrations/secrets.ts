@@ -36,7 +36,7 @@ export interface IntegrationKeys {
    * Keep a key the person typed as a secret they see, which the crew can ask
    * for, with the connection's own hidden copy, whose reference it answers:
    * the one in `replaces` where that already follows a secret. `undo` takes
-   * back what a save that failed would leave. Undefined when Secrets cannot now.
+   * back what a save that failed would leave, an earlier value put back. Undefined when Secrets cannot now.
    */
   keepTyped(key: TypedKeyInput): Promise<{ ref: string; undo: () => Promise<void> } | undefined>;
   /**

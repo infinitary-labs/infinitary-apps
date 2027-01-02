@@ -1,4 +1,4 @@
-import type { SecretConsumer } from "@shared/secrets";
+import type { KeyPlaceId, SecretConsumer } from "@shared/secrets";
 import type { IntegrationCaller } from "../integrations/binding";
 import type { BrokerInput } from "./brokers";
 import { canonical } from "./custody";
@@ -62,7 +62,8 @@ export type GivenKey = {
 export type KeyPlaceRefused = { refused: string };
 
 export type KeyPlace = {
-  id: string;
+  /** As a secret's row, and the place's own row, name it. */
+  id: KeyPlaceId;
   /** What it takes, in English for the asking agent: `name`, `field` and `with`. */
   takes: string;
   /** Which of `name` and `field` it reads; one it does not is refused, never ignored. */

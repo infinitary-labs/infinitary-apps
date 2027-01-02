@@ -449,7 +449,7 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
     if (!kept) throw new Error(m.integrationsDiscordNoSecrets());
     return kept;
   };
-  /** Save a token just kept, ending the one before; a save that fails takes the new one back. */
+  /** Save a token just kept, ending the one before; a save that fails takes the new one back, the earlier one in its place. */
   const saveToken = async (
     { ref, undo }: Awaited<ReturnType<KeepToken>>,
     before: string | undefined,

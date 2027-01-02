@@ -54,6 +54,22 @@ export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 /** Where cloud sandbox providers' keys are managed, in an entry's `usedBy`. */
 const CLOUD_KEYS: SecretConsumer = "cloud-sandboxes";
 
+/** Each place that uses a key kept in Secrets, as an entry's `usedBy` names it; core's `KeyPlace` takes no other. */
+export const KEY_PLACE = {
+  cloud: "cloud-sandboxes",
+  discord: "discord",
+  mcp: "mcp",
+  webSearch: "web-search",
+  decisions: "decision-model",
+  liveVoice: "live-voice",
+  reporting: "usage-report",
+  customApi: "custom-api",
+  google: "google-client",
+  mcpApp: "mcp-app",
+  codeHost: "code-host",
+} as const;
+export type KeyPlaceId = (typeof KEY_PLACE)[keyof typeof KEY_PLACE];
+
 export const secretMetadataSchema = z.strictObject({
   ref: secretRefSchema,
   label: z.string(),

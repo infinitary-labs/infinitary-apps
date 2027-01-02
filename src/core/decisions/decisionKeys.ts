@@ -202,18 +202,21 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
         return;
       }
       await inTurn(id, async () => {
+        const before = deps.settings.getDecisionKeys()[id];
         const kept = await deps.secrets.keepTyped({
           label: keyLabel(id),
           name: keyLabel(id),
           value: Buffer.from(value, "utf8"),
           consumer: DECISION_MODELS_CONSUMER,
-          replaces: deps.settings.getDecisionKeys()[id],
+          replaces: before,
         });
         if (!kept) throw new Error(m.settingsDecisionsKeyNotKept());
         try {
           await saveKey(id, kept.ref);
         } catch (caught) {
-          if (deps.settings.getDecisionKeys()[id] !== kept.ref) await kept.undo();
+          // A new copy the settings name already is in use; the same copy as before is put back.
+          if (before === kept.ref || deps.settings.getDecisionKeys()[id] !== kept.ref)
+            await kept.undo();
           throw caught;
         }
       });

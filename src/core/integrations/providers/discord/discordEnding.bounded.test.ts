@@ -129,9 +129,15 @@ it("keeps the bot's earlier token alone when its new one cannot be saved", async
   const file = world.file("discord.json");
   rmSync(file);
   mkdirSync(join(file, "in-the-way"), { recursive: true });
-  await expect(world.binding.replaceToken("discord", world.discord.token)).rejects.toThrow();
+  const newer = "MTMxMjE1NDQ4NzM2NTUzNzgxMg.HrA4wY.stand-in-newer-token";
+  world.discord.alsoTakes(newer);
+  await expect(world.binding.replaceToken("discord", newer)).rejects.toThrow();
   expect(await world.labels()).toEqual([TOKEN, COPY]);
+  world.discord.requests.length = 0;
   await world.binding.check("discord");
+  expect(new Set(world.discord.requests.map((request) => request.authorization))).toEqual(
+    new Set([`Bot ${world.discord.token}`]),
+  );
   expect(world.binding.connections()).toMatchObject([{ account: "Harbor Helper" }]);
 });
 

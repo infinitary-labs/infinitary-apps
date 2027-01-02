@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { INTEGRATIONS_MCP_WORDS, type IntegrationView } from "@shared/integrations";
-import { SECRETS_WORDS, type SecretsView, type SecretUsedBy } from "@shared/secrets";
+import { KEY_PLACE, SECRETS_WORDS, type SecretsView, type SecretUsedBy } from "@shared/secrets";
 import { useState, useSyncExternalStore } from "react";
 import { openSecret } from "../app/shellCommands";
 import { Button } from "../design";
@@ -15,17 +15,6 @@ import "./keyInSecrets.css";
  * types names its secret and opens it, says when the secret was forgotten, and
  * offers, as the connection is removed, to delete the secret too.
  */
-
-/** Where each kind of typed key is used, as Secrets names it. */
-export const KEY_PLACE = {
-  cloud: "cloud-sandboxes",
-  discord: "discord",
-  mcp: "mcp",
-  webSearch: "web-search",
-  decisions: "decision-model",
-  liveVoice: "live-voice",
-  reporting: "person-connection",
-} as const;
 
 /** Which connection, as Secrets names what uses a key. */
 export type KeyUse = Pick<SecretUsedBy, "place" | "id">;

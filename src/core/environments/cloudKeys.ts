@@ -44,8 +44,9 @@ type Waiting = { provider: CloudProvider; ref: string; apply: (key: string) => P
  * The key of each account a person connected at a cloud provider
  * (docs/worker-environments.md, "Cloud sandboxes"): a hidden entry of the
  * `cloud-sandboxes` consumer, spent only through this broker for the
- * driver's own requests to that provider. No environment, program or agent
- * is ever given one.
+ * driver's own requests to that provider. No sandbox is given one. It is a
+ * copy of a secret the crew can ask for, as any other (docs/secrets.md, "One
+ * key for a connection and your crewmates").
  */
 export function cloudKeys(deps: CloudKeysDeps): CloudKeys {
   const { secrets, store, address, marked } = deps;

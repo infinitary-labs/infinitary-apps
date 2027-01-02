@@ -41,12 +41,10 @@ export class TypedKeys
         return ref;
       });
       if (!owner || !made) return undefined;
-      // The same copy, whose secret now holds this value: the save it is for changes nothing to undo.
-      if ("inPlace" in made) return { ref: made.inPlace, undo: async () => {} };
       return {
         ref: made.copy,
         undo: async () => {
-          await owner.protected.shared.undo(made).catch(() => undefined);
+          await made.undo().catch(() => undefined);
           this.host.changed();
         },
       };

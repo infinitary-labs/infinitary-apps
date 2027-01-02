@@ -179,6 +179,7 @@ Khóa bạn nhập cho một kết nối, như sandbox đám mây, dịch vụ t
 Kết nối nhận khóa mà không cần hỏi, còn thủy thủ đoàn xin dùng nó như mọi bí mật khác, nên một khóa dùng được cho cả hai.
 Hàng của bí mật liệt kê các kết nối đang dùng nó, còn kết nối nêu tên bí mật và mở bí mật đó.
 **Thay thế** từ nơi nào cũng đổi khóa mà cả hai dùng.
+Mỗi máy chủ MCP có bí mật riêng, kể cả khi hai máy chủ dùng cùng một khóa, nên khóa bạn sửa ở dòng **Chạy** của một máy chủ chỉ thay đổi máy chủ đó.
 Gỡ kết nối vẫn giữ bí mật, trừ khi bạn đánh dấu **Xóa cả khóa khỏi Bí mật**.
 Các khóa bạn đã nhập ở phiên bản trước tự trở thành bí mật khi Infinitary cập nhật.
 

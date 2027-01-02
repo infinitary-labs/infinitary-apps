@@ -82,15 +82,12 @@ refresh_lists() {
   local fifo_dir fifo pid started line="" status=0
   fifo_dir="$(mktemp -d "${TMPDIR:-/tmp}/infinitary-apt.XXXXXXXX")" || return $?
   fifo="$fifo_dir/lines"
-  trap 'rm -f "$fifo"; rmdir "$fifo_dir"' EXIT
-  if ! mkfifo "$fifo"; then
-    rmdir "$fifo_dir"
-    trap - EXIT
-    return 1
-  fi
+  mkfifo "$fifo" || return $?
   sudo apt-get -o DPkg::Lock::Timeout=-1 ${only_ubuntu[@]+"${only_ubuntu[@]}"} update >"$fifo" 2>&1 &
   pid=$!
+  # This returns once apt's side is open too, and neither needs the name again.
   exec 9<"$fifo"
+  rm -rf "$fifo_dir"
   while :; do
     started=$SECONDS
     if IFS= read -r -t "$quiet" -u 9 line; then
@@ -107,19 +104,11 @@ refresh_lists() {
     sudo kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" || true
     exec 9<&-
-    rm -f "$fifo"
-    rmdir "$fifo_dir"
-    trap - EXIT
     return 124
   fi
   if [ -n "$line" ]; then printf '%s\n' "$line"; fi
   exec 9<&-
-  status=0
-  wait "$pid" || status=$?
-  rm -f "$fifo"
-  rmdir "$fifo_dir"
-  trap - EXIT
-  return "$status"
+  wait "$pid"
 }
 
 names_a_file() {

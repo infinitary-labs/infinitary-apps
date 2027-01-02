@@ -339,6 +339,7 @@ test("a task on another computer opens its terminal there, and none here while t
   const dataDir = realpathSync(scratchDir("infinitary-task-terminal-computer-"));
   let launched = await launchApp({ userDataDir, withMockProvider: true });
   let stop = async () => {};
+  const { HOME } = process.env;
   try {
     const invite = await launched.page.evaluate(() =>
       window.infinitary.devices.invite({ kind: "work" }),
@@ -368,6 +369,8 @@ test("a task on another computer opens its terminal there, and none here while t
     );
     launched = await launchApp({ userDataDir, withMockProvider: true });
     const { page } = launched;
+    // That computer's service runs in this process, and its shells start in this process's home.
+    process.env.HOME = scratchDir("infinitary-task-terminal-computer-home-");
     const started = startHelper({ dataDir, say: () => {}, retryMs: [50], log: () => {} });
     if (!started.ok) throw new Error(started.reason);
     stop = async () => started.run.stop();
@@ -399,6 +402,7 @@ test("a task on another computer opens its terminal there, and none here while t
     });
   } finally {
     await stop();
+    process.env.HOME = HOME;
     await launched.close();
   }
 });

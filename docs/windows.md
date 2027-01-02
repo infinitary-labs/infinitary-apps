@@ -520,7 +520,10 @@ Before the window opens, the journey reads the feed from a Node a task of its ow
 It checks, in order:
 
 1. Git for Windows installs on the person's yes, as in the installer check, and the window, opened again on the person's own data folder, starts the command through Task Scheduler.
-2. The window opens a terminal whose command counts on, signs in to the stand-in provider, turns a setting away from its default and asks the first mate for a task, whose crewmate's turn the stand-in keeps running (`tests/e2e/scenarios/updateResume.ts`).
+2. The window opens a terminal whose command counts on,
+   signs in to the stand-in provider,
+   turns a setting away from its default and asks the first mate for a task,
+   whose crewmate's turn the stand-in keeps running (`tests/e2e/scenarios/updateResume.ts`).
 3. Settings → General's Version row offers the newer version, and the journey takes its hero picture pair there.
 4. Settings → General's Update channel row shows the channel under test, and in the alpha job choosing Stable saves it with no version and withdraws the offer, since the feed carries only the channel under test, and choosing Alpha again saves it with no version and offers the newer version again; the stable job chooses nothing.
 5. The feed offers it with another file's checksum: the row's Update and restart installs nothing and says the download did not match its published checksum, and the older copy goes on: its window and command still run, the turn is still running, and no installer is left in the data folder.

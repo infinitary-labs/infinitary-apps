@@ -26,11 +26,18 @@ It has two uses: a terminal the person opens for themselves ("Your own terminals
 
 The shell and its screen live on the computer the command runs on, the first mate's own or one that runs work, in a small program of their own: the holder.
 That computer's long-lived service asks it for everything.
-So a window that closes, reloads or loses its link ends nothing, another window can go on with the same terminal, and a shell runs on while the service restarts or Infinitary is updated ("The holder").
+So a window that closes,
+reloads or loses its link ends nothing,
+another window can go on with the same terminal,
+and a shell runs on while the service restarts or Infinitary is updated ("The holder").
 The shell runs as the account that service runs as and raises no rights itself; a command that needs an administrator asks for the password in the terminal, as `sudo` does.
 Quitting Infinitary there ends its terminals, unless a command runs beside the window, as closing a terminal window does, and so does restarting the computer or signing its account out.
 An update ends none, so nothing that asks before one names a terminal.
-Only a first mate's computer on an earlier version, whose update does end them, still sends their names (`stops.terminals`, `src/shared/homeUpdate.ts`), which a window that controls it and both phone apps show.
+Only a first mate's computer on an earlier version,
+whose update does end them,
+still sends their names (`stops.terminals`,
+`src/shared/homeUpdate.ts`),
+which a window that controls it and both phone apps show.
 
 The home passes each ask on to that computer and keeps none of it (`TerminalRoutes`):
 the `inf:computer-terminal:*` orders start a shell,
@@ -70,7 +77,11 @@ The earlier holder goes once its last shell ended.
 
 **When a holder ends:**
 
-- the person quits Infinitary on that computer where its window runs the terminals, not a command beside it; a start again, as for an update, and the end of a run with no window leave it running (`src/core/terminals/leaving.ts`);
+- the person quits Infinitary on that computer where its window runs the terminals,
+  not a command beside it;
+  a start again,
+  as for an update,
+  and the end of a run with no window leave it running (`src/core/terminals/leaving.ts`);
 - a policy turns the terminal off, or the computer is removed or reset, which ends every shell and every holder, of any version (`stopHolders`);
 - no service has come back to it for 15 minutes, or nothing has run in it for 15 minutes, neither counting time the computer sleeps (`HOLDER_LEAVE_MS`);
 - the computer restarts or its account signs out.
@@ -86,7 +97,10 @@ After a restart or a sign-out Activity says that each of the person's terminals 
   The holder that ran a shell remembers it after it ended; only once that holder is gone too does the same ask, sent again, open another.
 - Once a policy turns the terminal off or the computer is removed, no shell and no holder is left.
 
-`src/core/terminals/holder/heldShells.bounded.test.ts` checks them on the real holder, its real link and the real owner over every order of three steps, with only the shells stood in, and `holder.integration.test.ts` runs a holder with real shells.
+`src/core/terminals/holder/heldShells.bounded.test.ts` checks them on the real holder,
+its real link and the real owner over every order of three steps,
+with only the shells stood in,
+and `holder.integration.test.ts` runs a holder with real shells.
 A development run may shorten the 15 minutes with `INFINITARY_TERMINALS_LEAVE_MS`; an installed app reads no such setting.
 
 ## Your own terminals
@@ -251,7 +265,10 @@ one command ends with a failing status,
 and quitting the app ends another.
 Each Linux package's check and the packaged Mac app's run it (`tests/installed/installed-terminal.spec.ts`),
 and so does the Windows installer's journey.
-Each also leaves a counting command in a terminal while the app is replaced and started again, and reads the same session counting on with no number missing (`tests/installed/throughUpdate.ts`; on Windows `tests/windows/windows-update.spec.ts`, through a real update).
+Each also leaves a counting command in a terminal while the app is replaced and started again,
+and reads the same session counting on with no number missing (`tests/installed/throughUpdate.ts`;
+on Windows `tests/windows/windows-update.spec.ts`,
+through a real update).
 When the packaged Mac app's check fails,
 its job keeps the trace,
 a picture of the window where it stopped,

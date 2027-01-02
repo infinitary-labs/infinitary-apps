@@ -13,8 +13,18 @@ A build from before terminals neither reads nor changes the file, and opens no t
 
 ## The holders' files
 
-`terminal-holders/` in the data folder holds one private file, `<id>.json`, for each program that holds terminals here, and `window-terminal-holders/` the same for a computer that only controls (`docs/terminals.md`, "The holder").
-Each names the line's version (`protocol`), the app's version, the process and when it began, its loopback port, the key a service proves it read, and the program's path (`holderRecordSchema`, `src/core/terminals/holder/holderLine.ts`).
+`terminal-holders/` in the data folder holds one private file,
+`<id>.json`,
+for each program that holds terminals here,
+and `window-terminal-holders/` the same for a computer that only controls (`docs/terminals.md`,
+"The holder").
+Each names the line's version (`protocol`),
+the app's version,
+the process and when it began,
+its loopback port,
+the key a service proves it read,
+and the program's path (`holderRecordSchema`,
+`src/core/terminals/holder/holderLine.ts`).
 On a Mac `<id>.plist` beside it is the launchd job that started it.
 None holds anything typed or shown, and none outlasts its holder: a holder removes its own, and the next start removes one whose program is gone.
 A service leaves a holder whose `protocol` it does not speak alone, and that holder goes by itself after 15 minutes.

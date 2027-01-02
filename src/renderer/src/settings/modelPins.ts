@@ -1,4 +1,5 @@
 import { FACT_GAP } from "@shared/factGap";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { levelWordInSentence } from "@shared/levelWords";
 import { type ModelSlotsView, SLOTS, type Slot, type SlotModelView } from "@shared/modelSlots";
@@ -58,9 +59,9 @@ export function modelsSummary(
     ...SLOTS.map((slot) =>
       inLevel(slot) > 0 ? `${levelWordInSentence(slot)} ${inLevel(slot)}` : "",
     ),
-    notInUse > 0 ? m.settingsModelsSummaryNotInUse({ count: String(notInUse) }) : "",
-    pinned ? m.settingsModelsSummaryAlwaysUse({ count: String(pinned) }) : "",
-    newCount ? m.settingsModelsSummaryNew({ count: String(newCount) }) : "",
+    notInUse > 0 ? m.settingsModelsSummaryNotInUse({ count: formatNumber(notInUse) }) : "",
+    pinned ? m.settingsModelsSummaryAlwaysUse({ count: formatNumber(pinned) }) : "",
+    newCount ? m.settingsModelsSummaryNew({ count: formatNumber(newCount) }) : "",
   ]
     .filter(Boolean)
     .join(FACT_GAP);

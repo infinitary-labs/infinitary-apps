@@ -460,7 +460,7 @@ export const LEDGER: Ledger = {
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 5)],
     "src/renderer/src/design/core/TaskStatusMark.tsx": [stands("link", OUT_OF_REACH, 4)],
     "src/renderer/src/settings/phoneModelsPage.ts": [
-      stands("owns", "each computer checks the models of its own accounts, so the phone's page lists them under the computer they are on and a check names it", 3),
+      stands("owns", "each computer checks the models of its own accounts, so the phone's page lists them under the computer they are on and a check names it", 4),
     ],
   },
 

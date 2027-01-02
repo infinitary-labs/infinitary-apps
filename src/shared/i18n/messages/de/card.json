@@ -175,6 +175,7 @@
     "other": "{count} Auswahlen von der beendeten Karte übernommen."
   },
   "cardBroughtOverClear": "Löschen",
+  "cardBrowserAccountNotKept": "Für {site} wurde keine neue Anmeldung gefunden, daher wurde sie nicht in die Liste aufgenommen.",
   "cardBrowserActualSize": "Originalgröße",
   "cardBrowserAddress": "Adresse",
   "cardBrowserAddressFailed": "Diese Adresse konnte nicht geöffnet werden. Bitte versuche es noch einmal.",

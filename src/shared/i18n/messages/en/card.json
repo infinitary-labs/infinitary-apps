@@ -175,6 +175,7 @@
     "other": "{count} picks brought over from the card that ended."
   },
   "cardBroughtOverClear": "Clear",
+  "cardBrowserAccountNotKept": "No new sign-in was found for {site}, so it was not added to the list.",
   "cardBrowserActualSize": "Actual size",
   "cardBrowserAddress": "Address",
   "cardBrowserAddressFailed": "Could not open this address. Please try again.",

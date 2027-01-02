@@ -182,6 +182,7 @@
     "other": "{count} escolhas trazidas do cartão que terminou."
   },
   "cardBroughtOverClear": "Limpar",
+  "cardBrowserAccountNotKept": "Nenhum login novo foi encontrado em {site}, por isso ele não foi adicionado à lista.",
   "cardBrowserActualSize": "Tamanho real",
   "cardBrowserAddress": "Endereço",
   "cardBrowserAddressFailed": "Não foi possível abrir este endereço. Tente novamente.",

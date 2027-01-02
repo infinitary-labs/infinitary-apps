@@ -1,5 +1,6 @@
 import { said } from "@shared/i18n/said";
 import { TASK_BROWSER_PAGES_MAX } from "@shared/taskBrowser";
+import { background } from "../background";
 import type { HostBrowserPage, HostFileChooser, HostPageEvents, HostPopup } from "../host";
 import {
   addressOf,
@@ -107,7 +108,7 @@ export class PageEvents {
         // A sign-in page the captain passes through in the kept profile is the task's to open too.
         if (browser.kept && browser.control === "captain") {
           this.core.grants.passedThrough(browser, url);
-          void this.core.grants.readKeepAs(taskId, browser);
+          background.start("read-browser-sign-ins", this.core.grants.readSignIns(taskId, browser));
         }
         if (live()) this.core.options.onChange?.(taskId);
       },

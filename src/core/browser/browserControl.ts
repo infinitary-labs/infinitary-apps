@@ -138,13 +138,18 @@ export class BrowserControl {
       if (browser.control === "captain") return { ok: true };
       // Let go of before it is said to be theirs, so nothing they do there is heard.
       if (browser.own) await this.core.ownChrome.letGo(browser);
-      // A sign-in the crewmate asked for happens in the kept profile, where it stays. Its page is
-      // the captain's only once it is there: input that reached the page it replaces is lost.
-      if (browser.request?.signIn && !browser.kept && !browser.own)
+      this.core.grants.holdEnded(browser);
+      // A sign-in the crewmate asked for happens in the kept profile, where it stays, and so does
+      // one the captain makes unasked after a refused page. Its page is the captain's only once
+      // it is there: input that reached the page it replaces is lost.
+      const reopens = browser.request ? browser.request.signIn : browser.refusedAt !== undefined;
+      browser.refusedAt = undefined;
+      if (!browser.kept && !browser.own && reopens)
         await this.core.grants.openForSignIn(taskId, browser, () => this.give(taskId, browser));
-      else {
-        this.give(taskId, browser);
-        if (browser.kept) await this.core.grants.readKeepAs(taskId, browser);
+      else this.give(taskId, browser);
+      if (browser.kept) {
+        await this.core.grants.holdStarted(browser);
+        await this.core.grants.readSignIns(taskId, browser);
       }
       if (this.core.browsers.get(taskId) !== browser) {
         return { ok: false, text: "This browser stopped before you had control." };
@@ -199,8 +204,16 @@ export class BrowserControl {
       }
       // From the kept profile, the site signed in to stays, by the captain's rule.
       const warning = browser.kept
-        ? await this.core.grants.keep(browser, shownSite, options.automatic === true)
+        ? await this.core.grants.keep(
+            browser,
+            shownSite,
+            options.automatic === true,
+            options.accounts,
+          )
         : undefined;
+      this.core.grants.holdEnded(browser);
+      // A site opened before this hold may have a rule of its own now.
+      browser.automaticTried = undefined;
       // The one fact of the captain's time the crewmate hears: a site asked for another app.
       const askedApp = browser.askedApp;
       browser.askedApp = undefined;

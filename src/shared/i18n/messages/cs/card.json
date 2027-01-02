@@ -189,6 +189,7 @@
     "other": "{count} voleb převzato z ukončené karty."
   },
   "cardBroughtOverClear": "Vymazat",
+  "cardBrowserAccountNotKept": "Pro {site} se nenašlo žádné nové přihlášení, proto do seznamu nepřibylo.",
   "cardBrowserActualSize": "Skutečná velikost",
   "cardBrowserAddress": "Adresa",
   "cardBrowserAddressFailed": "Tuto adresu se nepodařilo otevřít. Zkuste to prosím znovu.",

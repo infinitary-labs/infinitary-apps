@@ -189,6 +189,7 @@
     "other": "{count} wyboru przeniesionego z zakończonej karty."
   },
   "cardBroughtOverClear": "Wyczyść",
+  "cardBrowserAccountNotKept": "Nie znaleziono nowego logowania do {site}, więc nie dodano go do listy.",
   "cardBrowserActualSize": "Rzeczywisty rozmiar",
   "cardBrowserAddress": "Adres",
   "cardBrowserAddressFailed": "Nie udało się otworzyć tego adresu. Spróbuj ponownie.",

@@ -722,7 +722,7 @@ export class TaskBrowsers {
   }
 
   /** The crewmate said the signed-in site its browser was given did not sign the page in. */
-  markSavedSignInFailed(taskId: string, site: string): boolean {
+  markSavedSignInFailed(taskId: string, site: string): boolean | "blocked" {
     return this.grants.markFailed(taskId, site);
   }
 
@@ -1200,13 +1200,19 @@ export class TaskBrowsers {
       void page.resize({ ...browser.size }).catch(() => undefined);
     }
     browser.firstUrl = url;
-    if (place === "kept") browser.kept = true;
-    else {
+    if (place === "kept") {
+      browser.kept = true;
+      browser.blockedKept = undefined;
+      browser.refusedAt = undefined;
+    } else {
       browser.kept = undefined;
       browser.passed = undefined;
     }
-    if (place === "chrome") this.inOwnChrome(browser);
-    else browser.own = undefined;
+    if (place === "chrome") {
+      this.inOwnChrome(browser);
+      // Out of there again, the page is no longer one the refusal led to.
+      browser.refusedAt = undefined;
+    } else browser.own = undefined;
     browser.feed?.end();
     browser.feed = undefined;
     this.watchers.follow(taskId, browser);

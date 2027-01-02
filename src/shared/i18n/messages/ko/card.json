@@ -168,6 +168,7 @@
     "other": "끝난 카드에서 선택 {count}개를 가져왔어요."
   },
   "cardBroughtOverClear": "지우기",
+  "cardBrowserAccountNotKept": "{site}의 새 로그인을 찾지 못해 목록에 추가하지 않았어요.",
   "cardBrowserActualSize": "실제 크기",
   "cardBrowserAddress": "주소",
   "cardBrowserAddressFailed": "이 주소를 열 수 없어요. 다시 시도해 주세요.",

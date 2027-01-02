@@ -904,7 +904,7 @@ fun PhoneWorkspace(
             openTask = { id ->
                 sheet = PhoneSheet.None
                 settingsAt = null
-                tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id; sceneRecord = null
+                pressKey(id) { tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = it; sceneRecord = null }
             },
             onClose = { sheet = PhoneSheet.None; settingsAt = null },
         )

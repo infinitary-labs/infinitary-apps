@@ -146,6 +146,7 @@ extension EnvironmentValues {
     /// It can wait on the computer, so a record or card the person opens meanwhile, and their leaving Tasks, each drop it.
     struct PointTask: Equatable {
         let id: String; let record: Bool
+        /// What the task waits on the captain with comes before its record.
         var key = false
     }
     var pointTask: PointTask?
@@ -1217,7 +1218,7 @@ private struct PhoneWaitingTask: ViewModifier {
             .onChange(of: session.raisedTaskID) { _, id in
                 guard let id else { return }
                 session.raisedTaskID = nil
-                context.pointTask = .init(id: id, record: true)
+                context.pointTask = .init(id: id, record: true, key: true)
             }
             .onChange(of: context.pointTask) { _, point in
                 if point != nil { showTasks() }

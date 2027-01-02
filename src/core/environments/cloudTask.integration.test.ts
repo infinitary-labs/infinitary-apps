@@ -73,7 +73,7 @@ let barred: string | undefined;
 let first: string;
 /** The one a new task starts in from the moment any account is asked. */
 let next: string | undefined;
-/** The accounts whose key was used, in turn. */
+/** The accounts whose key was used in this test, in turn. */
 let asked: string[];
 /** Holds how often the provider and its machines can still be reached, while a test counts that. */
 let reach: string;
@@ -161,6 +161,8 @@ const quoted = (word: string) => `'${word.replaceAll("'", "'\\''")}'`;
 function environments(): TaskEnvironments {
   for (const one of opened) one.dispose();
   const stateDir = join(root, "state");
+  // An app of an earlier test can still be asking as its machines go.
+  const ours = root;
   const made = new TaskEnvironments({
     stateDir,
     scriptsDir: join(root, "scripts"),
@@ -186,7 +188,7 @@ function environments(): TaskEnvironments {
           execScript: resolve("worker-environments/drivers/cloud/exec.sh"),
           owner: "this-app",
           withKey: async (call) => {
-            asked.push(connection);
+            if (root === ours) asked.push(connection);
             if (existsSync(reach)) {
               const left = Number(readFileSync(reach, "utf8"));
               if (left <= 0) throw new Error("the provider cannot be reached");

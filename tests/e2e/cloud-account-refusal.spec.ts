@@ -33,11 +33,14 @@ test.beforeEach(async () => {
   stand.answers(({ method, path }) => {
     if (path === "/api/v1/limits")
       return { status: 200, body: { canStart: paid, checkoutRequired: !paid } };
+    const sandbox = { id: "one", state: "ready", labels: {} };
+    if (method === "GET" && path === "/api/v1/sandboxes/one")
+      return { status: 200, body: { sandbox } };
     if (method !== "POST" || path !== "/api/v1/sandboxes")
       // No machine is there to open a connection to, which a try does not need.
       return path.endsWith("/sshkey") ? { status: 400, body: {} } : undefined;
     return paid
-      ? { status: 201, body: { sandbox: { id: "one", state: "ready" } } }
+      ? { status: 201, body: { sandbox } }
       : { status: 402, body: { code: "billing_required", message: SAID } };
   });
   launched = await launchSecrets({

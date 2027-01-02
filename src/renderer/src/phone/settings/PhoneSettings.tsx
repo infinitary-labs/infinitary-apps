@@ -1,6 +1,6 @@
 import { BUILT_IN_THEMES, shownTheme } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useShellStore } from "../../app/store";
 import { useCatchUp } from "../../devices/RemoteControl";
 import { isView, type ViewMac } from "../../devices/viewWords";
@@ -45,6 +45,7 @@ function Sheet({ mac }: { mac: ViewMac }) {
   const asked = useShellStore((s) => s.settingsSection);
   const { place, go } = usePhoneSettingsPlace();
   const pages = usePhonePages(mac);
+  const [projectSearch, setProjectSearch] = useState("");
   const rule = useRulePage(place.section === "automation" ? place.detail : null, pages);
   const project =
     place.section === "projects"
@@ -171,6 +172,8 @@ function Sheet({ mac }: { mac: ViewMac }) {
           pages.projects && (
             <ProjectsPage
               page={pages.projects}
+              search={projectSearch}
+              onSearch={setProjectSearch}
               changes={pages.changes.projects}
               onOpen={(detail) => go({ detail })}
             />

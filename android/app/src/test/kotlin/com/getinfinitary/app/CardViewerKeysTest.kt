@@ -45,4 +45,31 @@ class CardViewerKeysTest {
         }
         compose.runOnIdle { assertEquals(1, closed) }
     }
+
+    /**
+     * "Escape: close the record or the sheet on top" (`docs/android.md`, "Keyboard"), in the sheets that hold a web view:
+     * the Share sheet's preview and the browser's card. A web view with the focus takes every key it forwards to its
+     * page, so the stand-in here takes its keys too.
+     */
+    @Test fun escapeClosesASheetWhileAViewThatTakesItsKeysHoldsTheFocus() {
+        var closed = 0
+        lateinit var inside: View
+        compose.setContent {
+            PhoneLook(dark = false) {
+                PhoneSheet(frosted = false, onClose = { closed += 1 }, tall = true) {
+                    AndroidView({
+                        object : View(it) {
+                            override fun onKeyDown(keyCode: Int, event: KeyEvent) = true
+                        }.apply { isFocusable = true; isFocusableInTouchMode = true }.also { view -> inside = view }
+                    }, Modifier.size(200.dp))
+                }
+            }
+        }
+        compose.runOnIdle { assertTrue("The view inside takes the focus, as the web view does on a tap", inside.requestFocus() && inside.isFocused) }
+        compose.runOnIdle {
+            inside.rootView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE))
+            inside.rootView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE))
+        }
+        compose.runOnIdle { assertEquals(1, closed) }
+    }
 }

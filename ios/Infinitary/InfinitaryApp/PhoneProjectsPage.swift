@@ -5,6 +5,9 @@ import SwiftUI
 /// Adding or removing a project, and its folder, need the computer and stay there.
 struct PhoneProjectsView: View {
     let page: PhoneProjectsPage
+    /// The search's words, held by Settings so they outlast a project's own page.
+    @Binding var words: String
+    @FocusState private var searching: Bool
     let open: (String) -> Void
     let back: () -> Void
 
@@ -12,21 +15,31 @@ struct PhoneProjectsView: View {
     /// rows, where its first repository sits; then the personal workspace in a list of its own, since it is not one
     /// of the counted projects.
     private var groups: [[PhoneProjectsPage.Project]] {
+        let found = page.found(words)
         var lists: [[PhoneProjectsPage.Project]] = []
-        for project in page.projects where !project.personal {
+        for project in found where !project.personal {
             if let last = lists.last?.last, last.group?.id == project.group?.id {
                 lists[lists.count - 1].append(project)
             } else {
                 lists.append([project])
             }
         }
-        return (lists + [page.projects.filter(\.personal)]).filter { !$0.isEmpty }
+        return (lists + [found.filter(\.personal)]).filter { !$0.isEmpty }
     }
 
     var body: some View {
-        PhoneStopsPage(stops: groups.joined().map { project in PhoneStop(id: "project-\(project.id)", press: { open(project.id) }) }, back: back) { ring in
+        let find = page.search == nil ? [] : [PhoneStop(id: "project-search", press: { searching = true })]
+        // While the field is typed in, the arrows and Return are its own.
+        PhoneStopsPage(stops: find + groups.joined().map { project in PhoneStop(id: "project-\(project.id)", press: { open(project.id) }) }, active: !searching, back: back) { ring in
             if let empty = page.empty {
                 PhoneNoteLine(empty, color: PhoneTheme.muted).accessibilityIdentifier("projects-empty")
+            }
+            if let search = page.search {
+                // The typing caret marks the field while it is typed in; the ring would frame it a second time.
+                field(search).phoneStop("project-search", searching ? PhoneStopRing(at: nil) : ring, outset: 3)
+                if groups.isEmpty {
+                    PhoneNoteLine(search.noMatch, color: PhoneTheme.muted).accessibilityIdentifier("projects-no-match")
+                }
             }
             ForEach(groups, id: \.first?.id) { group in
                 if let named = group.first?.group {
@@ -58,6 +71,27 @@ struct PhoneProjectsView: View {
                 }
             }
             PhoneNoteLine(page.foot).accessibilityIdentifier("projects-foot")
+        }
+    }
+
+    private func field(_ search: PhoneProjectsPage.Search) -> some View {
+        HStack(spacing: PhoneTheme.space2) {
+            TextField(search.label, text: $words).textFieldStyle(.phone)
+                .focused($searching).submitLabel(.search)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .onKeyPress(.escape) {
+                    if words.isEmpty { back() } else { words = "" }
+                    return .handled
+                }
+                // Tab leaves the field for the page's stops, which take the keys again.
+                .onKeyPress(.tab) { searching = false; return .handled }
+                .accessibilityIdentifier("project-search")
+            if !words.isEmpty {
+                Button { words = "" } label: {
+                    Image(systemName: "xmark").font(PhoneFont.callout).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }.buttonStyle(.plain).foregroundStyle(PhoneTheme.muted)
+                    .accessibilityLabel(search.clear).accessibilityIdentifier("clear-project-search")
+            }
         }
     }
 }

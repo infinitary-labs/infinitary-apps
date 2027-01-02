@@ -32,7 +32,7 @@ import { openWindow } from "./window";
  * phone-width browser shows the iPhone app's screens from PhoneView, in every
  * language, and the window keeps its desktop layout from 960 wide"
  * (docs/browser-door.md, "On a phone's screen"). One paired window through
- * its tabs, its cards, Settings by key, every language, and the two widths.
+ * its tabs, its cards, Settings by key, the project search, every language, and the two widths.
  *
  * Then a long merge card, from the approved plan on INF-24186, part
  * "footer-follows-words": the footer comes after the words when it and the
@@ -47,6 +47,18 @@ import { openWindow } from "./window";
 
 const PHONE = { width: 393, height: 852 };
 const TITLES = ["Alpha", "Bravo", "Charlie"];
+/** More than the eight a list holds before Settings offers its search (issue #3631). */
+const PROJECTS = [
+  ["atlas", "ATL"],
+  ["beacon", "BCN"],
+  ["cedar", "CDR"],
+  ["delta", "DLT"],
+  ["ember", "EMB"],
+  ["fjord", "FJD"],
+  ["grove", "GRV"],
+  ["harbor-ledger", "HBL"],
+  ["juniper", "JNP"],
+].map(([name, key]) => ({ name, key }));
 const PAIRED: ThisMac = {
   role: "view",
   name: "Studio Mac",
@@ -178,7 +190,7 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
 }, async () => {
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "darwin");
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
-  const notes = subscribed(await seededHome({ titles: TITLES }));
+  const notes = subscribed(await seededHome({ titles: TITLES, projects: PROJECTS }));
   const home = subscribed(
     await seededHome({
       titles: TITLES,
@@ -250,6 +262,25 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await expect.element(page.getByRole("heading", { name: m.panelSettingsUsage() })).toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(one("[data-phone-open=usage]"));
+
+  // Section: a long project list is searched (issue #3631), and Escape clears the words before it leaves.
+  const projects = () => one("[data-phone-open=projects]");
+  projects().focus();
+  await userEvent.keyboard("{Enter}");
+  const search = page.getByRole("searchbox", { name: m.projectsPickerSearch(), exact: true });
+  await expect.element(search).toBeVisible();
+  const rows = () =>
+    [...one("[data-phone-settings=projects]").querySelectorAll("[data-phone-open]")].map((row) =>
+      row.getAttribute("data-phone-open"),
+    );
+  const all = rows();
+  await userEvent.type(search, "hbl");
+  await expect.poll(rows).toEqual(["repo-harbor-ledger"]);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(search).toHaveValue("");
+  await expect.poll(rows).toEqual(all);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(projects());
 
   // Section: This phone turns on the browser's own notifications by key, as the iPhone app's page does.
   await userEvent.click(page.getByRole("radio", { name: m.phoneSettingsThisPhone(), exact: true }));

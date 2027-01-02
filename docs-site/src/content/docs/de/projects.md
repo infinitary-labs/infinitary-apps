@@ -7,6 +7,7 @@ Ein Projekt ist das, woran deine Crew arbeitet: ein Repository oder mehrere, die
 Ein Repository ist ein Ordner von dir, der mit git verwaltet wird.
 Jede Aufgabe gehört zu einem Projekt, und jedes Aufgabenkürzel beginnt mit dem Kürzel seines Projekts, etwa `WEB-12`.
 Deine Projekte stehen unter **Einstellungen → Projekte**, und wenn du auf die Zeile eines Projekts drückst, öffnet sich seine Seite.
+Hat die Liste mehr als acht Zeilen, grenzt ein Suchfeld darüber sie auf die Projekte ein, deren Name oder Projektkürzel deine Eingabe enthält, auf deinem Computer und auf deinem Smartphone.
 
 ## Ein Projekt hinzufügen {#add-a-project}
 

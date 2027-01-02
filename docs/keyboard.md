@@ -759,6 +759,10 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 - Settings → Projects' list is one line per project, each its own Tab stop; Enter or Space on a line opens that project's page with focus on Back (`ProjectsTab.tsx`, `ProjectPage.tsx`).
   The page's strip of repository tabs is one Tab stop, the chosen tab: ← and → move between the tabs, wrapping round, Home and End go to the ends, and Enter or Space chooses one; Tab goes on to Add a repository.
   Escape on a page goes back to the list with focus on that project's line, and Escape on the list closes Settings.
+  Once the list is longer than eight lines,
+  its search field is a Tab stop before the first line;
+  Escape in a field holding words clears them,
+  and the next Escape does what Escape on the list does (`projectSearch.ts`).
 - Settings → Intelligence, a one-active provider's group (`docs/subscriptions-tab.md`): a hollow stop is a button of its own; Enter or Space arms the switch question under the group with focus on its Make {to} active, as the row menu's Make active does, and Escape closes the question alone, changing nothing, with focus back on the stop.
   The lit stop is a fact shown on rest (below).
 - Settings → Integrations, an open connection's actions (`IntegrationGroups.tsx`; `docs/integrations.md`, "Group rules"): Tab goes through Find an action where it shows, then each group line's name, which Enter or Space folds and opens (`aria-expanded`), then its rule button, which Enter or Space presses as a click does, then the group's actions' own rule buttons and switches; typing in Find an action opens every group with a match, and emptying it folds them back.

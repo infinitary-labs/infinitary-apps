@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -28,6 +32,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
 import com.getinfinitary.kit.ApprovalKey
@@ -519,7 +524,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
                     Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4),
                     verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
                 ) {
-                    ProjectsPage(projects) {}
+                    ProjectsPage(projects, "", {}) {}
                     AutomationPage(automation, settings, changes = true, open = {}, review = {})
                 }
             }
@@ -625,6 +630,94 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("runbook-remove-confirm").performClick()
         until { asked.isNotEmpty() }
         assertEquals("inf:settings:runbooks:remove [\"standup-notes\"]", asked.first())
+    }
+
+    private fun longProjectList(): PhoneProjectsPage {
+        fun project(name: String, key: String) = PhoneProjectsPage.Project(
+            id = name, name = name, line = "", personal = false,
+            delivery = PhoneProjectsPage.Delivery(title = "", description = "", value = "pr", choices = emptyList()),
+            asks = PhoneProjectsPage.Asks(title = "", label = "", description = "", fixed = false, asksFirst = true),
+            rigor = PhoneProjectsPage.Rigor(title = "", description = "", value = "standard", choices = emptyList()),
+            notes = emptyList(), terms = listOf(name, key),
+        )
+        return PhoneProjectsPage(
+            summary = "",
+            projects = listOf(
+                project("atlas", "ATL"), project("beacon", "BCN"), project("cedar", "CDR"), project("delta", "DLT"),
+                project("ember", "EMB"), project("fjord", "FJD"), project("grove", "GRV"), project("harbor-ledger", "HBL"),
+                project("juniper", "JNP"),
+            ),
+            foot = "",
+            search = PhoneProjectsPage.Search("Search by name or key", "No project matches", "Clear"),
+        )
+    }
+
+    /**
+     * The release note's "Escape clears the words", in the sheet Settings draws its pages in, whose own Escape goes back
+     * a page: typed words take the first press, and the sheet the next.
+     */
+    @Test fun escapeClearsProjectSearchBeforeTheSheetGoesBack() {
+        val page = longProjectList()
+        var back = 0
+        compose.setContent {
+            PhoneLook(dark = false) {
+                var words by remember { mutableStateOf("") }
+                var searching by remember { mutableStateOf(false) }
+                PhoneSheet(
+                    frosted = false, onClose = { back++ }, tall = true,
+                    onKey = { event, _ -> clearsProjectSearch(event, searching, words) { words = it } },
+                ) { ProjectsPage(page, words, { words = it }, { searching = it }) {} }
+            }
+        }
+        compose.onNodeWithTag("project-search").performClick()
+        compose.onNodeWithTag("project-search").performTextInput("hbl")
+        compose.onNodeWithTag("project-atlas").assertDoesNotExist()
+        fun escape() {
+            val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            compose.runOnUiThread {
+                for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                    sheet.dispatchKeyEvent(android.view.KeyEvent(action, android.view.KeyEvent.KEYCODE_ESCAPE))
+            }
+            compose.waitForIdle()
+        }
+        escape()
+        compose.onNodeWithTag("project-atlas").assertExists()
+        assertEquals(0, back)
+        escape()
+        assertEquals(1, back)
+    }
+
+    /**
+     * https://github.com/infinitary-labs/infinitary-apps/issues/3631: the Projects page narrows its rows to the ones the
+     * typed words are in. Fixture: nine projects in the shape the Settings script answers for a list that long, one with
+     * the key HBL.
+     */
+    @Test fun projectSearchNarrowsTheRows() = searchProjects("light")
+    @Test @Config(qualifiers = "+night") fun projectSearchInDark() = searchProjects("dark", dark = true)
+
+    private fun searchProjects(look: String, dark: Boolean = false) {
+        val page = longProjectList()
+        compose.setContent {
+            PhoneLook(dark = dark) {
+                var words by remember { mutableStateOf("") }
+                Column(
+                    Modifier.fillMaxSize().background(LocalPalette.current.panel).verticalScroll(rememberScrollState())
+                        .padding(PhoneTheme.space4),
+                ) { ProjectsPage(page, words, { words = it }) {} }
+            }
+        }
+        picture("settings-project-list-$look")
+        compose.onNodeWithTag("project-search").performTextInput("hbl")
+        compose.onNodeWithTag("project-harbor-ledger").assertIsDisplayed()
+        compose.onNodeWithTag("project-atlas").assertDoesNotExist()
+        picture("settings-project-found-$look")
+        compose.onNodeWithTag("project-search").performTextReplacement("quartz")
+        compose.onNodeWithTag("projects-no-match").assertTextEquals("No project matches")
+        picture("settings-project-none-$look")
+        compose.onNodeWithTag("project-search").performTextReplacement("hbl")
+        compose.onNodeWithTag("clear-project-search").performClick()
+        compose.onNodeWithTag("project-atlas").assertExists()
+        compose.onNodeWithTag("projects-no-match").assertDoesNotExist()
     }
 
     @Test fun pageArrowsPointRightInEnglish() = pageArrowsPoint(

@@ -7,6 +7,7 @@ Un projet est ce sur quoi travaille votre équipage : un dépôt, ou plusieurs 
 Un dépôt est un dossier à vous, géré avec git.
 Chaque tâche appartient à un projet, et chaque clé de tâche commence par la clé de son projet, comme `WEB-12`.
 Vos projets sont listés dans **Réglages → Projets**, et appuyer sur la ligne d’un projet ouvre sa page.
+Quand la liste dépasse huit lignes, un champ de recherche placé au-dessus la limite aux projets dont le nom ou la clé de projet contient ce que vous saisissez, sur votre ordinateur comme sur votre téléphone.
 
 ## Ajouter un projet {#add-a-project}
 

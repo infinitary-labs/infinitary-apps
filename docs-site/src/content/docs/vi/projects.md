@@ -7,6 +7,7 @@ Dự án là thứ thủy thủ đoàn của bạn làm việc trên đó: một
 Kho lưu trữ là một thư mục của riêng bạn, được quản lý bằng git.
 Mỗi tác vụ thuộc về một dự án, và mỗi mã tác vụ bắt đầu bằng mã của dự án đó, chẳng hạn `WEB-12`.
 Các dự án của bạn được liệt kê trong **Cài đặt → Dự án**, và nhấn vào dòng của một dự án sẽ mở trang của dự án đó.
+Khi danh sách dài hơn tám dòng, một ô tìm kiếm phía trên sẽ thu hẹp danh sách còn những dự án có tên hoặc mã dự án chứa nội dung bạn nhập, trên máy tính và trên điện thoại.
 
 ## Thêm một dự án {#add-a-project}
 

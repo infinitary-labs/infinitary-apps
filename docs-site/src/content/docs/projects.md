@@ -7,6 +7,7 @@ A project is what your crew works on: one repository, or several that belong tog
 A repository is a folder of your own, kept with git.
 Every task belongs to a project, and every task key starts with its project's key, such as `WEB-12`.
 Your projects are listed in **Settings → Projects**, and pressing a project's line opens its page.
+Once the list is longer than eight lines, a search field above it narrows it to the projects whose name or project key holds what you type, on your computer and on your phone.
 
 ## Add a project
 

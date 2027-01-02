@@ -27,6 +27,7 @@ import {
   pressPlace,
   refusalOf,
 } from "./projectPresses";
+import { entryHoldsSearch, projectSearchOffered } from "./projectSearch";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
 import { runsOnWhere, useWorkComputers } from "./RunsOn";
 import { LABEL_GAP, SettingError } from "./settingRows";
@@ -127,6 +128,8 @@ export function ProjectsTab() {
   const { repos, projects } = listing.value ?? NOTHING_LISTED;
   const [page, setPage] = useState<OpenPage | null>(null);
   const [adding, setAdding] = useState(false);
+  // The list's search, kept while a project's page is open so Back returns to the same lines.
+  const [search, setSearch] = useState("");
   // Whether the open page shows its Whole project tab, and whether an arrival asked for its focus.
   const [onWhole, setOnWhole] = useState(false);
   const focusWhole = useRef(false);
@@ -178,6 +181,8 @@ export function ProjectsTab() {
   // with the confirmation in the panel; otherwise (already added elsewhere,
   // or the projects unread) the form stays, its own confirmation with it.
   const added = (repo: RepoView, said: string, intoProject: boolean) => {
+    // The addition may not hold the searched words, and must show in the list.
+    setSearch("");
     void listAgain().then((next) => {
       if (!next)
         listing.apply({
@@ -200,6 +205,10 @@ export function ProjectsTab() {
   };
 
   const entries = useMemo(() => projectEntries(repos, projects), [repos, projects]);
+  const searchOffered = projectSearchOffered(entries);
+  const listed = searchOffered
+    ? entries.filter((entry) => entryHoldsSearch(entry, search))
+    : entries;
   const shown = page ? pageEntry(entries, page) : null;
   // A project a card or a panel named (`settingsItem`): its page opens, by
   // the project's id or key or a repository's id, once the list is read.
@@ -267,7 +276,11 @@ export function ProjectsTab() {
   });
 
   const back = () => {
-    if (shown) focusLine.current = lineId(shown.entry);
+    if (shown) {
+      focusLine.current = lineId(shown.entry);
+      // Renamed away from the searched words on its page, the line must still be there to take focus.
+      if (!entryHoldsSearch(shown.entry, search)) setSearch("");
+    }
     open(null);
   };
   // Escape on a page goes back to the list, not out of Settings around it.
@@ -392,6 +405,27 @@ export function ProjectsTab() {
         {m.settingsProjectsLabel()}
         <InfoMark words={m.settingsProjectsIntro()} />
       </div>
+      {searchOffered && (
+        <div style={{ marginBottom: "var(--space-2)" }}>
+          <Input
+            type="search"
+            data-project-search=""
+            aria-label={m.projectsPickerSearch()}
+            placeholder={m.projectsPickerSearch()}
+            autoComplete="off"
+            spellCheck={false}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              // With words typed Escape clears them; with none it leaves Settings as it does elsewhere.
+              if (event.key !== "Escape" || search === "" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setSearch("");
+            }}
+          />
+        </div>
+      )}
       <div
         ref={list}
         style={{
@@ -418,7 +452,20 @@ export function ProjectsTab() {
             {m.settingsProjectsEmpty()}
           </div>
         )}
-        {entries.map((entry) => (
+        {entries.length > 0 && listed.length === 0 && (
+          <div
+            role="status"
+            style={{
+              padding: "12px 18px",
+              borderBottom: "1px solid var(--line-1)",
+              fontSize: "var(--text-sm)",
+              color: "var(--fg-3)",
+            }}
+          >
+            {m.projectsPickerNoMatch()}
+          </div>
+        )}
+        {listed.map((entry) => (
           <ProjectLine
             key={entry.kind === "several" ? entry.project.id : entry.repo.id}
             entry={entry}

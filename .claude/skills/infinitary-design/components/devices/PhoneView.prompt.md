@@ -110,7 +110,7 @@ The total stands alone at display size under its label, with the two counts unde
 Daily usage is one accent bar a day on a hairline floor, 72 points tall, against the period's largest day, today last at 45% because it is still filling, with the first and last dates under it at micro size.
 Each model is a row with its share as a line under its name and its figure opposite in mono, and where it went is a list with each project's tasks indented under it in the secondary color.
 
-Projects lists each project as its name over the quiet words that say how it differs from a new one, with a chevron.
+Projects lists each project as its name over the quiet words that say how it differs from a new one, with a chevron; over more than eight, a search field narrows the list by repository name, project name or project key.
 A project's page leads with its name and its folder in mono under it, then its four standing choices, each a headline over one caption sentence: where changes go as a list of rows with a radio mark, merging as a switch beside its current state, rigor and cost limit as segmented controls, and an amount as a field with its own Save because the number pad has no Return.
 A choice the project's setup fixes shows as its words in the muted color in place of the control, with the computer's reason.
 

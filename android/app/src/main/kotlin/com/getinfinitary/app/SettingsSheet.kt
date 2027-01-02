@@ -226,6 +226,9 @@ fun SettingsSheet(
     // and only after reading that section afresh: a rule's page builds from the rules Automation's reading saved, and a
     // reading kept from an earlier open may predate the rule the panel shows.
     var itemOpened by rememberSaveable { mutableStateOf(false) }
+    // Held by the sheet, so the search's words outlast a project's own page.
+    var projectWords by rememberSaveable { mutableStateOf("") }
+    var projectSearching by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val section = page.section
         if (itemOpened || section == null || opening?.detail == null) return@LaunchedEffect
@@ -296,6 +299,9 @@ fun SettingsSheet(
     // First mate's; the list holds no field, so no arrow a field needs is taken.
     val keys = { event: KeyEvent, itself: Boolean ->
         when {
+            // The field is gone on a project's own page without saying it lost the focus, so the page is asked too.
+            page == SettingsPage.Projects && detail == null &&
+                clearsProjectSearch(event, projectSearching, projectWords) { projectWords = it } -> true
             PhoneKeyCommand.Back.matches(event) -> (page != SettingsPage.List).also { if (it) back() }
             PhoneKeyCommand.Settings.matches(event) -> { openPage(SettingsPage.List); true }
             page == SettingsPage.List && (event.key == Key.DirectionDown || event.key == Key.DirectionUp) && !event.isCtrlPressed &&
@@ -475,7 +481,7 @@ fun SettingsSheet(
                     AppearancePage(session, appearance, mac.name)
                 }
                 else -> if (settings != null) {
-                    ComputerSettingsPage(page, detail, pages, rule, settings, changes = changesOff == null, open = { to, over -> open(to, over) }, turnOn = { turnOn(it) }, back = back)
+                    ComputerSettingsPage(page, detail, pages, rule, settings, changes = changesOff == null, projectWords = projectWords, onProjectWords = { projectWords = it }, onProjectSearching = { projectSearching = it }, open = { to, over -> open(to, over) }, turnOn = { turnOn(it) }, back = back)
                 }
             }
         }
@@ -906,6 +912,7 @@ private val SettingsPage.title: String
 @Composable
 private fun ComputerSettingsPage(
     page: SettingsPage, detail: SettingsDetail?, pages: SettingsPages, rule: PhoneRulePage?, settings: PhoneSettings, changes: Boolean,
+    projectWords: String, onProjectWords: (String) -> Unit, onProjectSearching: (Boolean) -> Unit,
     open: (SettingsDetail, Boolean) -> Unit, turnOn: (String) -> Unit, back: () -> Unit,
 ) {
     when (detail) {
@@ -924,7 +931,7 @@ private fun ComputerSettingsPage(
         null -> {
             Heading(page.title)
             when (page) {
-                SettingsPage.Projects -> pages.projects?.let { ProjectsPage(it) { id -> open(SettingsDetail.Project(id), false) } }
+                SettingsPage.Projects -> pages.projects?.let { ProjectsPage(it, projectWords, onProjectWords, onProjectSearching) { id -> open(SettingsDetail.Project(id), false) } }
                 SettingsPage.Intelligence -> pages.intelligence?.let { IntelligencePage(it, LocalSubscriptions.current) }
                 SettingsPage.Runbooks -> pages.runbooks?.let { RunbooksPage(it, settings, changes) }
                 SettingsPage.Usage -> pages.usage?.let { UsagePage(it, settings) }

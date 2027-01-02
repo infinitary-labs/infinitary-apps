@@ -7,6 +7,7 @@ Um projeto é aquilo em que sua tripulação trabalha: um repositório, ou vári
 Um repositório é uma pasta sua, mantida com git.
 Toda tarefa pertence a um projeto, e toda chave de tarefa começa com a chave do projeto dela, como `WEB-12`.
 Seus projetos ficam listados em **Ajustes → Projetos**, e pressionar a linha de um projeto abre a página dele.
+Quando a lista passa de oito linhas, um campo de busca acima dela a reduz aos projetos cujo nome ou chave do projeto contém o que você digita, no seu computador e no seu telefone.
 
 ## Adicionar um projeto {#add-a-project}
 

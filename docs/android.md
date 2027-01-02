@@ -687,7 +687,14 @@ Once the device has seen a stylus, Appearance ends with Move the message box for
 #### Settings pages in the computer's words
 
 Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages, as on the iPhone (`docs/ios.md`, "Settings pages in the computer's words"): each row's line is the page's state, and each page draws what the computer's own script, `SettingsWords.generated.js`, builds from the computer's raw answers (`PhoneSettings`, `SettingsPages.kt`).
-The phone asks what the computer's own Settings asks, over the channels a paired view may ask, and hands the answers to the script as they came; no rule, verdict or sentence of these pages is written in Kotlin.
+The phone asks what the computer's own Settings asks,
+over the channels a paired view may ask,
+and hands the answers to the script as they came;
+no rule,
+verdict or sentence of these pages is written in Kotlin,
+apart from what the Projects search matches:
+the phone narrows the rows it already holds,
+by the terms the script hands it (`PhoneProjectsPage.found`).
 `SettingsScript` runs it in Android's JavaScriptSandbox, a process with no page, network or timer, where WebView offers one that takes a 1.5 MB script, checked when the script first runs.
 Where either is missing it runs the same script in a web view of its own that loads nothing, reaches no network and reads no file.
 A sandbox or renderer that dies is started again for the next page, and the page that met its death is built once more there.
@@ -704,7 +711,8 @@ with its one button at those lines' end as on the iPhone,
 offer Pause,
 Resume and Turn on… with the computer's review,
 and Pause all asks first;
-Projects opens a project to where its changes go,
+Projects puts a search field over a list longer than eight, as on the iPhone, where Escape clears its words before it leaves,
+and opens a project to where its changes go,
 whether merging asks first,
 whether work that merges on its own leaves a note (its info mark opens what on and off do),
 its decision cards,

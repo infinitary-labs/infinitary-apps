@@ -2761,6 +2761,8 @@ Its period and unit are its only controls and change nothing on the computer; re
 
 Projects lists each project with how it differs from a new one,
 in the computer's row words,
+under a search field once it holds more than eight, which narrows it by repository name, project name or project key,
+where Escape clears the words and, with none typed, goes back to the list,
 and opens it to its standing choices:
 where changes go,
 whether merging asks first,

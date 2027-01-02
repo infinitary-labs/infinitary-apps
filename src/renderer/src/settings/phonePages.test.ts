@@ -962,6 +962,62 @@ describe("the phone's Runbooks page for a runbook added from Community", () => {
   });
 });
 
+// Issue #3631's ask, a search for a long project list, and its maintainer's answer that the phone
+// is covered too: the computer's page says when the phone offers the field and what finds each row.
+describe("the phone's project page with a list too long to read at a glance", () => {
+  const project = (name: string) =>
+    repoViewSchema.parse({
+      id: `repo-${name}`,
+      name,
+      path: `/Users/sam/Projects/${name}`,
+      setupKind: "init",
+      kind: "project",
+      origin: null,
+      host: null,
+      delivery: "local-only",
+      autonomy: false,
+      rigor: null,
+      runsOn: null,
+    });
+  const names = ["atlas", "beacon", "cedar", "delta", "ember", "fjord", "grove", "iris", "juniper"];
+  const ledger = projectViewSchema.parse({
+    id: "proj-juniper",
+    key: "HBL",
+    name: "Harbor Ledger",
+    repo: { name: "juniper", delivery: "local-only", autonomy: false },
+    archived: false,
+    counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 0, doneRecent: 0 },
+  });
+  const read = (count: number) =>
+    projectsPage({
+      repos: names.slice(0, count).map(project),
+      projects: [ledger],
+      folder: null,
+      devices: null,
+      home: "Studio Mac",
+    });
+
+  it("offers the search past eight lines, each row found by its repository, project and key", () => {
+    const page = read(9);
+    expect(page.search).toEqual({
+      label: "Search by name or key",
+      noMatch: "No project matches",
+      clear: "Clear",
+    });
+    expect(page.projects.find((row) => row.name === "juniper")?.terms).toEqual([
+      "juniper",
+      "Harbor Ledger",
+      "HBL",
+    ]);
+  });
+
+  it("offers none for eight lines", () => {
+    const page = read(8);
+    expect(page.search).toBeUndefined();
+    expect(page.projects.every((row) => row.terms === undefined)).toBe(true);
+  });
+});
+
 // INF-24981: a phone that controls the first mate connects and changes subscriptions from this page; one that may not
 // is told where instead, and one on an older home which computer to update.
 describe("connecting and changing subscriptions from the phone's Intelligence page", () => {

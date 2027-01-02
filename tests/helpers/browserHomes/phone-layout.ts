@@ -6,6 +6,7 @@ import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
 import { TaskService } from "../../../src/core/tasks/taskService";
+import { seedProject } from "../../../src/core/workspace/seedProject";
 import type { HomeRead } from "../browserFreshHome";
 import { seedDelivery } from "../taskDelivery";
 import notes, { asked as threads } from "./focus-recovery-stack";
@@ -18,6 +19,8 @@ export const asked: HomeRead[] = [...threads, ["inf:cards:thread", [CARD_ID]]];
 
 type Input = {
   titles: string[];
+  /** A project of one repository for each. */
+  projects?: { name: string; key: string }[];
   /** A crewmate's long merge card, under the notes, with its replies; none for a home of notes alone. */
   merge?: { title: string; body: string; replies: [string, string] };
 };
@@ -35,12 +38,22 @@ const RISK: RiskAssessment = {
   },
 };
 
-/** The notes the focus test stacks, over the merge card when there is one. */
-export default function seed(userDataDir: string, { titles, merge }: Input): void {
+/** The notes the focus test stacks, with the projects and the merge card when there are any. */
+export default function seed(userDataDir: string, { titles, projects = [], merge }: Input): void {
   notes(userDataDir, { titles });
-  if (!merge) return;
   const db = openDatabase(userDataDir);
   try {
+    for (const [index, { name, key }] of projects.entries())
+      seedProject(db, {
+        id: `repo-${name}`,
+        name,
+        path: join(userDataDir, name),
+        setupKind: "init",
+        runsOn: null,
+        addedAt: 1000 + index,
+        key,
+      });
+    if (!merge) return;
     const tasks = new TaskService({ db, strict: true });
     // An idle task with no working copy is started again at boot, which drops its card.
     const worktreeDir = join(userDataDir, "crew", TASK_ID);

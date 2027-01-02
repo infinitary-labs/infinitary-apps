@@ -294,6 +294,7 @@ export const DESKTOP_SUITES = [
   "project-page-keys.spec.ts",
   "project-panels.spec.ts",
   "project-runbooks.spec.ts",
+  "project-search.spec.ts",
   "quiet-messages.spec.ts",
   "rail-panel-refresh.spec.ts",
   "rail-panels.spec.ts",

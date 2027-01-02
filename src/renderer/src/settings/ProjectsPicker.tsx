@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
 import { focusWithRing } from "../design/focus";
+import { holdsSearch } from "./projectSearch";
 
 /**
  * The projects picker (the design skill's
@@ -25,12 +26,7 @@ export function matchingProjects(
   projects: readonly PickerProject[],
   search: string,
 ): PickerProject[] {
-  const words = search.trim().toLowerCase();
-  if (words === "") return [...projects];
-  return projects.filter(
-    (project) =>
-      project.name.toLowerCase().includes(words) || project.key.toLowerCase().includes(words),
-  );
+  return projects.filter((project) => holdsSearch([project.name, project.key], search));
 }
 
 /**

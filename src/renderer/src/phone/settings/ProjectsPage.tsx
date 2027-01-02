@@ -2,6 +2,7 @@ import type { RepoPolicyPatch } from "@shared/repos";
 import { Fragment, useState } from "react";
 import { Button, Switch } from "../../design";
 import type { PhoneProject, PhoneProjects } from "../../settings/phonePages";
+import { holdsSearch } from "../../settings/projectSearch";
 import { INFO } from "../icons";
 import { ChoiceList, Heading, Note, OpenRow, PageName, Problem, Segments } from "./parts";
 import type { PhoneChanges, PhonePages } from "./usePhonePages";
@@ -20,17 +21,45 @@ export function projectLists(projects: readonly PhoneProject[]): PhoneProject[][
 
 export function ProjectsPage({
   page,
+  search,
+  onSearch,
   changes,
   onOpen,
 }: {
   page: PhoneProjects;
+  /** The search's words, held above this page so they outlast a project's own page. */
+  search: string;
+  onSearch: (words: string) => void;
   changes: PhoneChanges;
   onOpen: (id: string) => void;
 }) {
+  const found = page.search
+    ? page.projects.filter((project) => holdsSearch(project.terms ?? [], search))
+    : page.projects;
   return (
     <>
       {page.empty && <Note>{page.empty}</Note>}
-      {projectLists(page.projects).map((list) => {
+      {page.search && (
+        <input
+          type="search"
+          className="phone-find"
+          aria-label={page.search.label}
+          placeholder={page.search.label}
+          autoComplete="off"
+          spellCheck={false}
+          value={search}
+          onChange={(event) => onSearch(event.target.value)}
+          onKeyDown={(event) => {
+            // With words typed Escape clears them, before the sheet's own Escape goes back a page.
+            if (event.key !== "Escape" || search === "" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            event.stopPropagation();
+            onSearch("");
+          }}
+        />
+      )}
+      {page.search && found.length === 0 && <Note>{page.search.noMatch}</Note>}
+      {projectLists(found).map((list) => {
         const group = list[0]?.group;
         return (
           <Fragment key={list[0]?.id}>

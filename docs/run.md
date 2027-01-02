@@ -851,18 +851,19 @@ While the first mate is out of reach the window reads the command's own records 
 
 When a Mac runs out of memory and swap, macOS may pause or end programs that allow it, and macOS itself never resumes a paused one.
 An Electron app allows a pause from its start, before any of Infinitary's code runs, so a first mate short of memory and disk could stop answering every window, phone and crewmate at once.
+A paused window hears nothing new while its page, drawn by processes of its own, stays on screen, so it would show old state as current.
 Once Electron is ready,
-`<app> run` and `<app> work run` withdraw that permission on a Mac (`keepServerUnpaused`,
+`<app> run`, `<app> work run` and the window withdraw that permission on a Mac (`keepUnpaused`,
 `src/main/host/macPauseMark.ts`):
 one call,
 `proc_setpcontrol(PROC_SETPC_NONE)`,
 for their own process.
 They read the mark back from the kernel and say it in one `[pause]` line,
-in the run's output and in a work run's `work.log`;
+in the output of the run or the window and in a work run's `work.log`;
 a call that fails or changes nothing is said there too,
-and the server runs on as before.
+and the program runs on as before.
 
-- **The window keeps the permission**, as other Mac apps do, also while it runs the first mate itself.
+- **The window withdraws it either way**, beside a run and while it runs the first mate itself.
 - **macOS then picks another program that allows a pause**, such as a browser, since the memory still has to come from somewhere.
 - Linux and Windows have no such mark, so nothing is asked there.
 
@@ -1126,6 +1127,7 @@ On a Mac,
 `run-command.spec.ts` and `run-work.spec.ts` read the started server's pause mark from the kernel,
 outside the server,
 and its log line;
+`run-window.spec.ts` reads the mark of a window beside a run and of one with a first mate of its own;
 `src/main/host/macPauseMark.test.ts` holds what the line says when the mark stays or the call cannot be made.
 `src/main/runCommand.test.ts` holds the words after `run`, the window's reading of `run.json` and the lock, Windows' lock file among them, Stop's signal, and the program's identity.
 `src/main/besideRun.test.ts` holds how a command ended, which start entry starts it again, the notice for each ending and wait, and the note Start it here leaves.

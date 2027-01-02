@@ -17,6 +17,7 @@ import {
 import { LocalWindow } from "../../src/main/view/localWindow";
 import { COMMAND_NOTICE_WORDS, type CommandNotice } from "../../src/shared/commandNotice";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { pauseMark } from "../helpers/pauseMark";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
 import { endCommands, run, runEnv, waitForRunListener } from "./commandRun";
@@ -24,6 +25,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
 import { showCard, shownCard } from "./stack";
+import { MAC_ONLY_TAG } from "./tags";
 import { pressKey, pressKeyEndingApp } from "./windowKeys";
 
 /**
@@ -157,6 +159,42 @@ test("Infinitary's window opened while a command runs joins it, and offers Start
       await pressKeyEndingApp(opened.app, startHere, "Enter");
     } finally {
       await opened.close();
+    }
+  } finally {
+    await provider.close();
+  }
+});
+
+/**
+ * Issue #3378: macOS paused the window beside a command as memory ran out and never resumed it, so
+ * for over five hours it showed old state as current; expected there: "the window keeps running
+ * through a memory shortage, as the background process does". The mark is the kernel's own, read
+ * from outside each window, once its page is up: beside a command, and with a first mate of its own.
+ */
+test("on a Mac, macOS may not pause a window when memory runs out, beside a command or on its own", {
+  tag: MAC_ONLY_TAG,
+}, async () => {
+  test.skip(process.platform !== "darwin", "only macOS pauses a program that allows it");
+  // A command and two windows, each a launch of the built app.
+  test.setTimeout(120_000);
+  const provider = await startMockProvider();
+  try {
+    const userDataDir = seededDataDir(provider);
+    const ran = run(await runEnv(userDataDir));
+    await ran.started();
+    const beside = await launchApp({ userDataDir });
+    try {
+      await showCard(beside.page, RUN_CARD_TITLE);
+      await expect.poll(() => pauseMark(beside.app.process().pid ?? 0)).toBe(0);
+    } finally {
+      await beside.close();
+    }
+    const alone = await launchApp({ userDataDir: seededDataDir(provider) });
+    try {
+      await showCard(alone.page, RUN_CARD_TITLE);
+      await expect.poll(() => pauseMark(alone.app.process().pid ?? 0)).toBe(0);
+    } finally {
+      await alone.close();
     }
   } finally {
     await provider.close();

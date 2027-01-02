@@ -30,7 +30,7 @@ import { diskDiscovery } from "./host/diskDiscovery";
 import { readFoldersInUtilityProcess } from "./host/folderReadProcess";
 import { hostProbes } from "./host/hostProbes";
 import { createLocalDialProcessSpawner } from "./host/localDialProcess";
-import { keepServerUnpaused } from "./host/macPauseMark";
+import { keepUnpaused } from "./host/macPauseMark";
 import { nativeStandbyLock } from "./host/nativeSecrets";
 import { sessionScreen } from "./host/sessionScreen";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
@@ -273,7 +273,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   if (hostPlatform() === "win32" && args[0] === "run")
     watchWorkRunStop(place.dataDir, new Date(), () => stop());
 
-  if (args[0] === "run") keepServerUnpaused(app.whenReady());
+  if (args[0] === "run") keepUnpaused(app.whenReady(), "server");
 
   const isolated = !app.isPackaged && Boolean(settingFrom(process.env, "HELPER_DATA_DIR")?.trim());
   // A run a test isolated reads nobody's presence, as an isolated app does.

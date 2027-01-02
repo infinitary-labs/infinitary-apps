@@ -120,6 +120,7 @@ import {
 } from "./host/electronHost";
 import { createElectronKeychainFile } from "./host/electronKeychain";
 import { readFoldersInUtilityProcess } from "./host/folderReadProcess";
+import { keepUnpaused } from "./host/macPauseMark";
 import {
   approverCustodyForMoves,
   type NativeApprover,
@@ -824,6 +825,7 @@ export async function startApp(
       }))
     )
       return;
+    if (!windowless) keepUnpaused(app.whenReady(), "window");
     // On Linux, a run its own unit started brings that unit up to this version, so a setting a
     // newer version adds reaches the running service without a restart (`refreshRunAgentUnit`).
     if (windowless && life.startedByAgent) void commandStarter(starterOptions)?.refresh?.();

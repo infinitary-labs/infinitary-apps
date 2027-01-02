@@ -39,13 +39,17 @@ async function bind(): Promise<MacPauseCalls> {
 const shown = (mark: number | undefined) =>
   mark === undefined ? "unread" : `0x${mark.toString(16)}`;
 
+/** What this process is, as its log line names it. */
+type Program = "server" | "window";
+
 /**
  * Withdraws macOS's permission to pause this process and reads the mark back,
- * answering the log's line. It never throws: a server that could not withdraw
+ * answering the log's line. It never throws: a program that could not withdraw
  * it runs on as before.
  */
 export async function withdrawPausePermission(
   calls: () => Promise<MacPauseCalls> = bind,
+  program: Program = "server",
 ): Promise<string> {
   try {
     const { mark, withdraw } = await calls();
@@ -55,24 +59,25 @@ export async function withdrawPausePermission(
     // i18n-exempt: part of a log line
     const read = `mark ${shown(before)} before, ${shown(after)} after`;
     if (after === 0)
-      return `[pause] macOS may not pause this server when memory runs out (${read})`;
+      return `[pause] macOS may not pause this ${program} when memory runs out (${read})`;
     return after === undefined
-      ? `[pause] could not read whether macOS may pause this server (${read}, the call answered ${answered})`
-      : `[pause] macOS may still pause this server when memory runs out (${read}, the call answered ${answered})`;
+      ? `[pause] could not read whether macOS may pause this ${program} (${read}, the call answered ${answered})`
+      : `[pause] macOS may still pause this ${program} when memory runs out (${read}, the call answered ${answered})`;
   } catch (error) {
-    return `[pause] could not ask macOS not to pause this server: ${error instanceof Error ? error.message : String(error)}`;
+    return `[pause] could not ask macOS not to pause this ${program}: ${error instanceof Error ? error.message : String(error)}`;
   }
 }
 
 /**
- * Keeps macOS from pausing this server whole (docs/run.md, "Never paused by
+ * Keeps macOS from pausing this process whole (docs/run.md, "Never paused by
  * macOS"). An Electron app carries, before any of our code runs, a mark that
  * lets macOS suspend it when memory and swap run out, and macOS itself never
  * resumes it. Withdrawn once Electron is `ready`, so nothing it does as it
- * starts can put the mark back. Only a server calls this: a window keeps the
- * mark, as other Mac apps do.
+ * starts can put the mark back. A window withdraws it too: its page draws on
+ * from processes macOS leaves running, so a paused one shows old state as
+ * current.
  */
-export function keepServerUnpaused(ready: Promise<unknown>): void {
+export function keepUnpaused(ready: Promise<unknown>, program: Program): void {
   if (hostPlatform() !== "darwin") return;
-  void ready.then(() => withdrawPausePermission()).then((line) => console.info(line));
+  void ready.then(() => withdrawPausePermission(bind, program)).then((line) => console.info(line));
 }

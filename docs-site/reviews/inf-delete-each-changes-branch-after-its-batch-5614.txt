@@ -20,3 +20,4 @@ reviewed ru/projects.md #how-changes-reach-your-project read=e14e1a359ca5e017 li
 reviewed vi/projects.md #how-changes-reach-your-project read=e14e1a359ca5e017 lines=abaad183,65c2090d,d4e524ff
 reviewed zh-hans/projects.md #how-changes-reach-your-project read=e14e1a359ca5e017 lines=abaad183,65c2090d,d4e524ff
 reviewed zh-hant/projects.md #how-changes-reach-your-project read=e14e1a359ca5e017 lines=abaad183,65c2090d,d4e524ff
+reviewed pt-pt/projects.md #how-changes-reach-your-project read=e14e1a359ca5e017 lines=abaad183,65c2090d,d4e524ff

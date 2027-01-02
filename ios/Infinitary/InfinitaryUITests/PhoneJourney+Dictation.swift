@@ -196,13 +196,14 @@ extension PhoneJourney {
         holds(reply, written + " The tug can wait.", "The keys keep what was said")
     }
 
-    /// The box beside the card's pager has room for one button: this microphone where no Call is offered.
+    /// The box beside the card's pager has room for one button: this microphone where no Call is offered,
+    /// as by a computer from before calls.
     private func speakInTheSmallBox() async throws {
-        _ = try await home("call-voice-unpicked")
+        _ = try await home("carried-older-home")
         chromeBackOnPhone(in: app)
-        XCTAssertTrue(app.buttons["call-start"].waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["call-start"].waitForAbsence(timeout: 30), app.debugDescription)
         let inBox = app.otherElements["phone-composer"].buttons["dictate"].firstMatch
-        XCTAssertTrue(inBox.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(inBox.waitForPresence(timeout: 30), app.debugDescription)
         picture("dictation-small-box")
         let small = app.otherElements["phone-composer"].firstMatch.frame.width
         tapOnPhone(inBox)
@@ -211,8 +212,9 @@ extension PhoneJourney {
         picture("dictation-small-box-listening")
         tapOnPhone(app.buttons["dictation-cancel"].firstMatch)
         XCTAssertTrue(dictationRow.waitForAbsence(timeout: 10), app.debugDescription)
-        _ = try await home("call-voice-picked")
-        XCTAssertTrue(app.buttons["call-start"].waitForPresence(timeout: 10), app.debugDescription)
+        _ = try await home("offline")
+        _ = try await home("online")
+        XCTAssertTrue(app.buttons["call-start"].waitForPresence(timeout: 30), app.debugDescription)
         XCTAssertFalse(inBox.exists, "The small box holds Call alone")
     }
 

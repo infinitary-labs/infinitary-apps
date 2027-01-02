@@ -80,7 +80,9 @@ export function phoneDictationStandIn() {
             said: core.services.supervisor.cards
               .thread(card)
               .messages.filter((line) => line.who === "captain")
-              .map((line) => line.text),
+              .map((line) =>
+                [line.text, ...(line.notes ?? []).map((note) => note.comment)].join("\n"),
+              ),
           };
         // What the next pieces say, until the journey names other words.
         case "POST dictation-says":

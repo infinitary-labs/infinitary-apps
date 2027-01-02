@@ -999,7 +999,7 @@ class PhoneSession(
         if (!homeSaysCalls) _homeOffersCalls.value = false
         homeSaysCallNow = PhoneContract.callElsewhere in changes && !isSample
         if (!homeSaysCallNow) call.heardNow(null)
-        speech.welcomed(PhoneContract.phoneDictation in changes && !isSample)
+        speech.welcomed(!isSample)
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes

@@ -58,6 +58,7 @@ import { piSessionEvents } from "./piEvents";
 import { cutPiConversation, piCutUnanswered, undoPiCut } from "./piLateTurnCut";
 import { type PromptParts, refuseUnreadablePictures, toImageContents } from "./promptImages";
 import { requestClock, sentRequests } from "./requestClock";
+import { isCustomMessagesModel } from "./requestObserver";
 import type { ServedPrefix } from "./servedPrefix";
 import { keepSentEffort, withReportFacts } from "./sessionReportFacts";
 import { type QueuedMessage, steeringQueue } from "./steeringQueue";
@@ -76,6 +77,7 @@ import { typedWordsBlocks } from "./typedWordsBlocks";
 export const FIRSTMATE_CONTRACT_ENTRY = "fm-contract";
 
 const ENDED_SESSION_TEXT = "This conversation has ended.";
+const WARM_EFFORT_LIMIT_MS = 5 * 60_000;
 
 /**
  * A line Pi adds after a message's words for one of its pictures: shrunk
@@ -166,6 +168,8 @@ export class PiRollingSession implements ModelSession {
   private writer: WritingModel | undefined;
   /** What the newest request's payload sent as its level (`wireEffort`). */
   private sent: WireEffort | undefined;
+  private effortSelectedAfter = -1;
+  private warmEffortUntil: number | undefined;
   /** The conversation goes on in a late turn's cut (`cutForLateTurn`) the model has not answered in. */
   private cut: boolean;
   /** The provider refused that cut, and the running prompt goes again to the whole conversation. */
@@ -762,6 +766,36 @@ export class PiRollingSession implements ModelSession {
   setThinkingLevel(level: ThinkingLevel): void {
     if (!this.options.perTurn) return;
     this.session.setThinkingLevel(level);
+    this.effortSelectedAfter = sentRequests.get(this.session)?.at(-1)?.seq ?? -1;
+    this.warmEffortUntil = undefined;
+  }
+
+  usesCustomMessages(): boolean {
+    const model = this.session.model;
+    return model !== undefined && isCustomMessagesModel(model);
+  }
+
+  keepWarmThinkingLevel(now: number): ThinkingLevel | undefined {
+    if (!this.options.perTurn || !this.usesCustomMessages()) return undefined;
+    const last = sentRequests.get(this.session)?.at(-1);
+    if (
+      last?.startedAt === undefined ||
+      last.seq <= this.effortSelectedAfter ||
+      last.summary ||
+      last.lifetimeMs === "off"
+    )
+      return undefined;
+    const stop = (last.message as AssistantMessage | undefined)?.stopReason;
+    if (stop !== "stop" && stop !== "toolUse") return undefined;
+    const level = this.session.thinkingLevel;
+    if (level === "off" || level === "minimal") return undefined;
+    const expiresAt =
+      last.startedAt + Math.min(last.lifetimeMs ?? WARM_EFFORT_LIMIT_MS, WARM_EFFORT_LIMIT_MS);
+    // Borrowed effort does not renew the original window, even on a cache hit.
+    const until = Math.min(this.warmEffortUntil ?? expiresAt, expiresAt);
+    if (now < last.startedAt || now >= until) return undefined;
+    this.warmEffortUntil = until;
+    return level;
   }
 
   reasoning(): Reasoning | undefined {

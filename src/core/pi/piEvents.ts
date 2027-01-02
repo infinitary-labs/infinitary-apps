@@ -420,6 +420,8 @@ export const REQUEST_END_ENTRY = "fm-request-end";
 export type ObservedRequest = {
   /** Its place among the session's requests, from 0. */
   seq: number;
+  /** The send time for custom Messages, kept in memory for effort carryover. */
+  startedAt?: number;
   /** The cache lifetime for the retention it sent, as `cacheLifetimeMs` reads it. */
   lifetimeMs: number | "off" | undefined;
   /** Set on a call a summary made, as opposed to a turn or a cache warm. */

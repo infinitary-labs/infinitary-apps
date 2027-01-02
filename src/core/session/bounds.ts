@@ -359,6 +359,14 @@ class WatchedSession implements ModelSession {
     this.inner.setThinkingLevel(level);
   }
 
+  usesCustomMessages(): boolean {
+    return this.inner.usesCustomMessages?.() ?? false;
+  }
+
+  keepWarmThinkingLevel(now: number): ThinkingLevel | undefined {
+    return this.inner.keepWarmThinkingLevel?.(now);
+  }
+
   reasoning(): Reasoning | undefined {
     return this.inner.reasoning();
   }

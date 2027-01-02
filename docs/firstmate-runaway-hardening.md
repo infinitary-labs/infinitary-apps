@@ -27,7 +27,12 @@ A busy multi-tool turn of short requests is allowed.
 
 ## What this ship does
 
-1. `FIRSTMATE_OPERATIONAL_THINKING_LEVEL = "low"`, the seat preset's thinking level (`seatSessionSpec`), on create and `setThinkingLevel` (resume cannot inherit medium/high).
+1. `FIRSTMATE_OPERATIONAL_THINKING_LEVEL = "low"` is the seat preset (`seatSessionSpec`) on create and resume, and the default for background turns.
+   On custom Anthropic Messages only, a background turn other than a report-only turn can reuse a recent request's effort in the same open session (`keepWarmThinkingLevel`).
+   A new turn may start borrowing only before the original request is five minutes old, or its cache expires sooner.
+   Borrowing does not restart that window.
+   A turn that starts within it keeps its level until it ends, subject to the same request and turn limits.
+   This does not change the request or whole-turn limits.
 2. `FIRSTMATE_REQUEST_TIMEOUT_MS` (300 seconds) cuts the turn internally when a single uninterrupted inference stays open.
    Reset at every request and tool boundary.
    `FIRSTMATE_TURN_TIMEOUT_MS` (20 minutes) is a last-resort backstop only.
@@ -142,7 +147,7 @@ Crewmates and the decision models' questions carry no time bound and none of the
 
 | | Pi seat | Claude seat |
 | --- | --- | --- |
-| Effort | `FIRSTMATE_OPERATIONAL_THINKING_LEVEL` (`low`) on create and resume; a captain turn raises it for that turn | `effort: "low"` on every attachment; a captain turn raises it with `applyFlagSettings({effortLevel})`, which reaches the very next request |
+| Effort | `FIRSTMATE_OPERATIONAL_THINKING_LEVEL` (`low`) on create and resume; captain turns use the chosen level, which an eligible custom Anthropic Messages background turn may briefly reuse | `effort: "low"` on every attachment; a captain turn raises it with `applyFlagSettings({effortLevel})`, which reaches the very next request |
 | Per-inference bound (300 s) | the one watcher: restarted at each `request_started` and at the last tool's end, stopped while a tool runs; `abort(failure)` is Pi's `session.abort()` | the one watcher, the same clock; `abort(failure)` interrupts the client |
 | Turn backstop (20 min) | the one watcher, from the prompt's start | the one watcher, from the prompt's start |
 | The failed turn | `rewriteTimedOutTurn` turns the aborted (or, cut between requests, errored) `turn_end` into a `turn_failed` with the bound's sentence | the interrupted result becomes a `turn_failed` with the bound's sentence; a client that does not answer its interrupt within a tick is stopped and the turn fails anyway (the session's own `claude-sessions` tick, which also stops a client still running a tick after its input ended or an idle one that has not read a message a tick after it was asked about, and keeps the transcript copy) |

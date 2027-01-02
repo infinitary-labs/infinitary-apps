@@ -689,6 +689,9 @@ export type ModelSession = {
   steersInQuestion?(): SteerInQuestion[];
   /** Honored when the spec asked for `thinking.perTurn`. */
   setThinkingLevel(level: ThinkingLevel): void;
+  usesCustomMessages?(): boolean;
+  /** Reuse a recent request's effort and return it, or leave the session unchanged. */
+  keepWarmThinkingLevel?(now: number): ThinkingLevel | undefined;
   /**
    * The reasoning a coding session opened at on the spec's model, as the
    * backend served it (FI3-439); undefined for a one-shot and for a session

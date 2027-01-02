@@ -291,6 +291,7 @@ const isolatedUnit = [
   "src/core/pi/customApiChatCache.test.ts",
   "src/core/orchestrator/crewTurns.smallWindow.test.ts",
   "src/core/orchestrator/firstmateAgent.customSummary.test.ts",
+  "src/core/orchestrator/firstmateWarmEffort.test.ts",
   "src/core/pi/customApiFileAccounts.test.ts",
   "src/core/pi/customApiGoogleSignatureSession.test.ts",
   "src/core/pi/customApiHomeAccounts.test.ts",

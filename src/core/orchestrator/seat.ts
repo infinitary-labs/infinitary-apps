@@ -51,8 +51,9 @@ import type { TurnTimeLimit } from "./turnWakes";
 /**
  * Thinking level per wake kind (interaction P1 WI-13, captain ruling D5):
  * judgment where the captain is watching, speed where nobody is. A captain
- * turn (`inf:converse`) runs at medium; an `[fm-op]` drain stays at low, the
- * seat's own default. Each backend maps the level onto its own effort knob.
+ * turn (`inf:converse`) runs at medium; an `[fm-op]` drain defaults to low.
+ * The lane can retain warm effort for eligible custom Messages requests.
+ * Each backend maps the level onto its own effort knob.
  */
 export const FIRSTMATE_CAPTAIN_THINKING_LEVEL = "medium" as const;
 export const FIRSTMATE_OPERATIONAL_THINKING_LEVEL = "low" as const;
@@ -435,8 +436,8 @@ export function seatUnservedToolTokens(
  * firstmate home - never a project - whose whole surface is the app's own
  * typed tools (no built-in at all: no bash, no direct file reads), on the
  * byte-stable Firstmate prompt with the captain's text served after it, at
- * the operational thinking level that each captain turn raises for that
- * turn only (WI-13). Its record is the binding backend's own: Pi's rolling
+ * the operational thinking level by default (`firstmateLane.ts` selects
+ * the level for each turn). Its record is the binding backend's own: Pi's rolling
  * file under `firstmate/sessions`, or the app's copy of the Claude client's
  * transcript under `firstmate/claude` (the one reader tells them apart by a
  * file's first line, never its path). Its turns are steered, never

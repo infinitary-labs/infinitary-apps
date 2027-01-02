@@ -332,9 +332,9 @@ async function openRolling(
     customTools: piToolsOf(spec.tools),
   });
   sentRequests.set(session, observed.requests);
-  // Resume can restore a previous medium/high from the JSONL; pin the
-  // spec's level again so a grok-4.6 rebind cannot inherit an unbounded
-  // effort. A per-turn session raises it for one turn only (WI-13).
+  // Resume can restore a previous medium/high from the JSONL; reapply the
+  // spec's level so the first mate starts at low rather than inheriting a
+  // previous reply's effort.
   session.setThinkingLevel(spec.thinking.level);
   recordContract(sessionManager, record.stamp, instructions.current?.sha);
 

@@ -34,8 +34,19 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   When it reads rather than hands the ask on is its judgment, said once in the read verb's description: an ask that names its files, or that a few reads settle, it answers itself; a wider survey, anything that changes a file and anything that needs a program run is an investigation or a build spawn.
   With the switch off it holds no read, and anything needing code, files, logs, git history, builds or reproduction is an investigation spawn (the standing rule in the prompt).
   On a task whose crewmate has a card open, the first mate's new `emit_card` is refused with "write on that card instead of a second one beside it", unless it is declared `answering` in a turn that read a message the captain typed in the main message box, and every emitter writes on an overlapping open card in place, its own or someone else's (`docs/card-threads.md`, "Shared cards"; no one-card-per-topic cap).
-  Thinking is medium for a captain turn, low for an `[fm-op]` drain (`FIRSTMATE_CAPTAIN_THINKING_LEVEL`).
-  A home sets another level for its captain turns in its settings file, `settings.json` in its data folder, which the person writes and the app only reads, as it starts: `{ "firstmateEffort": "high" }` takes `low`, `medium`, `high`, `xhigh` or `max`, each backend maps it onto its own effort knob, and an `[fm-op]` drain stays low (`readFirstmateEffort`, `src/core/orchestrator/firstmateEffort.ts`).
+  Thinking defaults to medium for a captain turn and low for an `[fm-op]` drain (`FIRSTMATE_CAPTAIN_THINKING_LEVEL`).
+  A home sets another level for its captain turns in its settings file, `settings.json` in its data folder, which the person writes and the app only reads as it starts.
+  The value `{ "firstmateEffort": "high" }` can name `low`,
+  `medium`,
+  `high`,
+  `xhigh` or `max`,
+  and each backend maps it onto its own effort knob (`readFirstmateEffort`,
+  `src/core/orchestrator/firstmateEffort.ts`).
+  On a custom Anthropic Messages connection, a batch that includes the captain's words uses their level even when it includes reports.
+  A report-only turn stays low.
+  Other background turns can start at the last successful cache-enabled request's level in the open session if the request is less than five minutes old and its cache has not expired.
+  The turn keeps that level until it ends, without extending the window for later turns.
+  A resumed session starts at low.
   The app has no control for it; a file it cannot use keeps medium and says why in the app's log.
   An emote is visual only and motion only: it takes no words (INF-772), and it is a mark in the first mate's words, never a tool call, so it costs no model request of its own; the host plays each mark as it streams and strips every mark from the words the captain reads (`src/core/orchestrator/emoteMarks.ts`).
   A turn ends with one plain sentence of about 40 characters saying what took effect, never the answer; on a captain turn it is the reply line beside the captain's message, and the typed line fills in when it is empty (`docs/composer.md` "The last turn").

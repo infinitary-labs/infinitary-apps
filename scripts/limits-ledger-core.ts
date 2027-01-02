@@ -167,6 +167,12 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/storage/taskSelection.ts": {
     TASK_SEARCH_MIN_ROWS: { rests: "consent", way: "next reads the later word matches" },
   },
+  // The five-minute short Anthropic Messages cache window, also the cap on borrowed effort (#3136).
+  "src/core/pi/rollingSession.ts": {
+    WARM_EFFORT_LIMIT_MS: outside(
+      "a background turn that starts after the window ends uses low; a reply to the person can start a new window",
+    ),
+  },
   // INF-10079's approved plan, part 2: a Codex crewmate's web search answers "up to ten sources".
   "src/core/pi/codexSearch.ts": {
     WEB_SEARCH_MAX_SOURCES: {

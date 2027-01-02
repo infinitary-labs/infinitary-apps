@@ -1214,7 +1214,7 @@ A crewmate that repairs a failing main follows these steps:
 4. A closed pull request keeps the label as history: the service ignores it while the pull request is closed.
    Reopening restores eligibility, so the crewmate reassesses whether the pull request is still a main repair.
 
-Priority never interrupts running work, and capacity, test gates and merge consent are unchanged.
+Priority never interrupts running work, and capacity, test gates and merge consent are unchanged; a landed repair of tests that failed for every version joins `scripts/main-repairs.mjs`.
 
 ## The prompt budget's two lines
 

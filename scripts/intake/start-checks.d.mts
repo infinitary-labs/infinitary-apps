@@ -27,6 +27,8 @@ export type StartFacts = SharedFacts & {
   linux: "waiting" | "running" | "failed" | "passed";
   /** Whether it merges into main without a conflict, or null while GitHub has not said. */
   merges: boolean | null;
+  /** Whether a run of it that has not passed is older than a repair main made of its own tests (scripts/main-repairs.mjs). */
+  lacks: boolean;
   /** Other outside versions whose checks started in the last 24 hours. */
   startedToday: number;
 };
@@ -37,13 +39,15 @@ export type RerunFacts = SharedFacts & {
   unfinished: boolean;
   conclusion: string | null;
   attempt: number;
+  /** As in StartFacts. */
+  lacks: boolean;
   onlyMainFails: boolean;
 };
 export const AT_ONCE: number;
 export const AT_ONCE_WHOLE: number;
 export const A_DAY: number;
 export const RERUNS: number;
-/** How many versions may stand before a conflicting one that is near its turn, and so handed over, less one. */
+/** How many versions may stand before one that waits for main and is near its turn, and so handed over, less one. */
 export const NEAR: number;
 /** Why a version's waiting runs may not start, or null when they may. */
 export function startVerdict(facts: StartFacts): string | null;

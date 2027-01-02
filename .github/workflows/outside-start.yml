@@ -4,7 +4,8 @@ name: outside-start
 # version or the one the crew brought up to date to it, and reruns its failed
 # or cancelled ones (docs/outside-intake.md, "Check starts";
 # scripts/intake/start-checks.mjs holds the whole rule). It passes over a
-# version that conflicts with main, which keeps its place, and starts
+# version that conflicts with main or lacks a repair main made of its own
+# tests (scripts/main-repairs.mjs), which keeps its place, and starts
 # outside-conflict.yml for it once its turn is near, so the crew brings main
 # in. A version's Linux checks start first and its Mac run only once they
 # passed; a crew update of a version that passed everything has that Mac run
@@ -85,6 +86,7 @@ jobs:
             scripts/intake/discord-mark.mjs
             scripts/intake/sending.mjs
             scripts/intake/start-checks.mjs
+            scripts/main-repairs.mjs
             scripts/triage-mark.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until GitHub takes the job's token

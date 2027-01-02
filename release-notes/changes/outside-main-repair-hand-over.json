@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outside-main-repair-hand-over",
+      "reason": "Internal: the GitHub workflow that starts a reviewed outside pull request's checks also passes over and hands to the maintainers' crew a version pushed before main repaired its own tests, and the failed-check note no longer sends such a version back to its author. Nothing a person using the app sees changes."
+    }
+  ]
+}

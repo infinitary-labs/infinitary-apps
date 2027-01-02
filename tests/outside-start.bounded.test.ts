@@ -46,6 +46,8 @@ import { freeSpentMemory } from "./helpers/spentMemory";
  * the orders of pass, conflict, push, hand-over and update "no version is handed over twice, none near
  * the front is missed, and none starts while it conflicts". Near means that fewer than three stand
  * before it: versions that can start, and ones handed over within the hour, whose updates are on their way.
+ * INF-26474 asks the same for a version "pushed before main repaired its own January tests": "each version
+ * handed over once, whether or not it conflicts", and it "does not start its checks first".
  *
  * Two bounded checks on the real script. The first asks its verdict for every combination of the
  * rule's facts. The second runs the whole script over every order of events up to six long, on
@@ -75,6 +77,7 @@ describe("the start rule in every combination of its facts", () => {
       "changesGitHub",
       "sharedHead",
       "authorRunning",
+      "lacks",
     ] as const;
     const must: Record<(typeof flags)[number], boolean> = {
       on: true,
@@ -88,6 +91,7 @@ describe("the start rule in every combination of its facts", () => {
       changesGitHub: false,
       sharedHead: false,
       authorRunning: false,
+      lacks: false,
     };
     const wrong: string[] = [];
     let cases = 0;
@@ -130,7 +134,7 @@ describe("the start rule in every combination of its facts", () => {
                   }
     }
     expect(wrong).toEqual([]);
-    expect(cases).toBe(2048 * 3 * 2 * 4 * 4 * 4 * 4 * 3);
+    expect(cases).toBe(4096 * 3 * 2 * 4 * 4 * 4 * 4 * 3);
     // Two steps and two day counts, each with three places for the new form and two in the other three pairs of forms.
     expect(starts).toBe(2 * 2 * (3 + 2 * 3));
   });
@@ -144,12 +148,21 @@ const OTHER = 103;
 const THIRD = 104;
 const NUMBERS = [FIRST, TWIN, OTHER, THIRD];
 
+/** When batch #3865 brought main's repair of its January tests, 152aad5910d9, to main. */
+const REPAIRED = Date.parse("2027-01-01T04:04:42Z");
+
 const versionOf = (run: Run) => `${run.head_repository?.full_name}@${run.head_sha}`;
 const active = (run: Run) => run.status !== "completed";
 const pullAt = (world: World, number: number) =>
   world.pulls.find((pull) => pull.number === number) as Pull;
 const runsAt = (world: World, pull: Pull) =>
   world.runs.filter((run) => versionOf(run) === `${pull.head.repo?.full_name}@${pull.head.sha}`);
+/** Whether main has repaired its own tests since GitHub made a run, which checks the main of that moment for good. */
+const isOlder = (world: World, run: Run) =>
+  world.now >= REPAIRED && Date.parse(run.created_at) < REPAIRED;
+/** Whether a version still has a check to pass on a main without that repair. */
+const lacksRepair = (world: World, pull: Pull) =>
+  runsAt(world, pull).some((run) => run.conclusion !== "success" && isOlder(world, run));
 /** The project's own batch, then the merge it passes to, then main's run, which queues the alpha last. */
 const ownBusy = (world: World) =>
   world.runs.some(
@@ -256,6 +269,7 @@ const isReady = (pull: Pull) => pull.state === "open" && !pull.draft && pull.lab
 const mayButForPlace = (world: World, pull: Pull) =>
   isReady(pull) &&
   pull.merges === true &&
+  !lacksRepair(world, pull) &&
   passed(world, pull) &&
   authorIdle(world, pull) &&
   startedToday(world, nameOf(pull)) < 60;
@@ -278,6 +292,7 @@ const rerunButForPlace = (world: World, pull: Pull) => {
   const runs = runsAt(world, pull);
   return (
     isReady(pull) &&
+    !lacksRepair(world, pull) &&
     !runs.some(active) &&
     runs.some(
       (run) =>
@@ -305,11 +320,19 @@ const passedBefore = (world: World, pull: Pull) =>
       passedAt(world, each) < passedAt(world, pull),
   );
 
-/** Whether a version waits for a turn: its next step does, or it conflicted when it was pushed, so GitHub made it no runs. */
+/** Whether only bringing main in lets a version's checks go on, once those that run have ended. */
+const isOutdated = (world: World, pull: Pull) =>
+  lacksRepair(world, pull) && !runsAt(world, pull).some(active) && !needsNoMacs(world, pull);
+/**
+ * Whether a version waits for a turn: its next step does, or it conflicted when it was pushed, so GitHub
+ * made it no runs, or it lacks main's repair, whatever its checks found.
+ */
 const inLine = (world: World, pull: Pull) =>
   isReady(pull) &&
   passed(world, pull) &&
-  (waits(world, pull) || (pull.merges === false && runsAt(world, pull).length === 0));
+  (waits(world, pull) ||
+    (pull.merges === false && runsAt(world, pull).length === 0) ||
+    isOutdated(world, pull));
 /** When a pull request's newest version was handed over, each time. */
 const handOversOf = (world: World, pull: Pull) =>
   world.runs
@@ -318,14 +341,14 @@ const handOversOf = (world: World, pull: Pull) =>
 const handedLately = (world: World, pull: Pull) =>
   handOversOf(world, pull).some((at) => at > world.now - HOUR);
 /** Whether a version that only main stands in the way of has fewer than three before it that can start or soon will. */
-const isNearAndConflicts = (world: World, pull: Pull) =>
+const isNearAndStuck = (world: World, pull: Pull) =>
   inLine(world, pull) &&
-  pull.merges === false &&
+  (pull.merges === false || isOutdated(world, pull)) &&
   world.pulls.filter(
     (each) =>
       inLine(world, each) &&
       passedAt(world, each) < passedAt(world, pull) &&
-      (each.merges || handedLately(world, each)),
+      ((each.merges && !isOutdated(world, each)) || handedLately(world, each)),
   ).length < 3;
 
 /** Ends what still runs on a pull request's newest version, as GitHub does at a push, and names the next one. */
@@ -514,15 +537,57 @@ const NEAR_THE_FRONT: Event[] = [
   ],
 ];
 
-type Start = { earlier?: number; beside?: boolean; whole?: boolean; before?: number };
+const repairing: Event = [
+  "main's repair of its own tests lands",
+  (world) => {
+    if (world.now >= REPAIRED) return false;
+    world.now = REPAIRED + MINUTE;
+    return true;
+  },
+];
+
+/** What a version's checks are doing when main's repair lands, and what brings it in: of one that fails, one that passes and an update. */
+const WHILE_REPAIRED: Event[] = [
+  ...EVENTS.filter(([name]) =>
+    [
+      `passes #${FIRST}`,
+      `passes #${OTHER}`,
+      `#${FIRST}'s checks end`,
+      `#${OTHER}'s checks end`,
+      `#${THIRD}'s checks end`,
+      `#${FIRST} is turned back`,
+    ].some((words) => name.includes(words)),
+  ),
+  repairing,
+  conflicting(FIRST),
+  merging(FIRST),
+  bringing(FIRST),
+  bringing(THIRD),
+];
+
+type Start = {
+  earlier?: number;
+  beside?: boolean;
+  whole?: boolean;
+  before?: number;
+  repair?: boolean;
+};
 /**
  * Four pull requests, two of one author, with `earlier` other versions started an hour ago. `beside`
  * adds another version that runs since yesterday, when the fourth pull request's passed everything, its
  * Macs too. The first and third were made before the split when `whole`. `before` adds as many passed
- * versions of other authors that wait in line already.
+ * versions of other authors that wait in line already. `repair` opens all of them in the half hour
+ * before main's repair of its own tests lands.
  */
-function worldWith({ earlier = 0, beside = false, whole = false, before = 0 }: Start): World {
+function worldWith({
+  earlier = 0,
+  beside = false,
+  whole = false,
+  before = 0,
+  repair = false,
+}: Start): World {
   const world = emptyWorld();
+  if (repair) world.now = REPAIRED - HOUR / 2;
   const form = whole ? { names: WHOLE } : {};
   addPull(world, FIRST, "ann", form);
   addPull(world, TWIN, "ann");
@@ -567,13 +632,15 @@ function worldWith({ earlier = 0, beside = false, whole = false, before = 0 }: S
 /**
  * GitHub's rows with each time cut to what the rule reads of it: whether it is in the last day, for a
  * batch whether it passed in the last 10 minutes, for a comment whether it came after its pull request's
- * newest version did, for a newest version's hand-over whether it was in the last hour, and for the
+ * newest version did, for a run whether main repaired its own tests since, which for no run yet made
+ * is whether it did at all, for a newest version's hand-over whether it was in the last hour, and for the
  * passes of the versions that wait, run or failed, or the ones whose place their next pass would keep,
  * which came first.
  */
 const shapeOf = (world: World) => {
   const recent = (time?: string) => time !== undefined && Date.parse(time) >= world.now - 24 * HOUR;
   return JSON.stringify([
+    world.now >= REPAIRED,
     world.pulls,
     world.pulls.map((pull) => [handOversOf(world, pull).length, handedLately(world, pull)]),
     world.runs
@@ -586,6 +653,7 @@ const shapeOf = (world: World) => {
         run.run_attempt,
         recent(run.allowed_at),
         recent(run.run_started_at),
+        isOlder(world, run),
         run.name === "batch" && ownBusy(world),
       ]),
     NUMBERS.map((number) =>
@@ -635,7 +703,7 @@ async function tick(world: World) {
       const pull = pullAt(world, number);
       if (pull.head.sha !== version) broken.push(`handed over an old version of #${number}`);
       if (handOversOf(world, pull).length > 0) broken.push(`handed over #${number} twice`);
-      if (!isNearAndConflicts(world, pull)) broken.push(`handed over #${number} too early`);
+      if (!isNearAndStuck(world, pull)) broken.push(`handed over #${number} too early`);
     },
     onWrite: (kind, run) => {
       const pull = world.pulls.find((each) => runsAt(world, each).includes(run));
@@ -677,7 +745,7 @@ async function tick(world: World) {
       broken.push(`left #${pull.number}'s Mac run`);
     if (mayStart(world, pull) && waits(world, pull)) broken.push(`left #${pull.number} waiting`);
     if (mayRerun(world, pull)) broken.push(`left #${pull.number} failed`);
-    if (isNearAndConflicts(world, pull) && handOversOf(world, pull).length === 0)
+    if (isNearAndStuck(world, pull) && handOversOf(world, pull).length === 0)
       broken.push(`handed #${pull.number} to nobody`);
   }
   return { broken, writes, handed };
@@ -697,6 +765,13 @@ describe("the whole script over every order of events", () => {
     ["main moving and 60 started before", 6, { earlier: 60 }, WHILE_MAIN_MOVES],
     ["main moving and none started before", 6, {}, WHILE_MAIN_MOVES],
     ["two in line and 60 started before", 5, { earlier: 60, before: 2 }, NEAR_THE_FRONT],
+    ["main repaired and another running", 6, { beside: true, repair: true }, WHILE_REPAIRED],
+    [
+      "main repaired, three in line and 60 started before",
+      5,
+      { earlier: 60, before: 3, repair: true },
+      [...NEAR_THE_FRONT, repairing],
+    ],
   ])(
     "never breaks the rule and never leaves a version it may start or hand over, %s, %i events",
     async (_name, depths, start, events) => {
@@ -740,7 +815,9 @@ describe("the whole script over every order of events", () => {
       // Nothing starts or runs again in the day of the last order, which looks at the line alone.
       expect(started > 0).toBe(start.before === undefined);
       expect(reran > 0).toBe(start.before === undefined);
-      expect(handedOver > 0).toBe([WHILE_MAIN_MOVES, NEAR_THE_FRONT].includes(events));
+      expect(handedOver > 0).toBe(
+        start.repair === true || [WHILE_MAIN_MOVES, NEAR_THE_FRONT].includes(events),
+      );
       expect(deleted > 0).toBe(start.beside === true);
     },
     120_000,

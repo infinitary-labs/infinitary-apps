@@ -820,6 +820,7 @@ const TURN_RULE = [
   "scripts/intake/outside.mjs",
   "scripts/intake/turn-facts.mjs",
   "scripts/intake/whose-turn.mjs",
+  "scripts/main-repairs.mjs",
   "scripts/triage-mark.mjs",
 ];
 /** Reads of the check results the rule asks for. */

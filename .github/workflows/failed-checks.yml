@@ -10,7 +10,8 @@ name: failed-checks
 # with no failed job, such as a paused one, checked nothing) and saying when
 # main is failing too, and labels the pull request "waiting on author", so it
 # goes back to its author before any review starts. A version whose every
-# failed check also fails on main gets a comment saying so and no label. A
+# failed check also fails on main gets a comment saying so and no label, and
+# so does one older than a repair of main's tests (scripts/main-repairs.mjs). A
 # passing rerun of the same version edits the comment and takes off the label
 # the note put on. GitHub documents no event for a rerun that a workflow's own
 # token asked for, so outside-start.yml starts this with that run's id once it
@@ -87,6 +88,7 @@ jobs:
             scripts/check-file-flag.mjs
             scripts/ci-job-names.mjs
             scripts/intake-labels.mjs
+            scripts/main-repairs.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}

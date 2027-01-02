@@ -488,6 +488,76 @@ describe("the failed-check note", () => {
   });
 
   // A comment the note wrote before its mark said whom the version waits on.
+  // INF-26474: a version older than a repair main made of its own tests "never label[s] the author".
+  // #3406 failed four times, last in job 165049450883 of run 52466668521, and was labeled.
+  describe("a version pushed before main repaired its own tests", () => {
+    const sha = "8602e598c22ae9ddc19b5b2e8fe9ebe0343d1ba8";
+    const contributors = {
+      id: 52466668521,
+      name: "contributors",
+      event: "pull_request",
+      status: "completed",
+      conclusion: "cancelled",
+      created_at: "2026-12-29T06:43:19Z",
+    };
+    const held = {
+      id: 52466668700,
+      name: "contributors-mac",
+      event: "pull_request",
+      status: "completed",
+      conclusion: "action_required",
+      created_at: "2026-12-29T06:43:19Z",
+    };
+    const jobs = [
+      job(
+        contributors.id,
+        165049450883,
+        "failure",
+        "Pull request · Contributor's desktop checks / Pull request · Browser tests (Linux; group 2/2)",
+      ),
+    ];
+    const recorded = (created_at = contributors.created_at) =>
+      gitHub({
+        pulls: [pullRequest({ sha, number: 3406 })],
+        runs: [{ ...held, created_at } as Run, { ...contributors, created_at } as Run],
+        jobs: { [contributors.id]: jobs },
+        version: sha,
+      });
+    const note = (api: ReturnType<typeof gitHub>) =>
+      noteFailedChecks({
+        github: api.github,
+        context: finished({ id: contributors.id, conclusion: "cancelled", sha }),
+        core: core(),
+      });
+
+    it("says its failures are not its author's, names them, and puts no label on", async () => {
+      const api = recorded();
+      expect(await note(api)).toBe("main repaired its own tests after this version was pushed");
+      expect([...(api.labels.get(3406) ?? [])]).toEqual([]);
+      const body = api.comments[0]?.body ?? "";
+      expect(body.split("\n")[0]).toBe(`<!-- failed-checks sha=${sha} labeled=no waits=main -->`);
+      expect(body).toContain("Browser tests (Linux; group 2/2)");
+      expect(body).toContain("They need nothing from you");
+      expect(body).not.toContain("once `main` passes");
+      const writes = api.writes();
+      await note(api);
+      expect(api.writes()).toBe(writes);
+    });
+
+    it("takes off the label an earlier note put on, though the version's Mac run is still held", async () => {
+      const labeled = recorded("2027-01-02T06:43:19Z");
+      expect(await note(labeled)).toBe("named 1");
+      expect([...(labeled.labels.get(3406) ?? [])]).toEqual([WAITING]);
+      const api = recorded();
+      api.comments.push(...labeled.comments);
+      api.labels.get(3406)?.add(WAITING);
+      expect(await note(api)).toBe("cleared");
+      expect([...(api.labels.get(3406) ?? [])]).toEqual([NEEDS_TRIAGE]);
+      expect(api.comments).toHaveLength(1);
+      expect(api.comments[0]?.body).toContain("waits=main");
+    });
+  });
+
   it("reads a mark that predates whom the version waits on", async () => {
     const api = gitHub();
     api.comments.push({
@@ -1087,6 +1157,7 @@ describe("failed-checks.yml", () => {
         "scripts/ci-job-names.mjs",
         "scripts/failed-checks.mjs",
         "scripts/intake-labels.mjs",
+        "scripts/main-repairs.mjs",
       ]);
     }
     expect(firstTry(steps).filter((step) => step.run)).toEqual([]);

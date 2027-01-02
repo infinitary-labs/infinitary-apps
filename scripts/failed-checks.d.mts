@@ -25,11 +25,13 @@ export function failedComment(note: {
   /** Whether this note put the label on, kept in the comment's mark; true when omitted. */
   labeled?: boolean;
 }): string;
-/** The note once nothing at that version is left for the pull request to fix: every failed check passes, or also fails on main. */
+/** The note once nothing at that version is left for the pull request to fix: every failed check passes, or also fails on main or on a version older than a repair of main. */
 export function clearedComment(note: {
   sha: string;
-  /** Failed checks that also fail on main; any leaves the pull request waiting on main. */
+  /** Failed checks that are not the author's; any leaves the pull request waiting on main. */
   onMain?: readonly { name: string }[];
+  /** Whether they are main's because the version lacks a repair main made of its own tests. */
+  repaired?: boolean;
   labeled?: boolean;
 }): string;
 /** Runs the note for one event and says what it decided; a run started by hand for a pull request is a dry run. */

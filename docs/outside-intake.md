@@ -1820,6 +1820,7 @@ Just before each start it reads GitHub again and starts the version only while a
 - GitHub lists all its files, and none is or was in `.github/`;
 - no other open pull request has the same branch;
 - GitHub says that it merges into `main` without a conflict;
+- GitHub made its runs after every repair in `scripts/main-repairs.mjs` landed on `main`;
 - fewer than three other outside versions are running, none of them by the same author;
 - fewer than 60 other outside versions started in the last 24 hours, whoever started them.
 
@@ -1859,13 +1860,22 @@ It spends none of the day's starts, holds back no other version, and keeps its p
 GitHub works out whether a version merges only once something asks, so the script waits up to a minute for that answer, and looks again later when none comes.
 A conflict stops no rerun of a version already started, since GitHub reruns a run on the merge it first checked.
 
+**A passed version pushed before `main` repaired its own tests** is passed over the same way, whether or not it conflicts.
+GitHub checks a version on the merge with `main` it made when the version was pushed,
+and a run allowed or rerun later keeps that merge,
+so the version fails what `main` has since repaired however often it runs.
+`scripts/main-repairs.mjs` holds the one list of such repairs and when each landed, and a version lacks one when a run of it that has not passed is older.
+So none of its checks start or run again; those that run may end, and it keeps its place also once they failed.
+A version whose every check passed needs nothing, and a crew update that needs only its Mac run deleted still loses it.
+A repair joins the list in a change of its own once it is on `main`, since a batch gives it its commit and its time, and leaves once no open version is older.
+
 **Once the turn of such a version is near**, the script hands it over to the crew, which then brings `main` in ("A version that conflicts with main").
 It is near while fewer than three versions stand before it in line, so that it could be among the next three to start.
 A version stands before it when its pass came first, its next step waits, and it could start but for room or was handed over within the last hour, so that its update is on its way.
 One handed over longer ago counts no more, so a version that waits for a click or an answer holds back none behind it.
 The script hands over a version only when a review's pass covers it and nothing but `main` and room keeps its next step from starting,
 or its first,
-when it conflicted as it was pushed and so got no runs.
+when it conflicted as it was pushed and so got no runs or when its checks failed without a repair of `main`.
 
 Three is early enough and seldom too early:
 
@@ -1873,13 +1883,14 @@ Three is early enough and seldom too early:
 - an update is ready about half an hour after its hand-over: up to 10 minutes until the script looks, 2 until the app hears of it, and about 10 for the update and the required checks on it;
 - `main` moved within three starts in a third of the cases and within ten in two thirds, and each move can make an update conflict again.
 
-A version whose update is late is passed over like any other that conflicts, keeps its place and starts once the update is there.
+A version whose update is late is passed over like any other that waits for `main`, keeps its place and starts once the update is there.
 
 The script hands a version over by starting `.github/workflows/outside-conflict.yml`, which does nothing but carry the pull request's number and the version in its run's name.
 GitHub tells the app of each such run that succeeds ("The rule").
-The runs are the record too, so each version is handed over once;
+The runs are the record too, so each version is handed over once, whether it conflicts, lacks a repair or both;
 one whose run failed told nobody, and is handed over again.
 An update that conflicts again is a new version, which is handed over in its own turn.
+When the checks of a version it hands over had failed without a repair of `main`, the script also has the failed-check note read it again, which takes off a label the note put on.
 
 A version it may not start yet waits for a later look, which needs nothing from anyone.
 An author's new push needs a new review and a new pass.
@@ -1914,7 +1925,10 @@ The same workflow asks for it, once every run of the version ended and the proje
 Such a version waits in one line with the new ones and takes its turn by when its review passed it,
 while new ones may start ahead of it beside the project's own runs;
 one no pass reaches, such as one a click started, comes after every passed version.
-It asks for none after a later triage mark other than `accepted`, on an older version, or while every check that failed also fails on `main` ("Once main passes").
+It asks for none after a later triage mark other than `accepted`,
+on an older version,
+on one that lacks a repair in `scripts/main-repairs.mjs`,
+or while every check that failed also fails on `main` ("Once main passes").
 It also reruns a run someone cancelled by hand, so close the pull request or ask for changes to stop one for good.
 
 When GitHub refuses the workflow's start,
@@ -1943,6 +1957,7 @@ sends the pull request back to its author:
 the round drafts nothing more for it and asks for no review,
 and the author's next push lists it again.
 The exception is a version whose every failed check also fails on `main`: the failed-check note's comment tells its author so, puts no label on, and marks the version `waits=main`, so it waits on `main`, not its author (`docs/public-ci.md`, "The failed-check note").
+A version that lacks a repair in `scripts/main-repairs.mjs` is the other exception, whatever failed on it: the note treats it the same way, and the crew brings `main` in once its turn is near.
 
 ### Once main passes
 
@@ -2301,20 +2316,21 @@ The review reads and judges the change as it would while runs wait.
 When it would ask for changes, or GitHub says the author allows no edits by maintainers, or resolving the conflict would change the reviewed behavior,
 it uses the review reply rule for a `changes-requested` reply, which also asks the author to bring `main` in.
 Otherwise the crew brings `main` in.
+A version pushed before a repair in `scripts/main-repairs.mjs` landed goes the same way, whether or not it conflicts, since GitHub checks it on the `main` of its push ("Check starts").
 
 **A version whose checks start on a review's pass** waits until its turn is near, since an early update may conflict again before then.
 The review passes a version that conflicts already as it would any other, so the version takes its place in line.
 It pushes nothing until GitHub hands that version over ("Check starts"),
 which the first mate tells it under the rule Outside intake conflicts ("The rule").
-It then brings `main` in, unless a newer version came or that version's checks already started.
-It does so even when GitHub no longer says that they conflict,
+It then brings `main` in, unless a newer version came, or that version's checks already started and it lacks no such repair.
+It does so even when GitHub does not say that they conflict,
 and at once when it passes again a version GitHub handed over before,
 since no version is handed over twice.
 
 **A version whose checks start on a click** is never handed over:
 one that changes `.github/`, or any while `GITHUB_STARTS` is false on `main`.
-Nor is one whose checks already ran, or whose merge the maintainer already approved ("Carrying it to the merge").
-On such a version the review brings `main` in as soon as it sees the conflict and finds the change good.
+Nor is one whose checks already ran, unless it lacks such a repair, or one whose merge the maintainer already approved ("Carrying it to the merge").
+On such a version the review brings `main` in as soon as it sees the conflict or the missing repair and finds the change good.
 
 To bring `main` in, it takes step 1 of "Carrying it to the merge" in its working copy, pushing nothing.
 

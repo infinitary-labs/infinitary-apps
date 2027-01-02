@@ -23,6 +23,10 @@
  *   saying so and no label, and its mark says it waits on main, which the
  *   intake round reads while GitHub's own reruns are off
  *   (docs/outside-intake.md, "Once main passes");
+ * - a version older than a repair main made of its own tests
+ *   (scripts/main-repairs.mjs) fails them however often it runs, so none of
+ *   its failures are its author's: its comment says the maintainers bring
+ *   main in, puts no label on and waits on main too;
  * - it adds a line saying main is failing too whenever main's newest run
  *   has a failed job, since main runs none of ci's or docs-site's own jobs
  *   and so cannot leave those out by name;
@@ -68,6 +72,7 @@ import {
   requiredStates,
   WAITING,
 } from "./intake-labels.mjs";
+import { repairLacked } from "./main-repairs.mjs";
 
 /** The workflows whose runs on an outside pull request this reads, by their `name:`. */
 export const WORKFLOWS = Object.freeze(["ci", "contributors", "contributors-mac", "docs-site"]);
@@ -77,7 +82,7 @@ const FAILED = new Set(["failure", "timed_out"]);
 // The mark records whether this note put the label on, so a passing rerun
 // never takes off a label a maintainer's reply added, and whom the version
 // waits on: "author" while it names a check, "main" while every check that
-// fails also fails on main, "none" once nothing fails. While GitHub's own
+// fails also fails on main or the version lacks a repair of main, "none" once nothing fails. While GitHub's own
 // reruns are off, the intake round reads waits=main to bring the pull
 // request back once main passes.
 const markOf = (sha) => `<!-- failed-checks sha=${sha} `;
@@ -172,13 +177,15 @@ const POSTED =
   "_Posted automatically by this project's GitHub workflow when a check finishes on a pull request._";
 
 const CLEARED = "is left for this pull request to fix.";
+const REPAIRED = "main repaired its own tests after this version was pushed";
 
 /**
  * The note once nothing at that version is left for the pull request to fix:
- * every check that failed passes now, or also fails on main, and then the
- * pull request waits on main rather than its author.
+ * every check that failed passes now, or also fails on main or on a version
+ * older than a repair of main, and then the pull request waits on main rather
+ * than its author.
  */
-export function clearedComment({ sha, onMain = [], labeled = true }) {
+export function clearedComment({ sha, onMain = [], repaired = false, labeled = true }) {
   const version = sha.slice(0, 7);
   if (onMain.length === 0)
     return [markFor(sha, labeled, "none"), POSTED, "", `Nothing this note named on version ${version} ${CLEARED}`].join(
@@ -188,11 +195,15 @@ export function clearedComment({ sha, onMain = [], labeled = true }) {
     markFor(sha, labeled, "main"),
     POSTED,
     "",
-    `These checks failed on this pull request's version ${version}, but also fail on \`main\` right now, so they are not this pull request's to fix:`,
+    repaired
+      ? `\`main\` has repaired some of its own tests since this pull request's version ${version} was pushed, and GitHub still checks that version with the older \`main\`. So these failed checks are not this pull request's to fix:`
+      : `These checks failed on this pull request's version ${version}, but also fail on \`main\` right now, so they are not this pull request's to fix:`,
     "",
     ...onMain.map((job) => `- ${asCode(job.name)}`),
     "",
-    "They need nothing from you: they run again on this version once `main` passes.",
+    repaired
+      ? "They need nothing from you: a maintainer brings the newer `main` into this pull request, and its checks run again then."
+      : "They need nothing from you: they run again on this version once `main` passes.",
   ].join("\n");
 }
 
@@ -327,7 +338,9 @@ export async function noteFailedChecks({ github, context, core, pullNumber, runI
   const runs = await runsAt(github, owner, repo, sha);
   const jobs = (await jobsOf(github, owner, repo, runs)).filter(failed);
   const main = await mainJobs(github, owner, repo);
-  const { named, onMain } = leaveOutMain(jobs, main);
+  const repaired = repairLacked(runs) !== null;
+  const { named, onMain } = repaired ? { named: [], onMain: jobs } : leaveOutMain(jobs, main);
+  const waitsOnMain = repaired ? REPAIRED : "every failed check also fails on main";
   const mainFailing = main.some(failed);
   const server = context.serverUrl ?? "https://github.com";
 
@@ -336,12 +349,12 @@ export async function noteFailedChecks({ github, context, core, pullNumber, runI
       named.length > 0
         ? failedComment({ server, owner, repo, sha, jobs: named, onMain, mainFailing })
         : onMain.length > 0
-          ? clearedComment({ sha, onMain, labeled: false })
+          ? clearedComment({ sha, onMain, repaired, labeled: false })
           : "Nothing to name: no check failed.";
     core.summary.addRaw(`Dry run on #${pull.number}; nothing was written.\n\n${body}\n`);
     await core.summary.write();
     if (named.length > 0) return `would name ${named.length}`;
-    return onMain.length > 0 ? "would say every failed check also fails on main" : "would name none";
+    return onMain.length > 0 ? `would say ${waitsOnMain}` : "would name none";
   }
   const comments = await github.paginate(github.rest.issues.listComments, {
     owner,
@@ -394,20 +407,21 @@ export async function noteFailedChecks({ github, context, core, pullNumber, runI
   }
   if (!comment) {
     if (jobs.length === 0) return (await crewCleared()) ? "cleared after the crew's update" : "no failed checks";
-    await write(clearedComment({ sha, onMain, labeled: false }));
-    return "every failed check also fails on main";
+    await write(clearedComment({ sha, onMain, repaired, labeled: false }));
+    return waitsOnMain;
   }
   // A run going again shows none of the failures its last attempt had, so it clears nothing yet.
-  // Nor does a run still held: a version's Mac run waits until its Linux checks passed.
-  if (runs.some((run) => run.status !== "completed" || run.conclusion === "action_required")) return "still running";
+  // Nor does a run still held: a version's Mac run waits until its Linux checks passed, unless nothing of it starts.
+  if (runs.some((run) => run.status !== "completed" || (run.conclusion === "action_required" && !repaired)))
+    return "still running";
   const labeled = labeledBy(comment.body, sha);
-  const edited = await write(clearedComment({ sha, onMain, labeled }));
+  const edited = await write(clearedComment({ sha, onMain, repaired, labeled }));
   const states = await requiredStates({ github, owner, repo, sha });
   if (labeled && labels.has(WAITING) && states.every((each) => each === "success")) {
     await backInTriage();
     return "cleared";
   }
-  if (onMain.length > 0) return edited ? "every failed check also fails on main" : "already said";
+  if (onMain.length > 0) return edited ? waitsOnMain : "already said";
   if (await crewCleared()) return "cleared after the crew's update";
   return edited ? "now passing" : "already passing";
 }

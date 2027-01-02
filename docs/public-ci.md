@@ -123,6 +123,7 @@ the phone check and TestFlight meet it at the next phone release (`docs/ios.md`)
    When every failed check also fails on `main`,
    the note tells the author so and the pull request waits on `main` instead:
    `outside-start.yml` reruns its failed jobs once `main` passes ("Once main passes" in `docs/outside-intake.md`).
+   A version pushed before `main` repaired tests that failed for everyone waits on `main` too, until the crew brings it in ("Check starts" there).
    Once every check passed, the crewmate shows the merge card with `asks_first`.
    When GitHub cannot merge it as it stands,
    the crew brings it up to date on the author's own branch with an update that leaves the reviewed behavior as it was,
@@ -200,7 +201,10 @@ The conditions it reads again before each start, and its limits, are in `docs/ou
   Once fewer than three versions stand before such a version, it hands it over to the crew, which then brings `main` in ("A version that conflicts with main" in `docs/outside-intake.md`).
   It does so by starting `outside-conflict.yml`, whose run holds the pull request's number and the version in its name, and it reads those names to hand no version over twice.
   That workflow runs no model, checks out nothing, and its token can read and write nothing: its success is the event the app's rule waits for.
-  It looks for such versions in every look, also while every place is taken, and reads nothing more for them while none conflicts.
+  It looks for such versions in every look, also while every place is taken, and reads nothing more for them while none conflicts and each was opened after the last repair below.
+- It passes over and hands over a version that lacks a repair `main` made of its own tests in the same way, conflict or not, and reruns none of its runs.
+  `scripts/main-repairs.mjs` holds the list: GitHub checks a version on the merge it made when the version was pushed, so one pushed earlier fails those tests however often it runs.
+  When it hands over such a version whose checks had failed, it starts `failed-checks.yml` for it, so a label the note put on comes off.
 - It starts a version only when its files are certain ("The files a pull request changes"), none is in `.github/`, and git's own id of that folder is the same as in the `main` the version holds.
   A version whose files GitHub cannot give waits alone, and the line goes on.
 - Its token's only write is Actions runs, so it cannot merge, push, approve a review, comment or label; the note it starts can comment and label.
@@ -271,6 +275,9 @@ the project's own branches start nothing here.
   saying they need nothing from the author and that they run again once `main` passes,
   and no label;
   `outside-start.yml` reruns them then ("Once main passes" in `docs/outside-intake.md`).
+- A version that lacks a repair `main` made of its own tests (`scripts/main-repairs.mjs`) never labels its author, whatever fails on it:
+  its comment names every failed check without links and says that the maintainers bring the newer `main` in,
+  its mark says `waits=main`, and a label an earlier comment of the note put on comes off, though its Mac run is never approved.
 - The version's first comment that names a check labels the pull request `waiting on author`; the author's next push takes the label off once both required checks pass ("Intake").
 - The comment's hidden first line, `<!-- failed-checks sha=<version> labeled=yes|no waits=author|main|none -->`, records whether the note put the label on and whom the version waits on: its author while the comment names a check, `main` while every failed check also fails on main, and nobody once none fails.
 - A run of the same version,

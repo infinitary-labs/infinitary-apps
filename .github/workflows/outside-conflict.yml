@@ -3,7 +3,8 @@ name: outside-conflict
 # Hands one outside version over to the crew, which then brings main in on its
 # author's branch (docs/outside-intake.md, "A version that conflicts with
 # main"). outside-start.yml starts it once for a version that a review passed
-# and that conflicts with main, when its turn for its checks is near. Each
+# and that conflicts with main or lacks a repair main made of its own tests
+# (scripts/main-repairs.mjs), when its turn for its checks is near. Each
 # run's name holds the pull request's number and the version, so the run that
 # ends well is the whole message: an automation waiting on GitHub's "A workflow
 # run succeeds" reads it there, and outside-start.yml reads there which
@@ -41,4 +42,4 @@ jobs:
         run: |
           # A run that names no version ends failed, so it tells nobody anything.
           [[ "$PULL" =~ ^[1-9][0-9]*$ && "$VERSION" =~ ^[0-9a-f]{40}$ ]]
-          echo "- #$PULL: main conflicts with version $VERSION, and its turn for its checks is near." >> "$GITHUB_STEP_SUMMARY"
+          echo "- #$PULL: version $VERSION needs the newer main, and its turn for its checks is near." >> "$GITHUB_STEP_SUMMARY"

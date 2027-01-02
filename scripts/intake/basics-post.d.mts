@@ -40,6 +40,8 @@ export type SavedPull = {
   forkOwner: string | null;
   /** Whether its author answered a request about its commits' account, so they are asked for nothing more. */
   commitsSettled: boolean;
+  /** Whether a review asked for changes since it was accepted, so its size is the next review's to judge. */
+  sizeSettled: boolean;
   /** Whether a review may read it once it lacks no basic. */
   reviewable: boolean;
   /** Whether its author may be asked for what it lacks. */
@@ -59,7 +61,11 @@ export type AskFacts = {
   said?: boolean;
   crewUpdate?: boolean;
   approved?: boolean;
+  /** Whether a pass of the crew's names this version. */
+  passed?: boolean;
   lacks?: boolean;
+  /** Whether a conflict with main is all it lacks. */
+  onlyMain?: boolean;
 };
 type Core = {
   info(text: string): void;
@@ -71,7 +77,6 @@ export function basicsComment(ask: {
   head: string;
   missing: Missing;
   project: string;
-  passed?: boolean;
   unanswered?: boolean;
 }): string;
 export function askFacts(read: { on: boolean; item: TurnItem | null; head: string; missing: Missing; now: number }): AskFacts;

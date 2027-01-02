@@ -121,7 +121,8 @@ describe("the conversation's read", () => {
 
   // Intent: the captain's pick, the interrupted message "waits, marked
   // Interrupted, with Try again beside it", wherever Interrupt is pressed: a
-  // round for the press would take the message's place above the message box.
+  // round for the press would take the message's place above the message box,
+  // and Try again puts back the message it names by the message's own id.
   it("keeps the interrupted message newest when Interrupt was pressed on the quiet card", () => {
     const { db, cards, tasks, message, tick } = fixture();
     message("ask-1", "Which tasks wait on the release?");
@@ -137,12 +138,44 @@ describe("the conversation's read", () => {
       rounds: [
         {
           kind: "message",
+          askId: "ask-1",
           you: "Which tasks wait on the release?",
           reply: { interrupted: true },
         },
       ],
       more: false,
     });
+  });
+
+  // Intent: docs/composer.md, "Interrupting your first mate": Try again stands beside Interrupted
+  // in the conversation, and its order names the message, which the round's own id does not.
+  it("names the message of each round one sent, for its Try again", () => {
+    const { db, cards, tasks, message, tick } = fixture();
+    tick();
+    const id = cards.addFirstmateCard({
+      title: "Your reminders",
+      body: "<p>One reminder on Friday.</p>",
+      actions: [],
+    });
+    message("ask-1", "Which tasks wait on the release?");
+    tick();
+    const line = cards.addMessage(id, "captain", "move it to Monday");
+    tasks.capture.openAsk({
+      id: "ask-2",
+      text: "move it to Monday",
+      at: line.at,
+      typedUnder: { cardId: id, line: line.id },
+    });
+
+    expect(
+      readConversation(db).rounds.map((round) => [
+        round.kind,
+        "askId" in round ? round.askId : undefined,
+      ]),
+    ).toEqual([
+      ["reply", "ask-2"],
+      ["message", "ask-1"],
+    ]);
   });
 
   // Intent: docs/composer.md, the conversation holds "the captain's acts":

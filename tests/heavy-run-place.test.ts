@@ -73,8 +73,8 @@ const COLD_VITEST_BUDGET_MS = 90_000;
 /**
  * The detached nested-hold run-alone case runs `scripts/e2e-alone.ts` against
  * the repository's config (`--project=application` and one spec, no tests
- * executed; 12.8 s on the 2-core Linux check); 45 s leaves room under the 85%
- * near-limit rule (docs/test-cohorts.md).
+ * executed; 12.8 s on hosted Linux); 45 s leaves room under the 85% near-limit
+ * rule (docs/testing/near-limit-tests.md; docs/test-cohorts.md).
  */
 const NESTED_JOURNEY_BUDGET_MS = 45_000;
 

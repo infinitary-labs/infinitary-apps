@@ -11,6 +11,7 @@ Os cartões aparecem no meio da janela, por cima do seu imediato.
 
 Quando há mais de um cartão à espera, formam uma pilha e vê um de cada vez.
 Um cartão novo chega sem afastar aquele que está a ler.
+Enquanto escreve na janela, como na caixa de mensagem ou no campo de resposta de um cartão, um cartão que viria para a frente espera até que pare: quando envia, esvazia o campo ou sai dele, ou ao fim de dez segundos sem escrever.
 Entre cartões do mesmo tipo, vêm primeiro os das tarefas mais urgentes e depois os mais antigos. Quando a prioridade de uma tarefa muda, os cartões reordenam-se sem mover o que está a ler.
 
 - **Mostrar o próximo cartão**: ⇧⌘] (Ctrl+Shift+] no Linux e no Windows).

@@ -1,6 +1,7 @@
 import type { BatchChange, BatchReceipt } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import type { Forge } from "../forge";
+import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { CombineInput, MergedBase } from "./combine";
 import type { UnnamedBase } from "./unnamedBases";
 
@@ -17,6 +18,12 @@ export type OpenWork = {
 
 /** An open task's own branch and its newest recorded version, where one was pushed. */
 export type OpenVersion = { branch: string; head?: string };
+
+/** What batches read and save of the projects. */
+export type BatchRepos = Pick<
+  RepoRegistry,
+  "get" | "list" | "recordBatch" | "recordBatchAsks" | "endNoChecks" | "sameAddress"
+>;
 
 /** What a project's batches read of the tasks whose changes they carry: approvals, what each was built on, stories. */
 export type TaskReads = {

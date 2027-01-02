@@ -2,6 +2,7 @@ import { BATCH_BRANCH_PREFIX, type BatchPushing, type BatchRecord } from "@share
 import type { RepoView } from "@shared/repos";
 import { git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
+import { LandedBranches, type LandedOwner } from "./landedBranches";
 import { fetchInto } from "./stackReplay";
 
 /**
@@ -134,25 +135,24 @@ export async function removeLeftovers(input: LeftoverInput): Promise<Leftovers> 
 export class LeftoverBranches {
   /** When each project was last looked at: a restart looks again. */
   private readonly looked = new Map<string, number>();
+  /** The merged changes' own branches, looked at once after each look here. */
+  readonly landed: LandedBranches;
 
   constructor(
-    private readonly owner: {
-      options: Pick<BatchesOptions, "repos" | "now" | "forgeFor" | "leftovers">;
-      failed: (repoId: string, caught: unknown) => void;
-      record: (repoId: string) => BatchRecord;
-      save: (repoId: string, record: BatchRecord) => BatchRecord;
-    },
-  ) {}
+    private readonly owner: LandedOwner & { options: Pick<BatchesOptions, "leftovers"> },
+  ) {
+    this.landed = new LandedBranches(owner);
+  }
 
   /**
-   * Remove batch branches no batch names, looking at most once each `LEFTOVER_LOOK_MS`. Answers
-   * whether this was a look, which the merged changes' branches are deleted at too.
+   * Remove batch branches no batch names, then the merged changes' branches, looking at most once
+   * each `LEFTOVER_LOOK_MS`.
    */
-  async look(repo: RepoView): Promise<boolean> {
+  async look(repo: RepoView): Promise<void> {
     const { options } = this.owner;
     const now = options.now();
     const looked = this.looked.get(repo.id);
-    if (!repo.origin || (looked !== undefined && now - looked < LEFTOVER_LOOK_MS)) return false;
+    if (!repo.origin || (looked !== undefined && now - looked < LEFTOVER_LOOK_MS)) return;
     this.looked.set(repo.id, now);
     const forge = options.forgeFor(repo);
     try {
@@ -174,7 +174,7 @@ export class LeftoverBranches {
     } catch (caught) {
       this.owner.failed(repo.id, caught);
     }
-    return true;
+    this.landed.look(repo);
   }
 
   /** Drops the names the host no longer has from the project's `ownBranches`. */

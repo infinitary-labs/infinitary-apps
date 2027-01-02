@@ -210,7 +210,7 @@ export function afterLook(
   return left.length ? left : undefined;
 }
 
-type LandedOwner = {
+export type LandedOwner = {
   options: Pick<
     BatchesOptions,
     "repos" | "now" | "forgeFor" | "live" | "openWork" | "openVersions" | "landedBranches" | "note"

@@ -33,7 +33,6 @@ import {
 } from "../forge";
 import { callsByBatchLine } from "../forge/callOwners";
 import type { MergeWait } from "../storage/taskRecordTypes";
-import type { RepoRegistry } from "../workspace/repoRegistry";
 import { BatchBranch } from "./batchBranch";
 import { type BatchHeld, BatchRepairs } from "./batchRepairs";
 import { withBatchVersions } from "./branchVersions";
@@ -65,7 +64,7 @@ import {
   recordHeldRefusals,
   settleRepair,
 } from "./heldAnswers";
-import { LandedBranches, type removeLanded } from "./landedBranches";
+import type { removeLanded } from "./landedBranches";
 import { LeftoverBranches, type removeLeftovers, withOwnBranch } from "./leftovers";
 import {
   awaitedJoins,
@@ -110,7 +109,7 @@ import { type AheadOwner, SentAhead } from "./sentAhead";
 import { type StackDisposition, stackReady } from "./stackPractice";
 import { type PushedHow, type StartOwner, startFromTip } from "./startFromTip";
 import { BatchStories, batchTitle, trialMark } from "./stories";
-import type { TaskReads } from "./taskReads";
+import type { BatchRepos, TaskReads } from "./taskReads";
 import { membersOf, tipHead } from "./tip";
 import {
   approvedFixInLine,
@@ -143,10 +142,7 @@ export type { BatchHeld } from "./batchRepairs";
 export { BATCH_WORDS, type BatchPassedRefusal, batchTitle, NO_DECLARED_FIX_REFUSAL };
 
 export type BatchesOptions = TaskReads & {
-  repos: Pick<
-    RepoRegistry,
-    "get" | "list" | "recordBatch" | "recordBatchAsks" | "endNoChecks" | "sameAddress"
-  >;
+  repos: BatchRepos;
   forgeFor: (repo: RepoView) => Forge;
   now: () => number;
   /**
@@ -378,7 +374,6 @@ export class Batches extends BatchRepairs {
   private readonly merges: BatchMerges;
   private readonly controls: BatchControls;
   private readonly leftovers: LeftoverBranches;
-  private readonly landedBranches: LandedBranches;
   private readonly fixWaits: FixWaits;
 
   protected readonly options: BatchesOptions;
@@ -468,15 +463,13 @@ export class Batches extends BatchRepairs {
       recombine: (repo, record, join) => this.recombine(repo, record, join),
       clashesEnded: (repoId) => this.clashesEnded(repoId),
     });
-    const looks = {
+    this.leftovers = new LeftoverBranches({
       options,
-      failed: (repoId: string, caught: unknown) => this.failures.turn(repoId, caught),
-      record: (repoId: string) => this.record(repoId),
-      save: (repoId: string, record: BatchRecord) => this.save(repoId, record),
-    };
-    this.leftovers = new LeftoverBranches(looks);
-    const turn = (repoId: string, work: () => Promise<void>) => this.serial(repoId, "job", work);
-    this.landedBranches = new LandedBranches({ ...looks, turn });
+      failed: (repoId, caught) => this.failures.turn(repoId, caught),
+      turn: (repoId, work) => this.serial(repoId, "job", work),
+      record: (repoId) => this.record(repoId),
+      save: (repoId, record) => this.save(repoId, record),
+    });
     this.batchBranch = new BatchBranch({
       options,
       save: (repoId, record) => this.save(repoId, record),
@@ -534,7 +527,7 @@ export class Batches extends BatchRepairs {
   fitted = async (repoId: string): Promise<void> => {
     await this.practice.settled(repoId);
     await Promise.all(
-      [this.ahead, this.stories, this.landedBranches].map((owner) => owner.settled(repoId)),
+      [this.ahead, this.stories, this.leftovers.landed].map((owner) => owner.settled(repoId)),
     );
   };
 
@@ -982,7 +975,7 @@ export class Batches extends BatchRepairs {
     else await this.rebuilds.tryLine(repo);
     this.clashesEnded(repoId);
     lap("line");
-    if (await this.leftovers.look(repo)) this.landedBranches.look(repo);
+    await this.leftovers.look(repo);
     lap("leftovers");
   }
 

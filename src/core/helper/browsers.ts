@@ -21,6 +21,7 @@ import {
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { background } from "../background";
 import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
@@ -575,10 +576,13 @@ export class ComputerBrowsers {
   close(task: string): void {
     this.unwatch(task);
     this.browsers.closeTask(task);
-    void this.options.computerUse?.stop(task).catch((error: unknown) => {
-      // i18n-exempt: a log line, never shown to a person
-      this.options.log(`could not end computer use: ${String(error)}`);
-    });
+    background.start(
+      "end-computer-use",
+      this.options.computerUse?.stop(task).catch((error: unknown) => {
+        // i18n-exempt: a log line, never shown to a person
+        this.options.log(`could not end computer use: ${String(error)}`);
+      }),
+    );
     this.channel.revoke(task);
   }
 

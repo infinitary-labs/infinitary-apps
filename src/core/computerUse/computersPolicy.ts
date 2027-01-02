@@ -1,4 +1,5 @@
 import { COMPUTER_USE_ELSEWHERE_CHANGE, computerUseOrders } from "@shared/workComputerUse";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { WorkDevices } from "../placed/workDevices";
 
@@ -58,9 +59,10 @@ export function sayComputerUsePolicy({
     if (!listsChange(devices.version(deviceId)?.changes, COMPUTER_USE_ELSEWHERE)) return;
     const reached = { saying: false, failed: false };
     contacts.set(deviceId, reached);
-    void say(deviceId, reached);
+    background.start("say-computer-use-policy", say(deviceId, reached));
   });
   onPolicy(() => {
-    for (const [deviceId, contact] of contacts) void say(deviceId, contact);
+    for (const [deviceId, contact] of contacts)
+      background.start("say-computer-use-policy", say(deviceId, contact));
   });
 }

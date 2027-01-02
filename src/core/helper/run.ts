@@ -72,6 +72,7 @@ import {
   WORK_UPDATE_ORDER,
 } from "@shared/workUpdate";
 import { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
+import { background } from "../background";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -455,16 +456,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
   // Started with the run: a tool program an earlier run left ends at once, and a task that may no
   // longer hold an app lets it go. An open task the person still allows keeps its app.
-  const computerUse = policyOwner.then((policy) =>
-    startWorkComputerUse({
-      ...options.computerUse,
-      dataDir,
-      homeDevice: joined.grant.deviceId,
-      tasks: placedTasks,
-      policy,
-    }),
+  const computerUse = background.keep(
+    "start-computer-use",
+    policyOwner.then((policy) =>
+      startWorkComputerUse({
+        ...options.computerUse,
+        dataDir,
+        homeDevice: joined.grant.deviceId,
+        tasks: placedTasks,
+        policy,
+      }),
+    ),
   );
-  computerUse.catch(() => undefined);
   const setAside = setAsideOnWork({
     dataDir,
     homeKey: joined.grant.homeKey,

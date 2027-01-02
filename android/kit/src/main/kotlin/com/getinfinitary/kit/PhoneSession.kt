@@ -1545,16 +1545,6 @@ class PhoneSession(
     }
 
     /**
-     * Whether what the person pressed on the drawn card may go. One pressed while a newer version waits for their typing
-     * to stop sends nothing: that version comes up, and the notice says why ([PhoneTypedCard]).
-     */
-    fun takesPress(drawn: PhoneCard): Boolean {
-        if (drafts.typed.takesPress(drawn)) return true
-        say(PhoneMessages.`phoneCardsSwipeNotSentChanged`(), drawn.id)
-        return false
-    }
-
-    /**
      * Runs a screen's change on the session's own scope, so it outlives the card or screen that made it: a card that
      * leaves at the tap must still hear its refusal.
      */

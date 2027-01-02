@@ -83,3 +83,13 @@ class PhoneTypedCard internal constructor(
         fun shown(newest: PhoneCard, held: Held?): PhoneCard = held?.standing?.takeIf { waits(newest, it) } ?: newest
     }
 }
+
+/**
+ * Whether what the person pressed on the drawn card may go. One pressed while a newer version waits for their typing to
+ * stop sends nothing: that version comes up, and the notice says why ([PhoneTypedCard]).
+ */
+fun PhoneSession.takesPress(drawn: PhoneCard): Boolean {
+    if (drafts.typed.takesPress(drawn)) return true
+    say(PhoneMessages.`phoneCardsSwipeNotSentChanged`(), drawn.id)
+    return false
+}

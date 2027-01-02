@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "folder-journey-saved-conversation",
+      "reason": "Test repair: the finished folder journey saves its task with a conversation, so the app starts no crewmate for it; the app is unchanged."
+    }
+  ]
+}

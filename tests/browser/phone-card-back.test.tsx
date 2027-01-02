@@ -55,7 +55,7 @@ const turning = () =>
     .getAnimations()
     .filter((each) => !(each instanceof CSSTransition) && each.playState === "running");
 /**
- * Presses `control` and holds the turn it starts at its middle. Nothing but the
+ * Presses `control` and holds the turn it starts as `held` does. Nothing but the
  * page's own commit runs between the press and the hold, however slow the run.
  */
 async function heldTurn(control: HTMLElement): Promise<Animation> {
@@ -63,12 +63,13 @@ async function heldTurn(control: HTMLElement): Promise<Animation> {
   await Promise.resolve();
   return held();
 }
-function held(): Animation {
+/** Stops the running half turn a share of its time in. */
+function held(share = 0.5): Animation {
   const [move, ...others] = turning();
   if (!move) throw new Error("The card does not turn");
   expect(others).toEqual([]);
   move.pause();
-  move.currentTime = Number(move.effect?.getTiming().duration) / 2;
+  move.currentTime = Number(move.effect?.getTiming().duration) * share;
   return move;
 }
 /** How much of its width the turning card shows: 1 flat, 0 edge-on. */
@@ -227,9 +228,10 @@ test("a card's replies are on its back on a phone, and only the person turns it"
     opening.addEventListener("finish", () => resolve(), { once: true });
     opening.finish();
   });
-  expect(held().effect?.getTiming().duration).toBe(whole / 2);
+  // Early in the second half, whose ease-out has it nearly flat by its middle.
+  expect(held(0.1).effect?.getTiming().duration).toBe(whole / 2);
   stood = width();
-  expect(stood).toBeLessThan(1);
+  expect(stood).toBeLessThan(0.9);
   cardButton().click();
   await Promise.resolve();
   expect(facing()).toEqual(["face"]);
@@ -247,9 +249,9 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(facing()).toEqual(["face"]);
 
   // Section: by key: the thread's key turns it over and back, and so do Enter on the line and on Card.
-  const threadKey = "{Meta>}\\{/Meta}";
+  const threadKey = () => bridge.push("inf:keyboard:command", { command: "cards.thread" });
   (document.activeElement as HTMLElement | null)?.blur();
-  await userEvent.keyboard(threadKey);
+  threadKey();
   await turnedTo("back");
   expect(messages()).toHaveLength(4);
   expect(document.activeElement).toBe(cardButton());
@@ -259,7 +261,7 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(lineSays()).toBe(m.cardThreadMessageCount({ count: 4 }));
   await userEvent.keyboard("{Enter}");
   await turnedTo("back");
-  await userEvent.keyboard(threadKey);
+  threadKey();
   await turnedTo("face");
 
   // Section: the line says that the author is working, and the back shows it at the foot of the messages.
@@ -297,12 +299,12 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   const readAt = scroller().scrollTop;
   await userEvent.fill(replyFields()[0] as HTMLElement, "Half a thought");
   const draftAt = scroller().scrollTop;
-  await userEvent.keyboard(threadKey);
+  threadKey();
   await turnedTo("back");
   expect(replyFields().map((each) => each.value)).toEqual(["Half a thought"]);
   expect(document.activeElement).toBe(replyFields()[0]);
   await userEvent.keyboard(" and the rest");
-  await userEvent.keyboard(threadKey);
+  threadKey();
   await turnedTo("face");
   expect(replyFields().map((each) => each.value)).toEqual(["Half a thought and the rest"]);
   expect(scroller().scrollTop).toBe(draftAt);
@@ -416,7 +418,7 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(messages()).toHaveLength(2);
   expect(replyFields()).toHaveLength(0);
   expect(back()?.querySelector("[data-card-foot]")).toBeNull();
-  await userEvent.keyboard(threadKey);
+  threadKey();
   await turnedTo("face");
 
   // Section: from 960 wide the thread stands beside the card, and no card has a back.

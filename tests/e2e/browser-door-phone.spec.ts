@@ -530,6 +530,12 @@ test("a card's replies are on its back, and only the person's own tap or reply t
     await turnBack.tap();
     await onFace();
 
+    // The thread's key turns it over and back.
+    await tab.keyboard.press("ControlOrMeta+Backslash");
+    await onBack();
+    await tab.keyboard.press("ControlOrMeta+Backslash");
+    await onFace();
+
     // A reply sent from the face turns the card to show it, and the first mate has it.
     await tab.locator("[data-phone-page=next]").first().tap();
     await expect(shownCard(tab, BERTH.title)).toBeVisible();

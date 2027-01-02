@@ -13,7 +13,6 @@ import {
   windowsPowerShell,
   windowsPowerShellEnv,
 } from "../storage/ownerOnly";
-import { holderPrograms } from "../terminals/holder/heldShells";
 
 /**
  * A Windows PC's own copy (docs/helper.md, "A Windows PC's own copy"): the
@@ -153,7 +152,7 @@ export async function sweepWindowsCopies(
 ): Promise<void> {
   // Terminals may still run from a copy an update replaced (docs/terminals.md, "The holder").
   const kept = new Set(
-    [...(keep ? [keep] : []), ...(await holderPrograms(dataDir))].map((app) =>
+    [...(keep ? [keep] : []), ...(await programsHeld(dataDir))].map((app) =>
       dirname(app).toLowerCase(),
     ),
   );
@@ -165,6 +164,13 @@ export async function sweepWindowsCopies(
       kept.has(folder) || (keep !== null && name.startsWith(terminalsCopyMark(dataDir))),
   );
 }
+
+/**
+ * What the terminals here run from. Read only as copies are swept: it loads the
+ * system's native calls, which a caller that only looks for an update has no use for.
+ */
+const programsHeld = async (dataDir: string) =>
+  (await import("../terminals/holder/heldShells")).holderPrograms(dataDir);
 
 /** What the folder name of each copy the terminals' holder runs from starts with. */
 const terminalsCopyMark = (dataDir: string) => `${markOf(dataDir)}-terminals-`;
@@ -221,7 +227,7 @@ export async function sweepTerminalCopies(
   dataDir: string,
   version: string | null,
 ): Promise<void> {
-  const held = new Set((await holderPrograms(dataDir)).map((app) => dirname(app).toLowerCase()));
+  const held = new Set((await programsHeld(dataDir)).map((app) => dirname(app).toLowerCase()));
   const mark = terminalsCopyMark(dataDir);
   await sweepCopies(
     copies,

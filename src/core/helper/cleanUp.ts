@@ -24,7 +24,7 @@ import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import { STANDBY_DIR } from "../standby/keeper";
 import { KEPT_INDEX_DIR } from "../tasks/leftBehind";
 import { stopHolders } from "../terminals/holder/heldShells";
-import { HOLDER_FOLDERS } from "../terminals/holder/holderLine";
+import { SERVICE_HOLDERS, WINDOW_HOLDERS } from "../terminals/holder/holderLine";
 import { CLONE_SETTINGS_FOLDER } from "../workspace/cloneSettings";
 import { COPY_NOTES_DIR, copyNoteName } from "../workspace/copyNote";
 import { spareCloneFile, taskCloneAt, taskCloneFile } from "../workspace/taskCloneFile";
@@ -148,7 +148,8 @@ const ALWAYS = [
   HOME_ARRIVING_DIR,
   "personal",
   STANDBY_DIR,
-  ...HOLDER_FOLDERS,
+  SERVICE_HOLDERS,
+  WINDOW_HOLDERS,
 ] as const;
 
 /** Folders a kept working copy needs, or one left that is a worktree of a clone in them. */

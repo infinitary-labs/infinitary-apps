@@ -40,7 +40,7 @@ export async function finishResetAtStart(input: {
   const { choice, dataDir } = input;
   // Terminals held for a first mate that is being reset end with it.
   for (const folder of [dataDir, join(dataDir, "work")])
-    await stopHolders(folder, terminalHolderHost(folder));
+    await stopHolders(folder, async (at, id) => terminalHolderHost(folder).forget?.(at, id));
   // The count of starts that did not get through sits beside any folder,
   // and a fresh start begins with none (./startAttempts.ts).
   if (choice.kind !== "flavor")

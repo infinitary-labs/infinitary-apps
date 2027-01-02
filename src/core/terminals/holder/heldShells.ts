@@ -416,13 +416,14 @@ export class HeldShells implements Shells {
 /**
  * Ends every holder of this data folder and the shells in it, from any
  * program of this account: as the computer is removed or Infinitary is reset.
+ * `forget` takes away what starting each left with the system.
  */
-export async function stopHolders(dataDir: string, host?: Partial<HolderHost>): Promise<void> {
+export async function stopHolders(dataDir: string, forget?: HolderHost["forget"]): Promise<void> {
   for (const name of HOLDER_FOLDERS) {
     const folder = join(dataDir, name);
     const ids = await holderIds(folder);
     await endHolders(folder, new Map());
-    for (const id of ids) await host?.forget?.(folder, id).catch(() => undefined);
+    for (const id of ids) await forget?.(folder, id).catch(() => undefined);
   }
 }
 

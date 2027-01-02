@@ -767,6 +767,8 @@ export const NOT_A_TASK_STORE = {
   "home-arriving": "a moving first mate's own files, not a task's",
   downloads: "a folder inside a task's evidence, which crosses whole",
   standby: "a kept copy of the first mate's record, not a task's",
+  "terminal-holders": "how to reach the program the person's own terminals there run in, no task's",
+  "window-terminal-holders": "how to reach the program a window's own terminals run in, no task's",
   "first-mate-left":
     "what a moved first mate's closes could not stop, kept for that computer's own cleanup look, since it runs there whichever computer the task is on",
 } as const satisfies Record<string, string>;

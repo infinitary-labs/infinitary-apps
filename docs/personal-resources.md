@@ -50,7 +50,8 @@ A set travels whole in one order, so it is held to half a connection frame; a sk
 The kept copies of the person's turned-on hooks travel in the same set under `.infinitary-hooks/<sha256>/<name>` while Hooks is on, whether or not this switch is ([hooks](hooks.md), "On another computer"); they go first and count against the same budget, and a copy that would take the set past it stays out, so the computer stops the calls its hook covers.
 Plugins are listed after every skill folder, so a large plugin never crowds out the person's own skills.
 The budget is counted from each file's size as it is listed, so a skill too large to send (one holding its own packages, say) is never read.
-`HomePersonalSet` scans the set off the main thread whenever it is asked (coalescing calls that arrive during a scan into one follow-up scan, and never recording an older scan over a newer one) and keeps the newest version, with since when the home has had it, in SettingsStore under `personal-version`.
+`HomePersonalSet` scans the set off the main thread whenever it is asked and keeps the newest version, with since when the home has had it, in SettingsStore under `personal-version`.
+Calls that arrive during a scan share one follow-up scan that starts after them, and an older scan is never recorded over a newer one.
 It reads a file again only when its listing changed (its size, times, mode or inode), keeping each file's hash otherwise, and reads the whole set only when it sends one.
 
 `PersonalSync` (`src/core/placed/personalSync.ts`) keeps each computer that runs work on the home's version, while the switch or Hooks is on, through the `inf:session:personal` order.

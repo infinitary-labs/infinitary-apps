@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { installClaudePlugin } from "../../../tests/helpers/claudePluginHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { HomePersonalSet } from "./homePersonalSet";
-import { PERSONAL_SET_BUDGET_BYTES, type PersonalFile, personalFingerprint } from "./personalSet";
 import { PERSONAL_FILE_BYTES } from "./personalResources";
+import { PERSONAL_SET_BUDGET_BYTES, type PersonalFile, personalFingerprint } from "./personalSet";
 
 /**
  * INF-11292's plan, part personal-hooks: the approved copies of a person's

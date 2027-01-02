@@ -207,13 +207,13 @@ export function consentStanding(
 type RequestCard = {
   /** It is up and asks the request: with the offer it was bound to (`stackAsks`), or again after a put-off (`cameBack`). */
   asks: boolean;
-  /** How it closed; undefined while it is up. */
+  /** How it closed; undefined while it is up, and when the captain closed a version that no longer asked the request. */
   ending?: PastCard["ending"] | undefined;
-  /** It closed because the captain put it off. */
+  /** It closed because the captain put it off while it still asked the request. */
   putOff: boolean;
   /** The answer on the request is a choice that puts the card off, which says no to nothing. */
   setAside: boolean;
-  /** The captain's own choice that closed it while it offered the request's yes, when that was no put-off. */
+  /** The captain's own choice that closed it while it still asked the request, when that was no put-off. */
   chose?: { yes: boolean; label: string } | undefined;
   /** Who wrote the card, and so who took the question off one still up. */
   author: ConsentBy;
@@ -570,25 +570,42 @@ export class ConsentCards {
     // Its author may have taken the buttons off since, so the version it was asked on says what the answer chose.
     const asked = answer && this.host.cardStore.offer(card, decision.offer)?.payload.actions;
     const putOff = past !== undefined && putsOff(past.actions, past.ending.actionId);
-    const { how, by, actionId, label } = past?.ending ?? {};
-    const chose =
-      !putOff &&
-      how === "chose" &&
-      by === "captain" &&
-      past?.actions.some((action) => action.id === decision.action) === true;
+    // What the captain did with a version that left this request out is no answer to it:
+    // its author took it off the card before then.
+    const last = this.saved(card);
+    const ending =
+      past &&
+      ((past.ending.by !== "captain" && !putOff) ||
+        (last !== undefined && this.showsAsAsked(decision, last)))
+        ? past.ending
+        : undefined;
+    const chose = !putOff && ending?.how === "chose" && ending.by === "captain";
     return {
       asks:
         stackAsks({ get: (id) => this.host.openCard(id) })(decision) ||
         (open !== undefined && this.cameBack(decision, open)),
-      ending: past?.ending,
-      putOff,
+      ending,
+      putOff: putOff && ending !== undefined,
       setAside: putsOff(asked ?? (past ?? open)?.actions ?? [], answer?.action),
       ...(chose
-        ? { chose: { yes: actionId === decision.action, label: label ?? actionId ?? "" } }
+        ? {
+            chose: {
+              yes: ending.actionId === decision.action,
+              label: ending.label ?? ending.actionId ?? "",
+            },
+          }
         : {}),
       // i18n-exempt: served to the model, never shown.
       author: this.saved(card)?.author === "firstmate" ? "first mate" : "crewmate",
     };
+  }
+
+  /** Whether this version of a card still asks a request as it was asked: the offer it was bound to, or one that reads the same. */
+  private showsAsAsked({ card, offer, action }: ShownDecision, version: Card): boolean {
+    if (!version.actions.some((item) => item.id === action)) return false;
+    if (version.offerId === offer) return true;
+    const asked = this.host.cardStore.offer(card, offer)?.payload;
+    return asked?.title === version.title && asked.body === version.body;
   }
 
   /**
@@ -596,14 +613,12 @@ export class ConsentCards {
    * after the captain put it off: the app raises the same card under a new
    * offer (`PutOffs`), which the request is not bound to.
    */
-  private cameBack({ card, offer, action }: ShownDecision, up: Card): boolean {
-    if (!up.actions.some((item) => item.id === action)) return false;
-    const seen = this.host.cardStore.observations(card);
-    const asked = seen.find((entry) => entry.kind === "offer" && entry.id === offer);
+  private cameBack(decision: ShownDecision, up: Card): boolean {
+    if (!this.showsAsAsked(decision, up)) return false;
+    const seen = this.host.cardStore.observations(decision.card);
+    const asked = seen.find((entry) => entry.kind === "offer" && entry.id === decision.offer);
     return (
       asked?.kind === "offer" &&
-      asked.payload.title === up.title &&
-      asked.payload.body === up.body &&
       seen.some(
         (entry) =>
           entry.kind === "action" &&

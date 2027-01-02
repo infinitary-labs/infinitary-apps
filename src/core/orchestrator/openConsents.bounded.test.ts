@@ -150,7 +150,8 @@ const requestOf = ({ kind }: Consent, at: number) => {
   };
 };
 
-async function played(consents: readonly Consent[]) {
+/** A started task whose plan holds a scenario for each consent, with its crewmate's own doors. */
+async function planned(consents: readonly Consent[]) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate);
   seedProject(h.db, {
@@ -171,9 +172,10 @@ async function played(consents: readonly Consent[]) {
   const spec = h.specs[0];
   if (!spec?.onCard || !spec.onCloseCard || !spec.onReport)
     throw new Error("the crewmate has no doors");
+  const { onCard, onCloseCard, onReport } = spec;
   let scenarios = consents.map(scenarioOf);
   const plan = () =>
-    spec.onReport?.("The plan.", undefined, {
+    onReport("The plan.", undefined, {
       validation: {
         kind: "plan",
         previousRevision: h.tasks.get(taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
@@ -182,6 +184,42 @@ async function played(consents: readonly Consent[]) {
       },
     });
   await plan();
+  const replan = (next: (now: ValidationScenario[]) => ValidationScenario[]) => {
+    scenarios = next(scenarios);
+    return plan();
+  };
+  return { h, crewmate, taskId, spec: { ...spec, onCard, onCloseCard, onReport }, plan, replan };
+}
+type Planned = Awaited<ReturnType<typeof planned>>;
+
+/** The card's own crewmate puts it off on the captain's words in its thread. */
+async function putOffInWords({ h, taskId }: Planned, id: string) {
+  h.supervisor.cardActions.replyToCard(id, "Ask me again when I say so.");
+  await tick();
+  const answersMessage = askedOn(h.supervisor, id);
+  const told = h.supervisor.cards.threads.replyFromCrewmate(taskId, {
+    cardId: id,
+    text: "I put it off until you ask.",
+    ...(answersMessage === undefined ? {} : { answersMessage }),
+    putsOff: { kind: "word" },
+  });
+  expect(told).toContain("puts the card off");
+}
+
+/** The first mate's line as the crewmate is served it: a choice that left its turn running reads it in the middle. */
+async function lineServed({ h, crewmate, taskId }: Planned): Promise<string> {
+  await h.supervisor.steer.steerCrewmate(taskId, LINE);
+  await tick();
+  const served = [
+    ...crewmate.promptCalls,
+    ...crewmate.steer.mock.calls.map(([text]) => String(text)),
+  ];
+  return served.findLast((text) => text.includes(LINE)) ?? "";
+}
+
+async function played(consents: readonly Consent[]) {
+  const task = await planned(consents);
+  const { h, crewmate, taskId, spec, plan, replan } = task;
   const ids: (string | undefined)[] = [];
   for (const [at, consent] of consents.entries()) {
     vi.setSystemTime(Date.now() + 60_000);
@@ -224,16 +262,7 @@ async function played(consents: readonly Consent[]) {
       await spec.onCloseCard({ cardId: id, reason: "Not needed." });
     else if (end === "app's close") h.supervisor.cards.retireTaskCards(taskId, "the work changed");
     else if (end.startsWith("back in words")) {
-      h.supervisor.cardActions.replyToCard(id, "Ask me again when I say so.");
-      await tick();
-      const answersMessage = askedOn(h.supervisor, id);
-      const told = h.supervisor.cards.threads.replyFromCrewmate(taskId, {
-        cardId: id,
-        text: "I put it off until you ask.",
-        ...(answersMessage === undefined ? {} : { answersMessage }),
-        putsOff: { kind: "word" },
-      });
-      expect(told).toContain("puts the card off");
+      await putOffInWords(task, id);
     } else if (end === "taken back" || end.startsWith("yes"))
       h.supervisor.cardActions.act(id, "yes", "chrome");
     else if (end.startsWith("back") || end.startsWith("later"))
@@ -254,14 +283,14 @@ async function played(consents: readonly Consent[]) {
       await plan();
     }
     if (end === "yes, then reworded") {
-      scenarios = scenarios.map((one) =>
-        one.id === `step-${at}` ? { ...one, expected: "The step ends twice." } : one,
+      await replan((now) =>
+        now.map((one) =>
+          one.id === `step-${at}` ? { ...one, expected: "The step ends twice." } : one,
+        ),
       );
-      await plan();
     }
     if (end === "later, then dropped") {
-      scenarios = scenarios.filter((one) => one.id !== `step-${at}`);
-      await plan();
+      await replan((now) => now.filter((one) => one.id !== `step-${at}`));
     }
     if (end === "later, then answered") {
       await spec.onReport("The ask again.", undefined, {
@@ -294,14 +323,7 @@ async function played(consents: readonly Consent[]) {
       id === undefined ? undefined : (JSON.parse((await spec.onReadCard?.(id)) ?? "") as CardRead),
     ),
   );
-  await h.supervisor.steer.steerCrewmate(taskId, LINE);
-  await tick();
-  // A choice that left its turn running reads the line in the middle of it.
-  const served = [
-    ...crewmate.promptCalls,
-    ...crewmate.steer.mock.calls.map(([text]) => String(text)),
-  ];
-  return { row, reads, ids, line: served.findLast((text) => text.includes(LINE)) ?? "" };
+  return { row, reads, ids, line: await lineServed(task) };
 }
 
 async function holds(consents: readonly Consent[]) {
@@ -351,6 +373,57 @@ describe("each consent a task asks for, over every way it can stand", () => {
     "names exactly the unanswered ones of two, the first %s",
     async (_end, pairs) => {
       for (const consents of pairs) await holds(consents);
+    },
+  );
+});
+
+/**
+ * Bound: a card asking two checks or two gaps, revised to leave the first
+ * out, then closed by each choice the captain can make of the second. Their
+ * choice answers only what that version asked.
+ */
+describe("a request a revised card left out, over what the captain then does with the card", () => {
+  const CLOSES = ["yes", "no", "later", "later in words"] as const;
+  it.each((["check", "gap"] as const).flatMap((kind) => CLOSES.map((close) => ({ kind, close }))))(
+    "still waits, a $kind on a card closed by $close",
+    async ({ kind, close }) => {
+      const consents = [0, 1].map((): Consent => ({ kind, end: "open" }));
+      const task = await planned(consents);
+      const { h, crewmate, taskId, spec } = task;
+      for (const [at, consent] of consents.entries())
+        await spec.onReport("The ask.", undefined, {
+          validation: { kind: "request", request: requestOf(consent, at) },
+        });
+      const ask = {
+        id: "steps",
+        title: "Take these steps?",
+        body: "<p>Nothing runs before you answer.</p>",
+        actions: [
+          { id: "yes", label: "Take it", default: true },
+          { id: "no", label: "Not now" },
+          { id: "later", label: "Not until I ask", until: { kind: "word" as const } },
+        ],
+      };
+      const list = { request: "ask-0", action: "yes", [`${kind}s`]: ["ask-1"] };
+      await spec.onCard({ ...ask, validationDecision: list });
+      await endTurn(crewmate, taskId, "The steps wait on your answer.");
+      await h.supervisor.steer.steerCrewmate(taskId, "Ask about the second only.");
+      await spec.onCard({ ...ask, validationDecision: { request: "ask-1", action: "yes" } });
+      await endTurn(crewmate, taskId, "The second step waits on your answer.");
+      const id = `card-${taskId}-steps`;
+      if (close === "later in words") await putOffInWords(task, id);
+      else h.supervisor.cardActions.act(id, close, "chrome");
+      await tick();
+      expect(h.supervisor.cards.get(id)).toBeUndefined();
+      const named = (await lineServed(task)).split("\n").filter((text) => text.startsWith("- "));
+      const leftOut = named.filter((text) => text.includes("Step 0 of the work"));
+      expect(leftOut).toEqual([
+        expect.stringContaining(`request ask-0, card ${id} no longer asks it`),
+      ]);
+      const kept = named.filter((text) => text.includes("Step 1 of the work"));
+      expect(kept).toEqual(
+        close.startsWith("later") ? [expect.stringContaining("which they put off")] : [],
+      );
     },
   );
 });

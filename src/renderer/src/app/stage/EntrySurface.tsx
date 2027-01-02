@@ -574,7 +574,7 @@ export function EntrySurface({
               : {})}
             onTurn={says ? turnOver : undefined}
             away={onBack}
-            backChoices={backChoices}
+            backChoices={onBack ? backChoices : null}
             collectRef={collectRef}
             collect={collect}
             size={shownCardSize(view.card)}

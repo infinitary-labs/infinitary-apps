@@ -4,6 +4,7 @@ import { MERGE_HELD_MARK, takesTaskFacts } from "@shared/cardStanding";
 import {
   type Card,
   passesHold,
+  SETTLE_CHANGE_MARK,
   SETTLE_FACT_VALUE_CLASS,
   SETTLE_FACTS_OPEN,
   SETTLE_LEVELS,
@@ -81,6 +82,7 @@ import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords"
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 import { ChangeBase } from "./changeBase";
+import { type CardChange, ChangeReads } from "./changeReads";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { draftApprovalWords, draftNamesChanges, draftOnlyWords } from "./draftApprovalWords";
@@ -490,9 +492,13 @@ export type SettleFactsHost = {
  * crew filed under its name.
  */
 export class SettleFacts {
-  private readonly lineReadings = new LineReadings((taskId, sharing) =>
-    this.takeChangeLines(taskId, sharing),
-  );
+  private readonly lineReadings = new LineReadings(async (taskId, sharing) => {
+    const again = await this.takeChangeLines(taskId, sharing);
+    if (!again) await this.changes.bringHomeOnce(taskId);
+    return again;
+  });
+  /** What a press on the strip's lines reads (docs/card-authoring.md, "Reading a change's lines"). */
+  readonly changes: ChangeReads;
   /** The version each task's lines were last read at, counted or not (`takeChangeLines`). */
   private readonly linesTried = new Map<string, string | undefined>();
   private readonly base: ChangeBase;
@@ -506,6 +512,31 @@ export class SettleFacts {
       () => this.host.redraw?.(),
       this.options.hostDefaultBranch,
     );
+    this.changes = new ChangeReads(
+      options,
+      (card, record) => this.changeOf(card, record),
+      () => this.host.now(),
+    );
+  }
+
+  /** The change a card's strip is about, and the version it offers, as the strip itself finds them. */
+  private async changeOf(card: Card, record: TaskRecord): Promise<CardChange> {
+    const target = settleFactsTargetOf(card, record);
+    const scoped = target ? this.resolveNonCurrentTarget(record, target) : undefined;
+    if (scoped) return { version: scoped.delivery.headSha, repoId: scoped.repoId };
+    const repoId = record.delivery?.checkTarget?.repoId ?? record.repoId ?? undefined;
+    const offers = record.delivery?.completionOffers ?? [];
+    // A closed card keeps the version it last offered, whatever the task did since.
+    const last = this.options.cardStore.ending(card.id)
+      ? offers.findLast((offer) => offer.cardId === card.id)
+      : undefined;
+    const version = last?.headSha ?? record.delivery?.headSha ?? record.delivery?.changeLines?.head;
+    if (version || record.deviceId || !record.branch) return { version, repoId };
+    // A local change no check has read yet is offered as its branch stands.
+    const head = await this.options.workspace
+      .branchHead(record.repoDir, record.branch)
+      .catch(() => undefined);
+    return { version: head ?? undefined, repoId };
   }
 
   /**
@@ -788,9 +819,10 @@ export class SettleFacts {
       /** Words, or a sentence of facts each window words in its own language. */
       title?: string | SaidSentence,
       after = "",
+      opens = OPENS_CHANGE.has(fact),
     ) =>
       refs.push(
-        `<span data-fact="${fact}"${!title ? "" : typeof title === "string" ? ` title="${escapeCardText(title)}"` : saidTitle(title)}><span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span>${after}</span>`,
+        `<span data-fact="${fact}"${!title ? "" : typeof title === "string" ? ` title="${escapeCardText(title)}"` : saidTitle(title)}${opens ? ` ${SETTLE_CHANGE_MARK}=""` : ""}><span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span>${after}</span>`,
       );
     ref("project", repo ? escapeCardText(repo.name) : DEFAULT_WORKSPACE_WORD);
     // The change by the forge's own label (`#N`, or the sent-up branch) and
@@ -831,14 +863,14 @@ export class SettleFacts {
     }
     // GitHub contributions never substitute a local comparison for the numbered request's totals.
     // Generated local files stay separate so regeneration cannot swell the written-line count.
+    // A change with no reading at the version on offer shows Changed files, never a zero.
     const localLines = factsDelivery?.changeLines;
-    const lines = usesGitHubContributionLines(
+    const fromGitHub = usesGitHubContributionLines(
       factsDelivery,
       scoped?.branch ?? record.branch ?? undefined,
       record.repoId ? this.options.repos.get(record.repoId)?.host : undefined,
-    )
-      ? contributionLinesAt(factsDelivery, offered)
-      : localLines;
+    );
+    const lines = fromGitHub ? contributionLinesAt(factsDelivery, offered) : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
       const made = "generated" in lines ? lines.generated : undefined;
       const shortWords =
@@ -860,8 +892,17 @@ export class SettleFacts {
               }),
             ]
           : [changeLinesSaid(lines.added, lines.deleted)],
+        "",
+        // A press opens the local comparison, so GitHub's count opens it only where the two agree.
+        !fromGitHub || sameTotals(localLines, lines),
       );
-    }
+    } else if (
+      !fromGitHub &&
+      (scoped ? scoped.delivery.headSha : offered && this.triedLines(record))
+    )
+      // No count to press, so the words open the change in its place. A count
+      // still being read draws neither.
+      ref("files", saidMark(said("settleChangedFiles")));
     // What merging changes in the repository's own rules (docs/project-files.md,
     // "On a merge card"), from the paths the same reading found.
     const filesLine =
@@ -1045,14 +1086,20 @@ export class SettleFacts {
     if (asked) this.lineReadings.ask(record.id, asked);
   }
 
+  /** Whether the version on offer had its lines read already, counted or not. */
+  private triedLines(record: TaskRecord): boolean {
+    return (
+      this.linesTried.has(record.id) && this.linesTried.get(record.id) === record.delivery?.headSha
+    );
+  }
+
   /** How the task's lines are asked for now: a version's first count goes ahead of the recounts. */
   private linesToRead(record: TaskRecord): LinesAsked | undefined {
     if (!record.deviceId && (!record.repoDir || !record.branch)) return undefined;
     const head = record.delivery?.headSha;
     const kept = record.delivery?.changeLines;
     const counted = head ? kept?.head === head : kept !== undefined;
-    const tried = this.linesTried.has(record.id) && this.linesTried.get(record.id) === head;
-    return { computer: record.deviceId ?? "", first: !counted && !tried };
+    return { computer: record.deviceId ?? "", first: !counted && !this.triedLines(record) };
   }
 
   /**
@@ -1278,6 +1325,21 @@ function runLink(url: string, words: string): string {
 function why(fact: SettleFact, words: string): string {
   return `<p class="inf-foot-why" data-why="${fact}">${words}</p>`;
 }
+
+/** Whether a local reading, its generated files included, adds up to GitHub's totals at the same version. */
+function sameTotals(
+  local: TaskDelivery["changeLines"],
+  github: { head: string; added: number; deleted: number },
+): boolean {
+  return (
+    local?.head === github.head &&
+    local.added + (local.generated?.added ?? 0) === github.added &&
+    local.deleted + (local.generated?.deleted ?? 0) === github.deleted
+  );
+}
+
+/** The references a press opens the change's files from (`ChangeReads`). */
+const OPENS_CHANGE: ReadonlySet<SettleFact> = new Set(["lines", "files"]);
 
 /** How much a state needs the captain, by the mark it draws. */
 const LEVEL_OF_DOT: Record<FactDotState, SettleLevel> = {

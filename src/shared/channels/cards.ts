@@ -45,6 +45,7 @@ import {
   pastCardSchema,
   shellEffectSchema,
 } from "../cards";
+import { changeFileLinesSchema, changeFilesSchema, changeVersionNameSchema } from "../changeLines";
 import { pastedFilesSchema } from "../composer";
 import { waitingPageSchema, waitingPagesSchema } from "../filesWaiting";
 import { FILE_VIEW_ID, fileViewAnswerSchema } from "../fileViewer";
@@ -274,6 +275,31 @@ export const cardChannels = {
       /** The log's text as UTF-8, base64: a kept file in UTF-16 or with a byte order mark is decoded first. */
       data: z.string(),
     }),
+  },
+  // The files of the change a card offers, then one file's lines
+  // (docs/card-authoring.md, "Reading a change's lines"). Both name the card,
+  // never a folder or a path: the home finds the change and its versions in
+  // its own record, and refuses a version or a file that is not the card's.
+  "inf:cards:change-files": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    /** The card, and the version to read; the one it offers now when null. */
+    request: z.tuple([z.string().min(1).max(200), changeVersionNameSchema.nullable()]),
+    response: changeFilesSchema,
+  },
+  "inf:cards:change-lines": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    /** The card, the version, the file's place in its list, and the line to go on from. */
+    request: z.tuple([
+      z.string().min(1).max(200),
+      changeVersionNameSchema,
+      z.number().int().nonnegative(),
+      z.number().int().nonnegative(),
+    ]),
+    response: changeFileLinesSchema,
   },
   // A piece of a card's demo recording or sound clip by its file name
   // (docs/view.md): how a view plays the home's own copy, a range at a time,

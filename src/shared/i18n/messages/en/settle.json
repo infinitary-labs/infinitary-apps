@@ -72,6 +72,7 @@
   "settleChangeDraft": "draft, your click marks it ready",
   "settleChangeDraftAgain": "its pull request is a draft again",
   "settleChangeDraftUnanswered": "the ready request got no answer, and it still reads as a draft",
+  "settleChangedFiles": "Changed files",
   "settleChecksLabel": "Checks",
   "settleChecksNotRead": "not read yet",
   "settleChecksQueuedFor": "waiting in its CI's queue for {duration}",

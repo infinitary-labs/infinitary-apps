@@ -609,6 +609,9 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       data: (name) => invoke("inf:cards:data", name),
       library: (name, offset, length) => invoke("inf:cards:library", name, offset, length),
       log: (fileName) => invoke("inf:cards:log", fileName),
+      changeFiles: (cardId, version) => invoke("inf:cards:change-files", cardId, version),
+      changeLines: (cardId, version, file, from) =>
+        invoke("inf:cards:change-lines", cardId, version, file, from),
       picture: (name) => invoke("inf:cards:picture", name),
       saveFile: (cardId, fileId) =>
         readableRequest("inf:cards:save-file", () => invoke("inf:cards:save-file", cardId, fileId)),

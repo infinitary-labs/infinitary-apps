@@ -665,6 +665,8 @@ describe("ipc contract", () => {
       "inf:cards:act",
       "inf:cards:build-menu",
       "inf:cards:build-waits",
+      "inf:cards:change-files",
+      "inf:cards:change-lines",
       "inf:cards:close",
       "inf:cards:data",
       "inf:cards:draft",

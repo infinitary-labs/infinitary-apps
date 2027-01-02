@@ -9,9 +9,10 @@ import { SPELLINGS } from "./codeNames.ts";
  * The facts the host writes on a settle card's fact strip (`SettleFacts.strip`);
  * each carries its fact in `data-fact`, present only when the host holds that fact.
  * The first seven are the task's states, one item each on the strip's status
- * line, sorted there by what needs the captain first; the last five are its
+ * line, sorted there by what needs the captain first; the last six are its
  * reference, at the line's far end in this order. `into` names the branch the
- * change goes into, the project's own included.
+ * change goes into, the project's own included; `files` stands in place of
+ * `lines` on a card whose lines could not be counted.
  */
 export const SETTLE_FACTS = [
   "checks",
@@ -25,6 +26,7 @@ export const SETTLE_FACTS = [
   "into",
   "change",
   "lines",
+  "files",
   "care",
 ] as const;
 export type SettleFact = (typeof SETTLE_FACTS)[number];
@@ -44,8 +46,25 @@ export type SettleLevel = (typeof SETTLE_LEVELS)[number];
  */
 export const SETTLE_FACT_VALUE_CLASS = "inf-foot-v";
 
+/**
+ * The mark on the fact a press opens the change's files from: its lines, or
+ * the words in their place. A reader without that view draws the plain fact.
+ */
+export const SETTLE_CHANGE_MARK = "data-inf-change";
+
 /** How the host opens a settle card's fact strip; its cells hold no `div`, so the next `</div>` closes it. */
 export const SETTLE_FACTS_OPEN = '<div class="inf-facts" data-facts>';
+
+/** A saved body whose lines open the change, as a strip written before they did is read again. */
+export function withChangeMark(body: string): string {
+  const strip = splitSettleFacts(body);
+  if (!strip || strip.facts.includes(SETTLE_CHANGE_MARK)) return body;
+  const marked = strip.facts.replace(
+    /<span data-fact="lines"[^>]*(?=>)/,
+    (open) => `${open} ${SETTLE_CHANGE_MARK}=""`,
+  );
+  return `${strip.body.slice(0, strip.at)}${marked}${strip.body.slice(strip.at)}`;
+}
 
 /**
  * A settle card's body without the host's fact strip, and the strip itself,

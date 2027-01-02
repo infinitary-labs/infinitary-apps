@@ -335,6 +335,15 @@ Mỗi khía cạnh là thấp, trung bình hoặc cao, và hình vẽ phình ra 
 Không có điểm tổng.
 Các chỉ dẫn cố định của bạn có thể nêu các điểm này để đặt [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor) của một tác vụ hoặc [ai gộp](/vi/projects/).
 
+**Các tệp đã thay đổi.**
+Nhấn vào số dòng ở chân thẻ để đọc chính thay đổi đó, trên toàn bộ cửa sổ.
+Nó mở ra danh sách mọi tệp, kèm số dòng mà mỗi tệp thêm và xóa; các tệp do chương trình viết nằm trong một nhóm đóng ở cuối.
+Nhấn một tệp để đọc các dòng của nó, và dùng phím mũi tên trái và phải để đi từ tệp này sang tệp khác.
+**Tất cả tệp** quay lại danh sách, và Esc quay lại thẻ.
+Thẻ không có số dòng sẽ hiện **Các tệp đã thay đổi** ở chỗ đó.
+Màn hình này chỉ để đọc và giữ nguyên phiên bản nó đã mở: khi thẻ có phiên bản mới hơn, **Đọc phiên bản mới hơn** sẽ mở phiên bản đó.
+Nó mở trong cửa sổ của ứng dụng và trong trình duyệt; ứng dụng trên điện thoại chỉ hiện số dòng.
+
 **Tệp để lưu.**
 Một thay đổi có thể mang theo tệp để bạn giữ, chẳng hạn một tài liệu mà nó sửa hoặc một bức ảnh được tạo từ nó.
 Mỗi tệp có một hàng với **Lưu**, và không gì đến được máy tính của bạn cho đến khi bạn nhấn nút đó.

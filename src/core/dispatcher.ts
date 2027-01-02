@@ -580,6 +580,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       const past = services.supervisor.cards.past(cardId);
       return past ? withPlaceQuestion(past, services.tasks) : null;
     },
+    "inf:cards:change-files": (cardId, version) =>
+      services.supervisor.settleFacts.changes.files(cardId, version ?? undefined),
+    "inf:cards:change-lines": (cardId, version, file, from) =>
+      services.supervisor.settleFacts.changes.lines(cardId, version, file, from),
     "inf:cards:show-past": (cardId) => {
       const past = services.supervisor.cards.past(cardId);
       if (!past)

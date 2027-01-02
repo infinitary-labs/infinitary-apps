@@ -47,6 +47,11 @@
   --wire-dim:#2e6a8c; /* far side — same cyan family, darker */
   --wire-boost:1; /* @kind other */ /* alpha multiplier — raised in light theme where thin lines wash out */
   --halo-boost:var(--halo, 1.2); /* @kind other */ /* the Firstmate's halo, lifted so it reads over the material */
+  /* code — a file's lines: plain code is --fg-1, each of these reads at least 4.5:1 on --bg-1 and on an added or removed line of it */
+  --code-keyword:#b99aff; /* violet — words the language owns */
+  --code-name:#7fdcff; /* ice cyan — functions, types and tags */
+  --code-value:#ffa257; /* ember — strings, numbers and constants */
+  --code-quiet:#929db3; /* comments and punctuation */
   color-scheme:dark;
 }
 [data-theme="light"]{
@@ -90,6 +95,10 @@
   --wire-dim:#82b4cf; /* far side — same cyan family, lighter/desaturated */
   --wire-boost:1.4; /* @kind other */
   --halo-boost:var(--halo, 1.2); /* @kind other */
+  --code-keyword:#694abf;
+  --code-name:#006597;
+  --code-value:#954d00;
+  --code-quiet:#586075;
   color-scheme:light;
 }
 /* Semantic aliases — declared on BOTH theme scopes so var() re-resolves inside [data-theme="light"] (aliases declared only on :root would freeze to dark values). */

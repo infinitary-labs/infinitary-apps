@@ -96,6 +96,7 @@
   "settleChangeDraft": "مسودة، نقرتك تجعلها جاهزة",
   "settleChangeDraftAgain": "عاد طلب السحب الخاص بها مسودة",
   "settleChangeDraftUnanswered": "لم يصل رد على طلب جعلها جاهزة، وما زالت تظهر كمسودة",
+  "settleChangedFiles": "الملفات المتغيّرة",
   "settleChecksLabel": "الفحوصات",
   "settleChecksNotRead": "لم تُقرأ بعد",
   "settleChecksQueuedFor": "بانتظار دوره في طابور CI منذ {duration}",

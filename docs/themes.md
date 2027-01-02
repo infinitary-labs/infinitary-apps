@@ -93,6 +93,11 @@ Each value left out keeps what the app draws without it, so a theme of colors al
 - **Floors.**
   Each color is moved in lightness only, never hue, until it reaches its floor (`FLOORS`): text 7:1, quiet text 4.5:1 and faint text 3:1 on the surface they read worst on, and `--accent`, `--hot`, `--danger` and `--captain` 3:1 on a card's `--bg-2`.
   What moved is listed in `moved`.
+- **Code.**
+  `--code-keyword`, `--code-name` and `--code-value` are the theme's captain, accent and hot colors, and `--code-quiet` its faint text.
+  Each is moved in lightness until it reads at least 4.5:1 on `--bg-1` and on that ground tinted as an added or a removed line,
+  the words that changed in it included (`CHANGED_TINT`),
+  and a move is not listed in `moved`.
 - **Distances.**
   `--accent` and `--hot`, and `--accent` and `--danger`, stay at least 0.12 apart in OKLab, and `--hot` and `--danger` at least 0.06 (`APART`), so a working crewmate never looks idle and an error never looks like a link.
   A theme that misses one lists it in `faults`, and a built-in theme has none.

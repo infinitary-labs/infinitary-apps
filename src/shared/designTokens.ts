@@ -50,6 +50,10 @@ export const COLOR_TOKENS: readonly ColorToken[] = [
   { name: "--wire-accent", dark: "#7fdcff", light: "#0a72a8" },
   { name: "--wire-hot", dark: "#ffa257", light: "#e8760a" },
   { name: "--wire-dim", dark: "#2e6a8c", light: "#82b4cf" },
+  { name: "--code-keyword", dark: "#b99aff", light: "#694abf" },
+  { name: "--code-name", dark: "#7fdcff", light: "#006597" },
+  { name: "--code-value", dark: "#ffa257", light: "#954d00" },
+  { name: "--code-quiet", dark: "#929db3", light: "#586075" },
 ];
 
 export const TEXT_SIZE_TOKENS: readonly ScaleToken[] = [
@@ -156,13 +160,15 @@ export function parseColor(value: string): Rgb | undefined {
 /**
  * The token whose color sits closest to a raw one, in either theme. Plain
  * RGB distance: the lint only has to name a candidate the author recognises,
- * never to prove a perceptual match.
+ * never to prove a perceptual match. A code color is never the candidate: it
+ * says what a word of code is, nowhere else.
  */
 export function nearestColorToken(value: string): string | undefined {
   const target = parseColor(value);
   if (!target) return undefined;
   let best: { name: string; distance: number } | undefined;
   for (const token of COLOR_TOKENS) {
+    if (token.name.startsWith("--code-")) continue;
     for (const themed of [token.dark, token.light]) {
       const candidate = parseColor(themed);
       if (!candidate) continue;

@@ -1301,6 +1301,11 @@ export function StackedCard({
                 width={size}
                 onRefusedLink={noteRefusedLink}
                 onOpenedLink={clearRefusedLink}
+                onReadChange={
+                  onPicture &&
+                  ((frame) =>
+                    onPicture({ index: 0, pictures: [], change: { cardId: card.id } }, frame))
+                }
               />
             </div>
           ) : undefined

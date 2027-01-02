@@ -90,6 +90,8 @@ export const DESKTOP_SUITES = [
   "careful-check-back.spec.ts",
   "carried-picks.spec.ts",
   "carried-write.spec.ts",
+  "change-reader-browser.spec.ts",
+  "change-reader.spec.ts",
   "change-story-card.spec.ts",
   "character-cinch.spec.ts",
   "check-list-card.spec.ts",

@@ -429,6 +429,20 @@ export const FRAME_BASE_STYLE = `
   .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
   .inf-foot-ref a, .inf-foot-ref [data-fact="lines"] { font-family: var(--font-mono); }
   .inf-foot-ref > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  /* The lines, or the words in their place, open the change: the reference's own look
+     with a small arrow after it. Its padding, taken back by its margin and added to its
+     widest, is its touch target.
+     Named as a button, so the frame's own button look below never takes it. */
+  .inf-foot-ref > [data-inf-change]:has(> .inf-foot-open) { overflow: visible; }
+  button.inf-foot-open { position: relative; display: inline-flex; align-items: baseline; gap: var(--space-1); max-width: calc(100% + 8px); padding: 3px 4px; margin: -3px -4px; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .inf-foot-open > .inf-foot-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  button.inf-foot-open:hover { background: none; color: var(--fg-1); }
+  /* The strip's edge cuts the padding, so the focus ring is drawn inside it, around the words. */
+  button.inf-foot-open:focus-visible { box-shadow: none; }
+  button.inf-foot-open:focus-visible::after { content: ""; position: absolute; inset: 3px 0; border-radius: var(--radius-s); box-shadow: var(--focus-ring-inset); pointer-events: none; }
+  .inf-foot-open-arrow { flex: none; align-self: center; color: var(--accent); }
+  .inf-foot-open-arrow:dir(rtl) { transform: scaleX(-1); }
+  @media (pointer: coarse) { button.inf-foot-open { max-width: calc(100% + 2 * var(--space-2)); padding: 14px var(--space-2); margin: -14px calc(-1 * var(--space-2)); } button.inf-foot-open:focus-visible::after { inset: 14px var(--space-1); } }
   /* On a card its window cuts off, the facts take one line (docs/card-authoring.md,
      "The fact strip"): the change's name gives way, and with less than 120px left
      for it the reference takes a line of its own. The name reads left to right in

@@ -139,6 +139,11 @@ A desktop window's frame is born hiding: its document carries `data-inf-private`
 The host's `theme` message then carries the window's choice and the words its labels say (`FramePrivacy`).
 A frame born without the attribute, such as a shared card's public page or a phone's card, hides nothing.
 
+The lines of a change (`docs/card-authoring.md`,
+"Reading a change's lines") are drawn in a part of the page with its own styles and root,
+which the window watches and bars like the rest of itself (`watchPrivateIn`,
+`src/renderer/src/app/privateOnScreen.ts`).
+
 ## Showing a detail
 
 Pointing at a bar shows a label saying what it hides, such as "Hidden email address.

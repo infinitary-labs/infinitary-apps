@@ -381,6 +381,10 @@ export function PastCardColumn({
                 ) => void)
               | undefined
           }
+          onReadChange={
+            onPicture &&
+            ((frame) => onPicture({ index: 0, pictures: [], change: { cardId: past.id } }, frame))
+          }
           {...(onDraft ? { onDraft } : {})}
           form={form}
           onDrawn={onDrawn}

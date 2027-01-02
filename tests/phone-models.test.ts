@@ -1,8 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import vm from "node:vm";
 import type { ApprovalMode } from "@shared/approvalMode";
 import { INVOKE_CHANNELS } from "@shared/ipc";
 import type { ModelSlotsView } from "@shared/modelSlots";
+import { type RoutingSettings, servedModelKey } from "@shared/quota";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { requests } from "../scripts/phone-requests";
 import type {
@@ -10,6 +13,7 @@ import type {
   PhonePageOutput,
   PhoneRow,
 } from "../src/renderer/src/settings/phoneSettingsPage";
+import { type QuotaFixtureSnapshot, seedQuotaFixture } from "./e2e/quotaFixtures";
 import { phoneFile } from "./helpers/phoneFiles";
 import { startPhoneHome } from "./helpers/phoneHome";
 import { PHONE_SETTINGS_ACCOUNTS } from "./helpers/phoneSettings";
@@ -117,6 +121,26 @@ class Phone {
   }
 }
 
+/** This home's Work account answers too: a choice of account needs two that can, and the shared home has one. */
+async function letWorkAnswer(home: Home, root: string): Promise<void> {
+  const dir = join(root, "allowance");
+  const snapshot: QuotaFixtureSnapshot = JSON.parse(
+    readFileSync(join(dir, "snapshot.json"), "utf8"),
+  );
+  const { personal, work } = PHONE_SETTINGS_ACCOUNTS;
+  const windows = snapshot.providers.find((row) => row.accountId === personal)?.windows ?? [];
+  seedQuotaFixture(dir, {
+    ...snapshot,
+    providers: snapshot.providers.map((row) =>
+      row.accountId === work ? { ...row, status: "ok", windows } : row,
+    ),
+  });
+  await home.asPhone(async (ask) => {
+    const line = await ask("inf:quota:refresh", []);
+    if (line.ok !== true) throw new Error(JSON.stringify(line));
+  });
+}
+
 describe("a phone sets the first mate's and the crew's models", () => {
   let home: Home;
   const asked = new Set<string>();
@@ -125,9 +149,9 @@ describe("a phone sets the first mate's and the crew's models", () => {
     vi.stubEnv("PI_OFFLINE", "1");
     for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
       vi.stubEnv(name, process.env[name]);
-    home = await startPhoneHome(scratchDir("infinitary-phone-models-"), undefined, {
-      settings: true,
-    });
+    const root = scratchDir("infinitary-phone-models-");
+    home = await startPhoneHome(root, undefined, { settings: true });
+    await letWorkAnswer(home, root);
   }, 60_000);
   afterAll(async () => {
     await home?.close();
@@ -179,12 +203,13 @@ describe("a phone sets the first mate's and the crew's models", () => {
       expect((await now())?.speed).toBe("fast");
       await phone.press("speed", "standard");
       expect((await now())?.speed ?? "standard").toBe("standard");
+      // The computer keeps a pin under the allowance catalog's name for the provider.
+      const first = async () =>
+        (await phone.read<RoutingSettings>("inf:settings:routing:get")).pins.map(servedModelKey);
       await phone.press("always", "on");
-      expect(await phone.read("inf:settings:routing:get")).toMatchObject({
-        pins: [{ provider: model.provider, id: model.id }],
-      });
+      expect(await first()).toEqual([servedModelKey(model)]);
       await phone.press("always", "off");
-      expect(await phone.read("inf:settings:routing:get")).toMatchObject({ pins: [] });
+      expect(await first()).toEqual([]);
 
       await phone.open("reset");
       await phone.press("ask:reset", "yes");
@@ -204,11 +229,12 @@ describe("a phone sets the first mate's and the crew's models", () => {
       );
       expect(keyOf(chosen)).toBe(codex.id);
 
-      await phone.open("account");
-      await phone.press("firstmate-account", PHONE_SETTINGS_ACCOUNTS.personal);
-      expect(await phone.read("inf:settings:firstmate-account:get")).toBe(
-        PHONE_SETTINGS_ACCOUNTS.personal,
-      );
+      // Each in turn, so neither can pass as the account the computer already had.
+      for (const account of [PHONE_SETTINGS_ACCOUNTS.work, PHONE_SETTINGS_ACCOUNTS.personal]) {
+        await phone.open("account");
+        await phone.press("firstmate-account", account);
+        expect(await phone.read("inf:settings:firstmate-account:get")).toBe(account);
+      }
 
       await phone.open("firstmate");
       await phone.press("firstmate-model", "");

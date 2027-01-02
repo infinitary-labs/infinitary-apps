@@ -12,8 +12,8 @@ import { OwnChromeHere } from "./ownChromeHere";
  * yes given in one never opens a stopped task or an ask-first site in the
  * other; and a button that named one does nothing in the other.
  *
- * Every order of `STEPS` of the steps below after a page opened in Chrome, on
- * the real record, its file and the real browsers over the stand-in host. What
+ * Every order of `STEPS` of the steps below after a page opened in Chrome, and
+ * of one fewer after each yes of `AFTER_A_YES`, on the real record, its file and the real browsers over the stand-in host. What
  * is right is worked out from the steps alone.
  */
 
@@ -39,6 +39,16 @@ function orders(length: number): Event[][] {
     ? [[]]
     : orders(length - 1).flatMap((order) => EVENTS.map((event) => [...order, event]));
 }
+
+/** A yes in Chrome to a site that asks first, and one after a stop: what neither may give the task in Edge. */
+const AFTER_A_YES: readonly Event[][] = [
+  ["the task opens a site that asks first", "the person says yes on the task's card"],
+  [
+    "the person presses Cancel in the browser's bar",
+    "the task opens a page",
+    "the person says yes on the task's card",
+  ],
+];
 
 const settle = async () => {
   for (let turn = 0; turn < 8; turn += 1) await flush();
@@ -215,7 +225,11 @@ it("keeps tasks in the one browser that is on, and each yes in the browser it wa
   const failures: string[] = [];
   const seen = { yes: 0, refused: 0, edge: 0 };
   const scratch = scratchDir("infinitary-own-browsers-");
-  for (const [at, order] of orders(STEPS).entries()) {
+  const every = [
+    ...orders(STEPS),
+    ...AFTER_A_YES.flatMap((first) => orders(STEPS - 1).map((order) => [...first, ...order])),
+  ];
+  for (const [at, order] of every.entries()) {
     const one = await run(join(scratch, `${at}.json`), order);
     if (one.wrong.length > 0) failures.push(`${order.join(" > ")}: ${one.wrong.join("; ")}`);
     for (const key of ["yes", "refused", "edge"] as const) seen[key] += one.seen[key];

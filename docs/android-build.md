@@ -21,6 +21,7 @@ which installs what their generators run on,
 and `node scripts/phone-files.ts` after changing what they are written from.
 From `android/`, `./gradlew :kit:build :app:assembleDebug` builds both modules and `./gradlew :app:testDebugUnitTest` runs the app's tests in Robolectric on the JVM, with no device or emulator.
 The same run draws each screen's pictures into `android/app/build/outputs/roborazzi/`, since `android/gradle.properties` turns Roborazzi's recording on; no picture is compared with a kept one.
+The phone's animations are off while it draws (`pictureScreen`), so a spinner stands still instead of being followed frame by frame, which took minutes a picture.
 `PhoneScreensTest` covers joining and the workspace, `PhoneHomeCardScreensTest` covers the Home card stage, and `PhoneSettingsScreensTest` covers Settings and its computer and appearance pages.
 All three use `PhoneScreenFixture` for their Compose rule and stand-in session.
 `./gradlew :app:connectedDebugAndroidTest` runs the emulator journeys on a running emulator or a connected phone.

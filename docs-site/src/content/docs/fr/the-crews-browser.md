@@ -186,7 +186,8 @@ Un lien vers un site listé dans une carte ou dans son fil s’ouvre aussi dans 
 
 Les tâches peuvent ouvrir des sites web dans le Google Chrome que vous utilisez déjà, connectées en votre nom, au lieu d’un navigateur à elles.
 Chaque ordinateur a son propre interrupteur, désactivé jusqu’à ce que vous l’activiez, sous **Votre propre Chrome** dans Réglages → **Intégrations**.
-L’interrupteur sera utilisable une fois l’extension Infinitary dans le Chrome Web Store ; d’ici là, le cadre indique qu’elle n’est pas encore disponible.
+Dans les versions stables, vous pouvez utiliser l’interrupteur lorsque l’extension Infinitary est disponible dans le Chrome Web Store.
+Dans les versions alpha, vous pouvez l’activer plus tôt, mais la page de la boutique ne propose pas forcément encore l’installation.
 
 1. Activez **Utiliser mon propre Chrome pour les tâches**, et lisez ce que cela atteint et ce qu’Infinitary ne peut pas garantir.
 2. Appuyez sur **Ajouter à Chrome**, et ajoutez l’extension sur la page qui s’ouvre dans votre Chrome.

@@ -32,6 +32,7 @@ import {
   enterInside,
   forgetInside,
   type InsideCopy,
+  standingOf,
   takeOverInside,
   type Uncarried,
   uncarriedInside,
@@ -81,6 +82,8 @@ type Kept = At & {
    * says so as `aside` (`Saved`).
    */
   home?: true | (Partial<Uncarried> & { unread?: readonly string[] });
+  /** How its folder here stood (`standingOf`) when a removal of this computer left it to a person (`endAll`). */
+  stood?: string;
 };
 /**
  * The record as its file has it. An app from before `aside` takes any `home`
@@ -390,9 +393,10 @@ export class TaskEnvironments {
     const file = this.#keptFile(task.taskId);
     let kept = await readKept(file);
     this.#aside.delete(task.taskId);
-    // One here runs from now on, so it may no longer hold what it did.
-    if (kept?.home && kept.runtime !== CLOUD) {
-      kept = unasked(kept);
+    // One here runs from now on, so it may no longer hold what it did, and its folder here follows it again.
+    if ((kept?.home || kept?.stood) && kept.runtime !== CLOUD) {
+      const { stood: _, ...asked } = unasked(kept);
+      kept = asked;
       await writeKept(file, kept);
     }
     const at = await this.#placeOf(task, kept);
@@ -784,7 +788,7 @@ export class TaskEnvironments {
     });
   }
 
-  /** A command is about to run in it, so what came home may no longer be all it holds. */
+  /** A command is about to run in it, or a removal asks it again, so what came home may no longer be all it holds. */
   #works(id: string): Promise<void> {
     return this.#records.run(id, async () => {
       const file = this.#keptFile(taskOfEnvironment(id));
@@ -1052,8 +1056,10 @@ export class TaskEnvironments {
    * Answers which of `taskIds` have a container that stays with work only it
    * may hold, and whether those that say what they stay for are all that is
    * left (`ended`): a later try has to ask again for any other. With `anew`,
-   * one that stopped with what it holds is started and asked again, since a
-   * person may have taken that out of it.
+   * as at a removal, one that stopped with what it holds is started and asked
+   * again, since a person may have taken that out of it. The removal then
+   * sends a person to the folder here of each that stays, so how that stands
+   * is kept: once they worked in it, neither is touched again (`#sweep`).
    */
   async endAll(
     taskIds: readonly string[],
@@ -1075,9 +1081,24 @@ export class TaskEnvironments {
       // One that shares this computer's folders, or never took the copy in, has no work they lack.
       if (!stays || kept === undefined || (kept && !kept.entered)) continue;
       staying.push(stayingOf(taskId, kept, this.#options.owner));
+      // Its runtime may have stopped answering before the sweep came to it.
+      if (anew && kept && !kept.stood) await this.#leaveTo(taskId);
     }
     const told = new Set(staying.flatMap(({ taskId, holds }) => (holds ? [taskId] : [])));
     return { ended: left.every(({ taskId = "" }) => told.has(taskId)), staying };
+  }
+
+  /** From here a person may work in the task's folder on this computer, whose reading would replace what they do. */
+  async #leaveTo(taskId: string): Promise<void> {
+    const file = this.#keptFile(taskId);
+    try {
+      const kept = await readKept(file);
+      const stood = kept?.entered && (await standingOf(folderHere(kept)));
+      if (kept && stood) await writeKept(file, { ...kept, stood });
+    } catch (error) {
+      // i18n-exempt: a log line
+      this.#options.log?.(`how the folder of ${taskId} stands was not kept: ${String(error)}`);
+    }
   }
 
   async #sweep(isOpen: (taskId: string) => boolean, anew = false): Promise<Left[]> {
@@ -1090,12 +1111,21 @@ export class TaskEnvironments {
         await this.#inTurn(taskId, async () => {
           if (isOpen(taskId)) return;
           try {
-            if (anew) await this.#works(id);
             const kept = await readKept(this.#keptFile(taskId));
             if ((await readKept(this.#leftFile(taskId)))?.id === id)
               return await this.#deleteLeft(taskId);
             if (kept?.id !== id) return await host.destroy(id);
-            await this.#endClosed(taskId, kept);
+            const now = kept.stood && (await standingOf(folderHere(kept)));
+            if (now && now !== kept.stood)
+              // i18n-exempt: a log line
+              throw new Error(`a person worked in ${folderHere(kept)} since it was left to them`);
+            if (anew) await this.#works(id);
+            try {
+              await this.#endClosed(taskId, anew ? unasked(kept) : kept);
+            } catch (error) {
+              if (anew || kept.stood) await this.#leaveTo(taskId);
+              throw error;
+            }
             await this.#forget(taskId);
           } catch (error) {
             // It may still hold work, and the next start tries again.
@@ -1272,10 +1302,13 @@ async function sharedFolders({ cwd, folders }: OpenTask): Promise<HostSpec["fold
   return [...own, ...real.filter(({ path, source }) => path !== source)];
 }
 
+/** Its task's folder on this computer, or "" for none. */
+const folderHere = ({ spec }: Kept) => pathHere(spec.workspace?.path ?? "") ?? "";
+
 /** Whether all a stopped machine holds is in the clone here, as its rest noted (`#rest`), and that clone still holds it. */
-async function isHome({ home, spec }: Kept): Promise<boolean> {
-  const cwd = pathHere(spec.workspace?.path ?? "");
-  return Boolean(home && cwd && (await holdsBrought(cwd)));
+async function isHome(kept: Kept): Promise<boolean> {
+  const cwd = folderHere(kept);
+  return Boolean(kept.home && cwd && (await holdsBrought(cwd)));
 }
 
 async function found(

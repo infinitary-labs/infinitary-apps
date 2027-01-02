@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   chmodSync,
   cpSync,
@@ -24,6 +24,7 @@ import { ContainerDriver } from "../../../worker-environments/drivers/container/
 import { nameOf } from "../../../worker-environments/drivers/container/ledger.ts";
 import { providerFailed } from "../../../worker-environments/lib/protocol.ts";
 import { JoinedHome } from "../devices/joinedHome";
+import { endEveryContainer } from "../environments/computerEnvironments";
 import { inProcess } from "../environments/containerDriver";
 import { DriverHost } from "../environments/driverHost";
 import { TaskEnvironments } from "../environments/taskEnvironments";
@@ -89,6 +90,17 @@ const GONE: Record<string, (dir: string) => string[]> = {
 
 /** What is in a container once a person took out of it all it stayed for, and worked on there. */
 const TAKEN_OUT = { files: { "notes.txt": "written since\n" } };
+
+/** What a person does in the folder a removal sent them to, each of it alone there. */
+const WORKED_THERE: Record<string, string> = {
+  "an edit": "echo more >>README.md",
+  "a new file": "echo mine >mine.txt",
+  "a commit": "echo mine >mine.txt; git add -A; git commit -qm mine",
+  "a commit on a branch of its own":
+    "git checkout -q -b mine; git commit -q --allow-empty -m mine; git checkout -q -",
+  "saved work": "echo more >>README.md; git stash -q",
+  "a staged file, taken away again": "echo mine >mine.txt; git add mine.txt; rm mine.txt",
+};
 
 const TASK = "t1";
 const PERSON = ["Crew", "crew@example.test"];
@@ -191,6 +203,8 @@ async function world(make: string) {
     inContainer: (file: string) => join(insideOf(id, dir), file),
     computer: () => computer,
     remove: () => cleanUp({ dataDir, resourcesDir, background: null, hostOf }),
+    /** What a start of the app here does, as once the computer joined again. */
+    restart: () => endEveryContainer({ dataDir, resourcesDir, hostOf, log: () => {} }),
     start: (gone = THERE) => {
       for (const folder of [dataDir, inside]) {
         rmSync(folder, { recursive: true, force: true });
@@ -353,6 +367,24 @@ async function cutEverywhere(kind: string, one: World, gone: string): Promise<nu
   }
 }
 
+/** A person takes all out of the container that it stayed for, and works on in it. */
+function takeOut(one: World): void {
+  for (const held of ["tools", "closed.txt"]) rmSync(one.inContainer(held), { recursive: true });
+  for (const [file, held] of Object.entries(TAKEN_OUT.files))
+    writeFileSync(one.inContainer(file), held);
+}
+
+/** All a person finds in the folder `dir`: its files, what is staged, its checkout, branches and saved work. */
+const seenIn = (dir: string) =>
+  execFileSync(
+    "/bin/sh",
+    [
+      "-c",
+      "ls -A; cat *.*; git status --porcelain=v2 --branch; git diff --cached; git for-each-ref refs/heads; git stash list -p",
+    ],
+    { cwd: dir, encoding: "utf8" },
+  );
+
 /** Does `use` with every world at once, and ends only once all have, so a failure leaves none at work in the next test. */
 async function inEach<T>(use: (kind: string, one: World) => Promise<T>): Promise<T[]> {
   const all = await Promise.allSettled([...worlds].map(([kind, one]) => use(kind, one)));
@@ -380,16 +412,57 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
         const at = `taken out, cut after ${answers}`;
         one.start();
         await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, before`);
-        for (const held of ["tools", "closed.txt"])
-          rmSync(one.inContainer(held), { recursive: true });
-        for (const [file, held] of Object.entries(TAKEN_OUT.files))
-          writeFileSync(one.inContainer(file), held);
+        takeOut(one);
+        // Finder's note of a folder the person only looked at is no work of theirs.
+        writeFileSync(join(one.dir, ".DS_Store"), "Bud1");
         await tryRemoval(kind, answers, at, TAKEN_OUT);
         whole = !one.app.silent;
         if (!whole) await tryRemoval(kind, Number.POSITIVE_INFINITY, `${at}, answering`, TAKEN_OUT);
         expect(one.computer().containers.has(one.container), at).toBe(false);
       }
     });
+
+    it.each([
+      ["asked before", Number.POSITIVE_INFINITY],
+      ["that no try could read yet", 0],
+    ])(
+      "leaves a folder a person worked in since as it is, beside a container %s",
+      async (_, answers) => {
+        const kind = "both of these";
+        const one = worlds.get(kind) as World;
+        for (const [did, command] of Object.entries(WORKED_THERE)) {
+          one.start();
+          await tryRemoval(kind, answers, `${did}, before`);
+          await run("/bin/sh", command, one.dir);
+          const seen = seenIn(one.dir);
+          // With nothing left that keeps it, a container that is asked goes.
+          takeOut(one);
+          const was = { ...one.computer().containers.get(one.container) };
+          // A try whose app is silent does not take the folder as it is now for how it was left.
+          for (const [again, answering] of [
+            [one.remove, 0],
+            [one.remove, Number.POSITIVE_INFINITY],
+            [one.restart, Number.POSITIVE_INFINITY],
+          ] as const) {
+            Object.assign(one.app, { asked: 0, answers: answering, silent: false });
+            const result = await again();
+            expect(seenIn(one.dir), did).toBe(seen);
+            expect(one.computer().containers.get(one.container), did).toEqual(was);
+            expect(readdirSync(one.record), did).toEqual(["environment.json"]);
+            if (!("kept" in result)) continue;
+            expect(result.kept, did).toEqual([one.dir]);
+            const said = helperWords.cleanUpSaid(result).join("\n");
+            for (const named of [one.container, one.dir]) expect(said, did).toContain(named);
+          }
+          // The person ends the container in its own app, and the folder is judged by itself.
+          one.computer().containers.delete(one.container);
+          const alone = await one.remove();
+          expect(alone.containers, did).toBeUndefined();
+          expect(alone.kept, did).toContain(one.dir);
+          expect(seenIn(one.dir), did).toBe(seen);
+        }
+      },
+    );
 
     it("ends nothing and removes no record while the tasks' folder cannot be listed", async () => {
       await inEach(async (kind, one) => {

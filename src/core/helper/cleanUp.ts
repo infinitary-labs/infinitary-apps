@@ -84,10 +84,12 @@ import { WorkingCopies } from "./workingCopies";
  * The containers its tasks ran in go first, so that each working copy is
  * judged with all that its container held in it, and while the folder still
  * says which app they are of. One goes only once its work is in that working
- * copy. One with a file or a repository that cannot come out stays for good,
- * stopped, as an unmerged working copy does, and the answer names it
- * (`containers`). A container app that does not answer, or one whose work
- * could not be read, leaves the removal unfinished. Either way the record that
+ * copy. One with a file or a repository that cannot come out stays, stopped,
+ * as an unmerged working copy does, and the answer names it (`containers`);
+ * the next removal asks it again. A container app that does not answer, or one
+ * whose work could not be read, leaves the removal unfinished. Once a person
+ * worked in the working copy a container stays with, no later try reads that
+ * container, which would replace what they did. Either way the record that
  * names the container stays with its working copy and what that is a clone of,
  * since a later try destroys one that nothing names, unread. So while those
  * records cannot be listed no container ends, and they stay with every working

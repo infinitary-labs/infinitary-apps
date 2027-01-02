@@ -322,7 +322,8 @@ What does not come back with the work:
   Git keeps those commits once the submodule is no longer checked out, so the reason then names the folder in `.git/modules`.
   An empty repository and one git ignores go with the container, as other ignored files do.
 - Staging, hooks, settings and a half-finished merge or rebase stay in the copy, and are lost if it is made again.
-- An edit a person makes in the mirror's folder is replaced at the next reading.
+- An edit a person makes in the mirror's folder is replaced at the next reading,
+  but for a folder a removal of the computer left to them (`docs/helper/container-work-at-a-removal.md`).
 
 A move off a cloud sandbox leaves less behind, since the sandbox is deleted after it:
 it brings what is staged, checks clean submodules out again,

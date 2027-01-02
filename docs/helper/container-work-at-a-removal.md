@@ -16,6 +16,19 @@ so every caller says where they are (`shippedIn`).
   or whose work could not be read for another reason,
   stays for the next try.
 
+A reading makes the working copy what the container holds, so it would replace what a person did there since.
+Terminal sends them to that folder,
+so a removal keeps how the folder of each container that stays then stands (`stood` in `environment.json`):
+its files, what is staged, its checkout, branches, tags and saved work.
+Once any of that differs, no later removal and no start of the app reads that container.
+It and the folder stay as they are, whether it was asked before or not,
+and Terminal names both again, with what the container was last known to hold.
+One that no try could read yet leaves the removal unfinished.
+The next try reads the container once the folder stands as it did, or is gone.
+A person who needs nothing more in the container removes it in its own app,
+and the next removal judges the folder alone.
+What git ignores in the folder, and Finder's own note there, count for nothing here.
+
 With each that stays,
 the record that names it (`environment.json`),
 its working copy, that copy's notes and what it is a clone of stay too,
@@ -40,3 +53,6 @@ with its working copy there or gone,
 after every answer at which its app stops,
 and reads `status` after each.
 It does the same with a container a person took all that out of while it was stopped.
+Between two removals it also edits, commits, stages and stashes in the folder that stayed,
+beside a container that was asked and one that no try could read yet,
+and finds the folder and the container untouched.

@@ -71,6 +71,7 @@ every task's program code dropped and read again.
   A Linux kernel can run with pressure accounting off (`psi=0`, or built without it), and then has no `memory.pressure`.
   The rereading sign works there too, including on a computer with no swap, if the kernel supplies that counter.
   Left out is a container there whose own limit keeps its programs from the computer's swap, because nothing the app reads tells that swap from free room.
-  A crewmate there does not hear that its programs are slowed, only that one was stopped.
+  A crewmate there hears that its programs are slowed only where they read files again fast enough (`docs/helper/a-held-task-with-no-memory-pressure.md`),
+  and otherwise only that one was stopped.
 
 `src/core/placed/crewMemory.test.ts` replays a real kernel's readings through the watch, and `src/core/crewGroups.test.ts` holds the order the limits are set in.

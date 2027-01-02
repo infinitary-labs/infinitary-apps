@@ -20,6 +20,12 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/core/crewGroups.ts": {
     APP_RESERVE_MAX_SHARE: "an app past half of memory still leaves the crew half; if memory then runs out, the kernel stops a task program first, at its higher score",
   },
+  // #3106: chosen, not measured. Held runs kept up about 48,800 pages a second; four unit test and lint
+  // runs that finished normally kept up 15 at most, none held for three looks in a row.
+  "src/core/placed/crewMemory.ts": {
+    HELD_REREAD_MIN_PAGES_PER_S: "a task rereading more slowly, as on a slow disk, is held without being told; none yet",
+    HELD_REREAD_MIN_LOOKS: "a shorter burst of rereads tells nothing; a hold that goes on is told once it lasts",
+  },
   // GitHub asks for growing waits while it keeps refusing but names no longest one; an hour is the
   // hourly allowance's window, chosen so a host that answers again is read within the hour.
   "src/core/forge/forge.ts": {

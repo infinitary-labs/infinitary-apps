@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "linux-held-notice-without-pressure-file",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A crewmate hears it is slowed on Linux without memory pressure figures",
+      "body": "Some Linux computers, such as some containers, have no memory pressure file. There, a crewmate whose programs the system held at the memory limit was told nothing and could wait for hours. Infinitary now also tells it when its programs keep reading the same files again while held. The notice itself stops and limits nothing.",
+      "picture": {
+        "dark": "linux-held-notice-without-pressure-file-dark.webp",
+        "light": "linux-held-notice-without-pressure-file-light.webp",
+        "alt": "A task's Activity list with the line Slowed pnpm check:quick: memory limit reached"
+      },
+      "noDocsSite": "The install page already says the crewmate whose program is slowed hears about it, which this makes true on more computers.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

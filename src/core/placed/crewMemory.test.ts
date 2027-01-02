@@ -1,4 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { type CrewGroups, type CrewProgram, resetCrewGroups, startCrewGroups } from "../crewGroups";
 import { CrewMemory, HELD_QUIET_MS, oomdStoppedUnits } from "./crewMemory";
 import { startCrewWatch } from "./crewWatch";
@@ -33,9 +36,11 @@ function watch(programs: CrewProgram[], oomd: string[] = []) {
   const clock = { now: 1_000_000 };
   const kept: unknown[] = [];
   const asked: string[][] = [];
+  /** Files that are there and fail every read. */
+  const unreadable = new Set<string>();
   const memory = new CrewMemory({
     files: {
-      read: (path) => files.get(path),
+      read: (path) => (unreadable.has(path) ? undefined : (files.get(path) ?? null)),
       folders: (path) =>
         path === CREW
           ? [
@@ -57,7 +62,7 @@ function watch(programs: CrewProgram[], oomd: string[] = []) {
     },
     onEvent: (event) => kept.push(event),
   });
-  return { memory, files, clock, kept, asked };
+  return { memory, files, unreadable, clock, kept, asked };
 }
 
 describe("the crew's memory watch", () => {
@@ -269,6 +274,231 @@ describe("the crew's memory watch", () => {
     clock.now += 5_000;
     await memory.look();
     expect(kept).toEqual([]);
+  });
+
+  // #3106: a computer that has `memory.pressure` must hear nothing it was not slowed by. After a
+  // failed read the running total is neither a new stall nor new `high` events.
+  it.each(["the task's memory.pressure", "the crew's memory.events"] as const)(
+    "takes no running total for new after a failed read of %s",
+    async (failing) => {
+      const program = {
+        owner: "fxfail",
+        program: "fxfail check",
+        unit: "infinitary-task-fxfail-a1b2c3d4",
+        started: 0,
+      };
+      const { memory, files, unreadable, clock, kept } = watch([program]);
+      const task = `${CREW}/infinitary-crew-fxfail.slice`;
+      const file =
+        failing === "the crew's memory.events"
+          ? `${CREW}/memory.events`
+          : `${task}/memory.pressure`;
+      const look = async (high: number, stalled: number) => {
+        files.set(`${CREW}/memory.events`, events(high));
+        files.set(`${task}/memory.pressure`, pressure("0.00", stalled));
+        files.set(
+          `${task}/infinitary-crew-${program.owner}-relief.slice/${program.unit}.scope/memory.events`,
+          events(0),
+        );
+        await memory.look();
+        clock.now += 5_000;
+      };
+      const crew = failing === "the crew's memory.events";
+      await look(1000, 9_000_000);
+      unreadable.add(file);
+      await look(crew ? 1000 : 2000, 9_000_000);
+      unreadable.delete(file);
+      // Only the count that was not read stays where it was; the other one moves.
+      await look(crew ? 1000 : 3000, crew ? 9_600_000 : 9_000_000);
+      expect(kept).toEqual([]);
+    },
+  );
+
+  // #3106: an OrbStack container without PSI, where a task's group has no `memory.pressure`.
+  // The rate is the issue's measured task, about 580,000 file pages read again a second.
+  const stat = (refaulted: number) =>
+    `anon 126156800\nfile 262144\nworkingset_refault_anon 0\nworkingset_refault_file ${refaulted}\n`;
+  const PER_LOOK = 580_000 * 5;
+
+  /** Tasks whose groups hold programs; `look` moves five seconds on, with new `high` events unless told otherwise. */
+  function crew(owners: string[], pressureFile: boolean) {
+    const programs = owners.map((owner) => ({
+      owner,
+      program: `${owner} check`,
+      unit: `infinitary-task-${owner}-a1b2c3d4`,
+      started: 0,
+    }));
+    const lab = watch(programs);
+    const refaulted = new Map(owners.map((owner) => [owner, 0]));
+    let high = 0;
+    let max = 0;
+    /**
+     * `unread` names a file this look cannot read, the crew's `memory.events` or a task's `memory.stat`.
+     * "no new high" leaves the crew's `high` count where the last look read it,
+     * and "only new max" raises its `max` count instead.
+     */
+    const look = async (
+      reread: Record<string, number> = {},
+      unread?: "crew events" | "task stat" | "no new high" | "only new max",
+    ) => {
+      if (unread === "only new max") max += 1000;
+      else if (unread !== "no new high") high += 1000;
+      lab.files.set(`${CREW}/memory.events`, events(high, 0, max));
+      if (unread === "crew events") lab.files.delete(`${CREW}/memory.events`);
+      for (const { owner, unit } of programs) {
+        const task = `${CREW}/infinitary-crew-${owner}.slice`;
+        refaulted.set(owner, (refaulted.get(owner) ?? 0) + (reread[owner] ?? 0));
+        lab.files.set(`${task}/memory.events`, events(0));
+        lab.files.set(`${task}/memory.stat`, stat(refaulted.get(owner) ?? 0));
+        if (unread === "task stat") lab.files.delete(`${task}/memory.stat`);
+        if (pressureFile) lab.files.set(`${task}/memory.pressure`, pressure("0.00", 0));
+        lab.files.set(`${task}/memory.current`, "600059904\n");
+        lab.files.set(
+          `${task}/infinitary-crew-${owner}-relief.slice/${unit}.scope/memory.events`,
+          events(0),
+        );
+        lab.files.set(
+          `${task}/infinitary-crew-${owner}-relief.slice/${unit}.scope/memory.current`,
+          "599797760\n",
+        );
+      }
+      await lab.memory.look();
+      lab.clock.now += 5_000;
+    };
+    return { ...lab, look };
+  }
+
+  it("tells a task without memory.pressure that is held once it keeps reading its files again", async () => {
+    const { look, kept } = crew(["fxreread"], false);
+    await look();
+    await look({ fxreread: PER_LOOK });
+    await look({ fxreread: PER_LOOK });
+    expect(kept).toEqual([]);
+    await look({ fxreread: PER_LOOK });
+    expect(kept).toEqual([
+      expect.objectContaining({ taskId: "fxreread", kind: "held", program: "fxreread check" }),
+    ]);
+    // Still held: the same stretch, nothing new.
+    await look({ fxreread: PER_LOOK });
+    expect(kept).toHaveLength(1);
+  });
+
+  // #3106: the kernel also holds a crew at its ceiling, where only `max` rises.
+  it("tells a held task from new max events alone", async () => {
+    const { look, kept } = crew(["fxmax"], false);
+    await look();
+    for (let i = 0; i < 2; i++) await look({ fxmax: PER_LOOK }, "only new max");
+    expect(kept).toEqual([]);
+    await look({ fxmax: PER_LOOK }, "only new max");
+    expect(kept).toEqual([expect.objectContaining({ taskId: "fxmax", kind: "held" })]);
+  });
+
+  it("goes by memory.pressure alone where the file is there, even at a zero stall", async () => {
+    const { look, kept } = crew(["fxpsi"], true);
+    for (let i = 0; i < 5; i++) await look({ fxpsi: PER_LOOK });
+    expect(kept).toEqual([]);
+  });
+
+  it("tells nothing for one burst of rereads", async () => {
+    const { look, kept } = crew(["fxburst"], false);
+    await look();
+    await look({ fxburst: PER_LOOK });
+    await look({ fxburst: PER_LOOK });
+    await look();
+    await look({ fxburst: PER_LOOK });
+    await look({ fxburst: PER_LOOK });
+    await look();
+    expect(kept).toEqual([]);
+  });
+
+  it("tells only the task that rereads, not the one beside it that is not slowed", async () => {
+    const { look, kept } = crew(["fxreread", "fxquiet"], false);
+    for (let i = 0; i < 5; i++) await look({ fxreread: PER_LOOK, fxquiet: 100 });
+    expect(kept).toEqual([expect.objectContaining({ taskId: "fxreread", kind: "held" })]);
+  });
+
+  it.each(["task stat", "crew events"] as const)(
+    "starts the looks in a row again after a look that cannot read the %s",
+    async (unread) => {
+      const { look, kept } = crew(["fxgap"], false);
+      await look();
+      await look({ fxgap: PER_LOOK });
+      await look({ fxgap: PER_LOOK });
+      await look({ fxgap: PER_LOOK }, unread);
+      // The first look back has nothing to compare with; three more are needed after it.
+      for (let i = 0; i < 3; i++) await look({ fxgap: PER_LOOK });
+      expect(kept).toEqual([]);
+      await look({ fxgap: PER_LOOK });
+      expect(kept).toHaveLength(1);
+    },
+  );
+
+  // A new stretch starts with its first fast look, not with the third that confirms it.
+  it.each([
+    { idle: 22, told: 1 },
+    { idle: 25, told: 2 },
+  ])(
+    "counts the quiet before a new hold to its first look: $idle idle looks",
+    async ({ idle, told }) => {
+      const { look, kept } = crew(["fxquietly"], false);
+      await look();
+      for (let i = 0; i < 3; i++) await look({ fxquietly: PER_LOOK });
+      for (let i = 0; i < idle; i++) await look();
+      for (let i = 0; i < 3; i++) await look({ fxquietly: PER_LOOK });
+      expect(kept).toHaveLength(told);
+    },
+  );
+
+  it("needs new high events and fast rereads in the same looks, neither alone", async () => {
+    const { look, kept } = crew(["fxeither"], false);
+    await look();
+    // The crew is held, but this task reads nothing again.
+    for (let i = 0; i < 5; i++) await look();
+    // It reads its files again, but the crew counts nothing new.
+    for (let i = 0; i < 5; i++) await look({ fxeither: PER_LOOK }, "no new high");
+    // Both, but never three looks in a row.
+    for (let i = 0; i < 3; i++) {
+      await look({ fxeither: PER_LOOK });
+      await look({ fxeither: PER_LOOK });
+      await look({ fxeither: PER_LOOK }, "no new high");
+    }
+    expect(kept).toEqual([]);
+  });
+
+  // #3106: only a `memory.pressure` that does not exist lets rereads speak; where the file is
+  // there but a read of it fails, nothing changes. Real files, so the error codes are the system's:
+  // a folder in the file's place reads as EISDIR.
+  it.each([
+    { pressureFile: "absent", told: 1 },
+    { pressureFile: "there but unreadable", told: 0 },
+  ])("with memory.pressure $pressureFile, tells $told held tasks from rereads", async (row) => {
+    const crewFolder = mkdtempSync(join(tmpdir(), "infinitary-crew-memory-"));
+    onTestFinished(() => rmSync(crewFolder, { recursive: true, force: true }));
+    const unit = "infinitary-task-fxdisk-a1b2c3d4";
+    const task = join(crewFolder, "infinitary-crew-fxdisk.slice");
+    const scope = join(task, "infinitary-crew-fxdisk-relief.slice", `${unit}.scope`);
+    mkdirSync(scope, { recursive: true });
+    if (row.pressureFile !== "absent") mkdirSync(join(task, "memory.pressure"));
+    const clock = { now: 1_000_000 };
+    const kept: unknown[] = [];
+    const memory = new CrewMemory({
+      now: () => clock.now,
+      programs: () => [{ owner: "fxdisk", program: "fxdisk check", unit, started: 0 }],
+      forget: () => {},
+      groups: () => ({ ...groups, crewFolder }),
+      refresh: () => {},
+      oomdStopped: async () => [],
+      onEvent: (event) => kept.push(event),
+    });
+    for (let i = 0; i < 5; i++) {
+      writeFileSync(join(crewFolder, "memory.events"), events(1000 * (i + 1)));
+      writeFileSync(join(task, "memory.events"), events(0));
+      writeFileSync(join(task, "memory.stat"), stat(PER_LOOK * i));
+      writeFileSync(join(scope, "memory.events"), events(0));
+      await memory.look();
+      clock.now += 5_000;
+    }
+    expect(kept).toHaveLength(row.told);
   });
 
   it("reads the units systemd-oomd stopped from the person's journal", () => {

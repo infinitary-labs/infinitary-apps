@@ -312,6 +312,32 @@ describe("the run's private temp root", () => {
     expect(readdirSync(shared)).toEqual([]);
   }, 120_000);
 
+  // A Linux run whose 3,713 tests all passed failed on "infinitary-placed-home-t7qVsD" and no
+  // more: neither who wrote there nor whether the folder's removal had failed.
+  it.skipIf(process.platform === "win32")(
+    "says what a leftover folder holds, and whether its removal failed or something made it again",
+    () => {
+      const shared = scratchDir("infinitary-shared-tmp-");
+
+      const run = runFixture(shared, { INFINITARY_FIXTURE_UNREMOVED: "1" });
+
+      expect(run.status).toBe(1);
+      expect(run.output).toContain("The unit run left 2 temp entries behind.");
+      const [, again, shut] =
+        /\n {2}infinitary-fixture-again-\w{6}\n([\s\S]*)\n {2}infinitary-fixture-shut-\w{6}\n([\s\S]*)/.exec(
+          run.output,
+        ) ?? [];
+      expect(again, run.output).toMatch(
+        /^ {4}It was removed at \S+Z, then something made it again\.$/m,
+      );
+      expect(again).toMatch(/^ {6}devices\/seen\.json \(2 bytes, written \S+Z\)$/m);
+      expect(shut, run.output).toMatch(/^ {4}Its removal failed at \S+Z: Error: E[A-Z]+\b/m);
+      expect(shut).toMatch(/^ {6}objects\/pack\.tmp \(6 bytes, written \S+Z\)$/m);
+      expect(readdirSync(shared)).toEqual([]);
+    },
+    120_000,
+  );
+
   // Approved cleanup plan: a run ends its leftover programs and fails by name,
   // including detached children holding paths scratch cleanup already removed.
   it.each(["file", "cwd", "kill", "socket", "multiple"])(

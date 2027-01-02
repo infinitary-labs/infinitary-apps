@@ -90,6 +90,7 @@ import {
 import type { CatalogModelView } from "../../src/shared/quota";
 import { computerSelectors } from "./accountSelectors";
 import { STAND_IN_CLIENT_ID, STAND_IN_CLIENT_SECRET } from "./googleStandIn";
+import { HomeAnswers } from "./homeAnswers";
 import { integrationKeys } from "./integrationKeys";
 import { outsidePlaces } from "./outsidePlaces";
 
@@ -823,6 +824,7 @@ export function startPlacedHome(options: {
     letGoUpdate: (deviceId) =>
       supervisor.updates.letGoReturned(deviceId, saveThereFor(devices, deviceId)),
   });
+  const answers = new HomeAnswers(placed);
   const dispatch = (async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
@@ -865,10 +867,13 @@ export function startPlacedHome(options: {
     if (quitted) return;
     quitted = true;
     await Promise.all([supervisor.disposeAll(), placed.stopCopies()]);
-    await placed.answersWritten();
+    // A closed task's copy here goes on being put away, as when the first mate moves (`quiesce`).
+    await leftovers?.allSettled();
+    await supervisor.settling.closing.workspacesRetired();
     signIns.dispose();
     await integrations?.dispose();
     await drop();
+    await answers.finished();
     knowledge?.close();
     db.close();
   };

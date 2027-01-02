@@ -149,7 +149,8 @@ function contextText(context: Record<string, unknown>): string {
 /**
  * The line for the on-screen card. It carries its own meaning (contract v1,
  * spec 2.2) so the prompt needs no rule about it: a card the sender says is
- * in front is what "this" means, and any other is a hint only.
+ * in front is what "this" means unless something else gives the word a meaning,
+ * and any other is a hint only.
  */
 function maybeCardContextLine(
   card: Card,
@@ -158,7 +159,7 @@ function maybeCardContextLine(
 ): string {
   // i18n-exempt: served to the first mate, a model, never shown
   const where = inFront
-    ? 'in front now, so words that point without naming ("this", "here") mean this card'
+    ? 'in front now, so a word that points without naming ("this", "here") means this card, unless the message itself, something sent with it or what was said just before gives that word something else to mean'
     : "maybe on screen, a hint only, not necessarily the topic";
   const head = `${where}: card ${card.id} (${cardPresentation(card)}) "${mark(card.title)}"`;
   // A playable preview's body is markup, not copy: an 80-character excerpt of

@@ -266,7 +266,8 @@ The reads change nothing: the stack, the phone's stack and the holds themselves 
 ## Which card is on screen
 
 A message says whether the card it names is in front of the person (`cardInFront` on `inf:converse`),
-and the line about that card then tells the first mate that words such as "this" mean it.
+and the line about that card then tells the first mate that words such as "this" mean it,
+unless the message itself, something sent with it or what was said just before gives the word something else to mean.
 
 - A window says so while the card is the one shown on Home,
   never with the conversation,

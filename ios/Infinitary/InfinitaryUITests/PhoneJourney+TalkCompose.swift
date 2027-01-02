@@ -406,6 +406,7 @@ extension PhoneJourney {
         XCTAssertEqual(payload["text"] as? String, words)
         XCTAssertEqual(payload["visibleCardId"] as? String, fixture["visibleCardId"] as? String)
         XCTAssertNotNil(payload["visibleCardId"])
+        XCTAssertEqual(payload["cardInFront"] as? Bool, true)
         XCTAssertNil(payload["pastCardId"])
         let images = try XCTUnwrap(payload["images"] as? [[String: Any]])
         // The picked photo and the pasted screenshot, in the order the box took them.

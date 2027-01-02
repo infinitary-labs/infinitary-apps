@@ -233,8 +233,14 @@ describe("a draft opened on the task's branch outside the app", () => {
   });
 
   const reads = {
-    "an explicit check": (h: Fixture) => h.service.checks.run(id),
-    "a watch read": (h: Fixture) => h.service.checks.readWatched(id, true),
+    "an explicit check": {
+      read: (h: Fixture) => h.service.checks.run(id),
+      reselected: { transient: false },
+    },
+    "a watch read": {
+      read: (h: Fixture) => h.service.checks.readWatched(id, true),
+      reselected: { kind: "superseded" },
+    },
   };
   const races = [
     { newer: "the branch's first selected request", number: 24, copyAt: head, again: false },
@@ -242,29 +248,34 @@ describe("a draft opened on the task's branch outside the app", () => {
     { newer: "a newer commit already checked out", number: 23, copyAt: newer, again: true },
   ];
   it.each(
-    Object.entries(reads).flatMap(([name, read]) => races.map((race) => ({ name, read, ...race }))),
-  )("$name leaves $newer as another check recorded it", async ({ read, number, copyAt, again }) => {
-    const h = fixture();
-    h.copy.at = { branch, head: copyAt, dirty: false };
-    let recorded: unknown;
-    h.copy.onRead = async () => {
-      h.copy.onRead = undefined;
-      h.copy.at = { branch, head: newer, dirty: false };
-      const url = `https://github.com/x/y/pull/${number}`;
-      h.forge.change = { ...h.forge.change!, number, url, headSha: newer };
-      await h.service.checks.run(id);
-      recorded = h.delivery();
-    };
-    expect(await read(h)).toMatchObject({ transient: again });
-    expect(recorded).toMatchObject({
-      prNumber: number,
-      headSha: newer,
-      checks: { headSha: newer },
-      draftHandoff: { number, head: newer, draft: true },
-      ownPublishedPull: { number, head: newer },
-    });
-    expect(h.delivery()).toEqual(recorded);
-  });
+    Object.entries(reads).flatMap(([name, { read, reselected }]) =>
+      races.map((race) => ({ name, read, reselected, ...race })),
+    ),
+  )(
+    "$name leaves $newer as another check recorded it",
+    async ({ read, reselected, number, copyAt, again }) => {
+      const h = fixture();
+      h.copy.at = { branch, head: copyAt, dirty: false };
+      let recorded: unknown;
+      h.copy.onRead = async () => {
+        h.copy.onRead = undefined;
+        h.copy.at = { branch, head: newer, dirty: false };
+        const url = `https://github.com/x/y/pull/${number}`;
+        h.forge.change = { ...h.forge.change!, number, url, headSha: newer };
+        await h.service.checks.run(id);
+        recorded = h.delivery();
+      };
+      expect(await read(h)).toMatchObject(again ? { transient: true } : reselected);
+      expect(recorded).toMatchObject({
+        prNumber: number,
+        headSha: newer,
+        checks: { headSha: newer },
+        draftHandoff: { number, head: newer, draft: true },
+        ownPublishedPull: { number, head: newer },
+      });
+      expect(h.delivery()).toEqual(recorded);
+    },
+  );
 
   it.each<[string, (h: Fixture) => void]>([
     [

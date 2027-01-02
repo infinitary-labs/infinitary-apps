@@ -67,6 +67,11 @@ test("a merged change's branch is deleted once its task closed, and an open chan
     (await page().evaluate(() => window.infinitary.tasks.board())).tasks.find(
       ({ title }) => title === ownBatchTask("meterlab", change),
     );
+  const branchOf = async (change: string) => {
+    const branch = (await task(change))?.repo?.branch;
+    if (!branch) throw new Error(`The task for ${change} has no branch`);
+    return branch;
+  };
   const branches = () =>
     hosted("for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n");
 
@@ -78,8 +83,8 @@ test("a merged change's branch is deleted once its task closed, and an open chan
     await expect
       .poll(async () => (await cardTitles()).sort(), { timeout: 120_000 })
       .toEqual(changes.map(ownBatchTitle).sort());
-    const merged = (await task("legend"))?.branch ?? "";
-    const open = (await task("axis"))?.branch ?? "";
+    const merged = await branchOf("legend");
+    const open = await branchOf("axis");
     expect(branches()).toEqual(expect.arrayContaining([merged, open]));
 
     await showCard(page(), ownBatchTitle("legend"));

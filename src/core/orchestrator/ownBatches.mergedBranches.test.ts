@@ -38,26 +38,26 @@ it("keeps a merged change's branch by what the project's open tasks build on and
     id: "part0001",
     repoId: REPO,
     branch: "fm/part0001",
-    shape: { built_on: { task: "base0001", branch: "fm/base0001", head } },
+    shape: { kind: "implement", built_on: { task: "base0001", branch: "fm/base0001", head } },
   });
   insertTask(at.tasks, {
     id: "into0001",
     repoId: REPO,
     branch: "fm/into0001",
-    shape: { into: "epic/meter" },
+    shape: { kind: "implement", into: "epic/meter" },
   });
   // Filed, not started: a task has a branch of its own only once it starts.
   insertTask(at.tasks, {
     id: "wait0001",
     repoId: REPO,
-    branch: null,
-    shape: { into: " fm/queued " },
+    branch: undefined,
+    shape: { kind: "implement", into: " fm/queued " },
   });
   insertTask(at.tasks, {
     id: "othr0001",
     repoId: "repo-other",
     branch: "fm/othr0001",
-    shape: { into: "fm/elsewhr1" },
+    shape: { kind: "implement", into: "fm/elsewhr1" },
   });
   at.repos.recordBatch(REPO, {
     ...at.record(),

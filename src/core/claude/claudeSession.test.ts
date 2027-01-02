@@ -1404,6 +1404,47 @@ describe("the client's own continuations", () => {
     session.dispose();
   });
 
+  // The installed 2.1.346 and 2.1.358 send these messages in this order; the SDK's own 2.1.234
+  // goes idle after the answer and begins a turn of its own instead.
+  it("names a subagent's end when the client goes on with a turn whose answer it already gave", async () => {
+    const reply = (id: string) => ({
+      type: "assistant",
+      parent_tool_use_id: null,
+      message: { id, model: "claude-opus-5-5", content: [{ type: "text", text: id }] },
+    });
+    const listed = (tasks: unknown[]) => ({
+      type: "system",
+      subtype: "background_tasks_changed",
+      tasks,
+    });
+    const { factory } = scriptedQuery({
+      onInput: (message, emit) => {
+        opens(emit, message);
+        emit(listed([{ task_id: "a", task_type: "local_agent" }]));
+        emit(reply("It runs in the background."));
+        emit(result({ cost: 0.01, input: 10, output: 2 }));
+        emit({
+          type: "system",
+          subtype: "task_notification",
+          task_id: "a",
+          status: "completed",
+          summary: "Counted the rivets",
+        });
+        emit(listed([]));
+        emit(reply("There are 12 rivets."));
+        closes(emit, result({ cost: 0.03, input: 30, output: 6 }));
+      },
+    });
+    const session = await createClaudeSession(baseSpec, factory);
+    const marks: unknown[] = [];
+    session.subscribe((event) => {
+      if (event.type === "turn_end" && event.usage) marks.push(event.usage.opensTurn);
+    });
+    await session.prompt("count the rivets in the background");
+    expect(marks).toEqual([{}, { jobEnded: true }]);
+    session.dispose();
+  });
+
   it("folds a steer into the continuation, and gives back one it never took in", async () => {
     const { session, harness, ends, steers } = await continuing();
     const emit = harness().emit;

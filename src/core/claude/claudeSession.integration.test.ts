@@ -612,30 +612,6 @@ describe("background work an update ends with its client, on the real client (#2
     expect(crew.wakes(taskId).filter(Boolean)).toEqual(["guidance", "job-exit"]);
   });
 
-  // A running subagent keeps the client running past its answer, so its turn stays open.
-  it("names a subagent's end when it ends after the crewmate's answer, inside the same turn", async () => {
-    const b = box(crewApi);
-    const answered = join(scratchDir("infinitary-claude-answered-"), "answered");
-    startsBackgroundWork(
-      crewApi,
-      `until [ -e '${answered}' ]; do sleep 0.05; done`,
-      (request, res) => {
-        answerText(request, res, "Both run in the background.");
-        writeFileSync(answered, "");
-      },
-    );
-    const crew = crewOn(b);
-    const { taskId } = await crew.supervisor.intake.commission({
-      title: "Count the rivets",
-      intent: { goal: "Count the rivets on the hatch.", userWords: "count the rivets" },
-    });
-    await vi.waitFor(() => expect(crew.wakes(taskId).filter(Boolean)).toHaveLength(2), {
-      timeout: 10_000,
-    });
-    await crew.supervisor.disposeAll();
-    expect(crew.wakes(taskId).filter(Boolean)).toEqual(["guidance", "job-exit"]);
-  });
-
   // The quit used to wait for the subagent's 30 s step, then told its
   // crewmate it was stopped although it had finished.
   it("stops the work of a client whose turn is over within the quit, asks its model nothing more, and says where the output is", async () => {

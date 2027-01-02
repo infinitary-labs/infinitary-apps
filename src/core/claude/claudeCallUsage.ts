@@ -107,9 +107,10 @@ export class ClaudeCallUsage {
   }
 
   /**
-   * The model gave its answer and the turn is not over: a background
-   * subagent keeps the client running, and its end makes the client ask its
-   * model again by itself. The record of that opens as a job's end does.
+   * The model gave its answer and the turn is not over: newer clients
+   * (2.1.346 and 2.1.358, not the SDK's 2.1.234) keep running while a
+   * background subagent does, and its end makes them ask the model again by
+   * themselves. The record of that opens as a job's end does.
    */
   private answered(): void {
     const { endUntold, opening } = this;

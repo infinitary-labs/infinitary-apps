@@ -29,6 +29,7 @@ export async function buildChromeExtension(out: string): Promise<void> {
   mkdirSync(out, { recursive: true });
   await build({
     configFile: false,
+    publicDir: false,
     logLevel: "warn",
     resolve: {
       alias: { "@core": join(REPO_ROOT, "src/core"), "@shared": join(REPO_ROOT, "src/shared") },
@@ -43,6 +44,7 @@ export async function buildChromeExtension(out: string): Promise<void> {
     },
   });
   copyFileSync(join(from, "manifest.json"), join(out, "manifest.json"));
+  copyFileSync(join(REPO_ROOT, "packaging/build/linux-icons/128x128.png"), join(out, "icon.png"));
   const messages = join(REPO_ROOT, "src/shared/i18n/messages");
   for (const language of readdirSync(messages)) {
     const folder = join(out, "_locales", CHROME_LANGUAGES[language] ?? language);

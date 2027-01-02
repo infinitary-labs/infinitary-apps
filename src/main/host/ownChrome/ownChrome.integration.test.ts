@@ -123,6 +123,7 @@ it("is built as one folder Chrome loads, asking for no site, cookie or storage",
   const manifest = JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8"));
   expect(readdirSync(folder).sort()).toEqual([
     "_locales",
+    "icon.png",
     "manifest.json",
     manifest.background.service_worker,
   ]);

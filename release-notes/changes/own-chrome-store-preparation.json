@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "own-chrome-store-preparation",
+      "reason": "Prepares the Chrome Web Store upload, listing and reviewer handoff. The alpha-only availability change is covered by the Your own Chrome release note."
+    }
+  ]
+}

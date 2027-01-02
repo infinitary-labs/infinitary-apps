@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "close-door-link-tests",
+      "reason": "Internal: the tests of a paired browser's connection close every connection they open, so none goes on dialing in the next test file; no app code changes."
+    }
+  ]
+}

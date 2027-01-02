@@ -79,7 +79,7 @@ function selectedChangeWords(): string {
 
 type Reread =
   | { ok: true; forge: Forge; pull: ForgePull }
-  | { ok: false; text: string; stop?: MergeStop };
+  | { ok: false; text: string; stop?: MergeStop; unopened?: string };
 
 /** What a crewmate reads about a reviewed pull request on a branch of the project that the click puts in line. */
 function projectBranchWords(branch: string, theirs: boolean): string[] {
@@ -690,6 +690,7 @@ export class MergeReviews {
         ok: false,
         text: `Cannot merge: ${fresh.text}`,
         ...(fresh.stop ? { stop: fresh.stop } : {}),
+        ...(fresh.unopened ? { unopened: fresh.unopened } : {}),
       };
     }
     const { forge, pull } = fresh;
@@ -1025,6 +1026,7 @@ export class MergeReviews {
                 : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept.`
             : `Cannot merge: ${fresh.text}`,
         ...(fresh.stop ? { stop: fresh.stop } : {}),
+        ...(fresh.unopened ? { unopened: fresh.unopened } : {}),
         ...(fresh.stop === "checks" ? { notGreen: true } : {}),
       };
     }
@@ -1149,7 +1151,7 @@ export class MergeReviews {
       ok: false,
       text: `Cannot merge: ${message}`,
       problem: message,
-      stop,
+      ...(stop === "sign-in" ? signInStop(forge) : { stop }),
       ...(caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing")
         ? { baseMoved: true }
         : {}),

@@ -490,9 +490,8 @@ export class ForgeWriteError extends ForgeError {
     failure: ForgeFailure,
     message: string,
     readonly facts?: OpenRefusalFacts,
-    beforeSend = false,
   ) {
-    super(failure, message, beforeSend);
+    super(failure, message);
     this.name = "ForgeWriteError";
   }
 }

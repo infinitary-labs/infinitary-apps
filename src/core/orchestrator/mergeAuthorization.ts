@@ -1526,9 +1526,8 @@ export function keptFeedLine(
   review?: KeptPullReview,
   hold?: SettleRefusal,
   asked?: string,
-  unopened?: string,
 ): string {
-  return englishOf(keptFeedSaid(wait, place, checks, review, hold, asked, unopened));
+  return englishOf(keptFeedSaid(wait, place, checks, review, hold, asked));
 }
 
 /**

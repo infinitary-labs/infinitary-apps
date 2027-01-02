@@ -280,7 +280,8 @@ export class DataCenterClient {
     try {
       return await this.request(method, path, body, beforeSend);
     } catch (caught) {
-      if (!(caught instanceof ForgeError)) throw caught;
+      // One that already names its outcome, as a sign-in that did not open does, keeps it.
+      if (!(caught instanceof ForgeError) || caught instanceof ForgeWriteError) throw caught;
       if (
         caught.beforeSend ||
         caught instanceof ForgeAllowanceSpent ||

@@ -33,10 +33,12 @@ import { notSignedInRefusal } from "../orchestrator/settleRefusals";
 import { readPlacementFacts } from "../placed/placementFacts";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import { forgeAuthRequired } from "../workspace/forgeAuth";
+import type { Forge, ForgeChange } from "./forge";
 import { type GitRouteHandle, openGitRoute } from "./gitEndpoint/openGitRoute";
 import { startHomeForges } from "./homeForges";
 import { BitbucketClient } from "./providers/bitbucket/client";
 import { DataCenterClient } from "./providers/bitbucket/dataCenterClient";
+import { sendMerge } from "./sendMerge";
 import {
   type ForgeRenewal,
   type ForgeSignInProvider,
@@ -289,6 +291,15 @@ describe("the home", () => {
         failure: "sign-in",
         message: expect.stringContaining(HOME_UNLOCK),
       });
+    // A merge it stops after an earlier request left, such as the read of its
+    // result, still counts as sent: the error speaks for one request alone.
+    const merging = { putIn: token } as unknown as Forge;
+    const change: ForgeChange = { number: 1, url: "", branch: "b", headSha: "h" };
+    const prepare = (sent: () => void) => void sent();
+    await expect(sendMerge(merging, change, "h", "squash", { prepare })).resolves.toMatchObject({
+      kind: "refused",
+      sent: true,
+    });
 
     const signInFact = ChangeContext.prototype.signInFact.call({} as never, forge, "repo-1");
     const merge = notSignedInRefusal(

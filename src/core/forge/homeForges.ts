@@ -268,14 +268,14 @@ export function startHomeForges(options: {
       if (!key) return undefined;
       const token = await forgeSignIns.token(key);
       const computer = token ? undefined : unopenedAs(key);
-      // Said here once, for every request of every kind of host: nothing was sent.
+      // Said here once, for every request of every kind of host. This request was
+      // not sent; an earlier one of the same act may have been, so the error
+      // never says that nothing was (`ForgeError.beforeSend`).
       if (computer)
         throw new ForgeWriteError(
           "failed",
           "sign-in",
           unopenedSignInText(forgeSignIns.nameOf(forgeHost) ?? forgeHost, forgeHost, computer),
-          undefined,
-          true,
         );
       return token;
     },

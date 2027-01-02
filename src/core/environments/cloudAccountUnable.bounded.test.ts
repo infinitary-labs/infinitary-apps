@@ -217,7 +217,7 @@ class World {
 
   /** Two accounts, boat.dev first, and a task whose sandbox is there. */
   async connect() {
-    starts = { status: 201 };
+    [starts, lists] = [{ status: 201 }, undefined];
     for (const provider of ["boat", "e2b"] as const)
       await this.cloud.add({ provider, key: "key" }, undefined, async () => provider);
     this.cloud.allow(["boat", "e2b"], ["r"]);
@@ -263,7 +263,7 @@ it("marks, skips and clears in every order of what a provider and the person do"
       const before = { unable, refused };
       const open = !unable && !refused;
       const answer = ANSWERS[how] as Answer;
-      [starts, calls] = [answer, []];
+      [starts, lists, calls] = [answer, undefined, []];
       const there = machines.size;
       let asked = true;
       if (what === "a new task starts") {
@@ -271,6 +271,8 @@ it("marks, skips and clears in every order of what a provider and the person do"
         expect(at, words).toBe(open ? "boat" : "e2b");
         asked = open;
         if (!open) starts = { status: 201 };
+        // A key that is refused is refused for its first reading too.
+        lists = starts.status === 401 ? starts : undefined;
         await world.start(at).catch(() => {});
       } else if (what === "an old task's sandbox starts again") {
         for (const one of machines.values()) one.state = "archived";
@@ -296,7 +298,9 @@ it("marks, skips and clears in every order of what a provider and the person do"
         [unable, refused, asked] = [false, false, false];
       }
       const posts = calls.filter((call) => /^POST .*(sandboxes|resume)$/.test(call));
-      expect(posts.filter((call) => call.includes("/api/v1/")).length, words).toBe(Number(asked));
+      expect(posts.filter((call) => call.includes("/api/v1/")).length, words).toBe(
+        Number(asked && answer.status !== 401),
+      );
       if (asked) {
         refused = answer.status === 401;
         if (answer.status < 300) unable = false;

@@ -90,8 +90,8 @@ test("an account that needs a plan says so as it is connected, and until the pro
     await pressKey(tryAgain, "Enter");
     await expect(unable).toHaveCount(0);
     await expect(row).not.toContainText(m.integrationsCloudUnableState());
-    expect(stand.asked.map(({ method, path }) => `${method} ${path}`)).toContain(
-      "DELETE /api/v1/sandboxes/one",
-    );
+    await expect
+      .poll(() => stand.asked.map(({ method, path }) => `${method} ${path}`))
+      .toContain("DELETE /api/v1/sandboxes/one");
   });
 });

@@ -203,13 +203,14 @@ invalid() {
   exit 2
 }
 usage() {
-  printf 'infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\n'
+  printf 'infinitary-load-axi run --processors <number> --memory-mib <number> [--one-at-a-time <name>] -- <program> [arguments]\n'
   printf 'Declare the whole run’s needs, including a simulator, virtual machine or container it starts. It waits in this computer’s line, then runs unchanged.\n'
   printf 'infinitary-load-axi run --download [--processors <number> --memory-mib <number>] -- <program> [arguments]\n'
   printf 'For a download of a few gigabytes: alone it starts at once, and it gives way while someone uses this computer.\n'
   # What Windows counts against its memory ceiling, which refuses a run that passes it.
   case ${OSTYPE:-} in msys* | cygwin*) printf 'On Windows the memory you declare is committed memory, all the run allocates, touched or not.\n' ;; esac
   printf 'Its last line names the peak memory the line measured in the run’s own process group, which leaves out such programs when the system starts them outside it.\n'
+  printf 'Runs of one --one-at-a-time name go one at a time on this computer; a waiting one keeps its place and reserves nothing.\n'
 }
 
 # Set once the app answered that the run waits, a claim timed out or this
@@ -291,6 +292,7 @@ started_signal() {
 shift
 cpu=
 memory=
+name=()
 download=
 separator=
 while [ "$#" -gt 0 ]; do
@@ -302,6 +304,11 @@ while [ "$#" -gt 0 ]; do
     --memory-mib)
       [ "$#" -ge 2 ] && [ -z "$memory" ] || invalid 'Name memory once, in MiB.'
       memory=$2; shift 2 ;;
+    --one-at-a-time)
+      # An empty value, such as a caller's unset variable, or a dash-prefixed value such as -- or --help,
+      # must not start unnamed, swallow the separator, or forward a flag to claim.
+      [ "$#" -ge 2 ] && [ -n "$2" ] && [ "${2#-}" = "$2" ] && [ "${#name[@]}" -eq 0 ] || invalid 'Give --one-at-a-time once, with a name.'
+      name=(--one-at-a-time "$2"); shift 2 ;;
     --download)
       [ -z "$download" ] || invalid 'Name --download once.'
       download=1; shift ;;
@@ -310,6 +317,8 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 if [ -n "$download" ] && [ -z "$cpu$memory" ]; then
+  # The line keeps the name with a place, which a download alone never takes.
+  [ "${#name[@]}" -eq 0 ] || invalid 'Name processors and memory too: a download alone takes no place in the line, so --one-at-a-time cannot hold it back.'
   [ -n "$separator" ] && [ "$#" -gt 0 ] || invalid 'Name the program after --.'
 else
   [ -n "$cpu" ] && [ -n "$memory" ] && [ -n "$separator" ] && [ "$#" -gt 0 ] || invalid 'Name processors, memory and the program after --.'
@@ -338,6 +347,7 @@ if [ -z "$group$again" ]; then
       [ "${!at}" = "$word" ] || continue 2
     done
     printf 'state: started at once with no hold, since its project lists "%s" as taking its own place in this computer'"'"'s line\n' "$line" >&2
+    [ "${#name[@]}" -eq 0 ] || printf 'note: --one-at-a-time does not apply to it, since the name belongs to a hold; give the name where that command asks for its own place\n' >&2
     exec -- "${paced[@]}" "$@"
   done <<< "$listed"
 fi
@@ -374,7 +384,7 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
     eval "exec $spare>&2 2>/dev/null"
   fi
   set -m
-  "$BASH" "$0" _group "$$" "$spare" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
+  "$BASH" "$0" _group "$$" "$spare" run --processors "$cpu" --memory-mib "$memory" "${name[@]}" -- "$@" <&0 &
   child=$!
   set +m
   [ -z "$spare" ] || eval "exec 2>&$spare $spare>&-"
@@ -491,7 +501,7 @@ ask_again() {
   say_refused
   { read -r -t "${retryDelay:-2}" _ <>/dev/udp/127.0.0.1/9; } 2>/dev/null
   exec "$BASH" "$0" _again "$group" "$outerWrapper" "${retryDelay:-2}" "$lost" \
-    run --processors "$cpu" --memory-mib "$memory" -- "${program[@]}"
+    run --processors "$cpu" --memory-mib "$memory" "${name[@]}" -- "${program[@]}"
 }
 # An exit trap makes bash catch a hangup or a termination, so one that came as it
 # execs would be lost, and a cancelled run would go on or start its program.
@@ -518,7 +528,7 @@ while :; do
   # and every later one is the launcher's to name.
   starting=1
   { answer=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
-    exec /bin/sh "$launcher" claim --pid "$self" --processors "$cpu" --memory-mib "$memory" "${parent[@]}" "${caller[@]}" 2>&1); } 2>/dev/null
+    exec /bin/sh "$launcher" claim --pid "$self" --processors "$cpu" --memory-mib "$memory" "${name[@]}" "${parent[@]}" "${caller[@]}" 2>&1); } 2>/dev/null
   code=$?
   starting=
   state=

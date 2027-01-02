@@ -14,10 +14,10 @@ import {
   type LoadJobs,
   LoadLine,
   MOVED_PLACE_MS,
-  workLoadLine,
 } from "./loadLine";
 import { type Held, tableLaunch } from "./loadRunCalls";
 import { type ProcessReading, processesFromPs } from "./processResources";
+import { workLoadLine } from "./workLoadLine";
 
 // INF-1685 accepted direction A: the plan's worked 14-core case and its busy
 // lone-run rule. Identities are recorded Mac metadata from processResources.test.ts.

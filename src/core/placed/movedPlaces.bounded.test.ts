@@ -11,9 +11,10 @@ import { movingOffLine } from "../tasks/movingOffLine";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { ComputerLoads } from "./computerLoads";
-import { LoadLine, workLoadLine } from "./loadLine";
+import { LoadLine } from "./loadLine";
 import { MovedPlaces, placesDueOn, placesHeld } from "./movedPlaces";
 import { type ProcessReading, processesFromPs } from "./processResources";
+import { workLoadLine } from "./workLoadLine";
 
 // INF-15034, the captain: "moving a task should not break continuity of
 // anything. it should be almost not perceivable by the user". The rule, in one

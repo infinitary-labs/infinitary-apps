@@ -23,7 +23,9 @@ A cloud sandbox takes none of the computer's processors, so it has no place in t
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
 A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
 A large download is started with `run --download`, which gives way on the network and, alone, takes no place in the line ([paced-downloads.md](paced-downloads.md)).
-`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
+`infinitary-load-axi run --processors <number> --memory-mib <number> [--one-at-a-time <name>] -- <program> [arguments]` declares positive processor equivalents and memory in MiB,
+then waits for admission.
+Runs that share a name never overlap ("Runs that go one at a time").
 The launcher runs `resources/axi-bin/infinitary-load-run` in `/bin/bash` where there is one and otherwise in the bash on the search path, as on NixOS, and answers `NO_BASH` without starting anything when there is none.
 The bare listing reads commands and folders through that wrapper in the same bash, and with no bash it answers with the app's listing alone, without commands and folders.
 The launcher starts its waiting child in a native process group before asking, and the app verifies that group's live process identity.
@@ -221,6 +223,45 @@ A hold with neither keeps its reservation until its group ends, since it may be 
 Until then the line refuses to cancel it, sends no quiet-run, over-ask or graphics notice about it and counts no program's use as its task's.
 So on Windows a run that outlived the update to this version cannot be cancelled by its id until it ends.
 
+## Runs that go one at a time
+
+Runs that must not overlap,
+such as checks that share one database or one lock file,
+share a name:
+`infinitary-load-axi run --processors 2 --memory-mib 4096 --one-at-a-time staging-check -- <program>`.
+Without it each such run takes its place in the line, starts, and then waits inside its program for the others while it holds the processors and memory it declared.
+At most one run of a name is going at a time on a computer, whichever task or project each is of; each computer's line knows only its own runs, so runs on two computers do not wait for each other.
+While one is going,
+the others keep their places and reserve nothing,
+hold back no run without that name,
+and are not first in line,
+so they use none of the passing window ("Capacity and pressure"),
+across an app restart too.
+Runs of one name start in the line's usual order, and no smaller one passes an earlier one of its name that waits for room, since the earlier one would then wait for all of it.
+The captain's recorded `load-line` override and turning the System resource scheduler off pass waits for room, never a run going under the same name.
+A run whose program exited no longer counts as going, whatever it left running, as it reserves nothing either ("A whole group's lifetime").
+A held run counts as ahead of it the run going and the runs it really waits behind, and a run behind a held one does not count it (`aheadOf` in `src/core/placed/loadLine.ts`).
+In the computer's snapshot (`LoadRun.waitingFor`,
+`LoadRun.lapsed`,
+`load-one-at-a-time-wait.md`),
+a waiting run held behind another run of its name names that run's id (the going run,
+or the first waiting run in line when none of that name is going),
+and a waiting run whose admission lapsed uncollected carries `lapsed: true` so readers tell it from an unavailable resource reading;
+task reads and claims omit both so one task never sees another task's hold id.
+Its wrapper prints `oneAtATime`, words naming the run's name and saying it starts once that run ends (`loadNameWords`).
+A name is 1 to 64 letters,
+digits,
+dots,
+hyphens or underscores and starts with a letter or digit (`src/core/placed/loadName.ts`);
+any other name,
+an empty one such as an unset variable,
+or the option given twice or without a name refuses before anything starts.
+So does a name beside `--download` with no declared needs,
+since a download alone takes no place in the line for the name to hold.
+A nested run may give the name its outer run holds; any other name refuses, naming the outer run as the place to give it, because the outer hold is what the line keeps apart.
+A command its project lists as taking its own place starts with no hold, so the wrapper prints that the name does not apply to it ("A listed command").
+The name is saved with the hold and with its line in the journal; a run asking again for the place an app restart ended gives its name again, since a kept place matches by task and declaration alone.
+
 ## A listed command
 
 A project lists the commands that take their own place in the line in its `.infinitary/settings.json`, as `ownPlaceCommands`: each the program and its leading arguments, such as `pnpm check:changed` ([Project files](project-files.md), "Settings").
@@ -262,18 +303,43 @@ Windows starts no supervisor and sends no receipt; the line takes a run's launch
 Each computer that runs work has a switch, System resource scheduler, on its row in Settings → Devices ([Devices](devices.md), "While it works"), and the line waits runs their turn only while it is on.
 It is off unless someone turned it on: many people found a line that held their crew's runs, on by default, confusing.
 The first mate's computer keeps every computer's switch, its own included, in `load/scheduler.json` beside its saved holds (`SchedulerSwitches`, `src/core/placed/schedulerSwitches.ts`), and sends a work computer's in each `inf:computer:load` order as `scheduler`; a work computer whose home sends none keeps its line on.
-With it off, the line admits every claim at its first claim, journals the admission with the basis `scheduler-off`, and runs no capacity, pressure, disk-floor or too-big check, so no run waits, no claim is refused as too big and no large-ask warning comes; the line's answer and a task's read say `scheduler: "off"`.
+With it off,
+the line admits every claim at its first claim except one waiting for a `--one-at-a-time` name already going ("Runs that go one at a time"),
+journals the admission with the basis `scheduler-off`,
+and runs no capacity,
+pressure,
+disk-floor or too-big check,
+so no unnamed run waits,
+no claim is refused as too big and no large-ask warning comes;
+the line's answer and a task's read say `scheduler: "off"`.
 A run still keeps its id,
 its cancel,
 its peak line,
 its release entry and its kept record,
 so the task's Timeline still counts it as Checks,
-and a quiet run's or a waiting run's wake never comes,
-since none waits;
-a run past its ask still wakes its crewmate,
-which needs no waiting run.
+and a run past its ask still wakes its crewmate;
+a quiet run's,
+finished-task blockage's and waiting run's wakes (`QuietRun`,
+`LineBlocked`,
+`LineWait`) still fire when a `--one-at-a-time` run waits there,
+while automatic waiting-work moves (`WaitingMoves`) leave those tasks to the line's move card.
+In both `QuietRun` and `LineBlocked`,
+whether the scheduler is on or off,
+a run waiting under `--one-at-a-time` (`LoadRun.waitingFor`,
+`tallyWaitingRuns`,
+`waitingForRun`) counts only for the run it waits on,
+and a lapsed uncollected admission (`LoadRun.lapsed`) counts for none,
+so unrelated quiet or finished-task runs are neither woken nor reported as holding it back.
 The crew's memory warnings, the Mac's disk-floor pause of a whole computer's work, Linux and Windows crew memory ceilings and placement are not the line, and stay as they are.
-Turning it off while runs wait there asks first, naming how many ([Devices](devices.md), "While it works"); each waiting run then starts at its next claim, and every running run keeps going.
+Turning it off while any waiting run would start asks first,
+naming how many waiting runs would start (`ComputerLoads.runsWaiting`,
+`runsStartingWithoutScheduler`;
+[Devices](devices.md),
+"While it works"):
+runs waiting behind a going `--one-at-a-time` name and lapsed uncollected admissions are left out,
+and when several wait under one unheld name only the first of them counts;
+each of those waiting runs then starts at its next claim,
+and every running run keeps going.
 The first mate's card for it says the same count, and its press answers the question (`device-scheduler`).
 Turning it on is immediate: the runs already going count against the room, and the next claim waits its turn as before.
 Neither ever stops, pauses or re-queues a running run.
@@ -432,7 +498,11 @@ It also carries what finished tasks left on that computer, when the list names a
 Each task share carries its state when the task is open: `waiting-in-line` while a heavy run of it waits in that computer's line, else `working` while a heavy run of it runs there, its crewmate's turn runs or starts, or its work posture reads a turn or background job, else `idle` (`pressureTaskState`).
 The wake carries the reading's tied machines with each one's task keys (`machines`; `docs/helper.md`, "A task's machines"), and tells the first mate that its one card names each task's holding, its memory and machines by kind and size, a machine two or more tasks tie as shared, and each task's state, and may offer, for an idle task, one press that asks that task with `steer_crewmate` to shut down what it holds, such as a simulator, emulator or virtual machine, until it needs it again.
 The crewmate decides whether shutting down costs more than it frees; the app stops nothing, and a working or waiting task is never asked this way.
-When a finished task's run still counts as running in a computer's line while another run waits there, the first mate hears it once for that run (`line-blocked`, `LineBlocked` in `src/core/placed/leftBehindNotices.ts`), with the same list; this reads the line facts the resource feed already carries and stops nothing.
+When a finished task's run still counts as running in a computer's line while another non-lapsed run waits for room or waits on it under `--one-at-a-time` (`waitingForRun`),
+the first mate hears it once for that run (`line-blocked`,
+`LineBlocked` in `src/core/placed/leftBehindNotices.ts`),
+with the same list;
+this reads the line facts the resource feed already carries and stops nothing.
 It tells only once that computer's own list names the run, which it does only after the task's close has finished its own cleanup there; a list that cannot be read, or a computer without the list, tells nothing.
 A computer's line wakes the first mate (`line-wait`,
 `LineWait` in `src/core/placed/lineWait.ts`) only when it holds a choice:
@@ -659,14 +729,26 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 
 ## A quiet run
 
-A running run whose processes use almost no processor for 10 minutes while another run waits in its line wakes its task's crewmate once (INF-11418, the captain's "the stuck-run wake").
+A running run whose processes use almost no processor for 10 minutes while another non-lapsed run waits for room or waits on it under `--one-at-a-time` wakes its task's crewmate once (INF-11418,
+the captain's "the stuck-run wake").
 The line measures each running run's quiet stretch from its group's processor time in each process table: the stretch goes on while the group's processes together used at most `QUIET_CPU` (5 percent of one processor, `src/core/placed/quietStretch.ts`) on average since it began, and begins again at the reading where they used more.
 A process new since the last table counts all the processor time it ever used, a run whose program exited has no stretch, and a group with a process whose processor time could not be read has none, since not knowing is not quiet.
 A stretch begins only once the group has been seen working: its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in, as after a restart, or used more than `QUIET_CPU` between two tables.
 A run that holds its place with a placeholder program while its work runs in another process group, as a listed command may ("A listed command"), never works in its own group and so is never quiet; nor is a run that used under 5 seconds before the line first read it and nothing since.
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
-The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
-It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.
+The home reads it from the resource feed (`QuietRun`,
+`src/core/placed/quietRun.ts`):
+once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one non-lapsed run waiting for room or waiting on that run under `--one-at-a-time` (`waitingForRun`),
+the run's open or active task hears a `heavy-run-quiet` wake through its own lane,
+once per run,
+remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
+It names the computer,
+the run's hold,
+its declaration,
+how long it has been quiet and has run,
+and how many runs wait on it or for room,
+and tells the crewmate to cancel the run with its own command if its program is stuck,
+or leave it if it is still working.
 It only informs: the line never ends, pauses or slows a run, and a run waiting on the network is told the same.
 
 ## What a program holds
@@ -1127,7 +1209,7 @@ It reads the home's resource feed, looks the lines over at most every 15 seconds
   Activity says it when the move is asked and when it is done, naming the wait and both computers, in every catalog language; the phone apps word the same saved facts.
   A move that does not finish wakes the first mate with `computer-move-unfinished`, which says the app may ask again, and a cancelled one leaves the task on that computer for every later wait.
 
-The line's notice leaves these tasks to the app (`WaitingMoves.movesItself`).
+The line's notice leaves these tasks to the app (`WaitingMoves.movesItself`) while that computer's scheduler is on.
 Its own card still offers only a computer with an empty line, whatever is left of its hours (`lineDestinations`), so a move beside a running run asks no card.
 It offers the rest, and a task the app tried for such a computer and could not move:
 no move check passed,
@@ -1166,11 +1248,13 @@ A failed or slow read, or a `MemTotal` not below installed memory (a WSL 1 distr
 ## The journal
 
 Beside its saved holds the line appends one JSON line per event to `load/journal.jsonl`, with the wall-clock time, task id, hold and declaration.
+A run joining the line with a name to go one at a time under has it there (`oneAtATime`).
 Each line about a run whose task priority is not normal names it (`priority`), and one ranked by an owed rebuild says so (`rebuild`).
 It records a run joining the line and how many runs wait ahead of it,
 each admission with the capacity it compared against and its basis (measured capacity,
 installed memory for a lone run,
-or a recorded override) and,
+a recorded override,
+or `scheduler-off`) and,
 for a run that passed the first in line,
 that run's hold,
 a blocked front with that capacity and which passing rule applied (`window` while smaller runs may pass,
@@ -1360,6 +1444,30 @@ absent until the computer's first answer decides it,
 starting a claim there at once.
 `src/core/placed/uncollectedAdmissions.test.ts` covers an admission no claim collected: it lapses at two minutes and the run behind it starts, and it rejoins in its place on its wrapper's verified claim; it checks every order of five events (a reading, a timer pass, a verified claim, a claim on an unreadable table, two minutes passing and a restart) on the real line against three rules: a run its wrapper may have been told to start stays running, an uncollected admission stops counting at a pass two minutes after it, and a lapsed run waits until its wrapper's verified claim.
 `src/core/placed/loadCancel.test.ts` checks on the real line that only a run's own task can cancel or list it, every asking task against every hold, and that a cancelled waiting run keeps no place and its wrapper cannot join again, in every order of the sampler's pass and a held claim; it also covers the kill after the grace, a group that outlives the kill, a run that ends while its cancel reads the table, a reused process number, which is never signalled, and a bounded check that a cancel signals a group only while a process in it lives and the run leaves, in every leader and group state up to two other processes, with Mac and Linux signal answers, and a Mac refusal over another user's living process still refusing.
+`src/core/placed/loadOneAtATime.test.ts` checks on the real line,
+in every order of four events (two runs of one name and an unnamed one asking,
+a program ending with a process left behind,
+a group ending,
+a restart and memory pressure),
+that at most one run of a name is going,
+that they start in the order they asked,
+and that a held one keeps no other run waiting;
+it also covers the passing window a held run leaves unused across a restart,
+a smaller run of the same name with and without a recorded override,
+scheduler-off serialization,
+long-wait notices (`QuietRun`, `LineBlocked`, `LineWait`, `WaitingMoves`),
+`waitingFor` and `lapsed` snapshot scoping and task-read stripping,
+`ComputerLoads.runsWaiting` counts for turning the scheduler off (including lapsed named admissions, ordinary unavailable readings, and rejected remote snapshots),
+priority order among waiting runs of one name,
+and the names,
+unreadable-table changes and nested runs refused.
+`src/core/placed/loadOneAtATime.integration.test.ts` runs the real wrapper through the task channel:
+three runs of one name never overlap and start in order while an unnamed run starts at once,
+a bad name starts nothing,
+a listed command says the name does not apply,
+and cancelling a holder,
+killing its process group,
+or restarting the app after the holder ends each frees the name while a surviving holder keeps it across a restart.
 `src/core/placed/loadOwnPlace.integration.test.ts` runs the real wrapper through the task channel in a working copy whose settings file lists one of its scripts, and checks that the listed script starts at once from a folder inside it with no hold or journal entry, keeping its output and exit status, while an unlisted program and a project listing none still take a hold.
 `src/core/placed/loadPeak.test.ts` checks on the real line that the peak a wrapper reads is the one its release entry writes, in every order of readings, the program's end, the request and the group's end, that a run no reading measured says so, that a cancelled run's release keeps the cancel as its reason when the request sees its group end first, and a bounded check that the answer says the task cancelled the run exactly when the cancel found its program running, for a program running or already ended at the cancel and every order of the group's end, the request, a sampler's pass and a second passing; `src/core/placed/loadPeak.integration.test.ts` runs real native wrappers through the task channel with real process readings and checks the end line after the program's output and its release entry.
 `src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line; with a real keeper outside a run's group that never collects the processes it moves there, a run whose group holds only zombies when its program ends leaves the line with its peak, and a run whose program left a living process says so in its end line and listing and its cancel ends it.

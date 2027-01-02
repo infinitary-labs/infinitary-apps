@@ -107,6 +107,43 @@ describe("what the line's card then offers", () => {
     warn.mockRestore();
   });
 
+  it("leaves a waiting task to the line's card when its computer's scheduler is off", async () => {
+    const offView = () => ({
+      computers: w
+        .view()
+        .computers.map((each) =>
+          each.computerId === null && each.load?.status === "fresh"
+            ? { ...each, load: { ...each.load, scheduler: "off" as const } }
+            : each,
+        ),
+    });
+    const w = waitingWorld({
+      start: NOW,
+      overrides: { snapshot: offView },
+    });
+    w.waits(row);
+    expect(w.sweep.movesItself("ledger", null)).toBe(false);
+    expect(w.sweep.movesItself("ledger")).toBe(false);
+    await w.sweep.observe(offView());
+    expect(w.asked).toEqual([]);
+  });
+
+  it("reads no snapshot per waiter when the caller supplies the fresh scheduler state", () => {
+    const w = waitingWorld({ start: NOW });
+    let snapshots = 0;
+    w.onSnapshot(() => {
+      snapshots += 1;
+    });
+    for (const id of ["ledger", "meter", "relay"]) w.waits({ ...row, taskId: id });
+    expect(w.sweep.movesItself("ledger", null, false)).toBe(true);
+    expect(w.sweep.movesItself("meter", null, false)).toBe(true);
+    expect(w.sweep.movesItself("relay", null, false)).toBe(true);
+    expect(w.sweep.movesItself("ledger", null, true)).toBe(false);
+    expect(w.sweep.movesItself("meter", null, true)).toBe(false);
+    expect(w.sweep.movesItself("relay", null, true)).toBe(false);
+    expect(snapshots).toBe(0);
+  });
+
   // INF-23736's plan, part 2: "The line's notice keeps today's rule, so no new card asks."
   it("offers nothing new when only a computer that already runs something was tried", async () => {
     const w = waitingWorld({ start: NOW, overrides: { choose: async () => "unsure" } });

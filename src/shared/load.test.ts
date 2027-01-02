@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { HERE } from "./deviceNames.ts";
 import { inLanguage } from "./i18n/current.ts";
-import { type LoadRun, loadRunUnavailableWords, loadRunWords } from "./load.ts";
+import {
+  type LoadRun,
+  loadRunsKey,
+  loadRunUnavailableWords,
+  loadRunWords,
+  runsStartingWithoutScheduler,
+  tallyWaitingRuns,
+  waitingForRun,
+} from "./load.ts";
 
 const GIB = 1024 ** 3;
 const base = { id: "6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10", taskId: "A" } as const;
@@ -91,6 +99,81 @@ describe("a task record's Run value", () => {
     ]);
     expect(inLanguage("de", () => loadRunUnavailableWords("Mac mini"))).toBe(
       `Laufstatus auf ${name} nicht verfügbar`,
+    );
+  });
+});
+
+describe("waiting runs scoped by one-at-a-time waitingFor and lapsed", () => {
+  const holderA = "11111111-1111-4111-8111-111111111111";
+  const holderB = "22222222-2222-4222-8222-222222222222";
+  const waiterForA: LoadRun = {
+    ...inLine,
+    id: "33333333-3333-4333-8333-333333333333",
+    waitingFor: holderA,
+  };
+  const roomWaiter: LoadRun = {
+    ...inLine,
+    id: "44444444-4444-4444-8444-444444444444",
+  };
+  const unavailableWaiter: LoadRun = {
+    ...inLine,
+    id: "55555555-5555-4555-8555-555555555555",
+    reason: "unavailable",
+  };
+  const lapsedWaiter: LoadRun = {
+    ...inLine,
+    id: "66666666-6666-4666-8666-666666666666",
+    reason: "unavailable",
+    lapsed: true,
+  };
+  const runs: LoadRun[] = [
+    { ...running, id: holderA },
+    { ...running, id: holderB },
+    waiterForA,
+    roomWaiter,
+    lapsedWaiter,
+  ];
+
+  it("tallies named waiters only for their blocker, counts room and ordinary unavailable waiters, and excludes lapsed admissions", () => {
+    const tally = tallyWaitingRuns(runs);
+    expect(tally.total).toBe(2);
+    expect(waitingForRun(tally, holderA)).toBe(2);
+    expect(waitingForRun(tally, holderB)).toBe(1);
+
+    const onlyNamedAndLapsed = tallyWaitingRuns([
+      runs[0] as LoadRun,
+      runs[1] as LoadRun,
+      waiterForA,
+      lapsedWaiter,
+    ]);
+    expect(waitingForRun(onlyNamedAndLapsed, holderB)).toBe(0);
+    expect(waitingForRun(onlyNamedAndLapsed, holderA)).toBe(1);
+
+    const withOrdinaryUnavailable = tallyWaitingRuns([
+      runs[0] as LoadRun,
+      unavailableWaiter,
+      lapsedWaiter,
+    ]);
+    expect(waitingForRun(withOrdinaryUnavailable, holderA)).toBe(1);
+  });
+
+  it("counts only non-lapsed waiting runs without waitingFor as starting when the scheduler turns off", () => {
+    expect(runsStartingWithoutScheduler(runs)).toBe(1);
+    expect(runsStartingWithoutScheduler([runs[0] as LoadRun, waiterForA, lapsedWaiter])).toBe(0);
+    expect(runsStartingWithoutScheduler([unavailableWaiter, lapsedWaiter])).toBe(1);
+    // Older computers send neither field, so every waiting run counts as before.
+    expect(runsStartingWithoutScheduler([roomWaiter, { ...inLine }])).toBe(2);
+  });
+
+  it("changes loadRunsKey when a waiting run's waitingFor or lapsed changes", () => {
+    expect(loadRunsKey([waiterForA])).not.toBe(
+      loadRunsKey([{ ...waiterForA, waitingFor: holderB }]),
+    );
+    expect(loadRunsKey([waiterForA])).not.toBe(
+      loadRunsKey([{ ...waiterForA, waitingFor: undefined }]),
+    );
+    expect(loadRunsKey([unavailableWaiter])).not.toBe(
+      loadRunsKey([{ ...unavailableWaiter, lapsed: true }]),
     );
   });
 });

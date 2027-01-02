@@ -215,6 +215,41 @@ describe("a download that gives way", () => {
     },
   );
 
+  // docs/heavy-runs.md, "Runs that go one at a time". Failure: a named download that takes no
+  // place starts beside another run of its name, or one with a place loses the name.
+  it("goes one at a time under a name only with a place in the line, and is refused without one", async () => {
+    const f = await setup("works");
+    const name = ["--one-at-a-time", "mirror"];
+    const needs = ["--processors", "1", "--memory-mib", "64"];
+    for (const flags of [
+      ["--download", ...name],
+      [...name, "--download"],
+    ]) {
+      const refused = f.start(["run", ...flags, "--", ...SAYS]);
+      expect(await refused.ended).toBe(2);
+      expect(refused.output()).toBe("");
+      expect(refused.errors()).toContain("Name processors and memory too");
+    }
+    expect(f.line.snapshot().runs).toEqual([]);
+
+    const going = f.start([
+      "run",
+      "--download",
+      ...name,
+      ...needs,
+      "--",
+      "/bin/sh",
+      "-c",
+      "echo up; exec sleep 300",
+    ]);
+    await vi.waitFor(() => expect(going.output()).toBe("up\n"), { timeout: 30_000 });
+    const next = f.start(["run", "--download", ...needs, ...name, "--", ...SAYS]);
+    await vi.waitFor(() => expect(next.errors()).toContain("Another run named mirror is going"), {
+      timeout: 30_000,
+    });
+    expect(next.output()).toBe("");
+  });
+
   it("lists a declared download by its own program", async () => {
     const f = await setup("works");
     const run = f.start([

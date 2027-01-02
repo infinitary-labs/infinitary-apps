@@ -4,7 +4,7 @@
 
 | Dashboard field | Source |
 | --- | --- |
-| Languages | All 14 extension languages, using the package’s locale names |
+| Languages | All 15 extension languages, using the package’s locale names |
 | Category | Productivity → Workflow & Planning |
 | Name and description | [Listing copy by language](listing/); the package supplies the name and the short summary from the catalog |
 | Store icon | [`icon.png` at the root of the ZIP](../build/linux-icons/128x128.png), 128 × 128 |

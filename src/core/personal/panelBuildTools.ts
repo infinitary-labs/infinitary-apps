@@ -250,6 +250,11 @@ export class PanelBuildTools {
     if (!mount) {
       return `"${id}" is not on screen, and the window has not said what it did with it`;
     }
+    // A capture that just failed while the rails are folded away must not
+    // repeat the mount line's promise that the panel can still be photographed.
+    if (mount.away === "folded") {
+      return `"${id}" could not be photographed this time: it was not found in the window while the rails are folded away; capture again once the rails are back`;
+    }
     // The window's word is from its last report: a panel it says is drawn
     // that the capture did not find there is not "on screen" to it yet.
     if (mount.state === "drawn" && !mount.away) {

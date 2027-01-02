@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "folded-rail-capture-refusal-plain",
+      "reason": "Only what a crewmate is told changes: a capture that failed while the rails were folded away now says the panel was not found this time and to capture again once the rails are back, instead of repeating that it can still be photographed."
+    }
+  ]
+}

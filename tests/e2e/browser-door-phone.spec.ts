@@ -73,7 +73,10 @@ const berthAnswers: Scenario =
               id: BERTH.id,
               title: BERTH.revised,
               body: "<p>The inner berth is free from Monday.</p>",
-              actions: [{ id: "keep", label: "Keep it", default: true }],
+              actions: [
+                { id: "keep", label: "Keep it", default: true },
+                { id: "outer", label: "Back to the outer one" },
+              ],
               reply: SAYS.change,
               ...answering(latestUserTail),
             },

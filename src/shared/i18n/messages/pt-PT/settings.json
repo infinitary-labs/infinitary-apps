@@ -3306,6 +3306,7 @@
     "many": "{count} reposições guardadas\u2003use uma em {site}",
     "other": "{count} reposições guardadas\u2003use uma em {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "enviado através de {host}",
   "settingsSubscriptionsSignIn": "Iniciar sessão",
   "settingsSubscriptionsSignInAgainState": "Inicie sessão novamente.",

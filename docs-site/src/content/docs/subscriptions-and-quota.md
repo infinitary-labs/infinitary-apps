@@ -115,6 +115,7 @@ Rest the pointer on a meter to see when it resets.
 - The bar turns amber when you are ahead of the clock: spending faster than an even pace would last until the reset.
 - The number turns amber below half, and red below a fifth.
 - Beside the meters, one word sums up the account: **on pace**, **empty in** a time, or **empty now**.
+  When an account has no limit shared by all its models, as on Antigravity, and only some of them are out or about to be, the words name them, such as **Claude, GPT: empty now**.
 - **as of 3h ago** means the last reading is old, so its numbers are dimmed.
   A Claude reading stays old while Claude refuses the saved sign-in or asks Infinitary to wait, since Infinitary then stops reading it.
   It is read again once the sign-in changes or work runs on that account, after Claude's wait, or when you press **Refresh**.

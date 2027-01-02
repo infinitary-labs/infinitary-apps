@@ -3306,6 +3306,7 @@
     "many": "{count} redefinições salvas\u2003use uma em {site}",
     "other": "{count} redefinições salvas\u2003use uma em {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "enviado por {host}",
   "settingsSubscriptionsSignIn": "Fazer login",
   "settingsSubscriptionsSignInAgainState": "Faça login de novo.",

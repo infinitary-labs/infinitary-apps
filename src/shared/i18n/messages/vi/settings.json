@@ -3160,6 +3160,7 @@
     "plural": "count",
     "other": "{count} lượt đặt lại đã lưu\u2003dùng trên {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "gửi qua {host}",
   "settingsSubscriptionsSignIn": "Đăng nhập",
   "settingsSubscriptionsSignInAgainState": "Đăng nhập lại.",

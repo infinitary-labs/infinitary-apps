@@ -3233,6 +3233,7 @@
     "one": "{count} saved reset\u2003use it on {site}",
     "other": "{count} saved resets\u2003use one on {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "sent through {host}",
   "settingsSubscriptionsSignIn": "Sign in",
   "settingsSubscriptionsSignInAgainState": "Sign in again.",

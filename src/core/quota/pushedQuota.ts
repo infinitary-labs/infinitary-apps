@@ -3,6 +3,7 @@ import {
   type QuotaProviderView,
   READING_STALE_AFTER_MS,
 } from "@shared/quota";
+import { scopeName } from "@shared/quotaSignals";
 import type { AppDatabase } from "../storage/db";
 import { buildWindow } from "./pace";
 
@@ -64,15 +65,8 @@ function windowLabel(windowId: string): string {
   // A model group's own limit (`groupWindowId`, Antigravity) by the families it names.
   const [, group, length] = /^model:([a-z0-9+]+):(5h|7d)$/.exec(windowId) ?? [];
   if (group)
-    return `${length === "5h" ? WINDOW_LABELS.five_hour : WINDOW_LABELS.seven_day} (${group.split("+").map(familyName).join(", ")})`;
+    return `${length === "5h" ? WINDOW_LABELS.five_hour : WINDOW_LABELS.seven_day} (${scopeName(group)})`;
   return windowId.replace(/_/g, " ");
-}
-
-/** A family word as a name: "gemini" is Gemini, and a short one such as "gpt" is GPT. */
-function familyName(family: string): string {
-  return family.length <= 3
-    ? family.toUpperCase()
-    : `${family.charAt(0).toUpperCase()}${family.slice(1)}`;
 }
 
 /**

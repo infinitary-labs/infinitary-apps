@@ -338,6 +338,19 @@ export type ProviderScopeView = {
   scopes: ScopeSignals[];
 };
 
+/** A narrower scope in the names of what it bounds: "model:claude+gpt" is "Claude, GPT". */
+export function scopeName(scope: string): string {
+  return scope
+    .replace(/^(?:model|product):/, "")
+    .split("+")
+    .map((family) =>
+      family.length <= 3
+        ? family.toUpperCase()
+        : `${family.charAt(0).toUpperCase()}${family.slice(1).replaceAll("_", " ")}`,
+    )
+    .join(", ");
+}
+
 /**
  * Whether a window is a reading of a cycle that has ended: Antigravity's
  * five-hour limit once its reset passes, since its report is read only while

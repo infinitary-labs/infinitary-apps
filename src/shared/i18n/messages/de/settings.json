@@ -3233,6 +3233,7 @@
     "one": "{count} gespeicherter Reset\u2003einlösbar auf {site}",
     "other": "{count} gespeicherte Resets\u2003einlösbar auf {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "gesendet über {host}",
   "settingsSubscriptionsSignIn": "Anmelden",
   "settingsSubscriptionsSignInAgainState": "Melde dich erneut an.",

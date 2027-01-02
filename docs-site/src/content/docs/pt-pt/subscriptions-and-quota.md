@@ -115,6 +115,7 @@ Pare o ponteiro sobre um medidor para ver quando renova.
 - A barra fica âmbar quando vai adiantado em relação ao relógio, ou seja, quando gasta mais depressa do que um ritmo constante que durasse até à renovação.
 - O número fica âmbar abaixo de metade e vermelho abaixo de um quinto.
 - Ao lado dos medidores, uma expressão resume a conta: **no ritmo**, **esgota em** um certo tempo ou **esgotado**.
+  Quando uma conta não tem um limite comum a todos os modelos, como no Antigravity, e só alguns deles se esgotaram ou estão prestes a esgotar-se, o texto diz quais são, por exemplo **Claude, GPT: esgotado**.
 - **há 3 h** quer dizer que a última leitura é antiga, por isso os números aparecem esbatidos.
   Uma leitura do Claude continua desatualizada enquanto o Claude recusar o início de sessão guardado ou pedir ao Infinitary que espere, porque nesse período o Infinitary deixa de a fazer.
   Volta a ser feita quando o início de sessão muda ou há trabalho em execução nessa conta, depois da espera pedida pelo Claude, ou quando prime **Atualizar**.

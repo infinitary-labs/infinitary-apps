@@ -3379,6 +3379,7 @@
     "many": "{count} zapisanych resetów\u2003wykorzystaj jeden na stronie {site}",
     "other": "{count} zapisanego resetu\u2003wykorzystaj jeden na stronie {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "wysyłane przez {host}",
   "settingsSubscriptionsSignIn": "Zaloguj się",
   "settingsSubscriptionsSignInAgainState": "Zaloguj się ponownie.",

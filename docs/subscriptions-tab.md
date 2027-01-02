@@ -110,6 +110,7 @@ renews and manages subscriptions there (`docs/ios.md`,
 The row's verdict reads only the shared `providerScopes` projection, never a single window's exhaustion timestamp.
 An account-wide scope stays authoritative even when its headroom or runway is unknown; a readable window cannot bypass an unread bounding window.
 When only narrower scopes exist, the row uses the lowest-headroom scope, giving unknown headroom precedence, and never adds the all-models check mark.
+Unless every scope is empty, that scope's "empty now" or "empty in" names the models it bounds (`scopeName`), such as "Claude, GPT: empty now" on an Antigravity row whose Gemini limit has room.
 Each scope includes all its own bounds, excludes extra usage, and warns of projected exhaustion only before the limiting window's reset.
 A reading that says what the provider does past the allowance adds one line under the meters,
 such as "Extra usage on 12% of your monthly limit used change it on claude.ai" or "Credits:

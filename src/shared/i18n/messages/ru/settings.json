@@ -3379,6 +3379,7 @@
     "many": "{count} сохранённых сбросов\u2003используйте один на сайте {site}",
     "other": "{count} сохранённых сброса\u2003используйте один на сайте {site}"
   },
+  "settingsSubscriptionsScopeVerdict": "{scope}: {verdict}",
   "settingsSubscriptionsSentThrough": "отправляется через {host}",
   "settingsSubscriptionsSignIn": "Войти",
   "settingsSubscriptionsSignInAgainState": "Войдите снова.",

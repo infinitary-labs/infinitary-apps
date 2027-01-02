@@ -209,7 +209,7 @@ export class OwnChromeUse {
     const refused = this.takeRefusal(taskId);
     if (place.chrome && browser.own) return { leaves: false };
     if (!place.chrome) {
-      const gap = place.gone ? ((await this.core.options.host.own?.gap()) ?? "closed") : undefined;
+      const gap = place.gone ? await this.gapNow() : undefined;
       browser.ownGap = gap;
       const why = gap ? gapWords[gap] : place.why;
       return { leaves: browser.own === true, ...(why ? { why } : {}) };

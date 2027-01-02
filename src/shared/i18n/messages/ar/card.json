@@ -229,7 +229,7 @@
   "cardBrowserBlockedLocalHeld": "حظر Infinitary ‏{site}، وهو برنامج على حاسوب المتصفح. أعد التحكم، وسيتمكن فرد الطاقم من السماح للصفحة بالوصول إليه.",
   "cardBrowserBlockedPolicy": "حظرت مؤسستك {site} في متصفحات المهام.",
   "cardBrowserBlockedPrivate": "حظر Infinitary ‏{site}، وهو عنوان على شبكة خاصة. لا يصل متصفح المهمة إلى موقع خاص إلا باسمه، بعد أن تسمح بهذا الاسم في الإعدادات.",
-  "cardBrowserChromeAway": "متصفح Chrome لديك مفتوح، لكن إضافة Infinitary فيه لا تستجيب. حاول مرة أخرى بعد لحظات.",
+  "cardBrowserChromeAway": "متصفح Chrome لديك مفتوح، لكن إضافة Infinitary فيه لا تستجيب. عندما تستجيب، اطلب من فرد الطاقم أن يسأل مجددًا.",
   "cardBrowserChromeClosed": "متصفح Chrome لديك مغلق.",
   "cardBrowserChromeHeld": "ترك Infinitary هذا التبويب، فلا يُسمع ولا يُسجَّل أي شيء تفعله هناك.",
   "cardBrowserChromeHeldPage": "هذا التبويب لك، في متصفح Chrome لديك على {computer}.",

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "waiting-ring-clear-of-names",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A waiting crewmate's ring no longer crosses its name",
+      "body": "The ring around a crewmate that waits on you, or on checks, no longer runs through the letters of its name or of the word under it. The words now sit just outside the ring.",
+      "noPicture": "The change moves a crewmate's name a few pixels out from its ring.",
+      "noDocsSite": "No page describes where a crewmate's name sits.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

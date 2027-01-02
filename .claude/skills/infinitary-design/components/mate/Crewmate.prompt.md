@@ -23,6 +23,7 @@ Color follows the first mate's own heat ramp: a working crewmate blends ice cyan
 Color is never the only cue - working is a fast double spin and pulsing nodes ON the ring, idle a slow tumble and bob 6% farther out.
 Reports and steers are packets on the crewmate's line, a finished crewmate folds home into the first mate, a dropped one dims and drifts off, and each of its finished model requests is a token flicker on its own wires - the first mate's filament rule (readme), same curve.
 Model names sit immediately above their own solids: normal-case `--text-xs` (11px), `--fg-2`, 4px gap and 128px maximum width, with an ellipsis rather than smaller type.
+Where the crewmate wears a ring (waiting on you, or a background wait's), that gap is measured from the ring, so the ring never runs through the letters.
 Pointing at a name, or focusing it from the keyboard, points at its crewmate and opens that crewmate's summary, which carries the full display name (below).
 Crowded formation fitting scales positions and glyphs, not label text.
 Known OpenRouter maker prefixes are omitted using the model’s namespace and an exact prefix map, never by splitting arbitrary names at a colon.
@@ -44,7 +45,7 @@ During a live adversarial review the reviewer crewmate circles the builder on th
 This cue does not resize the crew's orbital planes or change the other shape states.
 
 Naming the colors (captain, FI3-436, 2026-10-01; docs/first-launch.md "The crewmate's state words"): for someone new, a crewmate on the home stage says what its color means once.
-"Working" sits 4px under the solid while it is ember and "Idle" once it is cyan: `--text-xs`, `--fg-2`, normal case, never the state's color (the color stays on the solid alone).
+"Working" sits 4px under the solid, or under the ring it wears, while it is ember and "Idle" once it is cyan: `--text-xs`, `--fg-2`, normal case, never the state's color (the color stays on the solid alone).
 Each word is taught once per profile, only on a profile that has never had a crewmate, and counts only when it has been seen in full: 6s at full strength (fade in `--dur-med`, out `--dur-slow`) with the home stage uncovered and the window not hidden.
 A showing needs a crewmate settled on its orbit (never spawning or leaving) that has held its state for 1s, hides while that crewmate's summary is open, and the earliest crewmate in the state carries it.
 Any interruption (the crewmate closes or leaves, its color changes, a card covers the stage, the summary opens on it, the window is hidden) cancels the showing and teaches nothing, so a crewmate idle for an instant before closing shows no word.

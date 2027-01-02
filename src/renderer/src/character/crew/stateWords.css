@@ -1,6 +1,7 @@
 /* The crewmate's state words (docs/first-launch.md "The crewmate's state
    words"): one small word directly under a crewmate. --text-xs, --fg-2,
-   4px under the solid - the model name's own treatment, mirrored below - and
+   4px under the solid, or under the ring it wears - the model name's own
+   treatment, mirrored below - and
    never the state's color: the color stays on the solid. Like the names, the
    text is counter-scaled so a fitted formation never shrinks it. It fades in
    over --dur-med and out over --dur-slow; under reduced motion the fade is
@@ -19,7 +20,10 @@
   position: absolute;
   left: 0; /* physical: translate(-50%) centres the box on its painted anchor */
   transform-origin: 50% 0;
-  transform: translate(-50%, calc(var(--crew-state-word-gap) / var(--crew-fit-scale)))
+  transform: translate(
+      -50%,
+      calc(var(--crew-state-word-gap) / var(--crew-fit-scale) + var(--crew-ring-lift, 0px))
+    )
     scale(calc(1 / var(--crew-fit-scale)));
   margin: 0;
   padding: 0;

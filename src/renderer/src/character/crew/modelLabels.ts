@@ -1,3 +1,4 @@
+import { crewRingLift } from "./crewmate";
 import type { CrewmateFrame } from "./orbit";
 import { CREW_NAMES_UP_TO } from "./orbitalPlanes";
 
@@ -25,7 +26,7 @@ export function crewModelLabelsVisible(
  * The crowded formation scales the character, not the 11 px label text.
  */
 export function crewModelLabelPlacement(
-  frame: Pick<CrewmateFrame, "x" | "y" | "size">,
+  frame: Pick<CrewmateFrame, "x" | "y" | "size" | "captain" | "wait" | "batch">,
   extent: number,
   scale: number,
   /** Half the stage's width, px: the formation's square, or the window-wide scene's. */
@@ -34,6 +35,8 @@ export function crewModelLabelPlacement(
   return {
     x: extent / 2 + frame.x,
     y: extent / 2 + frame.y - frame.size * 0.4,
+    /** How far above `y` a ring pushes the name, scene px; `y` stays the press target's. */
+    lift: crewRingLift(frame),
     width: Math.min(
       CREW_MODEL_LABEL.maxWidthPx,
       Math.max(1, (halfWidth - Math.abs(frame.x)) * 2 * scale - CREW_MODEL_LABEL.edgePx * 2),

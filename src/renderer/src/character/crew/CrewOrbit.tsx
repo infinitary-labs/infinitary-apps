@@ -327,6 +327,7 @@ export function CrewOrbit({
     const at = crewStateWordPlacement(cm, extent);
     const transform = `translate(${at.x}px, ${at.y}px)`;
     if (anchor.style.transform !== transform) anchor.style.setProperty("transform", transform);
+    writeStyle(anchor, "--crew-ring-lift", `${at.lift}px`);
   }, [extent]);
   const wordLive = teach !== null || word !== null;
   useEffect(() => {
@@ -853,6 +854,8 @@ export function CrewOrbit({
         const transform = `translate(${placement.x}px, ${placement.y}px)`;
         if (element.parentElement?.style.transform !== transform)
           element.parentElement?.style.setProperty("transform", transform);
+        if (element.parentElement)
+          writeStyle(element.parentElement, "--crew-ring-lift", `${placement.lift}px`);
         const glyphTarget = Boolean(
           computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !names?.[cm.id]),
         );

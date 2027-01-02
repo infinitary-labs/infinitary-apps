@@ -1,5 +1,7 @@
 import type { CrewWord } from "@shared/firstRun";
 import * as m from "@shared/i18n/messages.generated";
+import { crewRingLift } from "./crewmate";
+import type { CrewmateFrame } from "./orbitFrame";
 
 /**
  * The crewmate's state words (captain's call of 2026-10-01, task FI3-436;
@@ -33,7 +35,7 @@ export const CREW_STATE_WORD = {
   /** The fade in is the design system's --dur-med; the fade out its --dur-slow. */
   fadeInMs: 360,
   fadeOutMs: 700,
-  /** Its top edge sits this far under the solid's edge, px. */
+  /** Its top edge sits this far under the solid's edge, or its ring's, px. */
   gapPx: 4,
   /** A gap between two reads longer than this is a stall (a hidden window), not time seen. */
   stallMs: 1500,
@@ -156,8 +158,12 @@ export function stepStateWord(state: StateWordState, input: StateWordInput): Sta
  * bottom edge, mirroring the model name above it (./modelLabels.ts).
  */
 export function crewStateWordPlacement(
-  frame: { x: number; y: number; size: number },
+  frame: Pick<CrewmateFrame, "x" | "y" | "size" | "captain" | "wait" | "batch">,
   extent: number,
 ) {
-  return { x: extent / 2 + frame.x, y: extent / 2 + frame.y + frame.size * 0.4 };
+  return {
+    x: extent / 2 + frame.x,
+    y: extent / 2 + frame.y + frame.size * 0.4,
+    lift: crewRingLift(frame),
+  };
 }

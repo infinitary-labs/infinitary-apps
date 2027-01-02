@@ -4,24 +4,27 @@
 
 | Dashboard field | Source |
 | --- | --- |
-| Language | English |
+| Languages | All 14 extension languages, using the package’s locale names |
 | Category | Productivity → Workflow & Planning |
-| Name and description | [Listing copy](listing.md); the package supplies the name and the short summary from the catalog |
+| Name and description | [Listing copy by language](listing/); the package supplies the name and the short summary from the catalog |
 | Store icon | [`icon.png` at the root of the ZIP](../build/linux-icons/128x128.png), 128 × 128 |
 | Screenshots, in order | [Settings](images/settings.png), then [consent](images/consent.png), both 1280 × 800 |
 | Small promo tile | [Infinitary mark](images/promo.png), 440 × 280 |
 | Website and support | <https://getinfinitary.com/> and <https://docs.getinfinitary.com/get-help/> |
 | Privacy practices and reviewer notes | [Dashboard answers](privacy.md) |
 
-The screenshots show the real desktop app with a disposable Chrome profile and a fictional site.
+Store text files put the item name on the first line and the description after the blank line.
+The text uses catalog tags; Chrome calls `pt-BR`, `zh-Hans` and `zh-Hant` `pt_BR`, `zh_CN` and `zh_TW` in the package.
+The screenshots show the real desktop app with a disposable Chrome profile.
 The privacy policy linked in the dashboard is published by the docs site; check that the public URL serves the policy before submitting.
 
 ## First publication
 
-1. Use the `chrome-web-store` artifact from the desktop release workflow at the extension source being submitted. It holds `infinitary-chrome-extension.zip`; the Actions download can wrap it in another ZIP. Upload the inner ZIP to **Add new item**, not a development folder, an app installer, or a ZIP of the listing files. Use the publisher’s account for the dashboard; the workflow builds but never uploads to Google.
-2. Save the draft and record its **Item ID** and the public key under **Package → View public key**. This is [how Google assigns and exposes the identity](https://developer.chrome.com/docs/extensions/reference/manifest/key). The unpacked development ID in the repository is not a reservation. There is no private key to copy or store.
-3. Fill the item from the table and review the privacy certifications. Prepare a reviewer-only desktop build with the draft identity and the Store gate enabled in that build only; otherwise reviewers cannot connect from the current public app. Give Google access to that build and the draft together. The publisher submits the draft for review. Retain the same Store item for all later uploads.
-4. Wire the returned public key into `src/chromeExtension/manifest.json` as a single Base64 line and its matching ID into `EXTENSION_ID` in `src/shared/ownChrome/wire.ts`. That one ID supplies both the native messaging allowlist and the app's Add to Chrome destination. Leave `STORE_LISTED` false until the actual public detail page opens and offers installation for that ID. Then set it true and ship an app release containing the change. Do not enable it against a draft or substitute the development ID. Check installation and joining from the published listing in a disposable Chrome profile.
+1. The publisher signs in to their Developer Dashboard and registers and pays the developer fee if needed. With the publisher’s approval, a task browser can upload `infinitary-chrome-extension.zip` from the desktop release workflow’s `chrome-web-store` artifact, using **Add new item**. Use the inner ZIP if the Actions download wraps it. The workflow builds the upload but never sends it to Google.
+2. Save the draft and record its **Item ID** and the public key under **Package → View public key**. This is [how Google assigns and exposes the identity](https://developer.chrome.com/docs/extensions/reference/manifest/key). The unpacked development ID is not a reservation. There is no private key to copy or store.
+3. In the app source, put the returned public key in `src/chromeExtension/manifest.json` as a single Base64 line, and put the matching ID in `EXTENSION_ID` in `src/shared/ownChrome/wire.ts`. The ID supplies the native messaging allowlist and Add to Chrome destination. Leave `STORE_LISTED` false in public app builds. On a separate reviewer-only copy of that source, enable the gate, build the desktop app for the reviewer, and make the build and any needed test access available privately through the approved review handoff. Use the same wire version as the uploaded extension. Never put test access in the public listing or the repository.
+4. A task browser can fill the draft from the table. The publisher reads the listing and privacy certifications, confirms that they suit the submitted build, and submits the draft and reviewer instructions to Google. Retain this Store item for all later uploads.
+5. When the public detail page offers installation for the exact Item ID, turn on `STORE_LISTED` in the public app source and ship a desktop release. Check installation and joining from the published listing in a disposable Chrome profile; do not enable it against a draft or substitute the development ID.
 
 ## Update the same item
 

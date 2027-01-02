@@ -496,6 +496,19 @@ export function forgeSettled(
   event: string,
   effects: Effects,
 ): PhoneSignInState {
+  const next = settledOnce(state, facts, event, effects);
+  // One reading can hold the new sign-in and what still stops its project, and no later one need come.
+  return next !== state && next.forge?.at === "connected"
+    ? settledOnce(next, facts, event, effects)
+    : next;
+}
+
+function settledOnce(
+  state: PhoneSignInState,
+  facts: PhoneSignInFacts,
+  event: string,
+  effects: Effects,
+): PhoneSignInState {
   const { forge, watch } = state;
   if (state.at === "closed" && watch) {
     if (Date.now() > watch.until) return { ...stillOwed(state), at: "closed" };

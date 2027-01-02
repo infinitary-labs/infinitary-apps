@@ -334,6 +334,15 @@ describe("a project waiting for its sign-in", () => {
     expect(phone.step.title).toContain("acme");
   });
 
+  it("opens the organization's step when one reading holds both the new sign-in and its refusal", () => {
+    const phone = added().press("go").owner().answered(CODE);
+    phone.read({
+      signIns: [held("github.com", { since: 5 })],
+      waiting: [{ ...WAITS, since: 6, block }],
+    });
+    expect(phone.buttons()).toEqual(["open-organization", "again", "close"]);
+  });
+
   it("goes on to the other host a card's projects wait on", () => {
     const other = { ...WAITS, host: "gitlab.com", project: "acme/site" };
     const phone = added();

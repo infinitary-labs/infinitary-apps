@@ -11,7 +11,14 @@ type Runs = Pick<CaptainAction, "opened" | "lastRun" | "commandChange" | "comman
 
 /** The command a step has now: every filing that names one names this one. */
 export function commandOf(action: CaptainAction | undefined): RequiredActionTerminal | undefined {
-  return action?.requirements.find((entry) => entry.action.terminal)?.action.terminal;
+  return commandIn(action?.requirements ?? []);
+}
+
+/** The command these filings of one step name, past any that name none. */
+export function commandIn(
+  filings: CaptainAction["requirements"],
+): RequiredActionTerminal | undefined {
+  return filings.find((entry) => entry.action.terminal)?.action.terminal;
 }
 
 /** Each filing that names a command, naming `terminal` instead; with none, no filing names one. */
@@ -56,7 +63,7 @@ export function filedCommand(
   const others = prior.requirements.filter(
     (entry) => entry.source !== source || entry.action.id !== filed.id,
   );
-  const shared = others.find((entry) => entry.action.terminal)?.action.terminal;
+  const shared = commandIn(others);
   if (shared) {
     const adopted = filed.terminal !== undefined && !sameTerminal(filed.terminal, shared);
     return {

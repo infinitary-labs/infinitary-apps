@@ -81,6 +81,69 @@ describe("a terminal step's declaration and completion", () => {
     expect(f.row().delivery?.captainAction?.requirements).toHaveLength(1);
   });
 
+  it("tells the command in force, never the one a sibling on the same card names", () => {
+    const f = setup();
+    f.file("nix1", [rebuild({ sharedId: "rebuild-mac" })]);
+    const same = rebuild({ sharedId: "rebuild-mac" });
+    const other = rebuild({
+      id: "rebuild-loud",
+      sharedId: "rebuild-mac",
+      terminal: { command: `${REBUILD} --show-trace`, on: ["this-mac"], anywhere: true },
+    });
+    const inForce = `one step with ${f.row().key}, and one step has one command. In force: command "${REBUILD}", on`;
+    // The one that agrees with the filed step is refused for its sibling, by name.
+    expect(() => f.file("nix2", [same, other])).toThrow(
+      "Required actions rebuild and rebuild-loud declared here are one step, and one step has one command, but their terminals differ.",
+    );
+    expect(() => f.file("nix3", [other, same])).toThrow(
+      `Required action rebuild-loud is ${inForce}`,
+    );
+    expect(f.row().delivery?.captainAction?.requirements).toHaveLength(1);
+  });
+
+  it("tells each open step's own command under its own key", () => {
+    const f = setup();
+    f.file("nix1", [rebuild()]);
+    const own = f.row().key;
+    f.file("nix2", [
+      rebuild({
+        sharedId: "rebuild-mac",
+        terminal: { command: `${REBUILD} --fast`, on: ["this-mac"], anywhere: true },
+      }),
+    ]);
+    const shared = f.tasks
+      .listOpen()
+      .find((task) => task.delivery?.captainAction && task.key !== own)?.key;
+    const again = {
+      cardId: "card-nix1-2",
+      offerId: "offer-nix1-2",
+      actions: [rebuild({ sharedId: "rebuild-mac" })],
+    };
+    expect(() => f.tasks.delivery.declareRequiredActions("nix1", again, true)).toThrow(
+      `Required action rebuild is one step with ${shared}, and one step has one command. In force: command "${REBUILD} --fast"`,
+    );
+  });
+
+  it("tells the command in force past a filing that names none", () => {
+    const f = setup();
+    const byHand = (terminal?: RequiredAction["terminal"]) =>
+      rebuild({
+        sharedId: "rebuild-mac",
+        completion: { kind: "manual", label: "I rebuilt it" },
+        terminal,
+      });
+    f.file("nix1", [byHand()]);
+    seedTask(f.tasks, { id: "nix2", title: "Source nix2", status: "completed" });
+    f.tasks.delivery.activateRequiredActions("nix2", {
+      cardId: "card-nix2-1",
+      offerId: "offer-nix2",
+      actions: [byHand(rebuild().terminal)],
+    });
+    expect(() =>
+      f.file("nix3", [byHand({ command: `${REBUILD} --fast`, on: ["this-mac"], anywhere: true })]),
+    ).toThrow(`In force: command "${REBUILD}", on this-mac`);
+  });
+
   it("lets a filing that must say anywhere join a step saved before its author had to say", () => {
     const f = setup();
     f.file("nix1", [

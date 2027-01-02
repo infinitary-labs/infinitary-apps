@@ -483,7 +483,10 @@ Everything "Correcting the words" says of the generation,
 the operation id and a refusal holds,
 so a press,
 an open prompt or a review over SSH from before the correction runs nothing and is told the step changed.
-A prompt open in the card keeps the command it showed rather than take the new one under the person's Return (`shownPress`, `src/renderer/src/terminals/stepTerminals.ts`).
+A prompt open in the card keeps the command,
+folder,
+version and computers it showed rather than take corrected ones under the person's Return (`shownPress`,
+`src/renderer/src/terminals/stepTerminals.ts`).
 A correction is refused,
 and nothing is written,
 when the step has no command,
@@ -508,7 +511,7 @@ The newest change is the one the card says; the earlier ones stay in the small p
 A filing carries no reason, so a step filed again names only its task.
 The first mate's read of the card gives each requirement's command and the computer a run is out on.
 
-`src/core/terminalStep/stepCommand.test.ts` plays every order of a filing and up to four more filings, corrections, presses and run ends on the real record, card and starts.
+`src/core/terminalStep/stepCommand.test.ts` plays every order of a filing and up to three more filings, corrections, presses and run ends on the real record, card and starts.
 
 ## Observed completion
 

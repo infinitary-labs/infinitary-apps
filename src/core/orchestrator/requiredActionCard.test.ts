@@ -92,11 +92,19 @@ describe("a terminal step's card", () => {
     const run = actions.find((action) => action.id === REQUIRED_ACTION_TERMINAL);
     expect(run).toMatchObject({ label: "Run in Terminal", variant: "secondary" });
     expect(run?.default).toBeUndefined();
-    expect(actions.find((action) => action.id === REQUIRED_ACTION_HERE)).toMatchObject({
+    const here = actions.find((action) => action.id === REQUIRED_ACTION_HERE);
+    expect(here).toMatchObject({
       label: "Run here",
       default: true,
       variant: "primary",
       effect: { kind: "host", op: TERMINAL_HERE_OP },
+    });
+    // An open prompt tells from these whether a correction changed what it runs (`shownPress`).
+    expect(JSON.parse(here?.effect?.kind === "host" ? (here.effect.arg ?? "") : "")).toMatchObject({
+      command: COMMAND,
+      folder: "/Users/sam/nix-config",
+      version: VERSION,
+      computers: [{ id: "this-mac" }, { id: "dev-1" }],
     });
     expect(run?.effect).toEqual({
       kind: "host",

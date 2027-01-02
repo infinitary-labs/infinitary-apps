@@ -224,6 +224,8 @@ export const terminalHerePressSchema = z.object({
   generation: z.number().int().positive(),
   command: z.string().min(1),
   folder: z.string().min(1).optional(),
+  /** The commit the folder must be at, so an open prompt tells a correction of it (`shownPress`). */
+  version: z.string().optional(),
   /** Each computer the step names, in its order. */
   computers: z.array(z.object({ id: computerId, name: z.string() })).min(1),
   /** The step goes on after its command, so where neither run button shows, its completion button leads. */

@@ -246,6 +246,7 @@ export function requiredActionCard(
                   generation: action.generation,
                   command: terminal.command,
                   ...(terminal.folder ? { folder: terminal.folder } : {}),
+                  ...(terminal.version ? { version: terminal.version } : {}),
                   computers: terminal.on.map((id) => ({ id, name: name(id) })),
                   ...(goesOn ? { byHand: true as const } : {}),
                 } satisfies TerminalHerePress),

@@ -1,6 +1,7 @@
 import type { Card, CardAction } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import {
+  sameTerminal,
   TERMINAL_HERE_OP,
   TERMINAL_STEP_OP,
   type TerminalHerePress,
@@ -51,15 +52,18 @@ export function herePress(card: Pick<Card, "actions">): TerminalHerePress | unde
 
 /**
  * The step an open terminal stands for: the run keeps the one it ran, and a prompt reads its card
- * as it is now, unless the step's command was corrected meanwhile. Then it keeps the command it
- * showed, which a Return is refused for, so no Return runs one the person has not read.
+ * as it is now, unless a correction changed what runs or where. Then it keeps the step it showed,
+ * which a Return is refused for, so no Return runs one the person has not read.
  */
 export function shownPress(card: Pick<Card, "actions">, open: StepTerminal): TerminalHerePress {
   const now = open.run ? undefined : herePress(card);
-  return now && now.command === open.press.command && now.folder === open.press.folder
-    ? now
-    : open.press;
+  return now && sameTerminal(terminalOf(now), terminalOf(open.press)) ? now : open.press;
 }
+
+const terminalOf = ({ computers, ...press }: TerminalHerePress) => ({
+  ...press,
+  on: computers.map(({ id }) => id),
+});
 
 /** Whether a card's button starts its step's command. */
 export function runsStep({ effect }: Pick<CardAction, "effect">): boolean {

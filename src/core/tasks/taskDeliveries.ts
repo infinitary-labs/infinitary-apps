@@ -88,6 +88,7 @@ import { isWorkWait } from "./sideEffectMoment";
 import {
   afterRun,
   commandChanged,
+  commandIn,
   commandInForce,
   commandOf,
   filedCommand,
@@ -1068,25 +1069,37 @@ export class TaskDeliveries {
         (other.completion.kind === "device-version" &&
           action.completion.kind === "device-version" &&
           other.completion.deviceId !== action.completion.deviceId);
-      const others = [
-        ...(action.sharedId
-          ? actions.filter((other) => other.id !== action.id && other.sharedId === action.sharedId)
-          : []),
-        ...holding.flatMap((row) =>
-          (row.delivery?.captainAction?.requirements ?? [])
-            .filter((entry) => entry.source !== sourceId || entry.action.id !== action.id)
-            .map((entry) => entry.action),
-        ),
-      ];
-      if (others.some(incompatible))
+      const siblings = action.sharedId
+        ? actions.filter((other) => other.id !== action.id && other.sharedId === action.sharedId)
+        : [];
+      // What the other filings of each open step say, this filing's own earlier words aside.
+      const filed = holding.flatMap((row) => {
+        const others = (row.delivery?.captainAction?.requirements ?? []).filter(
+          (entry) => entry.source !== sourceId || entry.action.id !== action.id,
+        );
+        return others.length ? [{ row, others }] : [];
+      });
+      if (
+        [...siblings, ...filed.flatMap(({ others }) => others.map((entry) => entry.action))].some(
+          incompatible,
+        )
+      )
         throw new TaskGraphRefusal(
           "A shared action must keep the same target and completion mode. Declare separate actions instead.",
         );
-      const other = others.find((entry) => !sameTerminal(entry.terminal, action.terminal));
-      if (other)
+      for (const { row, others } of filed) {
+        const inForce = commandIn(others);
+        if (!sameTerminal(inForce, action.terminal))
+          throw new TaskGraphRefusal(
+            // i18n-exempt: a refusal served to the model stays English
+            `Required action ${action.id} is one step with ${keyOrId(row)}, and one step has one command. In force: ${commandInForce(inForce)}. Declare the same terminal, correct that step's command with ${appTool("revise_required_action")} when it is wrong, or declare a separate action.`,
+          );
+      }
+      const sibling = siblings.find((other) => !sameTerminal(other.terminal, action.terminal));
+      if (sibling)
         throw new TaskGraphRefusal(
           // i18n-exempt: a refusal served to the model stays English
-          `Required action ${action.id} is one step with ${shared ? keyOrId(shared) : `action ${other.id}`}, and one step has one command. In force: ${commandInForce(other.terminal)}. Declare the same terminal, correct that step's command with ${appTool("revise_required_action")} when it is wrong, or declare a separate action.`,
+          `Required actions ${action.id} and ${sibling.id} declared here are one step, and one step has one command, but their terminals differ. Declare the same terminal on both, or declare separate actions.`,
         );
       return { ...action, prerequisites };
     });

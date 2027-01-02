@@ -18,8 +18,11 @@ import { startHelper } from "./helperRun";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { readInMain } from "./mainProcess";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { taskKey } from "./rails";
 import { joinByLink } from "./replacedPage";
 import { captainWords } from "./scenarios/agentsReach";
+import { CORRECTING_TASK, correctStep } from "./scenarios/correctStep";
 import { showCard, shownCard, shownEntry } from "./stack";
 import {
   keyboard,
@@ -431,6 +434,14 @@ test("I ran it myself finishes the step from a window in front of none of its co
   }
 });
 
+/** The generation the step's card shows, as its Run here button carries it. */
+const shownGeneration = (page: Page, taskId: string): Promise<number> =>
+  page.evaluate(async (id) => {
+    const card = (await window.infinitary.cards.list()).find((open) => open.id === id);
+    const effect = card?.actions.find((action) => action.id === "run-here")?.effect;
+    return effect?.kind === "host" ? JSON.parse(effect.arg ?? "{}").generation : undefined;
+  }, stepCard(taskId));
+
 // docs/required-actions.md, "Correcting the command": the first mate puts a wrong command right in place.
 test("a corrected command shows on the card, and a prompt opened before it runs nothing", async () => {
   test.setTimeout(120_000);
@@ -447,11 +458,7 @@ test("a corrected command shows on the card, and a prompt opened before it runs 
     const body = cardBody(page, TITLE);
     await expect(body.locator("pre")).toHaveText(wrong);
     await openHere(page);
-    const generation = await page.evaluate(async (id) => {
-      const card = (await window.infinitary.cards.list()).find((open) => open.id === id);
-      const effect = card?.actions.find((action) => action.id === "run-here")?.effect;
-      return effect?.kind === "host" ? JSON.parse(effect.arg ?? "{}").generation : undefined;
-    }, stepCard(row.id));
+    const generation = await shownGeneration(page, row.id);
     const words = "The step's command names the other Mac";
     const turn = launched.mockProvider.scriptFirstmateTurn(captainWords(words), [
       {
@@ -499,6 +506,58 @@ test("a corrected command shows on the card, and a prompt opened before it runs 
           )?.status,
       )
       .toBe("done");
+    expect(existsSync(ran)).toBe(false);
+  } finally {
+    await launched.close();
+  }
+});
+
+// docs/required-actions.md, "Correcting the command": so can a crewmate on any other task.
+test("a crewmate on another task corrects the command, and the card names its task and why", async () => {
+  test.setTimeout(120_000);
+  const ran = join(scratchDir("infinitary-terminal-step-"), "ran");
+  const wrong = `: > '${ran}'; echo wrong`;
+  const right = "echo switched";
+  const reason = "The flake was renamed last week";
+  const userDataDir = scratchDir("infinitary-terminal-step-");
+  const row = seed(userDataDir, wrong, ["this-mac"]);
+  let generation = 0;
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [
+      correctStep(() => ({
+        action: row.key,
+        source: "nix-source",
+        action_id: "rebuild",
+        expected_generation: generation,
+        patch: { terminal: { command: right, on: ["this-mac"], anywhere: true } },
+        reason,
+        operation_id: "correct-from-another-task",
+        same_action: true,
+      })),
+    ],
+  });
+  try {
+    const { page } = await showStep(launched, row);
+    await openHere(page);
+    generation = await shownGeneration(page, row.id);
+    await askFirstmate(page, `${SPAWN_PROMPT_MARKER} ${CORRECTING_TASK}`);
+    const crew = await taskKey(page, CORRECTING_TASK);
+    await expect.poll(() => shownGeneration(page, row.id)).toBe(generation + 1);
+
+    await showCard(page, TITLE);
+    const body = cardBody(page, TITLE);
+    await expect(body.locator("figure[data-inf-terminal-command] pre")).toHaveText(right);
+    const change = body.locator("[data-inf-command-change]");
+    await expect(change).toContainText(
+      m.cardRequiredActionCommandByCrewmate({ key: crew, reason }),
+    );
+    await expect(change.locator("pre")).toHaveText(wrong);
+
+    await expect(pane(page).locator("[data-step-terminal-command]")).toContainText(wrong);
+    await pressKey(keyboard(page), "Enter");
+    await expect(pane(page)).toContainText(m.cardRequiredActionHereChanged());
     expect(existsSync(ran)).toBe(false);
   } finally {
     await launched.close();

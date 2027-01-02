@@ -44,7 +44,14 @@ const EVENTS = [
 ] as const;
 type Event = (typeof EVENTS)[number];
 type Way = "here" | "terminal" | "ssh";
-type Shown = { generation: number; command: string; here?: string; terminal?: string };
+/** `before` is the command the card says this one took the place of. */
+type Shown = {
+  generation: number;
+  command: string;
+  before?: string;
+  here?: string;
+  terminal?: string;
+};
 
 const step = (command: string): RequiredAction => ({
   id: "rebuild",
@@ -140,6 +147,7 @@ function played(way: Way, counts: Record<"starts" | "stale" | "held" | "refused"
       shown.push({
         generation: action.generation,
         command,
+        before: /data-inf-command-change>.*?<pre[^>]*>([^<]*)</s.exec(card.body)?.[1],
         here,
         terminal: arg(REQUIRED_ACTION_TERMINAL),
       });
@@ -191,6 +199,8 @@ function played(way: Way, counts: Record<"starts" | "stale" | "held" | "refused"
     };
 
     file(sources[0] ?? "", X);
+    /** The step's command after the event before this one, and the one it took the place of. */
+    let was: { step: string; command: string | undefined; before?: string } | undefined;
     for (const event of ["it is filed", ...events]) {
       const open = row();
       if (event === "its author files it again with Y" || event === "another task files it with X")
@@ -253,8 +263,12 @@ function played(way: Way, counts: Record<"starts" | "stale" | "held" | "refused"
       }
       const presented = tasks.delivery.presentCaptainAction(now.id);
       if (presented) show(now.id, presented);
-      // The card names the command in force, and a change of it since the step's first card.
+      if (was?.step !== now.id) was = { step: now.id, command: commands[0] };
+      else if (was.command !== commands[0])
+        was = { step: now.id, command: commands[0], before: was.command };
+      // The card names the command in force, and the one before it once it changed.
       expect(shown.at(-1)?.command).toBe(commands[0]);
+      expect(shown.at(-1)?.before).toBe(was.before);
     }
     const left = row();
     if (left) tasks.close(left.id, { status: "dropped", reason: "discarded", actor: "captain" });

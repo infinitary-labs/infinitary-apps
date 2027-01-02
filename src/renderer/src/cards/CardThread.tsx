@@ -259,7 +259,7 @@ export function ChatButton({
   /** On a phone card's face with messages on its back, Chat with nothing to send turns the card over to them. */
   onTurn?: (() => void) | undefined;
 }) {
-  const { draft, images, pastes, attachedFiles, sending, notes, asking } = useAsStood({
+  let { draft, images, pastes, attachedFiles, sending, notes, asking } = useAsStood({
     draft: useShellStore((s) => s.replyDrafts[cardId] ?? ""),
     images: useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES),
     pastes: useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES),
@@ -268,6 +268,7 @@ export function ChatButton({
     notes: useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES),
     asking: useAsking(cardId),
   });
+  notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const sendReply = useShellStore((s) => s.sendReply);
   const length = composeTurnText(draft, []).length;
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { Batches, type BatchesOptions, type BatchHeld } from "../../src/core/batches/batches";
 import type { BatchNames } from "../../src/core/batches/batchNames";
+import type { ChecksEnd } from "../../src/core/batches/checksEnd";
 import {
   type Combined,
   type CombineInput,
@@ -652,6 +653,8 @@ export function setup(
     mergedUnknown: [] as (string | null)[],
     /** Each failure of a held batch's early run with its fix: the fix's task and the checks that failed. */
     trialFailed: [] as { task: string; failed: string[] | undefined }[],
+    /** Each time the last check of a held version ended, or of its early run with the task's fix. */
+    checksEnded: [] as ({ head: string; trial?: string; awaits?: true } & ChecksEnd)[],
     /** Each early run with a confirmed fix that did not start, though nothing was left out. */
     trialNotStarted: [] as { taskId: string; head: string; reason: string; retry?: true }[],
     /** Each stop-rule refusal on a held batch's fix or member (INF-5323). */
@@ -765,6 +768,12 @@ export function setup(
       mergedUnknown: ({ merged }) => heard.mergedUnknown.push(merged ?? null),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
+      checksEnded: ({ repo: _repo, open, trial, ...ended }) =>
+        heard.checksEnded.push({
+          head: trial?.head ?? open.head,
+          ...(trial ? { trial: trial.task } : {}),
+          ...ended,
+        }),
       trialNotStarted: ({ taskId, head, reason, retry }) =>
         heard.trialNotStarted.push({ taskId, head, reason, ...(retry ? { retry } : {}) }),
       confirmedFix: (_repo, taskId) =>

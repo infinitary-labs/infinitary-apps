@@ -10,6 +10,12 @@ export const taskWaitSchema = z.object({
   kind: z.enum(["dependency", "checks", "run", "job", "allowance", "start", "decision", "backlog"]),
   label: z.string(),
   taskKeys: z.array(z.string()).optional(),
+  /**
+   * A `checks` wait whose own checks are done: only the change's place in its project's batch
+   * line is still open there. It moves with a batch, never by itself (`waitsByItself`). Absent
+   * otherwise, and on an older home.
+   */
+  line: z.literal(true).optional(),
   since: z.number().optional(),
   next: z
     .object({

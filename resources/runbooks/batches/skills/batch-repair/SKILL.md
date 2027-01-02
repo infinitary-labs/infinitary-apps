@@ -22,6 +22,7 @@ The Batches panel and Settings name this task as the batch's repair and show you
 5. Check each failure against the default branch the batch was combined onto: a test that already fails there is not the batch's.
 
 Never run a check again to see whether it passes before this accounting is done.
+When checks still run, the app wakes you once they have all ended, naming each failed one and any that passed when run again, also while a fix of yours waits for its merge: end your turn instead of waiting on them, and answer the hold then if you have not.
 
 ## Then answer it once
 

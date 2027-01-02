@@ -55,7 +55,9 @@ export const QUIET_WHILE_RESTING: ReadonlySet<WakeFacts["kind"]> = new Set<WakeF
  * kept merge rests: checks still running at a version an approval covers, a
  * read of them that failed at such a version, a refused merge still waiting
  * on a resting wait, a passed run, a cancelled rebuild, and the listed
- * notices. A red or manual check, a timed-out watch where no check started,
+ * notices. A passed run is work while the task repairs a held batch, which
+ * waits for its answer whatever its own approved fix waits for. A red or
+ * manual check, a timed-out watch where no check started,
  * a read that failed for want of a sign-in, or an unknown outcome is work.
  *
  * A failed read, such as a network failure, ends the watch but not the kept
@@ -86,7 +88,7 @@ export function quietWhileResting(facts: WakeFacts | undefined, record: TaskReco
       return !facts.ok && facts.unknown !== true && wait !== undefined && restsOn(wait);
     }
     case "run-watch":
-      return facts.outcome === "passed";
+      return facts.outcome === "passed" && facts.repairs !== true;
     case "batch-rebuild":
       return facts.cancelled === true;
     default:

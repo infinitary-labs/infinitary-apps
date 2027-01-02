@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "quit-waits-for-copy-removal",
+      "reason": "A quit now waits, at most 2 seconds, for a closed task's working copy still being saved and removed before the database closes; the copy's unmerged work was already saved first and the next start finished any removal left, so nothing a person sees changes."
+    }
+  ]
+}

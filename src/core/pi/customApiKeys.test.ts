@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
+import { placedSecretAskAnswerSchema } from "@shared/workSecrets";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type GiveHome,
@@ -9,6 +10,7 @@ import {
   placeCases,
   SECRET,
   stopPlaces,
+  TASK,
   VALUE,
 } from "../secrets/givePlacesTestKit";
 import type { AccountVault } from "./accountVault";
@@ -140,6 +142,69 @@ describe("giving a kept secret to a new custom API connection", () => {
     expect(await ask("words", { models: "unlisted-limits", context: "64k" })).toMatchObject({
       state: "unavailable",
       refused: "place",
+    });
+  });
+});
+
+// Intent: the reported gap that two failed gives of a key with three models named neither the
+// model nor the cause. A refused name, a model that writes its tool call as text and a rate
+// limit are what the reporter's service answered. The words are wakes.words.crewmate.test.ts's.
+describe("a give whose models fail their test", () => {
+  async function failed(models: string, set: (api: Awaited<ReturnType<typeof fixture>>) => void) {
+    const h = home();
+    await h.f.put(SECRET);
+    const api = await fixture();
+    api.takes(VALUE);
+    set(api);
+    keepIn(h, vault().vault);
+    await h.give({
+      place: "custom-api",
+      with: {
+        address: api.baseUrl,
+        protocol: "openai-completions",
+        models,
+        label: "Team gateway",
+        context: "65536",
+        output: "1024",
+      },
+    });
+    await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
+    await h.ended();
+    expect(h.heard[0]?.state).toBe("failed");
+    expect(JSON.stringify(h.heard)).not.toContain(VALUE);
+    expect(await h.copies()).toEqual([]);
+    return h;
+  }
+
+  it.each([
+    ["request refused", 400, { category: "server", status: 400 }],
+    ["rate limit", 429, { category: "rate-limit", status: 429 }],
+    ["incompatible", "tool-call-as-text", { category: "incompatible" }],
+  ] as const)("names the one model that failed, and why: %s", async (_why, how, cause) => {
+    const h = await failed("kimi-k3.1-pro, glm-5.3-flash", (api) =>
+      api.fails("glm-5.3-flash", how),
+    );
+    expect(h.heard[0]?.failedModels).toEqual([{ model: "glm-5.3-flash", ...cause }]);
+  });
+
+  it("says the key was refused, or the service was unreachable", async () => {
+    const refused = await failed("kimi-k3.1-pro", (api) => api.takes("another-key"));
+    expect(refused.heard[0]?.failedModels).toEqual([
+      { model: "kimi-k3.1-pro", category: "key-rejected", status: 401 },
+    ]);
+    const unreachable = await failed("kimi-k3.1-pro", (api) => api.stop());
+    expect(unreachable.heard[0]?.failedModels).toEqual([
+      { model: "kimi-k3.1-pro", category: "network" },
+    ]);
+  });
+
+  // Intent: AGENTS.md, "Cover every setup": a crewmate on another computer still reads how its give ended.
+  it("keeps the answer to another computer in the shape it reads, and the one here whole", async () => {
+    const h = await failed("glm-5.3-flash", (api) => api.fails("glm-5.3-flash", 400));
+    expect(await h.f.settings.commandFor({ task: TASK }).giveStatus?.("give")).toEqual(h.heard[0]);
+    const elsewhere = await h.f.settings.askElsewhere(TASK, { op: "give-status", id: "give" });
+    expect(placedSecretAskAnswerSchema.parse(elsewhere)).toMatchObject({
+      giveStatus: { give: "give", state: "failed" },
     });
   });
 });

@@ -656,11 +656,14 @@ export class CustomApiAccountOwner {
     return view;
   }
 
-  /** Checks every model of a draft, as Save does; throws the first failure. */
-  async checkAll(draftId: string): Promise<void> {
+  /**
+   * Checks every model of a draft, as Save does, and answers each that failed.
+   * The run stops at a failure, so a model it does not name may be unchecked.
+   */
+  async checkAll(draftId: string): Promise<{ model: string; failure: CustomApiError }[]> {
     const draft = this.requireDraft(draftId);
     if (!draft.input.models.length) throw new CustomApiError("limits");
-    let failed: CustomApiError | undefined;
+    const failed: { model: string; failure: CustomApiError }[] = [];
     await runCustomChecks(draft.input.models, {
       atOnce: customChecksAtOnce(draft.input.mode),
       signal: draft.abort.signal,
@@ -671,12 +674,12 @@ export class CustomApiAccountOwner {
           ? { result: failure, retry: customCheckRetry(failure), stop: true }
           : { result: undefined };
       },
-      finished: (_model, failure: CustomApiError | undefined) => {
-        failed ??= failure;
+      finished: ({ id }, failure: CustomApiError | undefined) => {
+        if (failure) failed.push({ model: id, failure });
       },
     });
-    if (failed) throw failed;
-    if (!this.allChecked(draft)) throw new CustomApiError("incompatible");
+    if (!failed.length && !this.allChecked(draft)) throw new CustomApiError("incompatible");
+    return failed;
   }
 
   draftReplacement(draftId: string): string | undefined {

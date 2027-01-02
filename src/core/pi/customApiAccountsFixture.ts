@@ -65,6 +65,7 @@ export async function fixture() {
   }[] = [];
   let status = 200;
   let takes: string | undefined;
+  const failing = new Map<string, number | "tool-call-as-text">();
   let tools = false;
   let pictures = false;
   let workCallSent = false;
@@ -123,6 +124,29 @@ export async function fixture() {
       return;
     }
     const responses = req.url?.endsWith("/responses");
+    const fails = failing.get(body.model);
+    if (typeof fails === "number") {
+      // No wait is asked for, so a rate-limited model's second try comes at once.
+      res.writeHead(fails, { "Content-Type": "application/json", "Retry-After": "0" });
+      res.end(
+        JSON.stringify({
+          error: {
+            // i18n-exempt: a stand-in server's answer, never shown to a person
+            message: `Invalid model name passed in model=${body.model} for ${req.headers.authorization}`,
+          },
+        }),
+      );
+      return;
+    }
+    if (fails) {
+      sendCustomStream(
+        res,
+        (responses ? customResponsesText : customChatText)(
+          '<tool_call>firstmate_echo{"text":"FIRSTMATE_CUSTOM_API_OK"}</tool_call>',
+        ),
+      );
+      return;
+    }
     const transcript = JSON.stringify(body);
     const isCheck = transcript.includes("synthetic API connection check");
     if (isCheck && transcript.includes("data:image/png;base64,")) {
@@ -284,6 +308,15 @@ export async function fixture() {
     },
     refuse: (code: number) => {
       status = code;
+    },
+    /** Nothing answers at the address from now on. */
+    stop: () => {
+      server.closeAllConnections();
+      server.close();
+    },
+    /** This model is refused with a status, in words that repeat the key, or writes its tool call as text. */
+    fails: (model: string, how: number | "tool-call-as-text") => {
+      failing.set(model, how);
     },
     /** The server takes this API key alone, and answers 401 to any other. */
     takes: (key: string) => {

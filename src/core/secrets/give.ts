@@ -12,9 +12,11 @@ import {
 import { SECRET_GIVE_COMMAND_WORDS as WORDS } from "./commandWords";
 import { canonical, sha256 } from "./custody";
 import {
+  type FailedModel,
   type KeyPlaceNamed,
   KeyPlaces,
   type KeyPlaceTarget,
+  KeyTestFailed,
   placeStands,
   validKeyPlaceNamed,
 } from "./keyPlaces";
@@ -66,9 +68,18 @@ export type SecretGiveEnded = {
   place?: string;
   connection?: string;
   variable?: string;
+  /** The models whose test with the key failed, where the place names them. */
+  failedModels?: readonly FailedModel[];
 };
 
 export type SecretGiveStatus = { give: string; state: "waiting" } | SecretGiveEnded;
+
+/** As a computer that runs work reads a give: its schema is closed, so one fact it does not know refuses the whole answer. */
+export function withoutFailedModels<T extends SecretGiveAnswer>(answer: T): T {
+  if (!("failedModels" in answer)) return answer;
+  const { failedModels: _left, ...rest } = answer;
+  return rest as T;
+}
 
 export type SecretGiveAnswer =
   | SecretGiveStatus
@@ -145,7 +156,11 @@ type Keep = (copy: {
 type Kept = {
   request: string;
   digest: string;
+  /** The canonical input its use was prepared from, by which a run finds its give. */
+  asked: string;
   task: string | null;
+  /** The models its last run's test failed on. */
+  failedModels?: readonly FailedModel[];
   /** What the asker hears beside the state. */
   named: Omit<SecretGiveEnded, "state">;
   ended?: SecretGiveEnded;
@@ -208,7 +223,7 @@ export class SecretGives {
       prepare: async (input) => {
         const asked = input as Input;
         const target = await this.target(asked);
-        return "refused" in target ? undefined : this.prepared(target, asked.secret);
+        return "refused" in target ? undefined : this.prepared(target, asked);
       },
     };
   }
@@ -298,7 +313,8 @@ export class SecretGives {
     };
   }
 
-  private prepared(target: Target, secret: string): PreparedBroker {
+  private prepared(target: Target, asked: Input): PreparedBroker {
+    const { secret } = asked;
     const slot = target.facts.place ? KEY : target.named.variable;
     return {
       facts: {
@@ -321,14 +337,19 @@ export class SecretGives {
         const copies: string[] = [];
         // What was saved, never an error or its absence, says whether the place
         // has it: a stop of the earlier program can fail once the new line is
-        // saved, and a place can go while its key is on the way.
+        // saved, and a place can go while its key is on the way. An error only
+        // tells the asker which models failed.
+        let failure: unknown;
         await target
           .give(value, async (copy) => {
             const ref = await this.host.keepHidden({ ...copy, value: Buffer.from(value), source });
             if (ref) copies.push(ref);
             return ref;
           })
-          .catch(() => undefined);
+          .catch((error: unknown) => {
+            failure = error;
+          });
+        this.testFailed(asked, failure instanceof KeyTestFailed ? failure.models : undefined);
         const held = copies.filter((copy) => target.holds(copy));
         for (const copy of copies)
           if (!held.includes(copy)) await this.host.forgetHidden(copy).catch(() => false);
@@ -339,6 +360,12 @@ export class SecretGives {
         return null;
       },
     };
+  }
+
+  private testFailed(asked: Input, models: readonly FailedModel[] | undefined): void {
+    const input = canonical(asked);
+    for (const kept of this.gives.values())
+      if (!kept.ended && kept.asked === input) kept.failedModels = models;
   }
 
   /** What holds any of these copies, by name. */
@@ -421,6 +448,7 @@ export class SecretGives {
     const kept: Kept = {
       request: receipt.request,
       digest,
+      asked: canonical(asked),
       task,
       named: { give: id, secret: asked.secret, ...where },
     };
@@ -466,7 +494,12 @@ export class SecretGives {
   ended(receipt: EndedUseReceipt): void {
     const kept = [...this.gives.values()].find((one) => one.request === receipt.request);
     if (!kept || kept.ended) return;
-    kept.ended = { ...kept.named, state: ENDED[receipt.state] };
+    const state = ENDED[receipt.state];
+    kept.ended = {
+      ...kept.named,
+      state,
+      ...(state === "failed" && kept.failedModels ? { failedModels: kept.failedModels } : {}),
+    };
     if (kept.ended.state === "failed" && kept.named.secret && kept.named.connection)
       this.host.options.notGiven?.(kept.named.secret, kept.named.connection, kept.named.place);
     if (!kept.left) this.tell(kept.task, kept.ended);

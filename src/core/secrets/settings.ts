@@ -75,6 +75,7 @@ import {
   type SecretGiveEnded,
   type SecretGiveRequest,
   SecretGives,
+  withoutFailedModels,
 } from "./give";
 import { type HistoryItem, lastUseOf } from "./journal";
 import { allowedKept, withoutKept } from "./keptDecisions";
@@ -1454,10 +1455,12 @@ export class SecretsSettings {
     if (input.op === "status") return { status: this.asks.askStatus(task, input.id) ?? null };
     if (input.op === "give") {
       const { op: _op, ...give } = input;
-      return { give: await this.gives.ask(task, give) };
+      return { give: withoutFailedModels(await this.gives.ask(task, give)) };
     }
-    if (input.op === "give-status")
-      return { giveStatus: this.gives.status(task, input.id) ?? null };
+    if (input.op === "give-status") {
+      const status = this.gives.status(task, input.id);
+      return { giveStatus: status ? withoutFailedModels(status) : null };
+    }
     if (input.op === "give-cancel") return { withdrawn: await this.gives.cancel(task, input.id) };
     const { op: _op, ...ask } = input;
     return { ask: await this.askToKeep(task, ask) };

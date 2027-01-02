@@ -50,19 +50,17 @@ import {
   type MergeAttempt,
   type MergeGuard,
   type MergeStop,
-  MergeWithdrawn,
   otherMergedFacts,
   type PrOutcome,
   readDecided,
   readinessStop,
   sleep,
-  stripAttempt,
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
 import { guardedSend, mergedReceipt } from "./mergeHostState";
 import { approvalOwner } from "./mergeIssuerWords";
-import { reasonOf, withdrawnOutcome } from "./mergeOutcome";
+import { MergeWithdrawn, reasonOf, stripAttempt, withdrawnOutcome } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest } from "./otherBranch";
 import { mergedPastRulesLine } from "./settleWords";
 import { samePull } from "./theirChange";

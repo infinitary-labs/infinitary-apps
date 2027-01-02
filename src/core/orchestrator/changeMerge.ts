@@ -40,7 +40,6 @@ import { type MergeSend, sendMerge } from "../forge/sendMerge";
 import { currentChange, storyNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
-import type { SettleRefusal } from "../tasks/taskGraph";
 import { batchChange, stackedOn, tryEarly } from "./batchEntry";
 import { batchPlaceAttempt, heldInLine, waitsItsTurn } from "./batchPlaceAttempt";
 import { branchCheckTarget } from "./branchCheckException";
@@ -71,14 +70,16 @@ import {
 } from "./mergeHostState";
 import { approvalOwner, mergeApprover } from "./mergeIssuerWords";
 import {
-  type GateHold,
   guidanceOutcome,
   type LastLookRefusal,
+  type MergeAttempt,
   type MergeBoundary,
   type MergeGuard,
   type MergeStop,
+  MergeWithdrawn,
   type PrOutcome,
   reasonOf,
+  stripAttempt,
   withdrawnOutcome,
 } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest, mergeElsewhereWords } from "./otherBranch";
@@ -107,7 +108,13 @@ export {
   readinessStops,
   sleep,
 } from "./mergeHostState";
-export type { MergeBoundary, MergeGuard, MergeStop, PrOutcome } from "./mergeOutcome";
+export type {
+  MergeAttempt,
+  MergeBoundary,
+  MergeGuard,
+  MergeStop,
+  PrOutcome,
+} from "./mergeOutcome";
 
 /**
  * Backoff between put-in attempts retried for a transient host/network
@@ -126,43 +133,6 @@ export const MERGE_RETRY_DELAYS_MS = [300, 900];
  * minute in all; still undecided after the last read, nothing is sent.
  */
 export const UNDECIDED_REREAD_MS = [1_000, 2_000, 3_000, 5_000, 8_000, 11_000];
-
-/**
- * A merge attempt with what decides whether it is tried again: `transient`
- * for a hiccup, `dispatched` for a request that went out, and `baseMoved` for
- * a typed refusal whose fresh state allows the bounded retry. GitLab requires
- * the same request to read clean at the head of the refused send; a kept
- * approval makes that the approved head. Preserve that target across tries
- * because a later check read alone must not authorize a newer direct merge.
- */
-export type MergeAttempt = PrOutcome & {
-  transient?: boolean;
-  dispatched?: string;
-  baseMoved?: boolean;
-  retryTarget?: { head: string; prNumber?: number | undefined };
-};
-
-/**
- * An approval that ended, newer guidance that held it (`guidance`), or a
- * merge sent earlier whose outcome is unread (`outcome`), at its last check
- * before the merge request left: nothing was sent.
- */
-export class MergeWithdrawn extends ForgeError {
-  readonly refusal?: SettleRefusal;
-  /** A hold that ends without a new version, so the merge waits on it rather than ending as withdrawn. */
-  readonly held?: GateHold;
-  constructor(
-    why: LastLookRefusal,
-    readonly stop: "withdrawn" | "guidance" | "outcome" = "withdrawn",
-  ) {
-    super("refused", typeof why === "string" ? why : why.text, true);
-    if (typeof why !== "string") {
-      if ("wait" in why) this.held = why;
-      else this.refusal = why;
-    }
-    this.name = "MergeWithdrawn";
-  }
-}
 
 /**
  * The approval's last checks before a merge, and the attempt it records
@@ -1792,15 +1762,4 @@ export class ChangeMerge {
       return { ok: false, text: englishOf(textSaid), textSaid, problem: message };
     }
   }
-}
-
-export function stripAttempt(attempt: MergeAttempt): PrOutcome {
-  const {
-    transient: _transient,
-    dispatched: _dispatched,
-    baseMoved: _baseMoved,
-    retryTarget: _retryTarget,
-    ...outcome
-  } = attempt;
-  return outcome;
 }

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "combine-parts-test-time",
+      "reason": "Internal: the program tests that run real git for several parts are faster and in a file of their own. Nothing a person sees in the app changes."
+    }
+  ]
+}

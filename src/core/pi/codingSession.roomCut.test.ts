@@ -232,8 +232,11 @@ it("drops a crewmate's reply cut for lack of room when Pi's summary makes room a
 
 // Issue #3323: Pi answers the calls of a cut reply and goes on in the same prompt, so no summary
 // after it retries. The reporter's turns went on with a summary in between, and once without one.
-// One the service rejects, short of the limit, stops the turn no more than one it writes.
-const REJECTED: CodexAnswer = { refused: { status: 400, message: "The summary was rejected." } };
+// One that fails short of the limit stops the turn no more than one the service writes; one the
+// service refuses ends the conversation at the next message, as after any answer
+// (codingSession.summaryFits.test.ts).
+const OUTAGE: CodexAnswer = { refused: { status: 503, message: "The summary was not made." } };
+const REFUSED: CodexAnswer = { refused: { status: 400, message: "The summary was rejected." } };
 it.each([
   {
     between: "a summary",
@@ -241,24 +244,35 @@ it.each([
     summary: { text: SUMMARY, stop: "complete" } as CodexAnswer,
     summaries: 1,
     written: 1,
+    goesOn: true,
   },
   {
-    between: "a rejected summary",
+    between: "a failed summary",
     filled: 465_000,
-    summary: REJECTED,
+    summary: OUTAGE,
     summaries: 1,
     written: 0,
+    goesOn: true,
+  },
+  {
+    between: "a refused summary",
+    filled: 465_000,
+    summary: REFUSED,
+    summaries: 1,
+    written: 0,
+    goesOn: false,
   },
   {
     between: "no summary",
     filled: 340_000,
-    summary: REJECTED,
+    summary: OUTAGE,
     summaries: 0,
     written: 0,
+    goesOn: true,
   },
 ])(
   "keeps a crewmate's turn whose reply was cut for lack of room holding a tool call, once it goes on to finish with $between",
-  async ({ filled, summary, summaries, written }) => {
+  async ({ filled, summary, summaries, written, goesOn }) => {
     const REPORT = "Write the full deploy report.";
     const FULL = "The full deploy report: every check passed.";
     let cuts = 0;
@@ -288,14 +302,19 @@ it.each([
     expect(
       events.filter((event) => event.type === "turn_end" && event.usage?.output === trimmed),
     ).toHaveLength(1);
+    const next = await promptOnce(crewmate, "Is anything left?");
+    expect(closings(next.events)).toEqual(goesOn ? [FULL] : []);
+    expect(failures(next.events)).toEqual(
+      goesOn ? [] : [expect.objectContaining({ contextOverflow: true, summaryRefused: true })],
+    );
   },
 );
 
-it("keeps a seat's turn whose reply was cut for lack of room holding a tool call, once it goes on to finish past a rejected summary", async () => {
+it("keeps a seat's turn whose reply was cut for lack of room holding a tool call, once it goes on to finish past a failed summary", async () => {
   let cuts = 0;
   const seat = await open((request) => {
     const asked = request.maxOutputTokens ?? 0;
-    if (request.summary) return REJECTED;
+    if (request.summary) return OUTAGE;
     if (asked < FIRSTMATE_MAX_OUTPUT_TOKENS && cuts++ === 0)
       return {
         call: { name: SEAT_COMMAND_TOOL_NAME, arguments: {} },
@@ -308,7 +327,7 @@ it("keeps a seat's turn whose reply was cut for lack of room holding a tool call
   expect(cuts).toBe(0);
   const { events, requests } = await promptOnce(seat, PAST_CLAMP);
   // The size check's summary, the cut reply, Pi's summary before the next reply, that reply, and
-  // Pi's summary once the turn is over: every summary was rejected.
+  // Pi's summary once the turn is over: every summary failed.
   expect(requests.map((request) => request.summary)).toEqual([true, false, true, false, true]);
   expect(closings(events)).toEqual(["Aye."]);
   expect(failures(events)).toEqual([]);

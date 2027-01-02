@@ -123,13 +123,20 @@ private fun whoColor(who: String) = LocalPalette.current.let {
     }
 }
 
+/** The line under a thread whose reply waits for a computer out of reach, on Home and over a task's browser. */
+@Composable
+internal fun ThreadComputerWait(words: String) = Text(
+    words, style = PhoneFonts.caption.ownDirectionFromLeading(), color = LocalPalette.current.secondary,
+    modifier = Modifier.testTag("thread-computer-wait"),
+)
+
 /**
  * INF-1919, the latest line at the card face's foot, as the iPhone's: who wrote last in their color and the newest words on
- * one line, then working while the author is at work, the lines new since the back last showed, with a dot on the chevron,
- * or how many lines there are. A press, or Ctrl+backslash, turns the card over to its thread.
+ * one line, or the whole line a held reply waits with. The end reads working, the unread count with a dot on the chevron,
+ * or the thread count. A press, or Ctrl+backslash, turns the card over to its thread.
  */
 @Composable
-internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: Int, onTurn: () -> Unit) {
+internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: Int, computerWait: String?, onTurn: () -> Unit) {
     val palette = LocalPalette.current
     val last = messages.lastOrNull()
     val who = last["who"].text ?: "host"
@@ -145,15 +152,16 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
             .clearAndSetSemantics {
                 testTag = "thread-cue"
                 contentDescription = label
-                stateDescription = state
+                stateDescription = computerWait ?: state
             }
-            .padding(horizontal = PhoneTheme.space4),
+            .padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.caption, color = whoColor(who))
+        if (computerWait == null) Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.caption, color = whoColor(who))
         Text(
-            PhoneSentLine.cue(last), style = PhoneFonts.caption.ownDirectionFromLeading(), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = if (who == "host") palette.muted else palette.secondary, modifier = Modifier.weight(1f),
+            computerWait ?: PhoneSentLine.cue(last), style = PhoneFonts.caption.ownDirectionFromLeading(),
+            maxLines = if (computerWait == null) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
+            color = if (computerWait != null || who == "host") palette.muted else palette.secondary, modifier = Modifier.weight(1f),
         )
         Text(state, style = PhoneFonts.caption, color = if (unread > 0 && !working) palette.accent else palette.muted)
         if (working) CircularProgressIndicator(Modifier.size(12.dp), color = palette.muted, strokeWidth = 1.5.dp)
@@ -218,6 +226,7 @@ internal fun CardBack(
     modifier: Modifier,
     /** The card the back turns from, which Report beside the size names. */
     card: PhoneCard? = null,
+    computerWait: String? = null,
     /** The shown card on the bottom row's Home: its thread feeds the full-screen chrome's rule as the face's words do. */
     chromeReads: Boolean = false,
     foot: @Composable () -> Unit,
@@ -285,7 +294,7 @@ internal fun CardBack(
                 modifier = Modifier.fillMaxWidth().verticalScroll(whole, reverseScrolling = true),
                 content = {
                     if (headStays) Box(Modifier) else head()
-                    ThreadScroller(session, card?.id, messages, working, onNote, chromeReads)
+                    ThreadScroller(session, card?.id, messages, working, computerWait, onNote, chromeReads)
                     Column(
                         Modifier.fillMaxWidth().drawBehind { drawRect(palette.line, size = size.copy(height = 1.dp.toPx())) }
                             .padding(top = PhoneTheme.space2, bottom = PhoneTheme.space3),
@@ -319,7 +328,8 @@ private val threadFloor = 96.dp
  */
 @Composable
 private fun ThreadScroller(
-    session: PhoneSession, card: String?, messages: List<JsonElement>, working: Boolean, onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?,
+    session: PhoneSession, card: String?, messages: List<JsonElement>, working: Boolean, computerWait: String?,
+    onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?,
     chromeReads: Boolean,
 ) {
     val palette = LocalPalette.current
@@ -391,7 +401,9 @@ private fun ThreadScroller(
             messages.forEachIndexed { index, message ->
                 Box(Modifier.fillMaxWidth().onPlaced { lines[index] = it }) { ThreadLine(session, message, onNote) }
             }
-            if (working) {
+            if (computerWait != null) {
+                ThreadComputerWait(computerWait)
+            } else if (working) {
                 Row(Modifier.testTag("thread-working"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
                     Text(PhoneCardWords.threadWorking, style = PhoneFonts.caption, color = palette.secondary)
                     CircularProgressIndicator(Modifier.size(12.dp), color = palette.secondary, strokeWidth = 1.5.dp)

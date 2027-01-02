@@ -564,7 +564,8 @@ private struct PhoneBrowserCardSheet: View {
                             // Knowledge opens on Home, behind this sheet and its page.
                             .phoneCardDirection(host, shown: true, opens: false)
                     }
-                    PhoneCardThread(messages: PhoneCardPane.messages(card, session), working: false)
+                    PhoneCardThread(messages: PhoneCardPane.messages(card, session), working: false,
+                                    computerWait: PhoneCardPane.computerWait(card, session))
                 }.padding(PhoneTheme.space4).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
             }
             .safeAreaInset(edge: .bottom) { if card.takesReplies { reply } }

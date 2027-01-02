@@ -1221,6 +1221,7 @@
   "cardThreadSettingsNote": "已作为背景信息发给作者。回复永远不等于批准开始构建。",
   "cardThreadSettingsSent": "设置已于 {time} 随你的回复发送",
   "cardThreadWaitBudget": "已保存，尚未发送：你的 {provider} 账户已用完{budget}的预算。预算重置或你在设置中提高预算后，它会自动发给 {who}。",
+  "cardThreadWaitComputer": "回复已保存。无法联系 {computer}，回复会等到它回来。",
   "cardThreadWaitGateway": "已保存，尚未发送。{refusal}Claude 恢复工作后，它会发给 {who}。",
   "cardThreadWaitModelCredits": "已保存，尚未发送：这个任务的模型需要你 {provider} 套餐的额外用量，而它已用完。额外用量重新有余量或套餐重置后，它会自动发给 {who}。",
   "cardThreadWaitPaused": "已保存，尚未发送：你的 {provider} 账户已暂停。你在设置中结束暂停后，它会自动发给 {who}。",

@@ -1407,6 +1407,7 @@
   "cardThreadSettingsNote": "Odesláno autorovi jako kontext. Odpověď nikdy neschvaluje realizaci.",
   "cardThreadSettingsSent": "Nastavení odesláno s vaší odpovědí v {time}",
   "cardThreadWaitBudget": "Uloženo, zatím neodesláno: váš účet {provider} vyčerpal svůj rozpočet {budget}. Jakmile se rozpočet obnoví nebo ho v Nastavení zvýšíte, dostane zprávu automaticky {who}.",
+  "cardThreadWaitComputer": "Odpověď je uložená. Počítač {computer} je mimo dosah, takže čeká, až bude znovu dostupný.",
   "cardThreadWaitGateway": "Uloženo, zatím neodesláno. {refusal} Jakmile bude Claude znovu fungovat, dostane zprávu {who}.",
   "cardThreadWaitModelCredits": "Uloženo, zatím neodesláno: model tohoto úkolu potřebuje využití navíc ve vašem tarifu {provider} a to je vyčerpané. Jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví, dostane zprávu automaticky {who}.",
   "cardThreadWaitPaused": "Uloženo, zatím neodesláno: váš účet {provider} je pozastavený. Jakmile pozastavení v Nastavení ukončíte, dostane zprávu automaticky {who}.",

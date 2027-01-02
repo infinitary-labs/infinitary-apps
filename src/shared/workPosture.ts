@@ -55,6 +55,8 @@ export const workPostureSchema = z.object({
    * it is paused or used up (docs/quota.md, "An account that takes no turn").
    */
   hold: accountHoldSchema.optional(),
+  /** The unreachable work computer that replies wait on, sent or not, independent of the task's activity mark. */
+  replyHeldOnComputer: z.object({ name: z.string(), cardIds: z.array(z.string()) }).optional(),
   /**
    * A crewmate failing at its provider (docs/inbox.md): `retrying` on the
    * guidance posture while the app retries on its own, `stuck` once the same

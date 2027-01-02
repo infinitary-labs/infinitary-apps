@@ -1407,6 +1407,7 @@
   "cardThreadSettingsNote": "Wysłane autorowi jako kontekst. Odpowiedź nigdy nie zatwierdza budowania.",
   "cardThreadSettingsSent": "Ustawienia wysłane z twoją odpowiedzią o {time}",
   "cardThreadWaitBudget": "Zapisano, jeszcze nie wysłano: twoje konto {provider} wyczerpało swój budżet {budget}. {who} dostanie wiadomość automatycznie, gdy budżet się odnowi albo zwiększysz go w Ustawieniach.",
+  "cardThreadWaitComputer": "Zapisano. Komputer {computer} jest poza zasięgiem, więc odpowiedź czeka, aż znów będzie dostępny.",
   "cardThreadWaitGateway": "Zapisano, jeszcze nie wysłano. {refusal} {who} dostanie wiadomość, gdy Claude znów zacznie działać.",
   "cardThreadWaitModelCredits": "Zapisano, jeszcze nie wysłano: model tego zadania wymaga dodatkowego użycia w twoim planie {provider}, a jest ono wyczerpane. {who} dostanie wiadomość automatycznie, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje.",
   "cardThreadWaitPaused": "Zapisano, jeszcze nie wysłano: twoje konto {provider} jest wstrzymane. {who} dostanie wiadomość automatycznie, gdy zakończysz pauzę w Ustawieniach.",

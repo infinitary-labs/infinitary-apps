@@ -231,6 +231,10 @@ struct PhoneCardPane: View {
     static func hasBack(_ card: PhoneCard, _ messages: [PhoneJSON], keyringFirst: Bool = false) -> Bool {
         !messages.isEmpty || (card.takesReplies && !card.isPast && (keyringFirst || PhoneSecretAsk.of(card) != nil))
     }
+    /// The line a reply waits with while its computer is out of reach, on Home and over a task's browser.
+    static func computerWait(_ card: PhoneCard, _ session: ReadOnlySession) -> String? {
+        card.computerWait(PhoneCardTask.taskID(card).flatMap(session.cardTask)?.replyHeldOnComputer)
+    }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
         if card.isPast { return card.value["messages"].list }
         let thread = session.thread(card.id)?["messages"].list ?? []
@@ -297,7 +301,8 @@ struct PhoneCardPane: View {
     /// The task the card is about, which leads its head as its door to the task's record.
     /// A first mate card is its own (INF-2714) and leads with no task's key.
     var task: PhoneCardTask? { PhoneCardTask.taskID(card).flatMap(session.cardTask) }
-    var working: Bool { card.working(firstmateBusy: session.firstmateBusy, taskActivity: task?.activity) }
+    var computerWait: String? { Self.computerWait(card, session) }
+    var working: Bool { computerWait == nil && card.working(firstmateBusy: session.firstmateBusy, taskActivity: task?.activity) }
     var asking: Bool { !card.isPast && (host.reading["of"].numeric ?? 0) > 0 }
     /// A closing choice waits until every required question has an answer (the captain's Q2 A on the Mac).
     var unanswered: Bool { asking && (host.reading["answered"].numeric ?? 0) < (host.reading["of"].numeric ?? 0) }
@@ -945,7 +950,7 @@ struct PhoneCardPane: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { backHeadHeight = $0 }
             PhoneThreadScroller(messages: messages, working: working, bounce: bounce,
                                 onHeight: { threadHeight = $0 }, onPhase: scrolled,
-                                onNote: card.isPast ? nil : { note in await revealNote(note) },
+                                computerWait: computerWait, onNote: card.isPast ? nil : { note in await revealNote(note) },
                                 position: $backPosition, hold: backHold) { offset, travel, at in
                 // The back's thread feeds the same rule. Its foot is its reply field and stays, so it has no end zone;
                 // a thread resting at its foot is at its end, where the chrome shows.
@@ -980,8 +985,8 @@ struct PhoneCardPane: View {
     }
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
-    /// on one line, then working while the author is at work, the replies new since the back last showed, with a dot
-    /// on the chevron, or how many messages there are. A tap, or Command-backslash, turns the card over.
+    /// on one line, or the whole line a held reply waits with. The end reads working, the unread count with a dot on
+    /// the chevron, or the thread count. A tap, or Command-backslash, turns the card over.
     var latestLine: some View {
         let last = messages.last
         let who = last?["who"].text ?? "host"
@@ -989,9 +994,12 @@ struct PhoneCardPane: View {
             : unread > 0 ? PhoneCardWords.newCount(unread) : PhoneCardWords.messageCount(messages.count)
         return Button { turnOver(back: true) } label: {
             HStack(spacing: PhoneTheme.space2) {
-                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.caption).foregroundStyle(PhoneCardThread.color(who))
-                Text(last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
-                    .foregroundStyle(who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
+                if computerWait == nil {
+                    Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.caption).foregroundStyle(PhoneCardThread.color(who))
+                }
+                Text(computerWait ?? last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption)
+                    .lineLimit(computerWait == nil ? 1 : nil)
+                    .foregroundStyle(computerWait != nil || who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(state).font(PhoneFont.caption).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
                 if working { ProgressView().controlSize(.mini) }
@@ -1007,7 +1015,7 @@ struct PhoneCardPane: View {
         .buttonStyle(.plain)
         .keyboardShortcut(shown && !showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
         .accessibilityLabel(PhoneCardWords.threadCount(messages.count))
-        .accessibilityValue(state)
+        .accessibilityValue(computerWait ?? state)
         .accessibilityIdentifier("thread-cue")
     }
 

@@ -1221,6 +1221,7 @@
   "cardThreadSettingsNote": "Được gửi cho tác giả làm ngữ cảnh. Một phản hồi không bao giờ tự động duyệt việc xây dựng.",
   "cardThreadSettingsSent": "Cài đặt đã gửi kèm phản hồi của bạn lúc {time}",
   "cardThreadWaitBudget": "Đã lưu, chưa gửi: tài khoản {provider} của bạn đã dùng hết ngân sách {budget}. Tin nhắn sẽ tự gửi tới {who} khi ngân sách đặt lại hoặc khi bạn tăng ngân sách trong Cài đặt.",
+  "cardThreadWaitComputer": "Đã lưu. {computer} đang ngoài tầm với, nên phản hồi của bạn chờ đến khi máy tính quay lại.",
   "cardThreadWaitGateway": "Đã lưu, chưa gửi. {refusal} Tin nhắn sẽ tới {who} khi Claude hoạt động trở lại.",
   "cardThreadWaitModelCredits": "Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói {provider} của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới {who} khi mức dùng thêm còn chỗ hoặc gói đặt lại.",
   "cardThreadWaitPaused": "Đã lưu, chưa gửi: tài khoản {provider} của bạn đang tạm dừng. Tin nhắn sẽ tự gửi tới {who} khi bạn kết thúc tạm dừng trong Cài đặt.",

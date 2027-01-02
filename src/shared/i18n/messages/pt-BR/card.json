@@ -1345,6 +1345,7 @@
   "cardThreadSettingsNote": "Enviado ao autor como contexto. Uma resposta nunca aprova a construção.",
   "cardThreadSettingsSent": "Ajustes enviados com sua resposta às {time}",
   "cardThreadWaitBudget": "Salvo, ainda não enviado: sua conta {provider} gastou todo o seu orçamento de {budget}. Vai para {who} sozinho quando o orçamento for renovado ou assim que você o aumentar em Ajustes.",
+  "cardThreadWaitComputer": "Resposta salva. {computer} está fora de alcance, então a resposta espera até o computador estar disponível novamente.",
   "cardThreadWaitGateway": "Salvo, ainda não enviado. {refusal} Vai para {who} assim que o Claude voltar a funcionar.",
   "cardThreadWaitModelCredits": "Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano {provider}, e ele acabou. Vai para {who} sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.",
   "cardThreadWaitPaused": "Salvo, ainda não enviado: sua conta {provider} está pausada. Vai para {who} sozinho assim que você encerrar a pausa em Ajustes.",

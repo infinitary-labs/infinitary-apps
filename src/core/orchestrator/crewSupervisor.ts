@@ -305,7 +305,7 @@ export class CrewSupervisor {
         return hostOps;
       },
       get facts() {
-        return facts;
+        return supervisor.facts;
       },
       get toolHooks() {
         return toolHooks;
@@ -403,7 +403,7 @@ export class CrewSupervisor {
     const watch = new CrewWatch(core);
     const cardActions = new CardActions(core);
     const hostOps = new HostOps(core);
-    const facts = new CrewFacts(core);
+    this.facts = new CrewFacts(core);
     const toolHooks = new CrewToolHooks(core);
     const unsaved = new UnsavedWrites(core);
     this.unsaved = unsaved;
@@ -414,7 +414,6 @@ export class CrewSupervisor {
     this.watch = watch;
     this.cardActions = cardActions;
     this.hostOps = hostOps;
-    this.facts = facts;
     this.toolHooks = toolHooks;
     this.restarts = new RestartWatch(options, { now: this.now });
     this.placedSessions = new CrewSessionPlacement(core, (taskId, held) =>
@@ -1025,6 +1024,7 @@ export class CrewSupervisor {
     this.postures = new WorkPostures(options, {
       now: this.now,
       witnesses: (taskId, at) => this.ladder.witnesses(taskId, at),
+      replyHeldOnComputer: (record) => this.facts.replyHeldOnComputer(record),
       heldBy: (record) => this.ladder.heldBy(record),
       runtime: (taskId) => this.tasks.get(taskId),
       putOffWait: (taskId) => this.cards.putOffs.postureOf(taskId),

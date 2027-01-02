@@ -1345,6 +1345,7 @@
   "cardThreadSettingsNote": "Se enviaron al autor como contexto. Una respuesta nunca aprueba construir.",
   "cardThreadSettingsSent": "Ajustes enviados con tu respuesta a las {time}",
   "cardThreadWaitBudget": "Guardado, aún sin enviar: tu cuenta de {provider} agotó su presupuesto de {budget}. Le llega a {who} por sí solo cuando el presupuesto se restablezca o en cuanto lo subas en Configuración.",
+  "cardThreadWaitComputer": "Respuesta guardada. {computer} está fuera de alcance, así que tu respuesta espera a que vuelva a estar disponible.",
   "cardThreadWaitGateway": "Guardado, aún sin enviar. {refusal} Le llega a {who} en cuanto Claude vuelva a funcionar.",
   "cardThreadWaitModelCredits": "Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de {provider}, y está agotado. Le llega a {who} por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.",
   "cardThreadWaitPaused": "Guardado, aún sin enviar: tu cuenta de {provider} está en pausa. Le llega a {who} por sí solo en cuanto termines la pausa en Configuración.",

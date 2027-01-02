@@ -541,8 +541,14 @@ internal fun CardPage(
     LaunchedEffect(threadRead) { if (threadRead && readCount == null) readCount = messages.size }
     LaunchedEffect(messages.size) { if (showsBack) readCount = messages.size }
     LaunchedEffect(showsBack) { if (showsBack) { readCount = messages.size; faceOffer = offer } }
-    val activity by session.taskBoard.collectPart(card.workTaskId) { board -> card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity } }
-    val working by session.firstmateBusy.collectPart(card, activity) { busy -> card.working(busy, activity) }
+    val cardTask by session.taskBoard.collectPart(card.workTaskId) { board ->
+        board?.tasks?.firstOrNull { it.id == card.workTaskId }?.let { it.activity to it.workPosture?.replyHeldOnComputer }
+    }
+    val activity = cardTask?.first
+    val computerWait = card.computerWait(cardTask?.second)
+    val working by session.firstmateBusy.collectPart(card, activity, computerWait) { busy ->
+        computerWait == null && card.working(busy, activity)
+    }
     val workingBefore = card.workingBeforeThread(activity, messages.size)
     val openers = LocalCardOpeners.current
     val focusManager = LocalFocusManager.current
@@ -1342,7 +1348,7 @@ internal fun CardPage(
                     // pager when a focused body left it (Compose's "pending composition has not been applied", in the
                     // cards-form and cards-run journeys).
                     if (facts.stands) CardFactsStrip(card, facts, drawsBody, session, front, faceUp)
-                    if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
+                    if (messages.isNotEmpty()) ThreadCue(messages, working, unread, computerWait) { turnOver(true) }
                     else if (workingBefore) WorkingCue {
                         card.workTaskId?.let { id -> RecordVoiceTabs.asked.value = id to "crewmate"; openers?.task?.invoke(id) }
                     }
@@ -1385,6 +1391,7 @@ internal fun CardPage(
                 .then(surface)
                 .onFocusChanged { focused.back.any = it.hasFocus },
             card = card,
+            computerWait = computerWait,
             chromeReads = tucked && showsBack,
         ) {
             problem?.let {

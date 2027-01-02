@@ -16,6 +16,7 @@ import type { AccountHold, WorkPosture } from "./workPosture";
  * showing what it showed.
  */
 export type ThreadWait =
+  | { on: "computer"; computer: string }
   /**
    * The task's account holds its work, by a typed cut-off, a pause or a used-up allowance: the
    * reply is kept, not sent.
@@ -48,7 +49,7 @@ export type ThreadWaitCard = Pick<
   Card,
   "author" | "awaiting" | "taskId" | "sentBackAt" | "replies" | "answeredBy"
 > &
-  Partial<Pick<Card, "actions" | "body">>;
+  Partial<Pick<Card, "id" | "actions" | "body">>;
 
 /**
  * The wait, or none: on a crewmate's card the captain replied under last,
@@ -74,6 +75,8 @@ export function threadWait(
     return actions && ownMerge({ ...card, actions }) ? { on: "rework-decision" } : undefined;
   }
   if (card.awaiting !== "answer") return undefined;
+  const held = posture.replyHeldOnComputer;
+  if (card.id && held?.cardIds.includes(card.id)) return { on: "computer", computer: held.name };
   switch (posture.reason) {
     case "access":
       return posture.hold ? { on: "account", hold: posture.hold } : { on: "account" };
@@ -112,6 +115,8 @@ export function threadWaitWords(
   const who = crewmate ?? "the crewmate";
   const Who = who.charAt(0).toUpperCase() + who.slice(1);
   switch (wait.on) {
+    case "computer":
+      return m.cardThreadWaitComputer({ computer: wait.computer });
     case "checks":
       return `Saved. ${Who} is waiting for the checks to finish, then answers. ${PUT_ASIDE_WAY_ON}`;
     case "background":

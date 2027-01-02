@@ -722,6 +722,7 @@
         "!src/core/placed/placedCallbacks.keptAnswers.test.ts",
         "!src/core/placed/placedReach.test.ts",
         "!src/core/placed/placedReach.approval.test.ts",
+        "!src/core/placed/placedReach.replyWait.test.ts",
         "!src/core/placed/placedRestartRecovery.test.ts",
         "!src/core/placed/placedReturnWords.bounded.test.ts",
         "!src/core/placed/restedConversation.test.ts",

@@ -1221,6 +1221,7 @@
   "cardThreadSettingsNote": "已作為背景資訊送給作者。回覆絕不代表核准建置。",
   "cardThreadSettingsSent": "設定已在 {time} 隨你的回覆送出",
   "cardThreadWaitBudget": "已儲存，尚未傳送：你的 {provider} 帳號已用完{budget}的預算。預算重置或你在設定中提高預算後，它會自動傳給 {who}。",
+  "cardThreadWaitComputer": "回覆已儲存。連絡不上 {computer}，回覆會等到連絡得上為止。",
   "cardThreadWaitGateway": "已儲存，尚未傳送。{refusal}Claude 恢復運作後，它會傳給 {who}。",
   "cardThreadWaitModelCredits": "已儲存，尚未傳送：這個任務的模型需要你 {provider} 方案的額外用量，而它已用完。額外用量重新有餘裕或方案重置後，它會自動傳給 {who}。",
   "cardThreadWaitPaused": "已儲存，尚未傳送：你的 {provider} 帳號已暫停。你在設定中結束暫停後，它會自動傳給 {who}。",

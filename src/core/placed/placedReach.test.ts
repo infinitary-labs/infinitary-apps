@@ -195,6 +195,11 @@ describe("a task that runs on a computer that runs work", () => {
       "still waits for your answer when the work is done",
     );
     expect(home.cards().find((shown) => shown.id === card.id)?.awaiting).toBe("answer");
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+    const dropped = home.tasks.get("t-interim");
+    if (!dropped) throw new Error("No placed task");
+    expect(home.supervisor.postures.workPosture(dropped).replyHeldOnComputer).toBeUndefined();
   });
 
   it("holds the task out of reach while the connection is gone, and catches up exactly once it is back", async () => {

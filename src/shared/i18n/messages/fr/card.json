@@ -1345,6 +1345,7 @@
   "cardThreadSettingsNote": "Envoyés à l’auteur comme contexte. Une réponse n’autorise jamais à construire.",
   "cardThreadSettingsSent": "Réglages envoyés avec votre réponse à {time}",
   "cardThreadWaitBudget": "Enregistré, pas encore envoyé : votre compte {provider} a épuisé son budget de {budget}. Le message part tout seul vers {who} quand le budget se réinitialise ou dès que vous l’augmentez dans les réglages.",
+  "cardThreadWaitComputer": "Réponse enregistrée. {computer} est hors de portée : votre réponse attend que cet ordinateur soit de nouveau joignable.",
   "cardThreadWaitGateway": "Enregistré, pas encore envoyé. {refusal} Le message part vers {who} dès que Claude fonctionne à nouveau.",
   "cardThreadWaitModelCredits": "Enregistré, pas encore envoyé : le modèle de cette tâche a besoin d’utilisation supplémentaire sur votre forfait {provider}, et elle est épuisée. Le message part tout seul vers {who} dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise.",
   "cardThreadWaitPaused": "Enregistré, pas encore envoyé : votre compte {provider} est en pause. Le message part tout seul vers {who} dès que vous mettez fin à la pause dans les réglages.",

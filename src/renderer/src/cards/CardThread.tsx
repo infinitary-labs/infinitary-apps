@@ -820,7 +820,7 @@ export function ThreadCue({
 export function LatestLine({
   cardId,
   messages,
-  working = false,
+  working: authorWorking = false,
   doing,
   waiting,
   keyShortcuts,
@@ -831,7 +831,6 @@ export function LatestLine({
   working?: boolean;
   /** What the crewmate is doing on the reply while it works (`useReplyDoing`). */
   doing?: string | undefined;
-  /** The waiting line; `working` wins while a turn runs. */
   waiting?: ThreadWaitLine;
   /** Every key of the command that does the same, for assistive technology. */
   keyShortcuts?: string | undefined;
@@ -839,6 +838,7 @@ export function LatestLine({
 }) {
   const last = messages.at(-1);
   if (!last) return null;
+  const working = authorWorking && waiting?.on !== "computer";
   const waitingText = working ? doing : waiting?.text;
   const who = WHO[last.who];
   const count = messageCountWords(messages.length);
@@ -971,7 +971,7 @@ export function MessageList({
   messages,
   pending,
   pendingCount = 0,
-  working = false,
+  working: authorWorking = false,
   doing,
   waiting,
   ended,
@@ -984,7 +984,6 @@ export function MessageList({
   working?: boolean;
   /** What the crewmate is doing on the reply, beside `working` (`useReplyDoing`). */
   doing?: string | undefined;
-  /** The waiting line; `working` wins while a turn runs. */
   waiting?: ThreadWaitLine;
   /** An ended card's app line, in place of any wait (INF-3071). */
   ended?: ReactNode;
@@ -1003,6 +1002,7 @@ export function MessageList({
   const listRef = useRef<HTMLDivElement>(null);
   const count = messages.length;
   const workingEntrance = useWorkingEntrance();
+  const working = authorWorking && waiting?.on !== "computer";
   const tailRow = working ? (
     <WorkingRow entrance={workingEntrance} doing={doing} />
   ) : (

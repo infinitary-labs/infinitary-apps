@@ -1283,6 +1283,7 @@
   "cardThreadSettingsNote": "Sent to the author as context. A reply never approves building.",
   "cardThreadSettingsSent": "Settings sent with your reply at {time}",
   "cardThreadWaitBudget": "Saved, not sent yet: your {provider} account has spent its budget of {budget}. It goes to {who} on its own when the budget resets or once you raise it in Settings.",
+  "cardThreadWaitComputer": "Saved. {computer} is out of reach, so your reply waits until it’s back.",
   "cardThreadWaitGateway": "Saved, not sent yet. {refusal} It goes to {who} once Claude works again.",
   "cardThreadWaitModelCredits": "Saved, not sent yet: this task's model needs extra usage on your {provider} plan, and it is used up. It goes to {who} on its own once extra usage has room again or the plan resets.",
   "cardThreadWaitPaused": "Saved, not sent yet: your {provider} account is paused. It goes to {who} on its own once you end the pause in Settings.",

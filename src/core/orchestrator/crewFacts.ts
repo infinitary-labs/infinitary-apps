@@ -65,6 +65,7 @@ import {
   type GuidanceUnfit,
   guidanceMarkOf,
   guidanceOf,
+  innerFactsOf,
   innerKindOf,
   laneTurnText,
   rowAttachments,
@@ -769,6 +770,35 @@ export class CrewFacts {
         : { kind: "out-of-reach" };
     if (this.core.reviewAwaitsBuilder(record)) return { kind: "out-of-reach" };
     return undefined;
+  }
+
+  /**
+   * The computer out of reach that a task's card replies wait for. A computer that fell asleep is
+   * found out of reach up to a minute later, so a reply handed over in between waits as one still
+   * on the lane does until its session says it read it: whether it arrived there first is not known.
+   */
+  replyHeldOnComputer(record: TaskRecord) {
+    const place = this.core.placement.taskPlace(record);
+    if (place?.reach !== "out-of-reach" || place.noNewWork || place.updating) return undefined;
+    if (this.laneHold(record.id)?.kind !== "out-of-reach") return undefined;
+    const { inbox } = this.core.options;
+    const read = this.core.tasks.get(record.id)?.heardRows;
+    const waiting = [
+      ...inbox.allFor(record.id).filter((row) => row.escalatedAt === null),
+      ...inbox.inFlight(record.id).filter((row) => !read?.has(row.id)),
+    ];
+    const cardIds = new Set<string>();
+    for (const row of waiting) {
+      const reply = innerFactsOf(row.facts);
+      if (reply?.kind !== "thread-reply") continue;
+      const card = this.core.cards.get(reply.card.id);
+      if (card && card.lifecycleId === reply.card.lifecycle) cardIds.add(card.id);
+    }
+    if (cardIds.size === 0) return undefined;
+    const computer = this.core.moves.computerOf(record);
+    const name =
+      this.core.options.machines?.placeOf(computer).who ?? this.core.moves.computerName(computer);
+    return { name, cardIds: [...cardIds] };
   }
 
   /**

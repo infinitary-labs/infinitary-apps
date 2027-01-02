@@ -116,7 +116,13 @@ public struct PhoneCardTask: Equatable, Sendable {
     public let key: String
     public let activity: String?
 
-    public init(_ task: PhoneTask) { key = task.key; activity = task.activity }
+    public let replyHeldOnComputer: PhoneTask.WorkPosture.ReplyHeldOnComputer?
+
+    public init(_ task: PhoneTask) {
+        key = task.key
+        activity = task.activity
+        replyHeldOnComputer = task.workPosture?.replyHeldOnComputer
+    }
 
     /// The task a card is about: its own, or the task a review finding is about. A first mate card is its own (INF-2714).
     public static func taskID(_ card: PhoneCard) -> String? {
@@ -243,6 +249,11 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
             && (author == "firstmate" || value["answeredBy"] == .string("firstmate")
                 || ((author == "crewmate" || value["answeredBy"] == .string("crewmate"))
                     && value["taskId"].text != nil))
+    }
+    public func computerWait(_ hold: PhoneTask.WorkPosture.ReplyHeldOnComputer?) -> String? {
+        guard !isPast, takesReplies, author != "firstmate", value["answeredBy"] != .string("firstmate"),
+              value["awaiting"] == .string("answer"), let hold, hold.cardIds.contains(id) else { return nil }
+        return PhoneMessages.cardThreadWaitComputer(computer: hold.name)
     }
     /// Its answerer is at work on it, as the Mac's `entryWorking`: the first mate's turn on a card it wrote or answers,
     /// the Mac's own cards it answers included, otherwise its task's crewmate running.

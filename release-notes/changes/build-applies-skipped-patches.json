@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "build-applies-skipped-patches",
+      "reason": "The build applies any dependency patch the installed packages lack before it bundles, so a working copy whose install did not finish still builds; only how the project is built changes."
+    }
+  ]
+}

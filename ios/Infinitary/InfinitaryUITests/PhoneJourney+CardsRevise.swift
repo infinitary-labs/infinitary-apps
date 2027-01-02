@@ -114,36 +114,5 @@ extension PhoneJourney {
         tapOnPhone(app.navigationBars.buttons["dismiss-phone-keyboard"])
         XCTAssertTrue(revised.waitForPresence(timeout: 10), "The revision never showed once Done ended the typing\n\(app.debugDescription)")
         XCTAssertEqual(note.value as? String, "Bring a lamp", "The revision lost the words typed before Done")
-        try await signsInThroughARevision()
-    }
-
-    /// A choice that signs in to a code host opens no steps while a revision waits for the typing to stop.
-    /// Data: the same decision, whose choice signs in to GitHub; the steps are opened and never followed, so nothing is
-    /// signed in to.
-    /// Completion: the press shows the revised body and no steps; pressed again, it opens them.
-    private func signsInThroughARevision() async throws {
-        let card = try await home("typed-card-sign-in")
-        let title = try XCTUnwrap(card["title"] as? String), field = try XCTUnwrap(card["field"] as? String)
-        let first = app.webViews.staticTexts[try XCTUnwrap(card["first"] as? String)]
-        let signIn = app.buttons[try XCTUnwrap(card["choice"] as? String)].firstMatch
-        XCTAssertTrue(signIn.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(first.waitForPresence(timeout: 10), app.debugDescription)
-        waitForShownBodyRevealed()
-        let note = app.webViews.textViews[field].firstMatch
-        XCTAssertTrue(note.waitForPresence(timeout: 10), app.debugDescription)
-        reveal(note); focusForPhoneTyping(note, in: app)
-        app.typeText("lamp")
-        let revision = try await home("typed-card-revise")
-        let revised = app.webViews.staticTexts[try XCTUnwrap(revision["revised"] as? String)]
-        let updated = app.buttons["card-update-waits"]
-        XCTAssertTrue(updated.waitForPresence(timeout: 20), app.debugDescription)
-        tapOnPhone(signIn)
-        let steps = signInPart("sign-in-title")
-        XCTAssertFalse(steps.waitForPresence(timeout: 3), "A sign-in pressed on a version that had changed opened its steps\n\(app.debugDescription)")
-        XCTAssertTrue(revised.waitForPresence(timeout: 10), "The refused sign-in did not show the revision\n\(app.debugDescription)")
-        picture("8-revision-after-the-sign-in-press")
-        reveal(signIn); tapOnPhone(signIn)
-        XCTAssertTrue(steps.waitForPresence(timeout: 20), "The sign-in pressed on the revision never opened its steps\n\(app.debugDescription)")
     }
 }

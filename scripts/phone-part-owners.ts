@@ -288,8 +288,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     parts: ["cards-revised-scroll"],
     files: ["tests/helpers/phoneRevisedCard.ts", "tests/helpers/phoneApprovalCard.ts"],
   },
-  // The cards-revise part's decision with a text box on the test home.
-  { parts: ["cards-revise"], files: ["tests/helpers/phoneTypedCard.ts"] },
+  // The cards-revise part's decision with a text box on the test home, which the code-hosts part signs in from.
+  { parts: ["cards-revise", "code-hosts"], files: ["tests/helpers/phoneTypedCard.ts"] },
   // INF-7472: the scene-drift part's crew and cards on the test home.
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   // The cards-run part's automation run card on the test home.
@@ -459,9 +459,10 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: family("subscriptions"), files: ["tests/helpers/phoneSignIns.ts"] },
   // INF-24984: signing in to code hosts from the phone, in the same steps.
   { parts: family("code"), files: ["tests/helpers/phoneCodeHosts.ts"] },
-  // The cards-revise part opens the steps from a card that changed while the captain typed in it.
-  { parts: [...family("subscriptions"), ...family("code"), "cards-revise"], files: ["ios/Infinitary/InfinitaryApp/PhoneSubscriptionSheet.swift"] },
-  { parts: [...family("subscriptions"), ...family("code")], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSubscriptions.swift"] },
+  { parts: [...family("subscriptions"), ...family("code")], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneSubscriptionSheet.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSubscriptions.swift",
+  ] },
   // Outside request #1382: a task's browser on the phone. Its page and rules are the kit's own tests' too.
   { parts: ["browser"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneBrowserScreen.swift",

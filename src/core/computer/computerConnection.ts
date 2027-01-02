@@ -25,6 +25,7 @@ export type ComputerAllowGate = {
  * screen, and the shortcuts that quit, lock or log out. Nothing is sent to
  * any of them.
  */
+// i18n-exempt: these are the names macOS gives its own processes, compared against an app's name, never shown to a person
 const REFUSED_APPS = new Set([
   "Infinitary",
   "com.infinitary.app",
@@ -45,6 +46,7 @@ const REFUSED_APPS = new Set([
 ]);
 
 /** A website is the task browser's, never this command's. */
+// i18n-exempt: these are the names macOS gives a browser's process, compared against an app's name, never shown to a person
 const BROWSER_APPS = new Set([
   "Safari",
   "Safari Technology Preview",

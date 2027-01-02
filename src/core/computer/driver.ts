@@ -137,11 +137,14 @@ export class MacComputerDriver implements ComputerDriver {
   /** Whether a ref still names the control it was listed as; the reason it does not. */
   private async stale(app: string, ref: string): Promise<string | undefined> {
     const listed = this.snapshots.get(app)?.get(ref);
+    // i18n-exempt: served to a crewmate in English
     if (!listed) return `ref ${ref} was never listed: read a fresh list of ${app} before acting.`;
     const now = await this.run(ROLE, [app, ref]);
     const role = typeof now.role === "string" ? now.role : undefined;
+    // i18n-exempt: served to a crewmate in English
     if (!role)
       return `ref ${ref} is stale: ${app} has no such control now. Read a fresh list before acting.`;
+    // i18n-exempt: served to a crewmate in English
     if (role !== listed)
       return `ref ${ref} is stale: it named a ${listed} control and now names a ${role}. Read a fresh list before acting.`;
     return undefined;
@@ -150,6 +153,7 @@ export class MacComputerDriver implements ComputerDriver {
   /** Whether this app waits on a fresh list because its last action did not verify. */
   private pending(app: string): string | undefined {
     const why = this.unverified.get(app);
+    // i18n-exempt: served to a crewmate in English
     return why
       ? `the last action on ${app} was not verified (${why}); read a fresh list before acting.`
       : undefined;
@@ -163,6 +167,7 @@ export class MacComputerDriver implements ComputerDriver {
     const r = (await this.run(SET, [app, ref, value])) as Awaited<
       ReturnType<ComputerDriver["setValue"]>
     >;
+    // i18n-exempt: served to a crewmate in English
     if (!r.ok || !r.verified) this.unverified.set(app, r.reason ?? "the value did not read back");
     return r;
   }
@@ -173,6 +178,7 @@ export class MacComputerDriver implements ComputerDriver {
     const stale = await this.stale(app, ref);
     if (stale) return { ok: false, reason: stale };
     const r = (await this.run(CLICK, [app, ref])) as Awaited<ReturnType<ComputerDriver["click"]>>;
+    // i18n-exempt: served to a crewmate in English
     if (!r.ok) this.unverified.set(app, r.reason ?? "the action failed");
     return r;
   }

@@ -519,7 +519,10 @@ Desative-o, e o comando responde com um erro, enquanto as notas salvas ficam.
 
 ## Sites privados {#private-sites}
 
-A caixa **Sites privados** lista sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas e os links dos cartões podem abrir.
+Inclua o nome se um navegador de tarefa precisar de um endereço privado ou do endereço substituto de um app de proxy.
+Links dos cartões para esses nomes também abrem por http.
+O Infinitary verifica apenas o endereço substituto.
+O proxy pode se conectar a um programa no computador que executa a tarefa.
 A lista vale em todos os seus computadores.
 Aperte **Site** para adicionar um, ou **Remover** para tirar um.
 Seu imediato nunca adiciona um site por conta própria: ele pergunta a você em um cartão, e só o seu **Permitir** o adiciona.

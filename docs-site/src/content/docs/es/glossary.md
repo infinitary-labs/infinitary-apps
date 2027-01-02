@@ -213,7 +213,10 @@ Consulta [Lo que puedes pedir](/es/what-you-can-ask-for/#a-plan-before-building)
 
 ### Sitios privados {#private-sites}
 
-Sitios de la red de tu oficina, de tu casa o de tu VPN que agregaste a la lista, para que el navegador de una tarea y los enlaces de las tarjetas puedan abrirlos.
+Agrega un nombre si un navegador de tareas necesita una dirección privada o la dirección sustituta de una aplicación de proxy.
+Los enlaces de las tarjetas a esos nombres también se abren por http.
+Infinitary solo comprueba la dirección sustituta.
+El proxy podría conectarse a un programa de la computadora que ejecuta la tarea.
 Tu primer oficial nunca agrega uno por su cuenta: te pregunta en una tarjeta.
 Consulta [El navegador de la tripulación](/es/the-crews-browser/#private-sites).
 

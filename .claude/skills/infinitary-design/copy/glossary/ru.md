@@ -258,6 +258,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Projects (Settings section) | Проекты | |
 | prompt (an automation's words) | сообщение | What the first mate gets; the plain word over "промпт". |
 | provider | провайдер | |
+| proxy app | прокси-приложение | Private sites. |
 | pull request | пул-реквест | Masculine, the word Russian developers use; "PR #N" stays in mono. |
 | purge (task data) | удалить безвозвратно | Says the removal cannot be undone. |
 | push | отправить | "Ветка отправлена", as GitHub's Russian docs say "отправка" for push. |
@@ -315,6 +316,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | spending limit (one the person set at the provider itself, such as OpenRouter) | лимит расходов | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept in Latin letters as GitHub's method name. |
 | Stable, Alpha (the update channels) | Stable, Alpha | The names stay in Latin letters, quoted in a sentence: канала «Stable». |
+| stand-in address | подменный адрес | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | постоянный ответ | |
 | start | запустить | |
 | Start now (a task's or a card's button) | Запустить сейчас | Quoted «Запустить сейчас» mid-sentence. |

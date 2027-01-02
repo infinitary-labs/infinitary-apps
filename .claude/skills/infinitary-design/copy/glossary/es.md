@@ -232,6 +232,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | project files (a repository's `.infinitary` folder) | archivos del proyecto | The docs page and glossary entry for the folder. |
 | prompt (an automation's) | indicación | What the first mate is told on a schedule, as in "Indicación de la tarea"; never "prompt". |
 | provider | proveedor | |
+| proxy app | aplicación de proxy | Private sites. |
 | pull request | solicitud de incorporación de cambios | GitHub's own Spanish docs say "solicitud de incorporación de cambios"; feminine; kept whole even in labels so one thing keeps one name. |
 | purge (task data) | eliminar | "Eliminar los datos de las tareas", "{count} tareas eliminadas"; plainer than "purgar". |
 | push | insertar | GitHub's Spanish docs say "insertar" for git push: "Insertó la rama". |
@@ -286,6 +287,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | spending limit (one the person set at the provider itself, such as OpenRouter) | límite de gasto | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name, as its Spanish docs say "fusión con squash". |
 | Stable, Alpha (the update channels) | Estable, Alfa | Quoted in a sentence, as in: en el canal «Estable». |
+| stand-in address | dirección sustituta | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | respuesta vigente | Feminine. |
 | start | iniciar, empezar | "Iniciada" for a task; "empezar" for the person beginning something. |
 | Start now (a task's or a card's button) | Empezar ahora | As the card and the batches panel say it; the Now panel's board says "Iniciar ahora". |

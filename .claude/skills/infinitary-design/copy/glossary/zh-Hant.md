@@ -236,6 +236,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | project | 專案 | Taiwan's word; 項目 is the mainland form and is avoided. |
 | project files (the .infinitary folder) | 專案檔案 | A docs page title and glossary entry; the folder name stays `.infinitary`. |
 | provider | 供應商 | Allowed name on the bill. |
+| proxy app | 代理應用程式 | Private sites. |
 | pull request | pull request | Kept in English as GitHub shows it in Taiwan; Microsoft's 提取要求 is avoided as unfamiliar. |
 | purge (task data) | 清除 | Settings → General's button and its confirm; distinct from 移除 for a device. |
 | push | 推送 | Standard. |
@@ -298,6 +299,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | spending limit (one the person set at the provider itself, such as OpenRouter) | 支出上限 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | 壓縮合併 | |
 | Stable, Alpha (the update channels) | 穩定版、Alpha 版 | Quoted in a sentence: 「穩定版」管道. |
+| stand-in address | 替代位址 | The address a proxy app returns for a site. |
 | standing direction | 長期指引 | A direction meant to last; 指引 alone where the context is clear. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回覆 | |
 | start | 開始 | Standard. |

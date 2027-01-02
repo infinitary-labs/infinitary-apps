@@ -2154,7 +2154,7 @@
   "settingsPolicyUsageConnectionOff": "Tắt. Mức sử dụng của thủy thủ đoàn không đến kết nối báo cáo nào được thêm trong Cài đặt.",
   "settingsPressNotMade": "Trong Cài đặt: {words}",
   "settingsPrivateSitesEverywhere": "Danh sách này áp dụng trên tất cả máy tính của bạn.",
-  "settingsPrivateSitesLead": "Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ và liên kết trên thẻ được phép mở.",
+  "settingsPrivateSitesLead": "Thêm tên khi trình duyệt tác vụ cần địa chỉ mạng riêng hoặc địa chỉ thay thế của ứng dụng proxy. Liên kết trên thẻ đến các tên này cũng mở được qua http. Infinitary chỉ kiểm tra địa chỉ thay thế. Proxy có thể kết nối đến một chương trình trên máy tính chạy tác vụ.",
   "settingsPrivateSitesOpen": "Trang web",
   "settingsPrivateSitesTitle": "Trang riêng tư",
   "settingsProjectsAccounts": "Tài khoản",

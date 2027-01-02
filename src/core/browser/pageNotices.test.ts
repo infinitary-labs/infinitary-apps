@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { PageNotices, refusalWords } from "./pageNotices";
+import { guardRefusalLead, PageNotices, refusalWords } from "./pageNotices";
 
 // Intent: INF-9584's approved plan, part 3 (`served-words`), and its review: a
 // kept host refusal names the app's tools by their commands, and what a
@@ -39,4 +39,33 @@ it("gives a signed-in page's notice within its length, with every known value hi
   expect(read).toContain("aaa [key hidden");
   expect(read).not.toContain(value.slice(0, 4));
   expect(notices.takePageNotes(hide)).toEqual([]);
+});
+
+// outside issue #3303: a listed site's proxy fake-IP answer is dialed, not named as skipped.
+it("does not name a listed site's proxy stand-in answer as skipped", () => {
+  const lead = guardRefusalLead("signal.example", {
+    host: "signal.example",
+    kind: "unreachable",
+    listed: true,
+    answers: [
+      { address: "198.18.0.42", kind: "reserved" },
+      { address: "0.0.0.0", kind: "reserved" },
+    ],
+  });
+  expect(lead).toContain("did not answer at 198.18.0.42.");
+  expect(lead).toContain("skipped 0.0.0.0");
+  expect(lead).not.toContain("skipped 198.18.0.42");
+});
+
+// outside issue #3303: an unlisted name's fake-IP refusal still tells the crewmate how to allow it.
+it("offers the allowance for an unlisted name's proxy stand-in answer", () => {
+  expect(
+    guardRefusalLead("signal.example", {
+      host: "signal.example",
+      kind: "private",
+      answers: [{ address: "198.18.0.42", kind: "reserved" }],
+    }),
+  ).toBe(
+    "signal.example leads to 198.18.0.42, a reserved address that is not on the internet, so the browser refused it at the connection. A proxy app or DNS filter usually gives such an address in place of a site's own. The captain can allow it for task browsers: if the task needs signal.example, ask the first mate in your report (needs_firstmate), naming signal.example.",
+  );
 });

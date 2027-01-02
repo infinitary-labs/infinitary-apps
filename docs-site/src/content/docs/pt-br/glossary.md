@@ -213,7 +213,10 @@ Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-plan-before-buildin
 
 ### Sites privados {#private-sites}
 
-Sites da rede do seu escritório, da sua casa ou da sua VPN que você listou, para que o navegador de uma tarefa e os links dos cartões possam abri-los.
+Inclua o nome se um navegador de tarefa precisar de um endereço privado ou do endereço substituto de um app de proxy.
+Links dos cartões para esses nomes também abrem por http.
+O Infinitary verifica apenas o endereço substituto.
+O proxy pode se conectar a um programa no computador que executa a tarefa.
 Seu imediato nunca adiciona um por conta própria: ele pergunta a você em um cartão.
 Veja [O navegador da tripulação](/pt-br/the-crews-browser/#private-sites).
 

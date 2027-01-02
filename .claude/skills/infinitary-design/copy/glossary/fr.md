@@ -230,6 +230,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | project files (a repository's `.infinitary` folder) | fichiers du projet | The docs page and glossary entry for the folder. |
 | prompt (an automation's) | consigne | What the second is told on a schedule, as in "Consigne de la tâche". |
 | provider | fournisseur | |
+| proxy app | application proxy | Private sites. |
 | pull request | demande de tirage | GitHub's own French docs say "demande de tirage"; feminine, so a merged one is "fusionnée". |
 | purge (task data) | effacer | "Effacer les données des tâches", "{count} tâches effacées"; plainer than "purger". |
 | push | pousser | GitHub's French docs say "pousser"; "Branche poussée". |
@@ -289,6 +290,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | spending limit (one the person set at the provider itself, such as OpenRouter) | plafond de dépenses | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Stable, Alpha | Quoted in a sentence, as in: sur le canal « Stable ». |
+| stand-in address | adresse de substitution | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | réponse permanente | Feminine. |
 | start | démarrer | "Démarrée", "Démarrer un nouveau projet". |
 | Start now (a task's or a card's button) | Démarrer maintenant |  |

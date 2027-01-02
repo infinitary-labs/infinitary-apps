@@ -519,7 +519,10 @@ Schalt ihn aus, und der Befehl antwortet mit einem Fehler, während die gespeich
 
 ## Private Websites {#private-sites}
 
-Das Feld **Private Websites** listet Seiten in deinem Büro-, Heim- oder VPN-Netzwerk auf, die Aufgabenbrowser und Links auf Karten öffnen dürfen.
+Trage einen Namen ein, wenn ein Aufgabenbrowser eine private Adresse oder die Ersatzadresse einer Proxy-App braucht.
+Links auf Karten zu diesen Namen öffnen sich auch über http.
+Infinitary prüft nur die Ersatzadresse.
+Der Proxy kann ein Programm auf dem Computer erreichen, der die Aufgabe ausführt.
 Die Liste gilt auf allen deinen Computern.
 Drück **Seite**, um eine hinzuzufügen, oder **Entfernen**, um eine zu entfernen.
 Dein erster Offizier fügt nie selbst eine Seite hinzu: Er fragt dich auf einer Karte, und nur dein **Erlauben** fügt sie hinzu.

@@ -2240,7 +2240,7 @@
   "settingsPolicyUsageConnectionOff": "Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.",
   "settingsPressNotMade": "En Configuración: {words}",
   "settingsPrivateSitesEverywhere": "La lista se aplica en todas tus computadoras.",
-  "settingsPrivateSitesLead": "Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas y los enlaces de las tarjetas pueden abrir.",
+  "settingsPrivateSitesLead": "Agrega un nombre si un navegador de tareas necesita una dirección privada o la dirección sustituta de una aplicación de proxy. Los enlaces de las tarjetas a esos nombres también se abren por http. Infinitary solo comprueba la dirección sustituta. El proxy podría conectarse a un programa de la computadora que ejecuta la tarea.",
   "settingsPrivateSitesOpen": "Sitio",
   "settingsPrivateSitesTitle": "Sitios privados",
   "settingsProjectsAccounts": "Cuentas",

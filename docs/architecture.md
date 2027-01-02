@@ -76,7 +76,16 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   A packaged build reaches none of it until Infinitary has its own Google client.
 - **An MCP server the person adds** (INF-781, `docs/integrations.md` "MCP servers"): an address reaches only that server, through the custom API's network classes held from when it was added, with redirects and other origins refused and plain http only on this computer; a program the person names runs as a child on this computer and reaches whatever that program reaches.
 - **A task's browser reaches public websites over https, and the private sites the captain listed** (rev-10; `docs/task-browser.md`, "Where a page may go" and "Private sites"): the sites a task needs, chosen by its crewmate's instructions, never by the host.
-  Every connection off this Mac's loopback goes through that browser's own connection guard (`src/core/browser/connectionGuard.ts`), which resolves the name itself and connects only to a public address it checked, so a public name that leads to this Mac or a private network is refused at the connection; a name on the captain's private sites list may also reach its private-network answers, over https or http, but never this Mac's loopback, link-local or metadata addresses; other plain http, certificate errors, site sign-in boxes and client certificates are refused too, and nothing falls back to the person's own browser.
+  Every connection off this Mac's loopback goes through that browser's own connection guard (`src/core/browser/connectionGuard.ts`),
+  which resolves the name itself and connects only to public answers it checked unless the captain listed the name under Private sites.
+  For a listed name the guard also accepts private-network addresses and a proxy app's fake-IP stand-in addresses over https or http.
+  The guard never dials loopback, link-local or cloud metadata addresses for that name.
+  It checks only the stand-in address, not where the proxy app connects next.
+  The proxy resolves the name by its own rules and can connect even to a program on the computer running the task.
+  Other plain http,
+  certificate errors,
+  site sign-in boxes and client certificates are refused too,
+  and nothing falls back to the person's own browser.
   An UNPACKAGED dev checkout may additionally point the first mate seat at a local OpenAI-compatible endpoint the developer names in the environment (`docs/local-orchestrator.md`, roadmap 1.7); a packaged build cannot enable it, by contract test.
 - **Usage report destinations** (INF-6587's approved plan,
   `docs/usage-report.md`):

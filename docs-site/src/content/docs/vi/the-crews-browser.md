@@ -32,7 +32,7 @@ Trình duyệt của một thủy thủ có thể mở:
 
 - các trang web công khai, qua https;
 - các trang trên cùng máy tính, chẳng hạn một dự án mà thủy thủ chạy ở đó;
-- một trang trên mạng văn phòng, mạng gia đình hoặc VPN của bạn, khi bạn đã liệt kê nó trong [Trang riêng tư](#private-sites).
+- một trang cần địa chỉ mạng văn phòng, gia đình hoặc VPN hoặc địa chỉ thay thế của ứng dụng proxy sau khi bạn thêm tên trang vào [Trang riêng tư](#private-sites).
 
 Khi thủy thủ đang điều khiển, trình duyệt từ chối trang nào yêu cầu camera, micrô, bộ nhớ tạm hoặc thông báo của bạn.
 Một trang yêu cầu passkey sẽ được báo là không có, nên trang đó đưa ra cách khác, chẳng hạn mật khẩu hoặc mã.
@@ -166,7 +166,9 @@ Nếu một đăng nhập đã giữ không đăng nhập được trang, thẻ 
 
 ## Trang riêng tư {#private-sites}
 
-Một trang trên mạng văn phòng, mạng gia đình hoặc VPN của bạn chỉ truy cập được khi bạn đã liệt kê nó.
+Nếu địa chỉ công khai dùng được qua https, bạn không cần thêm tên ngay cả khi proxy cũng trả về địa chỉ thay thế.
+
+Thêm tên khi trình duyệt tác vụ cần địa chỉ mạng riêng hoặc địa chỉ thay thế của ứng dụng proxy.
 Khi một thủy thủ cần một trang như vậy, thuyền phó hỏi bạn trên một thẻ, chẳng hạn “Cho phép trình duyệt tác vụ truy cập wiki.corp.example?”.
 Nhấn **Cho phép** để thêm, hoặc **Để sau**; thuyền phó không bao giờ tự thêm trang nào.
 
@@ -175,10 +177,13 @@ Danh sách nằm dưới **Trang riêng tư** trong Cài đặt → **Tích hợ
 - Nhấn **Trang web**, gõ một tên như `wiki.corp.example`, và nhấn **Thêm**.
 - Một hậu tố như `.corp.example.com` bao gồm mọi tên bên dưới nó.
 - Mỗi mục là một tên, không bao giờ là một địa chỉ số.
-- **Gỡ bỏ** đưa một trang ra khỏi danh sách, và trình duyệt tác vụ ngừng truy cập nó ngay lập tức.
+- **Gỡ bỏ** chỉ thu hồi quyền truy cập do mục đó cấp.
+  Bạn vẫn có thể truy cập địa chỉ công khai qua https và dùng các mục khác khớp với tên này.
 
 Một trang đã liệt kê mở qua https hoặc http, từ bất kỳ trang nào, như trong một trình duyệt thông thường.
-Nó không bao giờ đến được một chương trình chỉ lắng nghe bên trong chính máy tính đó.
+Infinitary chặn kết nối trực tiếp đến các chương trình chỉ cho phép truy cập cục bộ và siêu dữ liệu đám mây.
+Nếu ứng dụng proxy trả về địa chỉ thay thế, Infinitary chỉ kiểm tra địa chỉ đó.
+Proxy tự chọn đích kết nối và có thể kết nối đến một chương trình trên máy tính chạy tác vụ.
 Một liên kết đến trang đã liệt kê trong thẻ hoặc trong chuỗi trao đổi của thẻ cũng mở trong trình duyệt mặc định của bạn, qua https hoặc http ([Liên kết trong thẻ](/vi/cards-and-decisions/#links-in-a-card)).
 
 ## Mua hàng và đặt chỗ là việc của bạn {#purchases-and-bookings-are-yours}

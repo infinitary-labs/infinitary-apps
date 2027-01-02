@@ -2283,7 +2283,7 @@
   "settingsPolicyUsageConnectionOff": "Wyłączone. Użycie twojej załogi nie trafia do żadnego połączenia raportującego dodanego w Ustawieniach.",
   "settingsPressNotMade": "W Ustawieniach: {words}",
   "settingsPrivateSitesEverywhere": "Lista obowiązuje na wszystkich twoich komputerach.",
-  "settingsPrivateSitesLead": "Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań i linki na kartach.",
+  "settingsPrivateSitesLead": "Dodaj nazwę, gdy przeglądarka zadania potrzebuje adresu prywatnego lub adresu zastępczego z aplikacji proxy. Łącza na kartach do tych nazw można też otwierać przez http. Infinitary sprawdza tylko adres zastępczy. Proxy może połączyć się z programem na komputerze wykonującym zadanie.",
   "settingsPrivateSitesOpen": "Strona",
   "settingsPrivateSitesTitle": "Strony prywatne",
   "settingsProjectsAccounts": "Konta",

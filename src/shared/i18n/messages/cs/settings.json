@@ -2283,7 +2283,7 @@
   "settingsPolicyUsageConnectionOff": "Vypnuto. Využití vaší posádky se neodesílá přes žádné připojení pro hlášení přidané v Nastavení.",
   "settingsPressNotMade": "V Nastavení: {words}",
   "settingsPrivateSitesEverywhere": "Seznam platí na všech vašich počítačích.",
-  "settingsPrivateSitesLead": "Weby ve vaší kancelářské, domácí nebo VPN síti, které smějí otevírat prohlížeče úkolů a odkazy na kartách.",
+  "settingsPrivateSitesLead": "Přidejte název, když prohlížeč úkolu potřebuje soukromou adresu nebo zástupnou adresu od proxy aplikace. Odkazy na kartách na tyto názvy lze otevřít i přes http. Infinitary kontroluje jen zástupnou adresu. Proxy se může připojit k programu na počítači, který úkol spouští.",
   "settingsPrivateSitesOpen": "Web",
   "settingsPrivateSitesTitle": "Soukromé weby",
   "settingsProjectsAccounts": "Účty",

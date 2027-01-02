@@ -230,6 +230,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | prompt (a task's) | 요청 | "Task prompt" is 작업 요청 |
 | prompt (an automation's words) | 메시지 | What the first mate gets; "Prompt as sent" is 보낸 그대로의 메시지 |
 | provider | 제공자 | |
+| proxy app | 프록시 앱 | Private sites. |
 | pull request | 끌어오기 요청 | GitHub's own Korean docs say 끌어오기 요청 |
 | purge (task data) | 완전 삭제, 완전히 삭제하다 | Stronger than 삭제 alone, for removing every task at once |
 | push | 푸시 | "Pushed the branch" is 분기를 푸시했어요 |
@@ -288,6 +289,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | spending limit (one the person set at the provider itself, such as OpenRouter) | 지출 한도 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | 스쿼시 | GitHub's Korean docs. |
 | Stable, Alpha (the update channels) | 안정, 알파 | Quoted in a sentence: “안정” 채널. |
+| stand-in address | 대체 주소 | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |
 | Start now (a task's or a card's button) | 지금 시작 |  |

@@ -267,6 +267,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | project files (a repository's `.infinitary` folder) | soubory projektu | The docs page and glossary entry for the folder. |
 | prompt (an automation's words) | zpráva | What the first mate gets; plain word over "prompt". |
 | provider | poskytovatel | |
+| proxy app | proxy aplikace | Private sites. |
 | pull request | pull request | Masculine, plural "pull requesty", as Czech developers say it. |
 | purge (task data) | trvale smazat | Says the removal cannot be undone. |
 | push | pushnout | "Větev pushnuta", as Czech developers say it. |
@@ -327,6 +328,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | spending limit (one the person set at the provider itself, such as OpenRouter) | limit útraty | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Stabilní, Alfa | Quoted in a sentence, so the name keeps its form: v kanálu „Stabilní“. |
+| stand-in address | zástupná adresa | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | trvalá odpověď | |
 | start | spustit | |
 | Start now (a task's or a card's button) | Spustit hned | Quoted „Spustit hned“ mid-sentence. |

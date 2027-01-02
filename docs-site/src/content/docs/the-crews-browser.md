@@ -32,7 +32,7 @@ A crewmate's browser may open:
 
 - public websites, over https;
 - pages on the same computer, such as a project the crewmate runs there;
-- a site on your office, home or VPN network, once you list it under [Private sites](#private-sites).
+- a site that needs an address on your office, home or VPN network or a proxy app's stand-in address, once you list its name under [Private sites](#private-sites).
 
 While the crewmate drives, the browser says no to a page that asks for your camera, microphone, clipboard or notifications.
 A site that asks for a passkey is told there is none, so it offers another way, such as a password or a code.
@@ -166,7 +166,9 @@ If a kept sign-in did not sign the page in, the next card leads with **Sign in m
 
 ## Private sites
 
-A site on your office, home or VPN network is reached only once you list it.
+A public https address works without listing the name, even if the proxy also returns a stand-in address.
+
+List a name when a task browser needs a private network address or a proxy app's stand-in address.
 When a crewmate needs one, your first mate asks you on a card, such as "Let task browsers reach wiki.corp.example?".
 Press **Allow** to add it, or **Not now**; your first mate never adds one itself.
 
@@ -175,10 +177,13 @@ The list is under **Private sites** in Settings → **Integrations**, and applie
 - Press **Site**, type a name such as `wiki.corp.example`, and press **Add**.
 - A suffix such as `.corp.example.com` covers every name under it.
 - An entry is a name, never a numeric address.
-- **Remove** takes a site off the list, and task browsers stop reaching it at once.
+- **Remove** withdraws only the access that entry gave.
+  Public https access and any other matching entries still work.
 
 A listed site opens over https or http, from any page, as in an ordinary browser.
-It never reaches a program that listens only inside the computer itself.
+Infinitary blocks direct connections to local-only programs and cloud metadata.
+If a proxy app returns a stand-in address, Infinitary checks only that address.
+The proxy chooses where to connect and could reach a program on the computer running the task.
 A link to a listed site in a card or its thread opens in your default browser too, over https or http ([Links in a card](/cards-and-decisions/#links-in-a-card)).
 
 ## Purchases and bookings are yours

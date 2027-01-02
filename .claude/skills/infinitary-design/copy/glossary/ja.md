@@ -235,6 +235,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | project | プロジェクト | Standard. |
 | project files (a repository's .infinitary folder) | プロジェクトのファイル | The docs site page and glossary entry; the folder name stays `.infinitary`. |
 | provider | プロバイダー | Long-vowel mark per current Microsoft and Apple style. |
+| proxy app | プロキシアプリ | Private sites. |
 | pull request | プルリクエスト | GitHub's own Japanese interface says プルリクエスト. |
 | purge (task data) | 消去 | Settings → General's button and its confirm; distinct from 削除 for a device. |
 | push | プッシュ | 「ブランチをプッシュしました」. |
@@ -287,6 +288,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | spending limit (one the person set at the provider itself, such as OpenRouter) | 支出上限 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | スカッシュ | GitHub Japanese docs' スカッシュマージ. |
 | Stable, Alpha (the update channels) | 安定版、アルファ版 | Quoted in a sentence: 「安定版」チャンネル. |
+| stand-in address | 代替アドレス | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | 有効な返信 | |
 | start | 開始 | Standard. |
 | Start now (a task's or a card's button) | 今すぐ開始 | Quoted 「今すぐ開始」 mid-sentence. |

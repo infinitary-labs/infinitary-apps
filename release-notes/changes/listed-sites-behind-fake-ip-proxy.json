@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "listed-sites-behind-fake-ip-proxy",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Task browsers can open listed sites behind a proxy app",
+      "body": "If a task browser needs a proxy app's stand-in address to open a website, add the site's name to Private sites. A working public address over https needs no entry. The Allow card and Settings explain that Infinitary checks only the stand-in address. The proxy chooses where to connect and could reach a program on the computer running the task.",
+      "picture": {
+        "dark": "listed-sites-behind-fake-ip-proxy-dark.webp",
+        "light": "listed-sites-behind-fake-ip-proxy-light.webp",
+        "alt": "The Allow card for example.com explains that the proxy app chooses where to connect."
+      },
+      "docsSite": ["glossary", "integrations", "the-crews-browser"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

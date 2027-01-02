@@ -519,7 +519,10 @@ Desactívalo, y el comando responde con un error mientras las notas guardadas se
 
 ## Sitios privados {#private-sites}
 
-El recuadro **Sitios privados** enumera los sitios de la red de tu oficina, de tu casa o de tu VPN que pueden abrir los navegadores de las tareas y los enlaces de las tarjetas.
+Agrega un nombre si un navegador de tareas necesita una dirección privada o la dirección sustituta de una aplicación de proxy.
+Los enlaces de las tarjetas a esos nombres también se abren por http.
+Infinitary solo comprueba la dirección sustituta.
+El proxy podría conectarse a un programa de la computadora que ejecuta la tarea.
 La lista se aplica en todas tus computadoras.
 Presiona **Sitio** para agregar uno, o **Quitar** para retirar uno.
 Tu primer oficial nunca agrega un sitio por sí mismo: te pregunta en una tarjeta, y solo tu **Permitir** lo agrega.

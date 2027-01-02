@@ -241,6 +241,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | project files (the .infinitary folder) | tệp của dự án | A docs page title and glossary entry; the folder name stays `.infinitary`. |
 | prompt (an automation's) | yêu cầu | What the first mate is told on a schedule, as in "Yêu cầu tác vụ". |
 | provider | nhà cung cấp | |
+| proxy app | ứng dụng proxy | Private sites. |
 | pull request | pull request | Kept as GitHub's Vietnamese usage says it; "PR #N" in mono. |
 | purge (task data) | xóa sạch | "Xóa sạch dữ liệu tác vụ", "Đã xóa {count} tác vụ". |
 | push | đẩy lên | "Đã đẩy nhánh lên". |
@@ -303,6 +304,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | spending limit (one the person set at the provider itself, such as OpenRouter) | giới hạn chi tiêu | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Ổn định, Alpha | Quoted in a sentence, as in: trên kênh “Ổn định”. |
+| stand-in address | địa chỉ thay thế | The address a proxy app returns for a site. |
 | standing direction | chỉ dẫn cố định | As the card's "Có, và đặt làm chỉ dẫn cố định". |
 | standing reply (your words kept on a task, which pass its holds) | phản hồi cố định | |
 | start | bắt đầu / khởi chạy | "Đã khởi chạy", "Bắt đầu dự án mới". |

@@ -32,7 +32,7 @@ O navegador de um tripulante pode abrir:
 
 - sites públicos, por https;
 - páginas no mesmo computador, como um projeto que o tripulante roda ali;
-- um site da rede do seu escritório, da sua casa ou da sua VPN, depois que você o incluir em [Sites privados](#private-sites).
+- um site que precise de um endereço da rede do seu escritório, de casa ou da VPN ou do endereço substituto de um app de proxy, depois que você incluir o nome em [Sites privados](#private-sites).
 
 Enquanto o tripulante conduz, o navegador recusa uma página que peça sua câmera, seu microfone, sua área de transferência ou notificações.
 Um site que pede uma chave de acesso fica sabendo que não há nenhuma, então oferece outro caminho, como uma senha ou um código.
@@ -166,7 +166,9 @@ Se um login guardado não fez o login na página, o próximo cartão traz primei
 
 ## Sites privados {#private-sites}
 
-Um site da rede do seu escritório, da sua casa ou da sua VPN só é alcançado depois que você o inclui na lista.
+Se o endereço público funciona por https, não é preciso incluir o nome, mesmo que o proxy também retorne um endereço substituto.
+
+Inclua o nome se um navegador de tarefa precisar de um endereço privado ou do endereço substituto de um app de proxy.
 Quando um tripulante precisa de um, seu imediato pergunta a você em um cartão, como “Permitir que os navegadores das tarefas alcancem wiki.corp.example?”.
 Aperte **Permitir** para adicioná-lo, ou **Agora não**; seu imediato nunca adiciona um por conta própria.
 
@@ -175,10 +177,13 @@ A lista fica em **Sites privados**, em Ajustes → **Integrações**, e vale em 
 - Aperte **Site**, digite um nome como `wiki.corp.example` e aperte **Adicionar**.
 - Um sufixo como `.corp.example.com` cobre todos os nomes abaixo dele.
 - Uma entrada é um nome, nunca um endereço numérico.
-- **Remover** tira um site da lista, e os navegadores das tarefas deixam de alcançá-lo na hora.
+- **Remover** só revoga o acesso concedido por essa entrada.
+  O acesso por https a endereços públicos e outras entradas correspondentes continuam funcionando.
 
 Um site da lista abre por https ou http, a partir de qualquer página, como em um navegador comum.
-Ele nunca alcança um programa que escuta apenas dentro do próprio computador.
+O Infinitary bloqueia conexões diretas a programas de acesso apenas local e aos metadados da nuvem.
+Se um app de proxy retorna um endereço substituto, o Infinitary verifica apenas esse endereço.
+O proxy escolhe o destino e pode se conectar a um programa no computador que executa a tarefa.
 Um link para um site da lista em um cartão ou na conversa dele também abre no seu navegador padrão, por https ou http ([Links em um cartão](/pt-br/cards-and-decisions/#links-in-a-card)).
 
 ## Compras e reservas são decisão sua {#purchases-and-bookings-are-yours}

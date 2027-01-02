@@ -213,7 +213,10 @@ See [What you can ask for](/what-you-can-ask-for/#a-plan-before-building).
 
 ### Private sites
 
-Sites on your office, home or VPN network that you listed, so a task's browser and a link on a card may open them.
+List a name when a task browser needs a private network address or a proxy app's stand-in address.
+Card links to listed names can also open over http.
+Infinitary checks only the stand-in address.
+The proxy can connect to a program on the computer running the task.
 Your first mate never adds one itself: it asks you on a card.
 See [The crew's browser](/the-crews-browser/#private-sites).
 

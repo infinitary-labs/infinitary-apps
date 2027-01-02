@@ -2197,7 +2197,7 @@
   "settingsPolicyUsageConnectionOff": "Aus. Die Nutzung deiner Crew geht an keine Berichtsverbindung, die in den Einstellungen hinzugefügt wurde.",
   "settingsPressNotMade": "In den Einstellungen: {words}",
   "settingsPrivateSitesEverywhere": "Die Liste gilt auf all deinen Computern.",
-  "settingsPrivateSitesLead": "Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser und Links auf Karten öffnen dürfen.",
+  "settingsPrivateSitesLead": "Trage einen Namen ein, wenn ein Aufgabenbrowser eine private Adresse oder die Ersatzadresse einer Proxy-App braucht. Links auf Karten zu diesen Namen öffnen sich auch über http. Infinitary prüft nur die Ersatzadresse. Der Proxy kann ein Programm auf dem Computer erreichen, der die Aufgabe ausführt.",
   "settingsPrivateSitesOpen": "Website",
   "settingsPrivateSitesTitle": "Private Websites",
   "settingsProjectsAccounts": "Konten",

@@ -244,6 +244,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | prompt (an automation's words) | الرسالة | What the first mate gets. |
 | prototype | تجربة أولية | "نموذج" names a model. |
 | provider | مزوّد | |
+| proxy app | تطبيق الوكيل | Private sites. |
 | pull request | طلب سحب | The term Arabic Git and GitHub material uses; masculine. |
 | purge (task data) | محو | Stronger than "حذف", for removing every task at once; "مُحيت" for "purged". |
 | push | دفع | "دُفع الفرع" for "Pushed the branch". |
@@ -301,6 +302,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | spending limit (one the person set at the provider itself, such as OpenRouter) | حد الإنفاق | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept in Latin letters as GitHub's method name. |
 | Stable, Alpha (the update channels) | المستقرة، ألفا | Feminine, agreeing with القناة, and quoted in a sentence: القناة «المستقرة». |
+| stand-in address | عنوان بديل | The address a proxy app returns for a site. |
 | standing direction | توجيه دائم | Plural "توجيهات دائمة". |
 | standing reply (your words kept on a task, which pass its holds) | الرد القائم | |
 | start | بدء | "بدأت" in the feed. |

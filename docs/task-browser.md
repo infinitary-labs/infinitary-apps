@@ -131,14 +131,14 @@ Google Chrome's request pausing never sees a websocket open, so there its websoc
 An address is only what it names, and a public name can resolve to a private address, or change to one between a check and a connection.
 So every connection off this Mac's loopback goes through the browser's own connection guard (`startConnectionGuard`, `src/core/browser/connectionGuard.ts`), its session's one proxy.
 The guard resolves the name itself, reads each answer's kind (`addressKind`, `src/core/browser/addresses.ts`): public, this computer, a private network such as an office or VPN network, or reserved.
-It dials only the answers it checked and never resolves the name again: a public answer, or for a listed name a private one too.
+It dials only the answers it checked and never resolves the name again: a public answer, or for a listed name a private one or a proxy app's fake-IP stand-in too.
 The name server's first answer is dialed first,
 then IPv6 and IPv4 answers take turns,
 each a quarter second after the last (`NEXT_ADDRESS_MS`) or at once when one fails,
 so a network that hands out IPv6 addresses and drops their traffic holds a site back by a quarter second.
 Each address keeps ten seconds of its own (`CONNECT_MS`); the first to answer carries the connection, and every other try is closed.
 Once the browser lets go of a connection it asked for, or closes, every try for it ends and nothing more is dialed.
-A name that is not listed with public and private answers connects through its public ones alone; its private answers are skipped and never dialed.
+A name that is not listed with public and private answers connects through its public ones alone; its other answers are skipped and never dialed.
 A name with no answer it may dial is refused at the connection, before anything reaches it, and named in the next answer.
 The guard carries `CONNECT` tunnels, and the page's own TLS runs end to end through them; it neither reads nor ends it.
 It also forwards a plain http request for a listed name, for a host and port on this Mac's loopback its browser registered, or for a public website's host and port the captain allowed with Open over http, its own sign-in and hop headers taken off, to the address it checked - for the allowed website a public answer alone; any other plain request is refused.
@@ -182,8 +182,13 @@ The next answer names what was refused, by host and by why: a private network, p
 A name the guard could not find, or whose server did not answer, is named too, with a line saying the page itself loaded and only these parts it asked for are missing, since a page often works without them.
 A name this computer's network has no route to - every address it dialed answered at once that there is no way there, as when a name has only IPv6 addresses and the network has no IPv6 - is named apart (`GuardRefusal.noRoute`), saying no server was asked.
 A load of the crewmate's own that the guard refused says why in its lead (`guardRefusalLead`, `src/core/browser/pageNotices.ts`): the name was not found, did not answer, had no route from this computer's network, or leads to the addresses it names, each with its kind.
-A private network's answer says the captain can allow the site for task browsers, and tells the crewmate to ask the first mate in its report (`needs_firstmate`), naming the site; a listed name that leads only to an address no task browser reaches says so; this computer's says to open the page by localhost; a reserved one says a proxy app or DNS filter usually gives it.
-A mixed name whose public answers did not respond names them, and the private answers it skipped.
+An answer the private sites list can admit - a private network's or a proxy app's fake-IP stand-in - says the captain can allow the site for task browsers,
+and tells the crewmate to ask the first mate in its report (`needs_firstmate`),
+naming the site;
+a listed name that leads only to an address no task browser reaches says so;
+this computer's says to open the page by localhost;
+a reserved one says a proxy app or DNS filter usually gives it.
+A mixed name whose public answers did not respond names them, and the other answers it skipped.
 
 The browser also refuses, and tells the crewmate once:
 
@@ -270,11 +275,14 @@ A certificate that does not verify is refused under every policy ("Where a page 
 
 ## Private sites
 
-A site on an office, home or VPN network has a private address, so a task browser reaches it only once the captain lists it.
+A task browser needs the captain to list a name before it can use a private address on an office, home or VPN network or a proxy app's stand-in address for a public site.
 Settings › Integrations › Private sites holds the list (`PrivateSitesSection`), one box after the Infinitary command box: one row per entry with Remove, a suffix's row saying it covers every name under it, and a "+ Site" button that opens the field in its place, which adds one with Enter or Add and closes with Escape or Cancel.
 An entry is a name (`wiki.corp.example`) or a suffix of two or more parts (`.corp.example.com`, typed with or without `*`) that covers every name under it but not its own bare name (`normalizePrivateSite`, `listsPrivateSite`, `src/shared/privateSites.ts`).
 An entry is never an address, `localhost` or a top-level domain alone, and a pasted address adds its host.
-The first mate never adds one: when a crewmate's report names a private site the task needs, it puts up the app's own Allow card (`private-site-allow` in `src/shared/actions.ts`), and only the captain's click on Allow adds the site, landing on Settings › Integrations with the box in view and the site listed.
+When the captain or a crewmate's report names a site that needs such an address, the first mate offers the app's own Allow card (`private-site-allow` in `src/shared/actions.ts`).
+A working public address over https needs no entry, even when the same name also has a stand-in answer.
+The card names the site or suffix, and both the card and the box in Settings explain what a proxy app can reach.
+Only the captain's click on Allow adds the entry, landing on Settings › Integrations with the box in view and the site listed.
 
 The home keeps the list in one file (`PrivateSites`, `src/core/browser/privateSites.ts`, `private-sites.json`) and is its one writer.
 The list is one for every computer: a computer that runs work asks the home for it (`inf:work:private-sites`) before each of its crewmate's opens and keeps no copy, and while the home does not answer, the last list it read stands, empty at first.
@@ -284,9 +292,9 @@ the home gives its own browsers the new list and sends it to each computer with 
 or that asked for the list,
 since a browser starting there is not heard open yet (`inf:task-browser:private-sites`,
 `PlacedBrowsers.holdsSites`),
-and every browser's guard ends the connections it holds to a name no longer listed (`ConnectionGuardHandle.recheck`),
-so a removed site stops loading at once,
-on every page.
+and every browser's guard ends the connections it holds to a name no longer listed (`ConnectionGuardHandle.recheck`).
+Remove withdraws only the access that entry granted (`private-site-remove` in `src/shared/settingsActs.ts`).
+Other entries that match the name still apply, and the browser can still use a public answer over https.
 A computer out of reach at the change takes the list when the home hears from it again (`PlacedBrowsers.reached`), and the guard checks the list again once a dial ends, so a Remove that lands mid-dial ends that connection too.
 An answer and a change's order can cross on the way (`docs/connection.md`,
 "Pacing and liveness"),
@@ -296,14 +304,29 @@ Until then a list that arrives only takes sites away (`privateSitesOnBoth`,
 `src/shared/privateSites.ts`),
 and the computer asks again at once, for a task with an open browser or else for the task it last asked for,
 whose browser may still be starting:
-a removed site stays blocked whichever arrives first,
-and an added one is reached a round trip after its order.
+a withdrawn permission stays withdrawn whichever arrives first,
+and a new one takes effect a round trip after its order.
 `src/core/browser/privateSites.arrivals.bounded.test.ts` checks this over every order in which two changes and one open, or one change and two opens, can cross,
 and over every point at which a first browser's engine can finish starting among two changes.
 Every computer admitted to work on the current contract includes this order; an older computer must update before it can run work.
 
 A listed name is still resolved and checked by the guard.
-Its public answers and its private-network answers are dialed; this computer's loopback, an unspecified address, link-local, multicast and cloud metadata addresses never are, however they are written, IPv4-mapped and NAT64 forms included (`neverReachable`, `src/core/browser/addresses.ts`, the same list the custom API's exception reads, `docs/custom-api.md`).
+Its public answers,
+its private-network answers and a proxy app's fake-IP stand-in answers (the benchmarking ranges 198.18.0.0/15 and 2001:2::/48,
+`isProxyStandIn`) are dialed;
+this computer's loopback,
+an unspecified address,
+link-local,
+multicast and cloud metadata addresses never are,
+however they are written,
+IPv4-mapped and NAT64 forms included (`neverReachable`,
+`src/core/browser/addresses.ts`,
+the same list the custom API's exception reads,
+`docs/custom-api.md`).
+So when a proxy app in TUN mode answers every name with a fake-IP address, a public site loads in task browsers once the captain lists its name, and no unlisted name reaches those answers.
+The guard checks only the stand-in address it dials.
+The proxy app resolves the name and connects by its own rules, even to a program listening only on the computer running the task if the name leads there.
+The guard neither sees nor checks that destination.
 Any page of a task's browser reaches a listed site, as an ordinary browser does, over https or http.
 An address written out stays refused even when its name is listed, so a site is reached by its name alone.
 
@@ -316,11 +339,11 @@ and an address written out stays words there as well (`isSafeCardHref`,
 `docs/card-authoring.md`,
 "Links").
 Each window and phone reads the list from the home (`inf:browser:private-sites`) and hears each add or Remove,
-so a site removed from the list stops opening from a card at once;
+so a plain http link loses this permission when the last matching entry is removed;
 the main process reads it again before it opens a plain http link (`opensFromCard`,
 `src/core/openExternal.ts`).
 
-The fence is the page's, not the crewmate's: a hostile page cannot reach the rest of this Mac or its network through the task's browser, beyond the private sites the captain listed, while the crewmate's own shell stays socially isolated (`docs/architecture.md` §4).
+The guard limits a page's own connections, not a proxy app's onward connections or the crewmate's shell, which stays socially isolated (`docs/architecture.md` §4).
 
 ## What a crewmate reads
 
@@ -2767,7 +2790,13 @@ IPv4 dialed a quarter second after the first of eight dropped IPv6 addresses,
 the first to answer carrying the page alone with every other try closed for every list up to three long,
 every try ended when the browser lets go or the guard closes,
 and a Remove or the end of Open over http that lands mid-dial refused whichever address answers.
-It also holds a listed name and a name under a listed suffix tunnelling to their private answers while the suffix's bare name is refused, a listed name whose answers no task browser reaches refused, a plain http request for a listed name forwarded to its checked address without the guard's sign-in, a plain request without the sign-in refused before any lookup, a listed name's open tunnel ended once the name is removed while a public one stays, and a Remove that lands mid-dial refused.
+It also holds a listed name and a name under a listed suffix tunnelling to their private answers while the suffix's bare name is refused,
+a listed name tunnelling to a proxy app's fake-IP stand-in answers while an unlisted name with the same answer is refused,
+a listed name whose answers no task browser reaches refused,
+a plain http request for a listed name forwarded to its checked address without the guard's sign-in,
+a plain request without the sign-in refused before any lookup,
+a listed name's open tunnel ended once the name is removed while a public one stays,
+and a Remove that lands mid-dial refused.
 `privateSites.test.ts` holds the list's file, what an entry may be and each change being heard, `destinations.test.ts` a listed site opening over http and https from any page and never by its address, and `taskBrowsers.reading.test.ts` a crewmate opening a listed site, its pages reaching it, an unreadable list keeping the last read, and a Remove refusing its pages at once and asking the guard to end its connections; `placedCallbacks.test.ts` holds the home's answer to a computer that runs work, `placedBrowsers.test.ts` the home sending each change to a computer with an open browser, and again when one is back in reach, and only logging an older one's refusal, and whether the captain's window is on that computer with each take and input, and an ask's answer refused for an older one, `actions.test.ts` the Allow card, and `cardActions.test.ts` its click landing on Integrations.
 `tests/e2e/private-sites.spec.ts` has the first mate offer the Allow card, the captain's key on Allow add the site and land on Integrations with the box in focus, and the captain open the field with + Site, add a suffix with Enter, be refused an address with its reason, close the field with Escape, and remove the first site by key, each change saved.
 `taskBrowsers.reading.test.ts` also holds public websites through the guard and its refusals' words, each kind of answer's lead among them, and the certificate, sign-in box and client certificate refusals.

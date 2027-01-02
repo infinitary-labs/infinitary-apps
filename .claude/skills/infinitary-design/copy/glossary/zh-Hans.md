@@ -238,6 +238,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | project files (the .infinitary folder) | 项目文件 | A docs page title and glossary entry; the folder name stays `.infinitary`. |
 | prompt (the words the first mate gets) | 提示 | As in 任务提示. |
 | provider | 服务商 | |
+| proxy app | 代理应用 | Private sites. |
 | pull request | 拉取请求 | GitHub's own Simplified Chinese docs say 拉取请求. |
 | purge (task data) | 清除 | Settings → General's button and its confirm; distinct from 移除 for a device. |
 | push | 推送 | |
@@ -291,6 +292,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | spending limit (one the person set at the provider itself, such as OpenRouter) | 支出上限 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | 压缩合并 | GitHub's Chinese docs. |
 | Stable, Alpha (the update channels) | 稳定版、Alpha 版 | Quoted in a sentence: “稳定版”渠道. |
+| stand-in address | 替代地址 | The address a proxy app returns for a site. |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回复 | |
 | start | 开始 | |

@@ -574,7 +574,7 @@ const actionLines = {
     change: "inf:browser:private-sites:add",
     current: "inf:browser:private-sites",
     value: z.strictObject({ site: z.string().min(1).max(2_048) }),
-    line: "Offer to let task browsers on every computer reach a private site - one on an office, home or VPN network - when a crewmate's report or the captain names one: app_change puts up the app's own card, and only the captain's Allow click adds it to Settings → Integrations → Private sites. Pass site: the name the crewmate gave (wiki.corp.example), or a suffix of two or more parts (.corp.example.com) for every name under it, never an address. A listed site opens over https or http from any page, and a card's plain http link to it opens too; it never reaches loopback, link-local or cloud metadata addresses, so a program that listens only inside this computer stays out of reach.",
+    line: "When the captain or a crewmate's report names a site, offer it for task browsers on every computer if they need a private address on an office, home or VPN network or a proxy app's stand-in address. A working public https answer needs no listing even alongside a stand-in. Only the captain's Allow click on the app_change card adds it to Settings → Integrations → Private sites. Pass site: the name the crewmate gave (wiki.corp.example), or a suffix of two or more parts (.corp.example.com) for every name under it, never an address. Any page can reach it over https or http, and a card's http link opens too. The guard never dials loopback, link-local or cloud metadata addresses for a listed name. With a stand-in address it checks only that address: the proxy chooses the destination, even a program on the computer running the task.",
     toRequest: (v) => [v.site],
     readValue: (c) => ({ privateSites: (c as PrivateSitesView).sites }),
     done: (v) => `allowed ${String(v.site)} for task browsers`,
@@ -585,19 +585,28 @@ const actionLines = {
       if ((c as PrivateSitesView | null)?.sites.includes(site))
         throw new Error(`${site} is already on the private sites list.`);
       const suffix = site.startsWith(".");
+      const words = {
+        title: said(suffix ? "cardBrowserSiteSuffixTitle" : "cardBrowserSiteTitle", { site }),
+        paragraphs: [
+          said(suffix ? "cardBrowserSiteSuffix" : "cardBrowserSiteName", { site }),
+          said("cardBrowserSiteProxy"),
+          said("cardBrowserSiteNetworks"),
+          said("cardBrowserSiteLinks", {
+            settings: saidPart("shellTopBarSettings"),
+            integrations: saidPart("settingsIntegrationsTitle"),
+            sites: saidPart("settingsPrivateSitesTitle"),
+          }),
+        ],
+        label: said("integrationsAheadAllow"),
+        decline: said("integrationsConfirmNotNow"),
+      };
       return {
         cardId: `app-private-site-${cardSlug(site)}`,
-        title: suffix
-          ? `Let task browsers reach sites under ${site}?`
-          : `Let task browsers reach ${site}?`,
-        paragraphs: [
-          suffix
-            ? `Task browsers on all your computers could then open every site whose name ends in ${site}, on an office, home or VPN network, over https or http.`
-            : `Task browsers on all your computers could then open ${site} on an office, home or VPN network, over https or http.`,
-          "Any page a crewmate opens could reach it too, as in an ordinary browser, and a card's plain http link to it would open in your browser. It never reaches a program that listens only inside this computer, or cloud metadata addresses. You can remove it in Settings → Integrations → Private sites.",
-        ],
-        label: "Allow",
-        decline: "Not now",
+        title: englishOf(words.title),
+        paragraphs: words.paragraphs.map(englishOf),
+        label: englishOf(words.label),
+        decline: englishOf(words.decline),
+        said: words,
         arrival: { privateSite: site },
       };
     },

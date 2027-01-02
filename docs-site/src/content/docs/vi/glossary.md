@@ -213,7 +213,10 @@ Xem [Những gì bạn có thể yêu cầu](/vi/what-you-can-ask-for/#a-plan-be
 
 ### Trang riêng tư {#private-sites}
 
-Các trang trên mạng văn phòng, mạng gia đình hoặc mạng VPN mà bạn đã liệt kê, để trình duyệt của một tác vụ và liên kết trên thẻ có thể mở chúng.
+Thêm tên khi trình duyệt tác vụ cần địa chỉ mạng riêng hoặc địa chỉ thay thế của ứng dụng proxy.
+Liên kết trên thẻ đến các tên này cũng mở được qua http.
+Infinitary chỉ kiểm tra địa chỉ thay thế.
+Proxy có thể kết nối đến một chương trình trên máy tính chạy tác vụ.
 Thuyền phó không bao giờ tự thêm trang nào: nó hỏi bạn trên một thẻ.
 Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#private-sites).
 

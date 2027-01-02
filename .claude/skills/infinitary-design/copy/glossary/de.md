@@ -236,6 +236,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | project files (a repository's `.infinitary` folder) | Projektdateien | The docs page and glossary entry for the folder. |
 | prompt (an automation's words) | Nachricht | What the first mate gets; plain word over "Prompt". |
 | provider | Anbieter | |
+| proxy app | Proxy-App | Private sites. |
 | pull request | Pull Request | Masculine, as GitHub's German docs say it ("der Pull Request"). |
 | purge (task data) | endgültig löschen | Says the removal cannot be undone. |
 | push | pushen | "Den Branch gepusht", as GitHub's German docs say it. |
@@ -287,6 +288,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | spending limit (one the person set at the provider itself, such as OpenRouter) | Ausgabenlimit | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | Squash | Kept as GitHub's method name; "Squash" on the merge strip's call line. |
 | Stable, Alpha (the update channels) | Stabil, Alpha | Quoted in a sentence, as in: im Kanal „Stabil“. |
+| stand-in address | Ersatzadresse | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | stehende Antwort | |
 | start | starten | |
 | Start now (a task's or a card's button) | Jetzt starten | Quoted „Jetzt starten“ mid-sentence. |

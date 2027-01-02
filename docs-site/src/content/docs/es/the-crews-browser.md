@@ -32,7 +32,7 @@ El navegador de un tripulante puede abrir:
 
 - sitios web públicos, por https;
 - páginas en la misma computadora, como un proyecto que el tripulante ejecuta ahí;
-- un sitio de la red de tu oficina, de tu casa o de tu VPN, una vez que lo agregas en [Sitios privados](#private-sites).
+- un sitio que necesite una dirección de la red de tu oficina, tu casa o tu VPN o la dirección sustituta de una aplicación de proxy, una vez que agregas su nombre en [Sitios privados](#private-sites).
 
 Mientras el tripulante lo maneja, el navegador rechaza una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones.
 A un sitio que pide una llave de acceso se le dice que no hay ninguna, así que ofrece otra forma, como una contraseña o un código.
@@ -166,7 +166,9 @@ Si una sesión guardada no inició la sesión en la página, la siguiente tarjet
 
 ## Sitios privados {#private-sites}
 
-Un sitio de la red de tu oficina, de tu casa o de tu VPN solo se alcanza una vez que lo agregas a la lista.
+Si puedes acceder por https a una dirección pública, no hace falta agregar el nombre aunque el proxy también devuelva una dirección sustituta.
+
+Agrega un nombre si un navegador de tareas necesita una dirección privada o la dirección sustituta de una aplicación de proxy.
 Cuando un tripulante necesita uno, tu primer oficial te pregunta en una tarjeta, como «¿Permitir que los navegadores de las tareas lleguen a wiki.corp.example?».
 Presiona **Permitir** para agregarlo, o **Ahora no**; tu primer oficial nunca agrega uno por su cuenta.
 
@@ -175,10 +177,13 @@ La lista está en **Sitios privados**, en Configuración → **Integraciones**, 
 - Presiona **Sitio**, escribe un nombre como `wiki.corp.example` y presiona **Agregar**.
 - Un sufijo como `.corp.example.com` cubre todos los nombres bajo él.
 - Una entrada es un nombre, nunca una dirección numérica.
-- **Quitar** saca un sitio de la lista, y los navegadores de las tareas dejan de alcanzarlo de inmediato.
+- **Quitar** solo revoca el acceso que daba esa entrada.
+  El acceso por https a direcciones públicas y las demás entradas que coincidan siguen funcionando.
 
 Un sitio de la lista se abre por https o http, desde cualquier página, como en un navegador normal.
-Nunca alcanza un programa que solo escucha dentro de la propia computadora.
+Infinitary bloquea las conexiones directas a programas de acceso solo local y a metadatos de la nube.
+Si una aplicación de proxy devuelve una dirección sustituta, Infinitary solo comprueba esa dirección.
+El proxy elige el destino y podría conectarse a un programa en la computadora que ejecuta la tarea.
 Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en tu navegador predeterminado, por https o http ([Enlaces en una tarjeta](/es/cards-and-decisions/#links-in-a-card)).
 
 ## Las compras y las reservas son tuyas {#purchases-and-bookings-are-yours}

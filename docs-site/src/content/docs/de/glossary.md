@@ -213,7 +213,10 @@ Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-plan-before-building)
 
 ### Private Websites {#private-sites}
 
-Websites in deinem Büro-, Heim- oder VPN-Netzwerk, die du eingetragen hast, damit der Browser einer Aufgabe und Links auf Karten sie öffnen dürfen.
+Trage einen Namen ein, wenn ein Aufgabenbrowser eine private Adresse oder die Ersatzadresse einer Proxy-App braucht.
+Links auf Karten zu diesen Namen öffnen sich auch über http.
+Infinitary prüft nur die Ersatzadresse.
+Der Proxy kann ein Programm auf dem Computer erreichen, der die Aufgabe ausführt.
 Dein erster Offizier trägt nie selbst eine ein: Er fragt dich auf einer Karte.
 Siehe [Der Browser der Crew](/de/the-crews-browser/#private-sites).
 

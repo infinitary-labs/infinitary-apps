@@ -252,6 +252,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Projects (Settings section) | Projekty | |
 | prompt (an automation's words) | wiadomość | What the first mate gets; the plain word over "prompt". |
 | provider | dostawca | |
+| proxy app | aplikacja proxy | Private sites. |
 | pull request | pull request | Masculine, kept in English as GitHub's Polish pages and Polish developers say it, declined on the second word ("pull requesta", "pull requesty"); "PR #N" stays in mono. |
 | purge (task data) | usunąć trwale | Says the removal cannot be undone. |
 | push | wypchnąć | "Gałąź wypchnięta", as Git's Polish guides say "wypychanie" for push. |
@@ -308,6 +309,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | spending limit (one the person set at the provider itself, such as OpenRouter) | limit wydatków | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Stabilny, Alfa | Quoted in a sentence, so the name keeps its form: w kanale „Stabilny”. |
+| stand-in address | adres zastępczy | The address a proxy app returns for a site. |
 | standing reply (your words kept on a task, which pass its holds) | stała odpowiedź | |
 | start | uruchomić | |
 | Start now (a task's or a card's button) | Uruchom teraz |  |

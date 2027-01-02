@@ -519,7 +519,10 @@ Khi tắt, lệnh sẽ trả về lỗi trong khi các ghi chú đã lưu vẫn 
 
 ## Trang riêng tư {#private-sites}
 
-Ô **Trang riêng tư** liệt kê các trang trên mạng văn phòng, mạng gia đình hoặc VPN của bạn mà trình duyệt của tác vụ và liên kết trên thẻ được phép mở.
+Thêm tên khi trình duyệt tác vụ cần địa chỉ mạng riêng hoặc địa chỉ thay thế của ứng dụng proxy.
+Liên kết trên thẻ đến các tên này cũng mở được qua http.
+Infinitary chỉ kiểm tra địa chỉ thay thế.
+Proxy có thể kết nối đến một chương trình trên máy tính chạy tác vụ.
 Danh sách áp dụng trên tất cả máy tính của bạn.
 Nhấn **Trang web** để thêm một trang, hoặc **Gỡ bỏ** để bỏ một trang.
 Thuyền phó không bao giờ tự thêm trang: nó hỏi bạn trên một thẻ, và chỉ **Cho phép** của bạn mới thêm trang đó.

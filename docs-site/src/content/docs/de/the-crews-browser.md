@@ -32,7 +32,7 @@ Der Browser eines Crewmitglieds darf Folgendes öffnen:
 
 - öffentliche Websites über https;
 - Seiten auf demselben Computer, etwa ein Projekt, das das Crewmitglied dort laufen lässt;
-- eine Website in deinem Büro-, Heim- oder VPN-Netzwerk, sobald du sie unter [Private Websites](#private-sites) einträgst.
+- eine Website, die eine Adresse im Büro-, Heim- oder VPN-Netz oder die Ersatzadresse einer Proxy-App braucht, sobald du ihren Namen unter [Private Websites](#private-sites) einträgst.
 
 Solange das Crewmitglied steuert, sagt der Browser Nein, wenn eine Seite deine Kamera, dein Mikrofon, die Zwischenablage oder Mitteilungen verlangt.
 Eine Website, die einen Passkey verlangt, erfährt, dass es keinen gibt, und bietet deshalb einen anderen Weg an, etwa ein Passwort oder einen Code.
@@ -166,7 +166,9 @@ Hat eine gespeicherte Anmeldung die Seite nicht angemeldet, steht auf der nächs
 
 ## Private Websites {#private-sites}
 
-Eine Website in deinem Büro-, Heim- oder VPN-Netzwerk ist nur erreichbar, wenn du sie einträgst.
+Ist eine öffentliche Adresse über https erreichbar, brauchst du keinen Eintrag, selbst wenn der Proxy auch eine Ersatzadresse liefert.
+
+Trage einen Namen ein, wenn ein Aufgabenbrowser eine private Adresse oder die Ersatzadresse einer Proxy-App braucht.
 Braucht ein Crewmitglied eine, fragt dich dein erster Offizier auf einer Karte, etwa „Let task browsers reach wiki.corp.example?“.
 Drück **Erlauben**, um sie hinzuzufügen, oder **Nicht jetzt**; dein erster Offizier trägt nie selbst eine ein.
 
@@ -175,10 +177,13 @@ Die Liste steht unter **Private Websites** in den Einstellungen → **Integratio
 - Drück **Website**, tipp einen Namen wie `wiki.corp.example` und drück **Hinzufügen**.
 - Ein Suffix wie `.corp.example.com` deckt jeden Namen darunter ab.
 - Ein Eintrag ist ein Name, nie eine numerische Adresse.
-- **Entfernen** nimmt eine Website von der Liste, und Aufgabenbrowser erreichen sie sofort nicht mehr.
+- **Entfernen** entzieht nur den Zugriff aus diesem Eintrag.
+  Der https-Zugriff über öffentliche Adressen und andere passende Einträge bleiben bestehen.
 
 Eine eingetragene Website öffnet sich über https oder http, von jeder Seite aus, wie in einem gewöhnlichen Browser.
-Sie erreicht nie ein Programm, das nur innerhalb des Computers selbst lauscht.
+Infinitary blockiert direkte Verbindungen zu rein lokalen Programmen und Cloud-Metadaten.
+Liefert eine Proxy-App eine Ersatzadresse, prüft Infinitary nur diese Adresse.
+Der Proxy wählt das Ziel selbst und kann auch ein Programm auf dem Computer erreichen, der die Aufgabe ausführt.
 Ein Link zu einer eingetragenen Website in einer Karte oder ihrem Verlauf öffnet sich ebenfalls in deinem Standardbrowser, über https oder http ([Links in einer Karte](/de/cards-and-decisions/#links-in-a-card)).
 
 ## Käufe und Buchungen sind deine Sache {#purchases-and-bookings-are-yours}

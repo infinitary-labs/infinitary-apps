@@ -213,7 +213,10 @@ Voir [Ce que vous pouvez demander](/fr/what-you-can-ask-for/#a-plan-before-build
 
 ### Sites privés {#private-sites}
 
-Des sites du réseau de votre bureau, de votre domicile ou de votre VPN que vous avez listés, pour que le navigateur d’une tâche et les liens des cartes puissent les ouvrir.
+Ajoutez un nom si un navigateur de tâche a besoin d’une adresse privée ou de l’adresse de substitution d’une application proxy.
+Les liens des cartes vers ces noms s’ouvrent aussi en http.
+Infinitary ne vérifie que l’adresse de substitution.
+Le proxy peut se connecter à un programme sur l’ordinateur qui exécute la tâche.
 Votre second n’en ajoute jamais un lui-même : il vous le demande sur une carte.
 Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#private-sites).
 

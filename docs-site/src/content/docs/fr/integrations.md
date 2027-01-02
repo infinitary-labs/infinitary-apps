@@ -519,7 +519,10 @@ Désactivez-la, et la commande répond par un refus tandis que les notes enregis
 
 ## Sites privés {#private-sites}
 
-Le cadre **Sites privés** liste les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches et les liens des cartes peuvent ouvrir.
+Ajoutez un nom si un navigateur de tâche a besoin d’une adresse privée ou de l’adresse de substitution d’une application proxy.
+Les liens des cartes vers ces noms s’ouvrent aussi en http.
+Infinitary ne vérifie que l’adresse de substitution.
+Le proxy peut se connecter à un programme sur l’ordinateur qui exécute la tâche.
 La liste s’applique sur tous vos ordinateurs.
 Appuyez sur **Site** pour en ajouter un, ou sur **Retirer** pour en enlever un.
 Votre second n’ajoute jamais un site lui-même : il vous le demande sur une carte, et seul votre **Autoriser** l’ajoute.

@@ -287,7 +287,7 @@ export const settingsActs = {
     current: "inf:browser:private-sites",
     value: z.strictObject({ site: z.string().min(1).max(2_048) }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Take a private site off Settings → Integrations → Private sites, in the captain's own words: task browsers stop reaching it.",
+    line: "Remove a name or suffix from Settings → Integrations → Private sites in the captain's own words. Only that entry's access ends: public https and other matching entries still work.",
     toRequest: (v) => [v.site],
     readValue: (current) => ({ privateSites: (current as PrivateSitesView).sites }),
     // Removing a site the list never held answers ok too, and is no line.

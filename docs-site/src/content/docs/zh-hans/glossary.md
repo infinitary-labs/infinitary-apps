@@ -211,9 +211,11 @@ description: Infinitary 中带有特定含义的词，每个词用一两句话�
 在已保存的计划上按“**重新打开计划**”，或提出请求，同一张卡片就会回来，并已选好你之前的回答。
 请参阅[你可以请求什么](/zh-hans/what-you-can-ask-for/#a-plan-before-building)。
 
-### 私有站点（Private sites） {#private-sites}
+### 私有网站（Private sites） {#private-sites}
 
-你列出的、位于办公室、家庭或 VPN 网络中的站点，任务的浏览器和卡片上的链接可以打开它们。
+任务浏览器需要使用私网地址或代理应用返回的替代地址时，才需要把域名加入列表。
+卡片中指向这些域名的链接也能通过 http 打开。
+Infinitary 只检查替代地址，代理应用可能连到运行任务的电脑上的程序。
 你的大副从不自己添加站点：它会在卡片上询问你。
 请参阅[船员的浏览器](/zh-hans/the-crews-browser/#private-sites)。
 

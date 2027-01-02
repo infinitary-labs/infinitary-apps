@@ -2369,7 +2369,7 @@
   "settingsPolicyUsageConnectionOff": "متوقفة. لا يذهب استخدام طاقمك إلى أي اتصال تقارير مضاف في الإعدادات.",
   "settingsPressNotMade": "في الإعدادات: {words}",
   "settingsPrivateSitesEverywhere": "تنطبق القائمة على كل حواسيبك.",
-  "settingsPrivateSitesLead": "مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام والروابط في البطاقات فتحها.",
+  "settingsPrivateSitesLead": "أضف الاسم إذا احتاج متصفح المهام إلى عنوان خاص أو عنوان بديل من تطبيق الوكيل. ويمكن فتح روابط البطاقات إلى هذه الأسماء عبر http أيضًا. لا يتحقق Infinitary إلا من العنوان البديل. وقد يتصل الوكيل ببرنامج على الحاسوب الذي ينفذ المهمة.",
   "settingsPrivateSitesOpen": "موقع",
   "settingsPrivateSitesTitle": "المواقع الخاصة",
   "settingsProjectsAccounts": "الحسابات",

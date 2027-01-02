@@ -10,6 +10,6 @@ export default defineConfig({
     root: __dirname,
     include: ["leaks.fixture.ts"],
     globalSetup: ["../../helpers/vitestGlobalSetup.ts"],
-    setupFiles: ["../../helpers/scratchDirCleanup.ts"],
+    setupFiles: ["./writeAgain.ts", "../../helpers/scratchDirCleanup.ts"],
   },
 });

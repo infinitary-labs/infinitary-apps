@@ -116,7 +116,8 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/buildMenus.ts": [
       stands("one record", "a plan's settings menu names the home by the window's word for it, and routes a project whose Runs on names no computer at the home", 2),
     ],
-    "src/core/orchestrator/crewSteer.ts": [stands("older", "a computer takes a response expectation only where its contract lists the change that adds it", 1), stands("owns", "a file kept for a message is copied to the computer that runs the task", 1)],
+    "src/core/orchestrator/crewSteer.ts": [stands("older", "a computer takes a response expectation only where its contract lists the change that adds it", 1)],
+    "src/core/orchestrator/crewSteerFiles.ts": [stands("owns", "a file kept for a message is copied to the computer that runs the task", 1)],
     "src/core/orchestrator/crewSupervisor.ts": [
       stands("owns", "a turn the home's own quit stopped is resumed at the home; a computer that runs a task resumes its own", 1),
     ],

@@ -659,6 +659,7 @@ and the card's own page makes it a button only where the window says it has the 
 so a view without one shows the plain count.
 A strip with no count says **Changed files** in its place and opens the same view.
 A GitHub contribution's count is GitHub's own, so it opens only where the local reading adds up to it, and a contribution with no count opens nothing.
+That holds once the card has closed too (`withChangeMark`).
 The phone apps have no reader, and show the plain count.
 
 **Two reads serve every view** (`src/shared/changeLines.ts`; `ChangeReads`, `src/core/orchestrator/changeReads.ts`):
@@ -679,7 +680,8 @@ so on a change built on a batch or on another change they are that change's own.
 When that commit is not here the count is taken again, and a total that differs from the card's is not shown.
 Files a person wrote come first in path order, then the ones the project marks generated.
 
-**A change another computer made** is brought home once for each new version, in the turn that counts it, so it opens with that computer out of reach.
+**A change another computer made** is brought home once for each new version, so it opens with that computer out of reach.
+The fetch follows the count in turns of its own (`SettleFacts.bringing`), at most three at a time for each computer, so a slow one holds up no count.
 A version still missing is fetched from that computer, then from where the project lives.
 When neither has it, the view names the computer and offers **Try again**.
 A project with no remote opens with nothing sent anywhere.

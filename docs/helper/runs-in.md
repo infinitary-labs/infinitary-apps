@@ -11,6 +11,7 @@ A computer whose Infinitary does not list the change is not sent such a task,
 by `runsInChange` in `src/core/placed/placedSpecs.ts`:
 `project-runs-in` for a container,
 `tart-guests` for a virtual machine on a Mac,
+`lima-guests` for one on a Linux computer,
 `windows-linux` for WSL and Hyper-V.
 It waits until that computer is updated.
 

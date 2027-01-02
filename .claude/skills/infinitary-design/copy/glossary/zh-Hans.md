@@ -343,7 +343,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | user (another user account on this computer) | 用户 | "as {user}" is 以 {user} 身份, as in 以另一个用户身份运行. |
 | version | 版本 | Used instead of SHA, hash or head. |
 | video generation, video (Settings > Intelligence list) | 视频生成，视频 | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | 虚拟机 | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | 虚拟机 | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票: “{count} 票”. |
 | waiting on others (sub-line under Working) | 等待他人 | |
 | warm working copy | 预先准备好的工作副本 |  |

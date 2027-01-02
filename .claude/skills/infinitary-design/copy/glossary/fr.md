@@ -338,7 +338,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | user (another user account on this computer) | utilisateur | "as {user}" is "sous l’utilisateur {user}", as in "Sous un autre utilisateur". |
 | version (replaces SHA, hash) | version | Feminine: "la version {version}", "une version plus récente". |
 | video generation, video (Settings > Intelligence list) | génération de vidéos, vidéo | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | machine virtuelle | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | machine virtuelle | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | vote, voter | "Le vote est clos". |
 | waiting on others (sub-line under Working) | en attente d'autres personnes | |
 | warm working copy | copie de travail déjà prête |  |

@@ -916,17 +916,12 @@ function RepositorySettings({
         />
       )}
       {runsIn && (
-        <PolicyRow
-          title={m.settingsProjectsRunsIn()}
-          note={m.settingsProjectsRunsInDescription()}
+        <ProjectRunsIn
+          repo={repo}
+          computers={computers}
+          here={here}
           error={refusal("runsIn")}
-          control={
-            <ProjectRunsIn
-              repo={repo}
-              computers={computers}
-              onChoose={(runsIn) => onPatch({ runsIn })}
-            />
-          }
+          onChoose={(runsIn) => onPatch({ runsIn })}
         />
       )}
       {costLimit && repo.costLimit !== undefined && (

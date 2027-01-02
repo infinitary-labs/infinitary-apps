@@ -489,7 +489,7 @@
     {
       "name": "worker environments",
       "path": "worker-environments",
-      "about": "The draft standard, its container, Tart, cloud and Windows drivers and its check kit"
+      "about": "The draft standard, its container, Tart, Lima, cloud and Windows drivers and its check kit"
     },
     {
       "name": "cloud sandbox providers",

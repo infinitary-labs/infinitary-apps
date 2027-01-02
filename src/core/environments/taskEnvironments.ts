@@ -14,6 +14,7 @@ import {
 } from "@shared/runsIn";
 import type { Account } from "../../../worker-environments/drivers/cloud/driver.ts";
 import { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
+import { holdsMachines } from "../../../worker-environments/drivers/lima/lima.ts";
 import { carryServices } from "../../../worker-environments/lib/carry.ts";
 import type { Exec, ExecValues } from "../../../worker-environments/lib/client.ts";
 import { type Start, scriptInside } from "../../../worker-environments/lib/files.ts";
@@ -24,7 +25,7 @@ import {
 } from "../../../worker-environments/lib/protocol.ts";
 import type { SaidPart } from "../../shared/i18n/said";
 import type { AnswerReading, InsideLoopback } from "../browser/pageAnswers";
-import { environmentGitRoute } from "../hostEnv";
+import { environmentGitRoute, hostEnv } from "../hostEnv";
 import { KeyedTurns } from "../keyedTurns";
 import type { TaskLoad } from "../placed/loadLine";
 import type { LeftoverSweep } from "../tasks/leftoverPrograms";
@@ -50,7 +51,7 @@ import { gitCarrier } from "./gitCarrier";
 import { insidePath, pathHere } from "./insidePaths";
 import { projectBase } from "./projectBase";
 import { RELAY_MISSING, RelayInside } from "./relayInside";
-import { runtimeFact, runtimeRefusal } from "./runtimeFacts";
+import { answered, runtimeFact, runtimeRefusal } from "./runtimeFacts";
 import { TaskFiles } from "./taskFiles";
 
 /** What holds an environment: a container runtime of this computer, or one account at a cloud provider. */
@@ -935,9 +936,10 @@ export class TaskEnvironments {
    * runtime did not answer its close. `isOpen` is asked for each one just
    * before, so a task that opens meanwhile keeps its own. A runtime no task
    * here has used is not asked: Podman's first answer makes a store of its own
-   * in the person's home folder. Answers with the runtimes that did not say
-   * what they hold. A container app no longer installed holds nothing, but an
-   * environment of WSL or Hyper-V stays when Windows no longer lets the app at it.
+   * in the person's home folder. Answers with the runtimes that may still hold
+   * some: one that did not say, Lima only while one of its machines here is still
+   * on the disk, and WSL or Hyper-V, when Windows no longer lets the app at it,
+   * while it keeps an environment. Another that is not installed holds nothing.
    */
   async sweep(isOpen: (taskId: string) => boolean): Promise<EnvironmentKind[]> {
     const unanswered: EnvironmentKind[] = [];
@@ -969,11 +971,19 @@ export class TaskEnvironments {
       const { command } = PROGRAMS[runtime];
       if (asked.has(command)) continue;
       asked.add(command);
-      if (!(await pathExists(join(stateDir, command)))) continue;
-      const { state } = await this.fact(runtime);
-      const left = isWindowsRuntime(runtime)
-        ? state !== "ready" && (await holdsAny({ runtime, stateDir }))
-        : state === "stopped";
+      const records = join(stateDir, command);
+      if (!(await pathExists(records))) continue;
+      // Lima lists and deletes machines without KVM or QEMU, which only a start needs.
+      const lists = async () => this.#newHost(runtime).list();
+      const state =
+        runtime === "lima"
+          ? await answered(lists, () => "stopped")
+          : (await this.fact(runtime)).state;
+      // What these hold stays on the disk, and can run on, when they are no longer there to ask.
+      const holds = isWindowsRuntime(runtime)
+        ? () => holdsAny({ runtime, stateDir })
+        : runtime === "lima" && (() => holdsMachines(records, hostEnv()));
+      const left = holds ? state !== "ready" && (await holds()) : state === "stopped";
       if (left) unanswered.push(runtime);
       if (state === "ready") await clean({ runtime });
     }

@@ -148,8 +148,8 @@ describe("a crewmate's session on a task that may have a container", () => {
           }
     expect(outcomes).toEqual({
       "on the computer": 24,
-      "in the container": 28,
-      refused: 164,
+      "in the container": 32,
+      refused: 184,
     });
   });
 

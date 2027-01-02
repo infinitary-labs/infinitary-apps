@@ -213,3 +213,63 @@ describe("a batch that kept its own copy of generated files a change clashed in"
     ]);
   });
 });
+
+// Intent: a bug being fixed. A project that requires one "Data script:" line and one "Config:"
+// line in every pull request's description, and fails its check when either is missing or
+// repeated, failed a batch of two changes whose stories each carried both lines: a batch of
+// several dropped the words each change's own pull request carries around its story. A batch of
+// two or more now carries those lines exactly once, so the project's check passes without a
+// hand edit.
+describe("a batch of several whose changes carry a project's required description lines", () => {
+  /** The words each change's crewmate wrote around its story for this project's release-steps check. */
+  const RELEASE_STEPS = "Data script: none\nConfig: none";
+  /** A line that project's check counts, as its own pattern reads it. */
+  const declared = (name: string, body: string) =>
+    body
+      .split("\n")
+      .filter((line) =>
+        new RegExp(`^${name}: (none|Part of DEVOPS-[0-9]+(, DEVOPS-[0-9]+)*)\\s*$`).test(line),
+      );
+
+  it("carries each required line once, after the list of changes and before the stories", async () => {
+    const [first, second] = CHANGES as [BatchChange, BatchChange];
+    const home = setup();
+    for (const change of [first, second]) {
+      home.projectTexts.set(change.taskId, RELEASE_STEPS);
+      home.approve(change);
+    }
+    await home.pass();
+
+    const pull = home.host.pulls.get(31) as StandInPull;
+    expect(declared("Data script", pull.body)).toEqual(["Data script: none"]);
+    expect(declared("Config", pull.body)).toEqual(["Config: none"]);
+    expect(pull.body).toContain(`- ${first.title}\n- ${second.title}\n\n${RELEASE_STEPS}\n\n# `);
+    expect(storiesRead(pull)).toEqual([first.taskId, second.taskId]);
+  });
+
+  it("puts each change's issue references first, merges shared checklist items, and keeps other lines once", async () => {
+    const [first, second, third] = CHANGES as [BatchChange, BatchChange, BatchChange];
+    const home = setup();
+    home.projectTexts.set(
+      first.taskId,
+      `Closes #12\n\n${RELEASE_STEPS}\n- [x] Tests added.\n- [ ] Docs updated. Not applicable: internal.`,
+    );
+    home.projectTexts.set(second.taskId, "");
+    home.projectTexts.set(
+      third.taskId,
+      `Refs #15: follow-up\n\n${RELEASE_STEPS}\n- [x] Tests added.\n- [x] Docs updated.`,
+    );
+    for (const change of [first, second, third]) home.approve(change);
+    await home.pass();
+
+    const pull = home.host.pulls.get(31) as StandInPull;
+    expect(
+      pull.body.startsWith("Closes #12\nRefs #15: follow-up\n\nThis pull request carries 3"),
+    ).toBe(true);
+    expect(pull.body).toContain(
+      `- ${third.title}\n\n${RELEASE_STEPS}\n- [x] Tests added.\n- [x] Docs updated. Not applicable: internal.\n\n# `,
+    );
+    expect(declared("Data script", pull.body)).toHaveLength(1);
+    expect(declared("Config", pull.body)).toHaveLength(1);
+  });
+});

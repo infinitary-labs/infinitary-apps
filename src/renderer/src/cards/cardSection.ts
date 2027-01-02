@@ -150,6 +150,8 @@ export async function showCardSection(wanted: SectionWanted): Promise<SectionSho
   if (!section) return CHANGED;
   // Find's matches and a section's phrase are drawn by the same two highlights.
   closeCardFind();
+  // A phone's card turns to its face first: behind the back its page is out of reach.
+  showCardFace(wanted.cardId);
   const entry = shownStageEntry();
   const frame = entry && bodyFrameOf(entry);
   const controller = frame && controllerOf(frame);
@@ -164,8 +166,6 @@ export async function showCardSection(wanted: SectionWanted): Promise<SectionSho
     await openOverList(wanted.cardId, entry);
     if (!here()) return CHANGED;
   }
-  // A phone's card turns to its face first, where its sections are.
-  showCardFace(wanted.cardId);
   const words = wanted.words?.trim();
   const read = words ? await controller.findRead() : undefined;
   if (!here()) return CHANGED;

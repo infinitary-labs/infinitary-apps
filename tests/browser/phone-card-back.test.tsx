@@ -442,11 +442,11 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   ]) {
     await userEvent.click(button("Chat"));
     await turnedTo("back");
-    body.scrollTop = 0;
     show();
-    await Promise.resolve();
     const turn = held(0.98);
     expect(width()).toBeLessThan(0.1);
+    // The face comes back at its reading place, by the questions: the move starts from the top.
+    body.scrollTop = 0;
     await expect
       .poll(() => body.scrollTop / (body.scrollHeight - body.clientHeight))
       .toBeGreaterThan(0.5);

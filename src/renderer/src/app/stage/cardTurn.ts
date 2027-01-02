@@ -38,6 +38,8 @@ export function useCardTurn(
       turning.current?.reverse();
       return;
     }
+    // Turned again while the side just drawn still swings in: the turn leaves from where that stands.
+    const swung = turning.current?.effect?.getComputedTiming().progress ?? 1;
     turning.current?.cancel();
     turning.current = null;
     const half = el ? motionToken(el, "--dur-med") / 2 : 0;
@@ -46,8 +48,8 @@ export function useCardTurn(
       return;
     }
     const edge = back ? -90 : 90;
-    const away = el.animate([{ transform: at(0) }, { transform: at(edge) }], {
-      duration: half,
+    const away = el.animate([{ transform: at(edge * (1 - swung)) }, { transform: at(edge) }], {
+      duration: half * swung,
       easing: "ease-in",
       fill: "forwards",
     });

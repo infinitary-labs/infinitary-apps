@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "panels-know-shown-card",
+      "kind": "improvement",
+      "area": "other",
+      "title": "A panel you ask for can follow the card on screen",
+      "body": "A panel that reads your tasks can now know which card is on screen, so one you ask your first mate for can change by itself as you move from card to card. On a task's page, in the conversation and in the list, it knows that no card is on screen. This works in Infinitary on a computer, not in the iPhone, iPad and Android apps.",
+      "noPicture": "The app's own views look the same; only a panel built to use this shows something new.",
+      "noDocsSite": "The Panels page names the kinds of things a panel asks to read; the card on screen comes with reading your tasks, as the open task already does.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

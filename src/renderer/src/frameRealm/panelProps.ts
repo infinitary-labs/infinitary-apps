@@ -239,6 +239,7 @@ export function frameView(state: unknown): PanelView {
       view?: {
         openTaskIds?: unknown;
         shownTaskId?: unknown;
+        shownCardId?: unknown;
         litTaskId?: unknown;
         focusedProjectId?: unknown;
       };
@@ -248,10 +249,11 @@ export function frameView(state: unknown): PanelView {
     ? view.openTaskIds.filter((id): id is string => typeof id === "string")
     : [];
   const shownTaskId = typeof view?.shownTaskId === "string" ? view.shownTaskId : null;
+  const shownCardId = typeof view?.shownCardId === "string" ? view.shownCardId : null;
   const litTaskId = typeof view?.litTaskId === "string" ? view.litTaskId : null;
   const focusedProjectId =
     typeof view?.focusedProjectId === "string" ? view.focusedProjectId : null;
-  return { openTaskIds, shownTaskId, litTaskId, focusedProjectId };
+  return { openTaskIds, shownTaskId, shownCardId, litTaskId, focusedProjectId };
 }
 
 /**

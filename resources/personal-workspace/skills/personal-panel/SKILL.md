@@ -239,7 +239,9 @@ A panel that reads `tasks.board` points at tasks by the ids it gave, or a closed
 `point.showCard(waitingCardId)` brings its waiting card forward, and in a card view
 `point.aim(id)` makes the captain's next message about that task while the card is shown
 (`point.aim(null)` lets go, with no click needed).
-`view.openTaskIds` and `view.shownTaskId` say which tasks he has open. With `"moves": true`
+`view.openTaskIds` and `view.shownTaskId` say which tasks he has open, and `view.shownCardId`
+is the id of the card on screen, or null when no card is; in the phone apps it is always null,
+even with a card open. With `"moves": true`
 in `manifest.json` it also gets `tasks.run(id, move, review?)`, one of `start-task`, `start-again`,
 `stop-task`, `continue-task`, `drop-task`, `queue-task` and `unqueue-task`, answering
 `{ ok: true }` or `{ ok: false, text }` in the app's words; a live or dropped work row's `moves` says

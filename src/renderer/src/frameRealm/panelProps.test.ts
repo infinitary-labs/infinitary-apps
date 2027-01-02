@@ -294,6 +294,7 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
         view: {
           openTaskIds: ["t1", 3],
           shownTaskId: "t1",
+          shownCardId: "card-plan",
           litTaskId: "t2",
           focusedProjectId: "p1",
         },
@@ -301,12 +302,14 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
     ).toEqual({
       openTaskIds: ["t1"],
       shownTaskId: "t1",
+      shownCardId: "card-plan",
       litTaskId: "t2",
       focusedProjectId: "p1",
     });
     expect(frameView(null)).toEqual({
       openTaskIds: [],
       shownTaskId: null,
+      shownCardId: null,
       litTaskId: null,
       focusedProjectId: null,
     });

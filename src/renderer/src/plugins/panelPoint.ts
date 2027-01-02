@@ -12,7 +12,7 @@ import { z } from "zod";
 import { mainMessageRefusal } from "../app/composer";
 import { pressesSoFar } from "../app/presses";
 import { projectFocus, useProjectFocus } from "../app/projectFocus";
-import { isHeldEntry, shownEntry } from "../app/stack";
+import { isHeldEntry, listRests, shownEntry } from "../app/stack";
 import { type ShellState, useShellStore } from "../app/store";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
@@ -334,6 +334,7 @@ export function framePointAction(
 export const NO_VIEW: PanelView = Object.freeze({
   openTaskIds: Object.freeze([]) as unknown as string[],
   shownTaskId: null,
+  shownCardId: null,
   litTaskId: null,
   focusedProjectId: null,
 });
@@ -343,9 +344,10 @@ export const NO_VIEW: PanelView = Object.freeze({
  * key so a reader re-renders only when it moves: the tasks whose records
  * are on the stack, and the task of the entry on screen - a record, a
  * task's browser or Crewmate tab, or a panel card's aim (the task board's
- * selected tile), the task lit by a rest anywhere in the window
- * (`litTaskId`, ./point/litTask.ts), and the project the window is focused
- * on (`focusedProjectId`, ../app/projectFocus.ts).
+ * selected tile), the card on screen (`shownCardId`), the task lit by a
+ * rest anywhere in the window (`litTaskId`, ./point/litTask.ts), and the
+ * project the window is focused on (`focusedProjectId`,
+ * ../app/projectFocus.ts).
  */
 export function panelViewKey(
   s: ShellState,
@@ -360,17 +362,17 @@ export function panelViewKey(
     shown?.crewmateTaskId ??
     shown?.panelCard?.aim ??
     null;
-  return JSON.stringify([openTaskIds, shownTaskId, litTaskId, focusedProjectId]);
+  // While the list rests, `shownEntry` still answers its lit row's card, which is not on screen.
+  const card = listRests(s) ? undefined : shown;
+  const shownCardId = card?.pastCardId ?? (isHeldEntry(card) ? undefined : card?.id) ?? null;
+  return JSON.stringify([openTaskIds, shownTaskId, shownCardId, litTaskId, focusedProjectId]);
 }
 
 export function panelViewOf(key: string): PanelView {
-  const [openTaskIds, shownTaskId, litTaskId, focusedProjectId = null] = JSON.parse(key) as [
-    string[],
-    string | null,
-    string | null,
-    string | null | undefined,
-  ];
-  return { openTaskIds, shownTaskId, litTaskId, focusedProjectId };
+  const [openTaskIds, shownTaskId, shownCardId, litTaskId, focusedProjectId = null] = JSON.parse(
+    key,
+  ) as [string[], string | null, string | null, string | null, string | null | undefined];
+  return { openTaskIds, shownTaskId, shownCardId, litTaskId, focusedProjectId };
 }
 
 /** `PanelProps.view`, following the stack: empty for a panel that does not read the board. */

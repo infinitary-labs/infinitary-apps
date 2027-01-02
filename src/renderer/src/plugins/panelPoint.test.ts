@@ -2,6 +2,7 @@ import type { TaskBoard } from "@shared/tasks";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { shownCard } from "../app/stack";
 import { useShellStore } from "../app/store";
+import { card } from "../app/storeTestKit";
 
 /**
  * Pointing at the app's own tasks and cards from a panel (docs/ui-plugins.md,
@@ -321,6 +322,7 @@ describe("the view a panel that reads the board is handed", () => {
     expect(panelViewOf(panelViewKey(shell()))).toEqual({
       openTaskIds: ["t-open"],
       shownTaskId: "t-open",
+      shownCardId: null,
       litTaskId: null,
       focusedProjectId: null,
     });
@@ -329,8 +331,55 @@ describe("the view a panel that reads the board is handed", () => {
     expect(panelViewOf(panelViewKey(shell()))).toEqual({
       openTaskIds: ["t-open"],
       shownTaskId: "t-waits",
+      shownCardId: null,
       litTaskId: null,
       focusedProjectId: null,
+    });
+  });
+
+  describe("the card on screen", () => {
+    const view = () => panelViewOf(panelViewKey(shell()));
+    beforeEach(() => {
+      const before = useShellStore.getState();
+      onTestFinished(() => useShellStore.setState(before, true));
+      useShellStore.setState({
+        cards: [
+          card({ id: "card-plan", status: "ready" }),
+          card({ id: "card-note", status: "ready" }),
+        ],
+        cardView: "stack",
+        listOpen: false,
+        conversation: null,
+        viewBand: 1,
+      });
+    });
+
+    it("follows the shown card, and names a past card by its own id", () => {
+      expect(view().shownCardId).toBe("card-plan");
+      useShellStore.setState({ cardIndex: 1 });
+      expect(view().shownCardId).toBe("card-note");
+      shell().openPastCard("card-closed");
+      expect(view().shownCardId).toBe("card-closed");
+    });
+
+    it("names no card for a task page, a panel's card or an empty stack", () => {
+      shell().openRecord("t-open");
+      expect(view()).toMatchObject({ shownTaskId: "t-open", shownCardId: null });
+      shell().emitPanelCard("desk", { ...reader, id: "r" }, true);
+      expect(view().shownCardId).toBeNull();
+      useShellStore.setState({ cards: [], records: [], cardIndex: 0 });
+      expect(view().shownCardId).toBeNull();
+    });
+
+    it("names no card under the conversation or the resting list, until one opens or stands beside them", () => {
+      useShellStore.setState({ conversation: {} });
+      expect(view().shownCardId).toBeNull();
+      useShellStore.setState({ viewBand: 3 });
+      expect(view().shownCardId).toBe("card-plan");
+      useShellStore.setState({ conversation: null, viewBand: 1, cardView: "list" });
+      expect(view().shownCardId).toBeNull();
+      useShellStore.setState({ listOpen: true });
+      expect(view().shownCardId).toBe("card-plan");
     });
   });
 

@@ -1621,6 +1621,12 @@ declare module "@infinitary/contracts" {
     /** The task of the entry on screen now - a record, a task's browser, or a card's aim - or null. */
     shownTaskId: string | null;
     /**
+     * The card on screen now, a past card by its own id, or null when no card
+     * is: a task's page, a panel's card, the conversation or the list. In the
+     * phone apps it is always null, even with a card open.
+     */
+    shownCardId: string | null;
+    /**
      * The task the pointer or the keyboard rests on anywhere in the window - a
      * Tasks row or tile, a crewmate, a task key in a card, a thread, an
      * Activity line - or null. A panel draws it as its own rest, without the

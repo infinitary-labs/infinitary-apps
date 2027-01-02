@@ -25,6 +25,7 @@ import {
   updateResumedWords,
   WINDOWS_HAND_OVER_WORDS,
 } from "@shared/updateWords";
+import { stopHolders } from "../../src/core/terminals/holder/heldShells";
 import { publicBuildsUrl } from "../../src/core/update/releaseSource";
 import { UPDATE_CHANNEL_MARKER } from "../../src/core/update/updateChannels";
 import {
@@ -706,6 +707,9 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
   } finally {
     if (feed) keep("feed-requests.json", JSON.stringify(feed.asked, null, 2));
     await launched?.close().catch(() => undefined);
+    // Ended with its app rather than quit, so its terminals' holder would wait on for it and keep
+    // the older version's copy, which the next start here clears (windows-work-copy.spec.ts).
+    await stopHolders(dataDir);
     await provider?.close().catch(() => undefined);
     // Each change to this person's machine is taken back, and one that
     // could not be is said: kept beside a failure's own error, and failing

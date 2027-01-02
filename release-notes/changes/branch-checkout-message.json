@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "branch-checkout-message",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Missing source branch error says to check out the branch",
+      "body": "When a branch on another computer does not arrive at its current commit, the message now tells you to check out that branch in that working copy and try again.",
+      "noPicture": "Error wording change in a refusal message; no new screen or control.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

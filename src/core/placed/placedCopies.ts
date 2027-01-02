@@ -705,8 +705,11 @@ export class PlacedCopies {
           throw new Error("That computer needs an update to send another branch.");
         if (!other && (await this.cameHome(deviceId, taskId, repoDir))) return repoDir;
         const ref = other ? checkedOutRefFor(taskId) : `refs/heads/${record.branch}`;
+        const target = branch ?? record.branch;
         const notArrived = () =>
-          new Error("The source branch did not arrive at its current commit.");
+          new Error(
+            `The source branch did not arrive at its current commit. Check out ${target} in that working copy, then try again.`,
+          );
         const into = repoDir;
         const sha = await this.take(
           deviceId,

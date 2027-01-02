@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "activity-limit-newest",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Activity from infinitary-axi shows the newest lines",
+      "body": "When you asked infinitary-axi for activity, it gave the oldest lines: a limit of one line showed when a task started instead of what happened last, and with no limit it showed the first 50 of a longer list. It now gives the newest lines, still listed oldest first.",
+      "noPicture": "Only what the terminal command prints changes; nothing in a window does.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

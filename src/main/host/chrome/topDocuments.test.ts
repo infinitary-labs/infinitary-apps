@@ -115,6 +115,7 @@ describe("the documents a Chrome page's top frame loads", () => {
         for (const after of LOADS) {
           ran += 1;
           const page = chrome(allowed);
+          let refused = "";
           for (const course of [before, after]) {
             page.load(course);
             const stop = course.findIndex(({ url }) => !allowed.has(url));
@@ -127,8 +128,15 @@ describe("the documents a Chrome page's top frame loads", () => {
             const rests = turns.at(-1)?.url ?? "";
             const reaches = stop < 0 ? rests : `error at ${rests}`;
             if (page.shown() !== reaches) wrong.push(`${page.shown()} for ${reaches}`);
+            const gives = ADDRESSES.filter((url) => page.tops.givesFile(`${url}file`));
+            if (page.tops.held && gives.length) wrong.push(`${gives.join()} gives while held`);
+            // An address refused as it is asked for answers nothing.
+            if (stop >= 0 && course[stop]?.by !== "the site") refused = rests;
             await page.draw();
             if (page.tops.held || page.bypass()) wrong.push(`held after ${reaches}`);
+            for (const url of ADDRESSES)
+              if (page.tops.givesFile(`${url}file`) === (url === refused))
+                wrong.push(`${url} after ${reaches}`);
           }
         }
     }
@@ -163,6 +171,28 @@ describe("the documents a Chrome page's top frame loads", () => {
     await later;
     expect(sent).toEqual(["later"]);
     expect(page.freed()).toBe(1);
+  });
+
+  it("a refused document's own site gives no file until the policy allows an address there", async () => {
+    const [shop, bank] = ["https://shop.example/", "https://bank.example/"];
+    const allowed = new Set([shop, `${bank}file`]);
+    const page = chrome(allowed);
+    const given = (): string[] =>
+      [`${bank}file`, `blob:${bank}1`, `${shop}file`, `blob:${shop}1`, "data:,a"].filter((url) =>
+        page.tops.givesFile(url),
+      );
+    page.load([{ url: bank, by: "its worker" }]);
+    // The refused document asks for its own file, whose address is allowed.
+    expect(page.tops.request("its own file", `${bank}file`)).toBe(true);
+    expect(given()).toEqual([]);
+    await page.draw();
+    const others = [`${shop}file`, `blob:${shop}1`, "data:,a"];
+    expect(given()).toEqual(others);
+    page.load([{ url: shop, by: "the site" }]);
+    expect(given()).toEqual(others);
+    allowed.add(bank);
+    page.load([{ url: bank, by: "the site" }]);
+    expect(given()).toEqual([`${bank}file`, `blob:${bank}1`, ...others]);
   });
 
   it("what a refused document moves itself on to stays held, and the wait ends with the page", async () => {

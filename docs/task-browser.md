@@ -251,7 +251,7 @@ service worker included ("The new window's first document" names the exceptions)
 - In Google Chrome and Edge the policy is asked when Chrome pauses the document's request, or as Chrome tells of the document's answer (`TopDocuments`, `src/main/host/chrome/topDocuments.ts`).
   When the answer is refused, the host loads the address anew, which ends in Chrome's own error, and holds the page until that error is drawn.
   A held page's commands wait, a command it was held during fails as one its page left does, and nothing it logs, asks or draws is passed on.
-  A file it offers is cancelled and told to no task.
+  A file it offers is cancelled and told to no task, and so is one from that site afterwards, until the policy allows an address there.
 - In the person's own Chrome only the request is asked about:
   no service worker answers there ("The person's own Chrome" below),
   and the core leaves a page Chrome kept whole as soon as it is told of it (`arrived`, `src/core/browser/ownChrome.ts`).
@@ -2813,7 +2813,8 @@ of up to three addresses each on the built-in engine and two on Chrome:
 no refused address shows,
 each one a load turns to is judged once,
 and the page rests at the first refused;
-on Chrome a command waits while the page is held, and one answered across a hold fails unless it is an input.
+on Chrome a command waits while the page is held, one answered across a hold fails unless it is an input,
+and a refused page's site gives no file until the policy allows an address there.
 `tests/e2e/task-browser-page-moves.spec.ts` drives the real core and built-in engine the way the opened-window journey does (`tests/fixtures/page-moves/entry.ts`),
 and `chromeEngine.pageMoves.integration.test.ts`,
 a probe,
@@ -2824,8 +2825,8 @@ a sent form,
 and a redirect by the site or its worker,
 in the same window and a new one,
 once refused and once allowed.
-The probe also follows a link to a file the site's worker answers with and to a page that builds one:
-the task is offered each from an allowed address and neither from a refused one.
+The probe also follows a link to a file the site's worker answers with, to a page that builds one and to a page whose server answers with one late:
+the task is offered each from an allowed address and none from a refused one.
 `tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site:
 the frame reads under its site's line,
 the crewmate types into its field and sends it with Enter,

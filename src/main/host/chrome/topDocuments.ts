@@ -36,6 +36,8 @@ export class TopDocuments {
   private left: Left | undefined;
   private readonly waiting = new Set<() => void>();
   private refusals = 0;
+  /** The origin of the last refused answer, until the policy allows an address there. */
+  private refused: string | undefined;
 
   constructor(
     private readonly top: string,
@@ -51,7 +53,11 @@ export class TopDocuments {
     this.judged = { load, url };
     const { left } = this;
     // What the host left is refused without asking the policy twice.
-    return left && (left.load === load || left.url === url) ? false : this.judge(url);
+    if (left && (left.load === load || left.url === url)) return false;
+    const allowed = this.judge(url);
+    // A held page's requests for its own files come here too.
+    if (allowed && !left && this.refused === URL.parse(url)?.origin) this.refused = undefined;
+    return allowed;
   }
 
   /** An event of the page's own session. */
@@ -75,6 +81,7 @@ export class TopDocuments {
     if (this.judged?.load === load && this.judged.url === url) return;
     if (this.request(load, url)) return;
     this.refusals += 1;
+    this.refused = new URL(url).origin;
     this.left = { load, url, replaced: false };
     void this.send("Network.setBypassServiceWorker", { bypass: true }).catch(() => undefined);
     void this.send("Page.navigate", { url }).catch(() => undefined);
@@ -112,6 +119,15 @@ export class TopDocuments {
   /** Whether Chrome may still be at the refused document. */
   get atRefused(): boolean {
     return this.left?.replaced === false;
+  }
+
+  /**
+   * Whether a file the page offers is the task's. A refused document that is
+   * slow to leave can still offer one of its own site's after the hold, even
+   * once the page has moved on again, and Chrome names the page alone.
+   */
+  givesFile(url: string): boolean {
+    return !this.held && (!this.refused || URL.parse(url)?.origin !== this.refused);
   }
 
   /** Whether a held page's event is one the host still takes. */

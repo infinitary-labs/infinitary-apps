@@ -1121,14 +1121,14 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     const from = pageOfFrame(state, String(params.frameId));
     if (!from) return;
     const { context, page } = from;
-    // A page held at a refused address gives the task no file, as it shows none of itself.
-    const target = page.held()
-      ? undefined
-      : context.open.onDownload({
-          url: String(params.url ?? ""),
+    const url = String(params.url ?? "");
+    const target = page.givesFile(url)
+      ? context.open.onDownload({
+          url,
           name: String(params.suggestedFilename ?? "download"),
           bytes: 0,
-        });
+        })
+      : undefined;
     if (!target) {
       void state.pipe
         .send("Browser.cancelDownload", { guid, ...contextOf(context) })

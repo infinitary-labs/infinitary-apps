@@ -48,10 +48,16 @@ const WAYS = [
 ];
 /** What only the other site's own worker says, in every way a page tells its host something. */
 const OWN = "Sam's account";
-/** Links to a file of the other site's: one its worker answers with, and one the page it answers with builds. */
-const FILES = ["Sent file", "Built file"];
+/**
+ * Links to a file of the other site's: one its worker answers with, one the
+ * page it answers with builds, and one such a page asks its server for and is
+ * slow to leave, so Chrome still hears the answer once another page is up.
+ */
+const FILES = ["Sent file", "Built file", "Late file"];
 
 const sites = { server: undefined as Server | undefined, site: "", other: "" };
+/** The late file's answer: what holds it back, and whether Chrome dropped it. */
+const late = { sent: Promise.resolve(), dropped: false };
 const named = (url: string): string =>
   url.replaceAll(sites.site, "site").replaceAll(sites.other, "other");
 
@@ -61,11 +67,19 @@ console.error("${OWN}"); fetch("/heard?${encodeURIComponent(OWN)}"); addEventLis
   const builds = `<!doctype html><title>Builds</title><script>
 const href = URL.createObjectURL(new Blob(["${OWN}"]));
 Object.assign(document.createElement("a"), { href, download: "built.txt" }).click();</script>`;
+  const lingers = `<!doctype html><title>Lingers</title><script>
+Object.assign(document.createElement("a"), { href: "/late", download: "late.txt" }).click();
+addEventListener("pagehide", () => { for (const until = Date.now() + 1000; Date.now() < until;); });</script>`;
   const server = createServer((request, response) => {
     const path = request.url ?? "/";
     const { other } = sites;
     if (path === "/redirects") {
       response.writeHead(302, { location: `${other}/account` }).end();
+    } else if (path === "/late") {
+      response.on("close", () => (late.dropped = true));
+      void late.sent.then(() =>
+        response.writeHead(200, { "content-type": "text/csv", "content-length": 9 }).write("late"),
+      );
     } else if (path === "/worker.js") {
       response
         .writeHead(200, { "content-type": "text/javascript" })
@@ -74,6 +88,7 @@ const answers = {
   "/account": () => new Response(${JSON.stringify(account)}, html),
   "/sent-on": () => Response.redirect("${other}/account"),
   "/builds": () => new Response(${JSON.stringify(builds)}, html),
+  "/lingers": () => new Response(${JSON.stringify(lingers)}, html),
   "/sends": () => new Response("${OWN}", { headers: { "content-disposition": "attachment; filename=sent.txt" } }),
 };
 addEventListener("fetch", (event) => {
@@ -83,7 +98,7 @@ addEventListener("fetch", (event) => {
       response
         .writeHead(200, { "content-type": "text/html" })
         .end(`<!doctype html><title>Registers</title><p id="said">waiting</p><script>(async () => {
-  for (const scope of ["/account", "/sent-on", "/builds", "/sends"]) {
+  for (const scope of ["/account", "/sent-on", "/builds", "/lingers", "/sends"]) {
     const { installing } = await navigator.serviceWorker.register("/worker.js", { scope });
     await new Promise((done) => { installing.onstatechange = () => installing.state === "activated" && done(); });
   }
@@ -104,7 +119,8 @@ addEventListener("fetch", (event) => {
 <a href="/redirects" target="_blank" rel="noopener">Redirected window</a>
 <a href="/sent-on" target="_blank" rel="noopener">Worker window</a>
 <a href="${other}/sends">Sent file</a>
-<a href="${other}/builds">Built file</a>`);
+<a href="${other}/builds">Built file</a>
+<a href="${other}/lingers">Late file</a>`);
     }
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
@@ -240,14 +256,28 @@ describe.skipIf(!chrome)("where a Chrome page's moves land", () => {
   it("a refused address gives the task no file, and an allowed one does", async () => {
     const given: Record<string, string[]> = {};
     for (const rule of ["refused", "allowed"]) {
+      // The late file's own address is allowed, so only the page that asks for it is refused.
       const { page, failed, files } = await moving(
-        (url) => rule === "refused" && url.startsWith(sites.other),
+        (url) => rule === "refused" && url.startsWith(sites.other) && url !== `${sites.other}/late`,
       );
       for (const name of FILES) {
         await page.load(`${sites.site}/`);
         for (const list of [failed, files]) list.length = 0;
+        let answers = (): void => undefined;
+        late.dropped = false;
+        late.sent = new Promise((done) => {
+          if (rule === "refused") answers = done;
+          else done();
+        });
         await press(page, name, "link");
         await until(() => (rule === "refused" ? failed : files)[0]);
+        if (name === "Late file" && rule === "refused") {
+          // Once the page answers, its error is up.
+          await page.nodes();
+          answers();
+          // Chrome drops a cancelled file, and tells of none once the page that asked is gone.
+          await until(() => files[0] ?? late.dropped).catch(() => undefined);
+        }
         // Chrome tells of a page's own file ahead of the next page's load.
         await page.load(`${sites.site}/`);
         given[`${name}, ${rule}`] = [...files];
@@ -256,8 +286,10 @@ describe.skipIf(!chrome)("where a Chrome page's moves land", () => {
     expect(given).toEqual({
       "Sent file, refused": [],
       "Built file, refused": [],
+      "Late file, refused": [],
       "Sent file, allowed": ["sent.txt"],
       "Built file, allowed": ["built.txt"],
+      "Late file, allowed": ["late.txt"],
     });
   });
 });

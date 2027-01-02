@@ -241,8 +241,8 @@ export type ChromePage = {
   closedItself: () => void;
   /** Whether a frame id is one of this page's, for a download it started. */
   hasFrame: (frameId: string) => boolean;
-  /** Whether the page is on its way past a refused document, which gives the task nothing. */
-  held: () => boolean;
+  /** Whether a file the page offers is the task's. */
+  givesFile: (url: string) => boolean;
   /** Settles once Chrome has answered every command that prepared the page; fails if one failed. */
   prepared: Promise<void>;
   /** Let the page run, once the engine hears its events. */
@@ -1182,7 +1182,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     gone,
     closedItself,
     hasFrame: (frameId) => frames.has(frameId),
-    held: () => tops.held,
+    givesFile: (url) => tops.givesFile(url),
     prepared,
     run: async () => {
       await send("Runtime.runIfWaitingForDebugger");

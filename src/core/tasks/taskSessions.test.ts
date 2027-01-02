@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { renderTaskOverview } from "../pi/taskTools";
+import { renderTaskOverview, renderTasksFieldPage } from "../pi/taskTools";
 import { DATABASE_VERSION, openDatabase, openInMemoryDatabase } from "../storage/db";
 import { TaskSessionStore } from "../storage/taskSessionStore";
 import { exportTaskRecords, parseTaskExport } from "./taskExport";
@@ -196,13 +196,15 @@ describe("task conversation associations (INF-1288)", () => {
     );
     const reach = { sessionFolderOf: () => ({ dir, computer: "Home computer" }) };
     const read = queryTasks(tasks, { key: task.key }, undefined, undefined, undefined, reach);
+    const row = read.rows[0];
+    if (!row) throw new Error("The task is not in its own read.");
     const folder = join(dir, withTwo, "subagents");
     expect(
       Object.fromEntries(
-        read.rows[0]?.sessions?.map((row) => [row.conversation, row.helpers]) ?? [],
+        row.sessions?.map((session) => [session.conversation, session.helpers]) ?? [],
       ),
     ).toEqual({ [withTwo]: { count: 2, folder }, [factsOnly]: undefined, [alone]: undefined });
-    expect(renderTaskOverview(read)).toContain(folder);
+    expect(renderTasksFieldPage(row, "sessions", 1)).toContain(JSON.stringify(folder));
     db.close();
   });
 

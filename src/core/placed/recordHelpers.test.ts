@@ -118,15 +118,18 @@ describe("a record's helpers brought home (#2867)", () => {
     expect(existsSync(recordDir)).toBe(false);
   });
 
-  it("keeps the longer copy here of a helper that came back shorter", async () => {
+  it("brings what helpers there added since with a record left there, and keeps the longer copy here of one that came back shorter", async () => {
     const { sessions, recordDir, copy } = trip(scratchDir("record-helpers-back-"), NOW);
     seed(sessions, 2);
     await copy.copy();
     await copy.helpersHome();
     const grown = line(1, "Hatch 1 has 40 rivets.") + line(1, "It grew here.");
     writeFileSync(join(helpersIn(recordDir), conversation(1)), grown);
+    const further = line(0, "Hatch 0 is sealed.");
+    appendFileSync(join(helpersIn(sessions), conversation(0)), further);
+    writeFileSync(join(helpersIn(sessions), conversation(2)), line(2, "Hatch 2 is new."));
     await copy.copyAgain();
     expect(readFileSync(join(helpersIn(recordDir), conversation(1)), "utf8")).toBe(grown);
-    expect(contents(recordDir)[conversation(0)]).toBe(contents(sessions)[conversation(0)]);
+    expect(contents(recordDir)).toEqual({ ...contents(sessions), [conversation(1)]: grown });
   });
 });

@@ -376,7 +376,11 @@ describe("measure-session-footprint (task-system P5)", () => {
 
     const recorded = measureFile(RECORDED_CLAUDE_SESSION);
     expect(BYTE_CLASSES.reduce((n, key) => n + recorded.classes[key], 0)).toBe(recorded.bytes);
-    for (const key of BYTE_CLASSES.filter((key) => key !== "compaction" && key !== "framing")) {
+    // A helper's conversation is a file of its own, never part of this one.
+    expect(recorded.classes.helpers).toBe(0);
+    for (const key of BYTE_CLASSES.filter(
+      (key) => key !== "compaction" && key !== "framing" && key !== "helpers",
+    )) {
       expect(recorded.classes[key], key).toBeGreaterThan(0);
     }
     expect(recorded.classes.framing).toBeLessThan(recorded.bytes / 10);

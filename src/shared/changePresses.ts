@@ -272,7 +272,6 @@ export const CHANGE_PRESSES: { [C in ViewChangeChannel]: PressClass<C> } = {
   // Words spoken on a phone
   "inf:phone-dictation:start": { shows: "nothing", why: "Only a phone app sends it" },
   "inf:phone-dictation:piece": { shows: "nothing", why: "Only a phone app sends it" },
-  "inf:phone-dictation:end": { shows: "nothing", why: "Only a phone app sends it" },
 
   // Calls
   "inf:call:start": {

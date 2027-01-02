@@ -841,7 +841,6 @@ describe("ipc contract", () => {
       "inf:models:slots:set",
       "inf:models:speed:set",
       // INF-25996's approved plan: a paired phone's speech is written here.
-      "inf:phone-dictation:end",
       "inf:phone-dictation:get",
       "inf:phone-dictation:piece",
       "inf:phone-dictation:start",

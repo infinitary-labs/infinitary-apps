@@ -202,11 +202,6 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an answer past 2 MiB is read as OpenAI not answering, which refuses no key; the voices stay pickable and a call opens with the key",
     ),
   },
-  "src/core/call/phoneDictation.ts": {
-    PHONE_SOUND_MAX_SAMPLES: physical(
-      "past 20 minutes of unwritten sound a piece is answered as full; the phone keeps its sound and sends it again",
-    ),
-  },
   // INF-11689's approved plan, part 1: a picture follows "up to 5 named reference pictures".
   "src/core/image/pictureFiles.ts": {
     MAX_REFERENCES: {

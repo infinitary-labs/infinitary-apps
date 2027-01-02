@@ -3,9 +3,8 @@ import {
   phoneDictationAnswerSchema,
   phoneDictationPieceSchema,
   phoneDictationViewSchema,
-  phoneRecordingIdSchema,
 } from "../phoneDictation";
-import { type ChannelDeclaration, okSchema } from "./common";
+import type { ChannelDeclaration } from "./common";
 
 /** Words the first mate's computer writes from a paired phone's speech (docs/composer.md, "Words spoken on a phone"). */
 export const phoneDictationChannels = {
@@ -25,20 +24,12 @@ export const phoneDictationChannels = {
     request: z.tuple([]),
     response: phoneDictationViewSchema,
   },
-  /** One piece of a recording, answered once its words are written; sent again, it is answered with the same words. */
+  /** One piece of a recording, answered with its words once they are written; nothing of it is kept here. */
   "inf:phone-dictation:piece": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([phoneDictationPieceSchema]),
     response: phoneDictationAnswerSchema,
-  },
-  /** The phone has the recording's words or wants none: its sound and words are forgotten. */
-  "inf:phone-dictation:end": {
-    effect: "change",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([phoneRecordingIdSchema]),
-    response: okSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

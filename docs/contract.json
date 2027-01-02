@@ -114970,30 +114970,12 @@
           {
             "type": "object",
             "properties": {
-              "recording": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "piece": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "from": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "pcm": {
                 "type": "string",
                 "maxLength": 5546668
               }
             },
             "required": [
-              "recording",
-              "piece",
-              "from",
               "pcm"
             ]
           }
@@ -115035,8 +115017,6 @@
                   "off",
                   "unable",
                   "download",
-                  "full",
-                  "ended",
                   "failed"
                 ]
               }
@@ -115046,35 +115026,6 @@
               "why"
             ]
           }
-        ]
-      }
-    },
-    "inf:phone-dictation:end": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "const": true
-          }
-        },
-        "required": [
-          "ok"
         ]
       }
     },

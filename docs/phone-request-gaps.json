@@ -163,7 +163,6 @@
   "inf:models:slots:reset": "first-mate: Ask the first mate to show or change model choices, reasoning or speed.",
   "inf:models:slots:set": "first-mate: Ask the first mate to show or change model choices, reasoning or speed.",
   "inf:models:speed:set": "first-mate: Ask the first mate to show or change model choices, reasoning or speed.",
-  "inf:phone-dictation:end": "task: INF-26121 — Gives both phone apps the microphone that asks this.",
   "inf:phone-dictation:get": "task: INF-26121 — Gives both phone apps the microphone that asks this.",
   "inf:phone-dictation:piece": "task: INF-26121 — Gives both phone apps the microphone that asks this.",
   "inf:phone-dictation:start": "task: INF-26121 — Gives both phone apps the microphone that asks this.",

@@ -10,7 +10,6 @@ const CHANNELS = [
   "inf:phone-dictation:get",
   "inf:phone-dictation:start",
   "inf:phone-dictation:piece",
-  "inf:phone-dictation:end",
 ] as const;
 type PhoneDictationChannel = (typeof CHANNELS)[number];
 
@@ -72,7 +71,6 @@ export function homeDictation(
       "inf:phone-dictation:get": refuse,
       "inf:phone-dictation:start": refuse,
       "inf:phone-dictation:piece": refuse,
-      "inf:phone-dictation:end": refuse,
     },
     /** `viewer` is the phone its connection proved; one that may only read was refused there (`answerRequest`). */
     answer: async (
@@ -80,7 +78,7 @@ export function homeDictation(
       rawArgs: unknown,
       viewer: BrowserViewer | undefined,
     ): Promise<InvokeResponse<PhoneDictationChannel>> => {
-      if (!viewer?.phone || !viewer.device) return refuse();
+      if (!viewer?.phone) return refuse();
       if (channel === "inf:phone-dictation:get") {
         parseInvokeRequest(channel, rawArgs);
         return phone.view();
@@ -89,10 +87,8 @@ export function homeDictation(
         parseInvokeRequest(channel, rawArgs);
         return phone.start();
       }
-      if (channel === "inf:phone-dictation:piece")
-        return phone.piece(viewer.device, ...parseInvokeRequest(channel, rawArgs));
-      phone.end(viewer.device, ...parseInvokeRequest(channel, rawArgs));
-      return { ok: true };
+      const [{ pcm }] = parseInvokeRequest(channel, rawArgs);
+      return phone.piece(pcm);
     },
   };
 }

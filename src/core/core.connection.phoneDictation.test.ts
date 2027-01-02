@@ -39,10 +39,8 @@ describe("the first mate's computer writes words spoken on a phone", () => {
   /** A piece the stand-in helper hears as its number. */
   const pcm = (piece: number) =>
     Buffer.from(new Int16Array(1600).fill((piece + 1) * 1000).buffer).toString("base64");
-  const piece = (recording: string, number: number, from = 0) =>
-    phone.invoke("inf:phone-dictation:piece", [
-      { recording, piece: number, from, pcm: pcm(number) },
-    ]);
+  const piece = (number: number) =>
+    phone.invoke("inf:phone-dictation:piece", [{ pcm: pcm(number) }]);
   const pair = async (name: string) => {
     const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
     await connection.settled();
@@ -92,7 +90,7 @@ describe("the first mate's computer writes words spoken on a phone", () => {
     const log = vi.spyOn(console, "warn").mockImplementation(() => {});
     refused = true;
     try {
-      expect(await piece("unready", 0)).toEqual({ state: "failed", why: "download" });
+      expect(await piece(0)).toEqual({ state: "failed", why: "download" });
       expect(log).toHaveBeenCalledWith(expect.stringContaining("The disk is full."));
     } finally {
       refused = false;
@@ -100,35 +98,29 @@ describe("the first mate's computer writes words spoken on a phone", () => {
     }
   });
 
-  it("downloads the model on the first use, then answers each piece in order and once", async () => {
+  it("downloads the model on the first use, then answers each piece with its words, one sent again too", async () => {
     expect(await phone.invoke("inf:phone-dictation:get", [])).toEqual({
       offered: true,
       model: { ready: false },
     });
-    const answers = [piece("first", 1), piece("first", 0)];
+    const first = piece(0);
     expect((await phone.push((push) => push.channel === "inf:phone-dictation")).payload).toEqual({
       offered: true,
       model: { ready: false, fraction: 0.5 },
     });
     await waitFor(() => downloads === 1);
     finishDownload();
-    expect(await Promise.all(answers)).toEqual([
-      { state: "words", words: "piece 1" },
-      { state: "words", words: "piece 0" },
-    ]);
+    expect(await first).toEqual({ state: "words", words: "piece 0" });
+    expect(await piece(1)).toEqual({ state: "words", words: "piece 1" });
     expect(heard).toEqual([0, 1]);
 
     await phone.close();
     phone = await connectClient(grant, { system: { system: "android" } });
-    expect(await piece("first", 1)).toEqual({ state: "words", words: "piece 1" });
-    expect(heard).toEqual([0, 1]);
+    expect(await piece(1)).toEqual({ state: "words", words: "piece 1" });
     expect(await phone.invoke("inf:phone-dictation:get", [])).toEqual({
       offered: true,
       model: { ready: true },
     });
-
-    await phone.invoke("inf:phone-dictation:end", ["first"]);
-    expect(await piece("first", 2)).toEqual({ state: "failed", why: "ended" });
   });
 
   it("writes nothing with this computer's Dictation off, and says so", async () => {
@@ -137,14 +129,14 @@ describe("the first mate's computer writes words spoken on a phone", () => {
       (push) =>
         push.channel === "inf:phone-dictation" && (push.payload as { why?: string }).why === "off",
     );
-    expect(await piece("second", 0)).toEqual({ state: "failed", why: "off" });
+    expect(await piece(0)).toEqual({ state: "failed", why: "off" });
     await core.dispatch("inf:settings:dictation:set", [{ enabled: true, key: "AltRight" }]);
-    expect(await piece("second", 0)).toEqual({ state: "words", words: "piece 0" });
+    expect(await piece(0)).toEqual({ state: "words", words: "piece 0" });
   });
 
   it("answers only a paired phone that may change things", async () => {
     const before = heard.length;
-    const ask = { recording: "third", piece: 0, from: 0, pcm: pcm(0) };
+    const ask = { pcm: pcm(0) };
     await expect(core.dispatch("inf:phone-dictation:piece", [ask])).rejects.toThrow(
       "Only a paired phone",
     );

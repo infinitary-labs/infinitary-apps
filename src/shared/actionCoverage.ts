@@ -750,7 +750,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "The person's speech into a field of the phone they hold, written as words",
   ],
-  "inf:phone-dictation:end": ["window", "The phone has the words of what it heard, or wants none"],
   "inf:call:start": [
     "window",
     "A call through this window's own microphone and speakers, which only the person at it starts",

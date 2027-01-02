@@ -567,17 +567,21 @@ cannot (`docs/architecture.md` section 8,
 `inf:phone-dictation:get` and the push `inf:phone-dictation` tell the phone whether it can, or that the switch is off or the helper cannot run there, and how far the model's download is.
 Only a paired phone that may change things is answered; a window, a computer and the crew are refused (`phoneDictationHandlers.ts`).
 
-The phone cuts a recording into numbered pieces and keeps each piece's sound until it has its words.
-`inf:phone-dictation:piece` stays unanswered until the words are written, through the model's first download too, and no piece is dropped for being late, unlike a call's sound.
-Pieces are written in their order, each only after every one before it has its words, whatever order they arrive in.
-A piece sent again after a lost connection joins the one already here and is answered with the same words, so its words come once.
-Each piece also names the lowest one the phone has no words for, and the words before that are forgotten.
-A piece that fails takes those waiting behind it along with a reason, and none is kept, so the phone sends them again; it passes over one that cannot be written by naming a later lowest piece.
+The phone alone tracks a recording; the computer keeps nothing of one.
+The phone cuts it into pieces, numbers them and keeps each piece's sound until it has its words.
+It sends the next piece once it has the last one's words,
+sends again a piece whose answer a lost connection or a failure took,
+and places words by their number,
+so each piece gives its words once and in order.
+`inf:phone-dictation:piece` carries one piece's sound and stays unanswered until its words are written,
+through the model's first download too,
+and no piece is dropped for being late,
+unlike a call's sound.
+A piece that cannot be written is answered with the reason.
+One sent before the Dictation switch went off is answered as off, even when the switch is on again by then.
 A silent piece, or one where the model wrote only a stock phrase it makes from noise, has empty words, as in a window.
 
-The sound and the words stay in memory and reach no file and no log.
-`inf:phone-dictation:end`, the Dictation switch going off, and ten minutes with nothing asked of a recording each forget it.
-One phone has at most twenty minutes of unwritten sound here; a piece past that is answered as `full` and the phone sends it again later, while the piece the others wait for is always taken.
+The sound and the words are in memory only until the answer, and reach no file and no log.
 
 ## Recall and a failed send
 

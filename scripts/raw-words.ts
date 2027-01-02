@@ -633,6 +633,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/firstmateQuiet.ts": 2,
   "src/core/orchestrator/firstmateContext.ts": 71,
   "src/core/orchestrator/firstmateLane.ts": 1,
+  "src/core/orchestrator/firstmatePausedSeat.ts": 30,
   "src/core/orchestrator/firstmateSeat.ts": 55,
   "src/core/orchestrator/flagship.ts": 17,
   "src/core/orchestrator/githubGateway.ts": 19,

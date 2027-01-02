@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "reopened-crew-keeps-guide-command",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates keep their guides after a work computer restarts",
+      "body": "A crewmate whose conversation reopens on a work computer after a restart or update can still read its guides instead of failing with an unknown guide command.",
+      "noPicture": "The guide command runs inside a crewmate's session on a work computer and changes nothing shown on screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,33 +1,31 @@
 import type { PlacedSpec } from "@shared/work";
 import { expect, it } from "vitest";
+import { RUN_THERE_TOOLS } from "../pi/crewmateTaskTools";
 import { withToolsNow } from "./placedSpecs";
 
 /**
- * Real crewmate tool names: three the supervisor binds itself and the three
- * served beside them only where the instructions name them, the routed
- * search (docs/web-search.md), pictures (docs/image-generation.md) and
- * videos (docs/video-generation.md).
+ * Real crewmate tool names: three the supervisor binds itself and the four
+ * served on the work computer only where the instructions name them
+ * (`RUN_THERE_TOOLS`): the routed search (docs/web-search.md), pictures
+ * (docs/image-generation.md), videos (docs/video-generation.md) and guides
+ * (`crewGuides.ts`).
  */
-const NAMES = [
-  "report",
-  "note_progress",
-  "file_followup",
-  "web_search",
-  "generate_image",
-  "generate_video",
-];
-const BESIDE = new Set(["web_search", "generate_image", "generate_video"]);
+const RUN_THERE = Object.keys(RUN_THERE_TOOLS);
+const NAMES = ["report", "note_progress", "file_followup", ...RUN_THERE];
+const BESIDE = new Set(RUN_THERE);
 
 const SUBSETS = Array.from({ length: 2 ** NAMES.length }, (_, mask) =>
   NAMES.filter((_, bit) => mask & (1 << bit)),
 );
 
-// INF-14677's goal: a reopen of the app never drops the picture tool and
-// brings it back, so no Claude crewmate starts over for that alone. Bounded
-// check over every pair of tool sets drawn from six names, and no reading
-// now: a conversation reopened there keeps exactly the served-beside tools it
-// opened with and takes every other tool from what its crewmate binds now.
-it("keeps the served-beside tools a conversation opened with and takes the rest from now", () => {
+// INF-14677 and #3768: a reopen never drops a run-there tool (such as the
+// picture tool or guide command) or adds one the instructions did not name,
+// so no conversation loses its guide command or starts over for that alone.
+// Bounded check over every pair of tool sets drawn from seven names, and no
+// reading now: a conversation reopened there keeps exactly the run-there
+// tools it opened with and takes every other tool from what its crewmate
+// binds now.
+it("keeps the run-there tools a conversation opened with and takes the rest from now", () => {
   let cases = 0;
   for (const opened of SUBSETS) {
     const spec = { tools: opened, instructions: "Draw the app icon." } as unknown as PlacedSpec;
@@ -46,5 +44,5 @@ it("keeps the served-beside tools a conversation opened with and takes the rest 
       cases += 1;
     }
   }
-  expect(cases).toBe(64 + 64 * 64);
+  expect(cases).toBe(SUBSETS.length + SUBSETS.length * SUBSETS.length);
 });

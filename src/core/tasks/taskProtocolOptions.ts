@@ -103,6 +103,13 @@ export type TaskProtocolOptions = {
       closed: boolean,
       servedBrief: (receipt: TaskEvent) => string,
     ): CrewTranscript;
+    /** Reads ahead of `of` with the same record, in parts between turns (`CrewTranscripts.ahead`). */
+    ahead?(
+      record: TaskRecord,
+      events: readonly TaskEvent[],
+      closed: boolean,
+      servedBrief: (receipt: TaskEvent) => string,
+    ): Promise<void>;
     /** `transcript`, which `of` just answered, as a tail to a reader holding `base`; null when it cannot be. */
     tail(transcript: CrewTranscript, base: string): CrewTranscriptTail | null;
     result(record: TaskRecord, ref: string): CrewResultText | null;

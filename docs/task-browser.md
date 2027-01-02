@@ -789,7 +789,7 @@ The engine focuses an editor whole, never a part of it, so a field an editor hol
 An editor in a frame that itself sits inside another editor is emptied before its new text goes in:
 with all of a frame's text selected,
 the engine selects the frame in the editor around it,
-where typing would replace the frame (`src/main/host/pageTyping.ts`).
+where typing would replace the frame (`SELECT_ALL`, `src/main/host/pageScripts.ts`).
 A field's new text is marked as the crewmate's own in its current ref book, as ordinary typing is; values never appear in the captain's action line.
 `fill` puts text in one field, replacing what it holds, or chooses the option of that label when the element is a list (`action: "set"`): the host tries the list first, which does nothing to anything that is not one.
 

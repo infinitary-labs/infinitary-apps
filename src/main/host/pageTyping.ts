@@ -146,7 +146,8 @@ export async function focusElement(
     await element.focus();
   } catch (error) {
     // Only for text: a key pressed on a button there would be typed into the editor.
-    if (!options?.selectAll || (await element.call(namedScript("focusInEditor"))) !== true) throw error;
+    if (!options?.selectAll || (await element.call(namedScript("focusInEditor"))) !== true)
+      throw error;
   }
   if (options?.selectAll) await element.call(namedScript("selectAll"));
 }

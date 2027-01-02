@@ -922,6 +922,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "intake-shadow.yml:hand-off",
     "intake-handoff.yml:hand-off",
     "intake-thank-yous.yml:thank",
+    "intake-result.yml:tell",
     "intake-lab.yml:read-lab",
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on

@@ -554,6 +554,19 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   checks out only its scripts and the method page from the default branch with no file contents of the rest,
   uses no secret beyond its token,
   and holds only issue and pull request writes.
+- **Told on GitHub.**
+  `intake-result.yml` tells an outside reporter what the crew's test of their bug found, with no model (`docs/outside-intake.md`, "Told on GitHub").
+  The crewmate who tested the bug starts it by hand with typed inputs alone:
+  the issue, the outcome, the versions, the systems and the steps tried.
+  `scripts/intake/tell-result.mjs` refuses anything else,
+  and a start by an account that cannot write to this project,
+  reads `GITHUB_TELLS_RESULTS` on `main` and then the issue,
+  posts the page's fixed reply once as the workflow's bot and applies its mark.
+  The run passes only when that reply is on the issue.
+  Its one job runs on GitHub's hosted Ubuntu from `main` alone,
+  checks out only its scripts and the method page,
+  uses no secret beyond its token,
+  and holds only issue writes.
 - **The pull request limit.**
   The project's interaction limits allow each account without write access at most 3 open pull requests, drafts not counted; GitHub offers this setting in Settings, Moderation options, Interaction limits, and only the repository's admins can read it through the API (`GET /repos/{owner}/{repo}/interaction-limits/pulls/creation-cap`).
 

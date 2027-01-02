@@ -1,0 +1,21 @@
+import type { Outcome } from "./draft-check.mjs";
+import type { GitHubReader } from "./shadow/github.mjs";
+import type { Item } from "./thank-yous.mjs";
+export type Result = { number: number; outcome: Outcome; versions: string[]; systems: string[]; steps: string[] };
+export type Told = { told: boolean; outcome: string; why?: string };
+export function readResult(inputs: Record<string, string | undefined>): Result;
+export function placeOf(result: Pick<Result, "versions" | "systems">): string;
+export function judgeResult(options: { item: Item; outcome: Outcome }): { do: "tell" | "mark" | "told" | "crew"; why?: string };
+export function draftResult(options: { result: Result; item: Item; repository: string }): string;
+export function tellResult(options: {
+  github: unknown;
+  gh: Pick<GitHubReader, "read" | "readAll">;
+  owner: string;
+  repo: string;
+  inputs: Record<string, string | undefined>;
+  starters: readonly (string | undefined)[];
+  canWrite: (login: string) => Promise<boolean>;
+  mainSetting: () => Promise<boolean>;
+  pause?: (ms: number) => Promise<void>;
+}): Promise<Told>;
+export function resultRun(options: { github: unknown; context: unknown; core: unknown; inputs: Record<string, string | undefined>; on?: boolean }): Promise<void>;

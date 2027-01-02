@@ -187,8 +187,8 @@ export function renderThankYouBody({
 const NOT_REPRODUCED = "[The maintainer's crew has not reproduced it.]";
 const REPRODUCED_ON = "[The maintainer's crew reproduced it on version.]";
 const SAW_IN_PART = "[The maintainer's crew has not tested all of it, but saw **what**, on **version**.]";
-/** A version as a reproduce step's result names it, such as "v0.8.14" or "main at 4f43d43f13f": one line with no markup. */
-const STEP_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9.+ -]{0,80}$/;
+/** Where a reproduce step's result says it ran, such as "v0.8.14", "main at 4f43d43f13f" or "v0.8.22 and v0.8.23, on Windows": one line with no markup. */
+const STEP_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9.,+ -]{0,160}$/;
 
 /** What a run showed of a bug: a few words inside the page's sentence, never markup, a link or a sentence of their own. */
 const SEEN_RE = /^(?!.*(?:[.!?;:](?:\s|$)|:\/\/))[^\s<>[\]*`@|\\](?:[^\n\r<>[\]*`@|\\]{0,198}[^\s<>[\]*`@|\\])?$/;
@@ -240,6 +240,29 @@ export function renderClosing({ author, release, releaseUrl, prerelease = false,
     ? fillRelease(body.replace(alpha, () => (prerelease ? alpha.slice(1, -1) : "")), author, release, releaseUrl)
     : addressed(body, author).replace("#older", `#${older}`);
   return `${line}\n\n${said}\n\n${mark.replace(/^`|`$/g, "")}`;
+}
+
+/** Each result a reproduce step can have told, with the disposition its reply carries. */
+export const RESULTS = Object.freeze({ "reproduced-not-taken": PR_WELCOME, "reproduced-taken": ACCEPTED, "not-reproduced": "needs-info" });
+
+/**
+ * The whole reply that tells a reporter what the crew's test found ("Told on GitHub"), from the page's
+ * words. `on` names where it ran and `steps` what a test that did not reproduce it tried; `author`
+ * null is a person on Discord.
+ */
+export function renderResult({ outcome, author, on, steps = [], repo = DEFAULT_REPO, pagePath = DEFAULT_PAGE_PATH }) {
+  if (!Object.hasOwn(RESULTS, outcome)) throw new Error(`Not a result: ${outcome}`);
+  if (outcome === "reproduced-not-taken") return renderBugWelcome({ author, reproducedOn: on, repo, pagePath });
+  const section = readFileSync(pagePath, "utf8").split(/^### Told on GitHub\r?$/m)[1];
+  if (!section) throw new Error("docs/outside-intake.md has no '### Told on GitHub' section");
+  const tried = outcome === "not-reproduced";
+  const paragraphs = extractBlockquoteAfter(section, tried ? "For a bug that did not reproduce:" : "For a bug the crew takes:");
+  const [line, said] = paragraphs;
+  const mark = paragraphs.at(-1).replace(/^`|`$/g, "");
+  if (paragraphs.length !== (tried ? 5 : 3) || !said.includes("@author") || !said.includes("**version**") || readMark(mark) !== RESULTS[outcome] || (tried && paragraphs[2] !== "- **step**"))
+    throw new Error("Unexpected shape of a result's reply in docs/outside-intake.md");
+  const middle = tried ? [steps.map((step) => `- ${step}`).join("\n"), author === null ? forDiscord(paragraphs[3]) : paragraphs[3]] : [];
+  return [line, addressed(said, author).replace("**version**", () => on), ...middle, mark].join("\n\n");
 }
 
 /**

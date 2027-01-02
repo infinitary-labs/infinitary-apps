@@ -168,6 +168,8 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   // Only GitHub's closers read it, which scripts/evals/intake-closing.ts scores.
   "Fixed or repeated": [],
   "Closed on GitHub": [],
+  // Only a reproduce step's crewmate acts on it, and no replay case runs that seat.
+  "Told on GitHub": [],
   // Only GitHub's drafter and judge read it.
   "Every answer that fits": [],
   "Before a method change merges": [],

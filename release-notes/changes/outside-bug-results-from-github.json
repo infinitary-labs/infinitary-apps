@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outside-bug-results-from-github",
+      "reason": "Changes only the outside intake method this project's own maintainers' crew follows (docs/outside-intake.md): GitHub posts the fixed reply that tells a reporter what the crew's test of their bug found, with no app behavior change."
+    }
+  ]
+}

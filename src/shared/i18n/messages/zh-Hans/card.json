@@ -847,6 +847,7 @@
   "cardRequiredActionLastTerminal": "在 {computer} 上的终端中运行，{when}",
   "cardRequiredActionLastTried": "在 {computer} 上，{when}",
   "cardRequiredActionMergedApart": "{task} 合并到了 {project}，其余工作合并到了 {rest}，因此不会有一个标签包含全部工作。",
+  "cardRequiredActionNotNow": "暂不",
   "cardRequiredActionNothingMerged": "{task} 未合并就已关闭，因此不会有标签包含它的工作。",
   "cardRequiredActionRest": "命令已完成。此步骤的其余部分也完成后，请选择“{label}”。",
   "cardRequiredActionRunAgain": "再次运行",

@@ -847,6 +847,7 @@
   "cardRequiredActionLastTerminal": "在 {computer} 上的終端機中執行，{when}",
   "cardRequiredActionLastTried": "在 {computer} 上，{when}",
   "cardRequiredActionMergedApart": "{task} 合併到了 {project}，其餘工作合併到了 {rest}，因此不會有一個標籤包含全部工作。",
+  "cardRequiredActionNotNow": "暫時不要",
   "cardRequiredActionNothingMerged": "{task} 未合併就已關閉，因此不會有標籤包含它的工作。",
   "cardRequiredActionRest": "指令已完成。此步驟的其餘部分也完成後，請選擇「{label}」。",
   "cardRequiredActionRunAgain": "再次執行",

@@ -925,6 +925,7 @@
   "cardRequiredActionLastTerminal": "No seu terminal em {computer}, {when}",
   "cardRequiredActionLastTried": "Em {computer}, {when}",
   "cardRequiredActionMergedApart": "{task} foi mesclada em {project} e o resto do trabalho em {rest}, então nenhuma tag vai conter tudo.",
+  "cardRequiredActionNotNow": "Agora não",
   "cardRequiredActionNothingMerged": "{task} foi fechada sem merge, então nenhuma tag vai conter o trabalho dela.",
   "cardRequiredActionRest": "O comando já foi concluído. Escolha “{label}” quando o resto da etapa também estiver pronto.",
   "cardRequiredActionRunAgain": "Executar de novo",

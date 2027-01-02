@@ -886,6 +886,7 @@
   "cardRequiredActionLastTerminal": "In deinem Terminal auf {computer}, {when}",
   "cardRequiredActionLastTried": "Auf {computer}, {when}",
   "cardRequiredActionMergedApart": "{task} wurde in {project} zusammengeführt und der Rest der Arbeit in {rest}, daher wird kein einzelnes Tag alles enthalten.",
+  "cardRequiredActionNotNow": "Nicht jetzt",
   "cardRequiredActionNothingMerged": "{task} wurde ohne Merge geschlossen, daher wird kein Tag ihre Arbeit enthalten.",
   "cardRequiredActionRest": "Der Befehl ist erledigt. Wähle „{label}“, sobald auch der Rest des Schritts erledigt ist.",
   "cardRequiredActionRunAgain": "Erneut ausführen",

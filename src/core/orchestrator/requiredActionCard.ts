@@ -2,7 +2,7 @@ import type { CardFile } from "@shared/cardFiles";
 import type { Card } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { type Said, said, saidMark } from "@shared/i18n/said";
+import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import type { CaptainAction, RequiredAction, StepLastRun } from "@shared/requiredActions";
 import {
   type RequiredActionTerminal,
@@ -92,6 +92,9 @@ function stepFiles(action: CaptainAction, provenance?: RequiredActionProvenance)
   return [...files.values()];
 }
 
+/** The button that puts a step off, worded in the reader's language where its card is drawn. */
+const NOT_NOW = said("cardRequiredActionNotNow");
+
 /** Instructions stay inert; completion and deferral alone carry host lifecycle effects. */
 export function requiredActionCard(
   taskId: string,
@@ -174,11 +177,12 @@ export function requiredActionCard(
         ? saidMark(said("cardRequiredActionTerminalCompletes"), "p")
         : byHand
           ? "<p>Your confirmation runs nothing.</p>"
-          : "<p>Your first mate will check a fresh connection from its own computer. Opening Settings does not complete this action.</p>"),
+          : "<p>Your first mate will check a fresh connection from its own computer. Opening Settings does not complete this action.</p>") +
+      cardWordsMark([NOT_NOW]),
     actions: [
       {
         id: "defer",
-        label: "Not now",
+        label: englishOf(NOT_NOW),
         variant: "secondary",
         effect: { kind: "host", op: "defer-required-action", arg: taskId },
       },

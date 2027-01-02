@@ -886,6 +886,7 @@
   "cardRequiredActionLastTerminal": "In your terminal on {computer}, {when}",
   "cardRequiredActionLastTried": "On {computer}, {when}",
   "cardRequiredActionMergedApart": "{task} merged in {project} and the rest of the work in {rest}, so no one tag will hold all of it.",
+  "cardRequiredActionNotNow": "Not now",
   "cardRequiredActionNothingMerged": "{task} closed without merging, so no tag will hold its work.",
   "cardRequiredActionRest": "The command is done. Choose {label} once the rest of the step is too.",
   "cardRequiredActionRunAgain": "Run again",

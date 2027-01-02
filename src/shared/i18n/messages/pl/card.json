@@ -964,6 +964,7 @@
   "cardRequiredActionLastTerminal": "W twoim terminalu na komputerze {computer}, {when}",
   "cardRequiredActionLastTried": "Na komputerze {computer}, {when}",
   "cardRequiredActionMergedApart": "Zadanie {task} scalono w {project}, a resztę pracy w {rest}, więc żaden pojedynczy tag nie obejmie całości.",
+  "cardRequiredActionNotNow": "Nie teraz",
   "cardRequiredActionNothingMerged": "Zadanie {task} zamknięto bez scalenia, więc żaden tag nie obejmie jego pracy.",
   "cardRequiredActionRest": "Polecenie już się wykonało. Gdy reszta kroku też będzie gotowa, wybierz „{label}”.",
   "cardRequiredActionRunAgain": "Uruchom ponownie",

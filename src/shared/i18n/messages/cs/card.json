@@ -964,6 +964,7 @@
   "cardRequiredActionLastTerminal": "Ve vašem terminálu na počítači {computer}, {when}",
   "cardRequiredActionLastTried": "Na počítači {computer}, {when}",
   "cardRequiredActionMergedApart": "Úkol {task} byl sloučen v projektu {project} a zbytek práce v projektu {rest}, takže celou práci nebude obsahovat žádný jediný tag.",
+  "cardRequiredActionNotNow": "Teď ne",
   "cardRequiredActionNothingMerged": "Úkol {task} se uzavřel bez sloučení, takže jeho práci nebude obsahovat žádný tag.",
   "cardRequiredActionRest": "Příkaz je hotový. Až bude hotový i zbytek kroku, zvolte „{label}“.",
   "cardRequiredActionRunAgain": "Spustit znovu",

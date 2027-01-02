@@ -964,6 +964,7 @@
   "cardRequiredActionLastTerminal": "В вашем терминале на компьютере {computer}, {when}",
   "cardRequiredActionLastTried": "На компьютере {computer}, {when}",
   "cardRequiredActionMergedApart": "Задача «{task}» слита в {project}, а остальная работа — в {rest}, поэтому ни один тег не будет содержать её целиком.",
+  "cardRequiredActionNotNow": "Не сейчас",
   "cardRequiredActionNothingMerged": "Задача «{task}» закрыта без слияния, поэтому её работа не войдёт ни в один тег.",
   "cardRequiredActionRest": "Команда выполнена. Когда остальная часть шага тоже будет готова, выберите «{label}».",
   "cardRequiredActionRunAgain": "Запустить ещё раз",

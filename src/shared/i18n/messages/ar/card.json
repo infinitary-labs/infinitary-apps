@@ -1042,6 +1042,7 @@
   "cardRequiredActionLastTerminal": "في الطرفية على {computer}، {when}",
   "cardRequiredActionLastTried": "على {computer}، {when}",
   "cardRequiredActionMergedApart": "دُمجت {task} في {project} ودُمج باقي العمل في {rest}، لذا لن يتضمن وسم واحد العمل كله.",
+  "cardRequiredActionNotNow": "ليس الآن",
   "cardRequiredActionNothingMerged": "أُغلقت {task} دون دمج، لذا لن يتضمن أي وسم عملها.",
   "cardRequiredActionRest": "اكتمل الأمر. اختر «{label}» عندما يكتمل باقي الخطوة أيضًا.",
   "cardRequiredActionRunAgain": "تشغيل مرة أخرى",

@@ -847,6 +847,7 @@
   "cardRequiredActionLastTerminal": "{computer}의 터미널에서, {when}",
   "cardRequiredActionLastTried": "{computer}에서, {when}",
   "cardRequiredActionMergedApart": "{task}은(는) {project}에, 나머지 작업은 {rest}에 병합되어서 모두를 담는 태그는 없어요.",
+  "cardRequiredActionNotNow": "나중에",
   "cardRequiredActionNothingMerged": "{task} 작업이 병합되지 않고 닫혀서 그 작업을 포함할 태그는 없어요.",
   "cardRequiredActionRest": "명령은 끝났어요. 이 단계의 나머지도 끝나면 “{label}”을(를) 고르세요.",
   "cardRequiredActionRunAgain": "다시 실행",

@@ -847,6 +847,7 @@
   "cardRequiredActionLastTerminal": "{computer} のターミナル、{when}",
   "cardRequiredActionLastTried": "{computer}、{when}",
   "cardRequiredActionMergedApart": "{task} は {project} に、残りの作業は {rest} にマージされたため、すべてを含むタグはできません。",
+  "cardRequiredActionNotNow": "今はしない",
   "cardRequiredActionNothingMerged": "{task} はマージされずに閉じたため、その作業を含むタグはできません。",
   "cardRequiredActionRest": "コマンドは完了しました。このステップの残りも終わったら「{label}」を選んでください。",
   "cardRequiredActionRunAgain": "もう一度実行",

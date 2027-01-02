@@ -847,6 +847,7 @@
   "cardRequiredActionLastTerminal": "Trong terminal của bạn trên {computer}, {when}",
   "cardRequiredActionLastTried": "Trên {computer}, {when}",
   "cardRequiredActionMergedApart": "{task} đã được gộp ở {project} và phần công việc còn lại ở {rest}, nên sẽ không có tag nào chứa tất cả.",
+  "cardRequiredActionNotNow": "Để sau",
   "cardRequiredActionNothingMerged": "{task} đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.",
   "cardRequiredActionRest": "Lệnh đã xong. Hãy chọn {label} khi phần còn lại của bước cũng xong.",
   "cardRequiredActionRunAgain": "Chạy lại",

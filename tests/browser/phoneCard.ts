@@ -8,7 +8,7 @@ import { inShown, shownEntry } from "./stack";
 
 export const PHONE = { width: 393, height: 852 };
 
-export const PAIRED: ThisMac = {
+export const PAIRED = {
   role: "view",
   name: "Studio Mac",
   address: "localhost:47624",
@@ -17,7 +17,7 @@ export const PAIRED: ThisMac = {
   readOnly: null,
   heardAt: 1,
   caughtUp: 0,
-};
+} satisfies ThisMac;
 
 export const one = (selector: string): HTMLElement => {
   const found = document.querySelector<HTMLElement>(selector);

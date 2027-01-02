@@ -1,5 +1,5 @@
-/// Hands one panel's page what the computer pushed, in the order it came, with each push written as JSON off the main
-/// thread (docs/ios.md, "Panels"). Android's `PhonePanelHandover` keeps the same rule.
+/// Hands one page that reads live, a panel's or a card's, what the computer pushed, in the order it came, with each push
+/// written as JSON off the main thread (docs/ios.md, "Panels"). Android's `PhonePanelHandover` keeps the same rule.
 @MainActor public final class PhonePanelHandover {
     private let hand: (String) -> Void
     private var last: Task<Void, Never>?

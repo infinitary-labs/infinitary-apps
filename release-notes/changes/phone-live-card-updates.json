@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "phone-live-card-updates",
+      "kind": "fix",
+      "area": "devices",
+      "title": "The phone app stays smooth while a card with live data is open",
+      "body": "With a card that shows live data open, each update from your computer could hold up the screen for a moment. The iPhone and Android apps now get those updates ready in the background.",
+      "noPicture": "Nothing looks different: a short hold-up of the screen no longer happens.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

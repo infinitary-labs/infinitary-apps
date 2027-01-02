@@ -53,10 +53,12 @@ const facing = () => [
   ...(back() && !back()?.inert ? ["back"] : []),
   ...(face().inert ? [] : ["face"]),
 ];
-const turning = () =>
+/** The turn under way, also in the moment between its halves, when the first has ended and still holds the card edge-on. */
+const turns = () =>
   inShown("[data-card-surface]")
     .getAnimations()
-    .filter((each) => !(each instanceof CSSTransition) && each.playState === "running");
+    .filter((each) => !(each instanceof CSSTransition));
+const turning = () => turns().filter((each) => each.playState === "running");
 /**
  * Presses `control` and holds the turn it starts as `held` does. Nothing but the
  * page's own commit runs between the press and the hold, however slow the run.
@@ -81,7 +83,7 @@ const width = () =>
 /** The card stands still on `side`, with nothing left of the other one to draw over it. */
 async function turnedTo(side: "back" | "face"): Promise<void> {
   await expect.poll(facing).toEqual([side]);
-  await expect.poll(() => turning().length).toBe(0);
+  await expect.poll(() => turns().length).toBe(0);
   await expect
     .poll(() => window.getComputedStyle(side === "back" ? face() : line()).opacity)
     .toBe(side === "back" ? "0" : "1");

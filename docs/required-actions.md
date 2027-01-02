@@ -382,7 +382,8 @@ beside Queued while a wait holds its card,
 "… after …" an event or "… once this work is done:
 …",
 and, once put off with nothing set,
-"Put off. Nothing is set to bring its card back";
+"Put off.
+Nothing is set to bring its card back";
 an older home sends no way back and keeps "Waiting for prerequisites".
 The wait clears to the same card: no second step and no automation rule.
 No clock time holds a step (`holdRefusal`), so a day the captain names is kept by an automation rule at that time, whose turn brings the card forward.

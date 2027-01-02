@@ -15,6 +15,7 @@ import {
 } from "../../../tests/helpers/prCiHarness";
 import { storyFixture } from "../../../tests/helpers/savedStory";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { Batches } from "../batches/batches";
 import {
   AttachmentUploadError,
@@ -1290,6 +1291,34 @@ describe("a draft the person asked for", () => {
       "Nothing was opened: the person asked for drafts only",
     );
     expect(forge.drafts).toEqual([]);
+  });
+
+  it("opens nothing for a contribution upstream, where no click here could mark a draft ready", async () => {
+    const { forge, tasks, open } = await opening();
+    seedDelivery(tasks, "ab12cd34", {
+      contribution: {
+        upstream: { id: 1, fullName: "x/y", origin: "https://github.com/x/y.git" },
+        fork: { id: 99, fullName: "abo/y", origin: "https://github.com/abo/y.git" },
+        destination: "upstream",
+      },
+    });
+    expect(await open({ draft: true })).toContain(
+      "a contribution to a project upstream has no merge click here",
+    );
+    expect(forge.calls.filter((call) => call.startsWith("openChange"))).toEqual([]);
+  });
+
+  it("opens nothing in another project, where no click here could mark a draft ready", async () => {
+    const { forge, repos, tasks, open } = await opening();
+    repos.configure(tasks.get("ab12cd34")?.repoId as string, {
+      origin: "https://github.com/x/y.git",
+    });
+    const { repo: other } = await repos.setup({ kind: "init", name: "dotfiles" });
+    repos.configure(other.id, { origin: "https://github.com/octo/dotfiles.git" });
+    expect(
+      await open({ draft: true, repository: "octo/dotfiles", branch: "fm/aliases" }),
+    ).toContain("only on this task's own branch of its own project");
+    expect(forge.calls.filter((call) => call.startsWith("openChange"))).toEqual([]);
   });
 
   it("says a pull request already ready is ready, and that the choice cannot undo it", async () => {

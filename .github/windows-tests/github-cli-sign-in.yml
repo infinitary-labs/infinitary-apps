@@ -1,0 +1,5 @@
+# A sign-in through GitHub CLI (docs/forge.md, "GitHub CLI's sign-in"): a copy
+# of node in a folder with spaces stands in for gh.exe, so no account is read.
+# It writes only throwaway folders under the runner account's temporary folder.
+name: Sign in through GitHub CLI on Windows
+test: src/core/forge/signIns.windows.test.ts

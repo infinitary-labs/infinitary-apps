@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { keptProgramLookup } from "../userBin";
 
 /**
@@ -44,9 +45,20 @@ export type GitHubCli = {
   onFound?: (listener: () => void) => void;
 };
 
-/** A path the git helper can read back from the one-line sign-in file with a line tool. */
-export function isGitHubCliPath(path: string): boolean {
-  return path.startsWith("/") && !/["\\\n\r]/.test(path);
+/**
+ * A path the sign-in file keeps: absolute from the root, or from a Windows
+ * drive with forward slashes (`C:/...`). A drive path is relative to the
+ * working directory elsewhere, so only Windows accepts one; a backslash is
+ * refused so one spelling is kept.
+ */
+export function isGitHubCliPath(path: string, platform: string = hostPlatform()): boolean {
+  const root = path.startsWith("/") || (platform === "win32" && /^[A-Za-z]:\//.test(path));
+  return root && !/["\\\n\r]/.test(path);
+}
+
+/** A Windows drive path with its backslashes as slashes, which Node runs. */
+export function normalizeGitHubCliPath(path: string, platform: string = hostPlatform()): string {
+  return platform === "win32" && /^[A-Za-z]:[\\/]/.test(path) ? path.replaceAll("\\", "/") : path;
 }
 
 /** A token GitHub CLI prints: one line of letters, digits and underscores, as GitHub issues them. */
@@ -110,11 +122,14 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
     ? undefined
     : settingFrom(options.env ?? process.env, "GITHUB_CLI")?.trim();
   const listeners = new Set<() => void>();
-  const lookup = keptProgramLookup(GITHUB_CLI_NAME, {
-    changed: () => {
-      for (const listener of listeners) listener();
+  const lookup = keptProgramLookup(
+    hostPlatform() === "win32" ? `${GITHUB_CLI_NAME}.exe` : GITHUB_CLI_NAME,
+    {
+      changed: () => {
+        for (const listener of listeners) listener();
+      },
     },
-  });
+  );
   return {
     find: () => {
       const found =
@@ -123,7 +138,8 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
             ? undefined
             : override
           : lookup(hostEnv());
-      return found && isGitHubCliPath(found) ? found : undefined;
+      const path = found && normalizeGitHubCliPath(found);
+      return path && isGitHubCliPath(path) ? path : undefined;
     },
     token: (program, host, user) => readGitHubCliToken(program, host, hostEnv(), user),
     onFound: (listener) => listeners.add(listener),

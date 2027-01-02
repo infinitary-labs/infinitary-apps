@@ -99,6 +99,18 @@ class DictationScreensTest : PhoneScreenFixture() {
         picture("dictation-small-box-call-light")
     }
 
+    /** "Hide the microphone where the computer cannot dictate": one from before the change is not asked, whatever it would answer. */
+    @Test fun aComputerFromBeforeTheChangeOffersNoMicrophone() {
+        val computer = StandInComputer(mapOf(PhoneRequest.`phoneDictation`.raw to StandInComputer.json(mapOf("offered" to true, "model" to mapOf("ready" to true)))))
+        val session = inReach(computer, changes = emptyList())
+        until { computer.answer(); showing("card-pager-pill") }
+        computer.answer()
+        compose.waitForIdle()
+        assertTrue("An older computer was asked about speech", asked(computer, PhoneRequest.`phoneDictation`).isEmpty())
+        assertFalse(session.dictation.shown.value.view.offered)
+        assertTrue("No microphone stands on the screen", !showing("dictate"))
+    }
+
     private object Silence : PhoneCallAudio {
         override suspend fun allowed() = true
         override suspend fun start(hear: (FloatArray) -> Unit, lost: () -> Unit, played: (PhoneCallOutput) -> Unit) {}

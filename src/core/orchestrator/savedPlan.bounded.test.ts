@@ -270,6 +270,8 @@ describe("a saved plan is the same task, in every order of saving and starting i
     await h.move("save-by-words");
     const started = h.app().startPlan(h.taskId);
     if ("refused" in started) throw new Error(started.refused);
+    // The parts' crewmates finish opening inside the case: each writes its plan's card as it does.
+    await tick();
     expect(started.filed.map((entry) => entry.task.title)).toEqual(filed);
     expect(
       started.filed
@@ -323,6 +325,8 @@ describe("a saved plan is the same task, in every order of saving and starting i
     expect(h.tasks.get(h.taskId)?.status).toBe("done");
     const started = h.app().startPlan(h.taskId);
     if ("refused" in started) throw new Error(started.refused);
+    // The parts' crewmates finish opening inside the case: each writes its plan's card as it does.
+    await tick();
     expect(started.filed.map((entry) => entry.task.title)).toEqual([PRIVACY.title, GUARD.title]);
   });
 });

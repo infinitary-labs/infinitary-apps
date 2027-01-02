@@ -631,6 +631,18 @@ export function mcpIntegration(
     return link;
   };
 
+  const listConnected = async (id: string, link: Link, owner: Promise<Link>) => {
+    const turn = turnOf(id);
+    try {
+      return await listed(link.client);
+    } catch (error) {
+      if (links.get(id) !== owner) throw new McpConnectError(m.integrationsMcpEditChanged());
+      const out = signedOutBy(id, error, turn);
+      if (out) void stop(id);
+      throw out ?? error;
+    }
+  };
+
   const linkOf = async (id: string): Promise<() => Link> => {
     const turn = turnOf(id);
     const server = serverOf(id);
@@ -656,7 +668,7 @@ export function mcpIntegration(
         try {
           link = await connect(server);
           currentLink(id, starting, link);
-          const lists = await listed(link.client);
+          const lists = await listConnected(id, link, starting);
           currentLink(id, starting, link);
           update(id, { ...takeLists(link, lists, serverOf(id)), health: "ok" });
           return link;
@@ -708,8 +720,8 @@ export function mcpIntegration(
 
   const refresh = async (id: string, link: Link) => {
     const active = links.get(id);
-    if ((await active) !== link || links.get(id) !== active) return;
-    const lists = await listed(link.client);
+    if (!active || (await active) !== link || links.get(id) !== active) return;
+    const lists = await listConnected(id, link, active);
     if (links.get(id) === active)
       update(id, { ...takeLists(link, lists, serverOf(id)), health: "ok" });
   };

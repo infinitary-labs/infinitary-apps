@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "mcp-sign-in-on-list-refusal",
+      "kind": "fix",
+      "area": "settings",
+      "title": "MCP servers that need a new sign-in after a restart say so",
+      "body": "If a server still refuses access when Infinitary renews your sign-in and asks for its list of tools or resources again, Integrations now offers Sign in again instead of reporting the server as unavailable. A panel that checks the server stops trying to renew the same sign-in.",
+      "noPicture": "The change is in how the connection handles a refusal, with no change to the existing sign-in controls.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

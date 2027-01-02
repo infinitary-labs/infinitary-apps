@@ -95,6 +95,7 @@ describe("the bugs a run starts", () => {
     items: Object.keys(entries).map((number) => ({
       number: Number(number),
       labels: ["needs reproduce"],
+      tries: { by: "github" as const, startBy: iso(NOW + HOUR), crewFrom: iso(NOW + 5 * HOUR) },
     })),
     digests: new Map(Object.entries(entries).map(([number, entry]) => [Number(number), entry])),
     tags: TAGS,

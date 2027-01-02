@@ -1259,6 +1259,7 @@
         "!tests/intake-shadow-judge.integration.test.ts",
         "!tests/intake-close-read.integration.test.ts",
         "!tests/intake-closing.integration.test.ts",
+        "!tests/intake-github-first.integration.test.ts",
         "!tests/intake-shadow-newest.integration.test.ts",
         "!tests/intake-shadow-rerun.integration.test.ts",
         "!tests/intake-reproduce-agent.integration.test.ts",

@@ -89,6 +89,51 @@ export const postsUntil = (iso) => localFrom(iso) - POST_MARGIN;
  */
 export const windowOf = (since, sends = GITHUB_HANDS_OVER) => (since === null || !sends ? since : new Date(Date.parse(since) - LOCAL_AFTER).toISOString());
 
+/** How long after a bug got its "needs reproduce" the lab may start it. At half of today's places a day, 13 of its first 59 bugs waited for one, the longest 8.6 hours. */
+export const START_HOURS = 8;
+/** The longest a try takes from its start to its stored result: its jobs' limits sum to 3 hours, and waiting for GitHub's machines comes on top. */
+export const TRY_HOURS = 4;
+/** The crew has every bug GitHub did not reproduce this long after it got its label, at most. */
+export const WAIT_HOURS = START_HOURS + TRY_HOURS;
+
+/** A bug's turn (reproduce/who-tries.mjs) as it stands at `now`: GitHub's time can pass before the next hand-off says so. */
+const standing = (tries, now) => (tries.by === "github" && now >= Date.parse(tries.crewFrom) ? { by: "crew", why: "late", from: tries.crewFrom, ...(tries.onMac ? { onMac: true } : {}) } : tries);
+
+/**
+ * Whose an open issue is as a round finds it. `item` is its entry in the newest hand-off's index,
+ * made at `handedAt`. One that hand-off says nothing of got its label since, so the next one will
+ * say; the round waits for that as long as for a try.
+ */
+export function whoTriesNow({ labels, updatedAt, item, handedAt, now }) {
+  if (!labels.includes("needs reproduce")) return { by: "crew", why: "unlabeled", from: null };
+  if (item?.tries) return standing(item.tries, now);
+  const newest = Math.max(0, ...[updatedAt, handedAt].map((time) => Date.parse(time)).filter((time) => !Number.isNaN(time)));
+  return standing({ by: "github", crewFrom: new Date(newest + WAIT_HOURS * 60 * MINUTE).toISOString() }, now);
+}
+
+/** Why a bug is the crew's, as a proposer reads it. */
+const WHY_CREW = {
+  unlabeled: 'it carries no "needs reproduce", so GitHub never tries it',
+  noDigest: "GitHub has no steps of it",
+  noVersion: "it names no version with a release tag",
+  noMachine: "it needs a phone, which GitHub has none of",
+  off: "reproduction on GitHub was off",
+  late: "GitHub did not finish a try in time",
+  "not-reproduced": "GitHub did not reproduce it",
+  unconfirmed: "GitHub's second run did not see the failure",
+  flagged: "the model's checks ended GitHub's try",
+  stopped: "GitHub's watcher stopped the try",
+  limited: "the plan's limit ended GitHub's try",
+  failed: "GitHub lost the try",
+};
+
+/** What a proposer is told of one issue, before it files a step. */
+export function triesLine(number, tries) {
+  if (tries.by === "nobody") return `#${number}: GitHub reproduced it, so file no reproduce step.`;
+  if (tries.by === "github") return `#${number}: GitHub tries it, until ${tries.crewFrom} at the latest, so file no reproduce step.`;
+  return `#${number}: the crew tries it${tries.onMac ? " on a Mac" : ""}, since ${WHY_CREW[tries.why] ?? "GitHub ended its try"}.`;
+}
+
 /**
  * Off, GitHub thanks nobody when their work ships (docs/outside-intake.md, "Thanked on GitHub"), and
  * the maintainer turns the Outside intake thank-yous rule on again in its place. It stands apart from

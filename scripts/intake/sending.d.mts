@@ -1,3 +1,4 @@
+import type { Tries, TriesNow } from "./reproduce/who-tries.mjs";
 export const SETTING_FILE: string;
 export type Setting = { handsOver: boolean; replies: boolean };
 export function readSetting(text: string): Setting;
@@ -15,6 +16,11 @@ export function localFrom(iso: string): number;
 export function onGitHubsList(iso: string, now: number, item: { answered: boolean }): boolean;
 export function postsUntil(iso: string): number;
 export function windowOf(since: string | null, sends?: boolean): string | null;
+export const START_HOURS: number;
+export const TRY_HOURS: number;
+export const WAIT_HOURS: number;
+export function whoTriesNow(input: { labels: string[]; updatedAt?: string; item?: { tries?: Tries } | undefined; handedAt?: string | null; now: number }): TriesNow;
+export function triesLine(number: number, tries: TriesNow): string;
 export const GITHUB_THANKS: boolean;
 export function readThanksSetting(text: string): boolean;
 export const GITHUB_CLOSES: boolean;

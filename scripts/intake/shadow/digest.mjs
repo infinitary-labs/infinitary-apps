@@ -103,6 +103,7 @@ function checkItem(item, batch) {
     problem: text(item.problem ?? "", "problem"),
     version: text(item.version ?? null, "version", 100, { nullable: true }),
     platform: item.platform == null ? null : oneOf(item.platform, "platform", PLATFORMS),
+    ...(item.needsMac == null ? {} : { needsMac: bool(item.needsMac, "needsMac") }),
     steps: list(item.steps ?? [], "steps", (s, field) => text(s, field, 400)),
     seen: text(item.seen ?? "", "seen"),
     expected: text(item.expected ?? "", "expected"),

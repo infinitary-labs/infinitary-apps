@@ -1,6 +1,7 @@
 import type { Hold, Quiet, Reviews } from "./in-flight.mjs";
 import type { LabOff } from "./reproduce/lab.mjs";
 import type { Week } from "./reproduce/week.mjs";
+import type { Tries, TriesNow } from "./reproduce/who-tries.mjs";
 import type { TurnIndex } from "../turn-labels.mjs";
 export const BATCH_SIZE: number;
 export const PAGE_SIZE: number;
@@ -44,26 +45,30 @@ export type Saved = {
   openReadAt?: number;
   /** GitHub's newest hand-off: its run, its artifact and the artifact's index; null where it holds none. */
   handoff?: { run?: number | null; artifact?: number | null; index?: HandoffIndexItem[] | null; lab?: LabNow | null };
+  /** When that hand-off was made. */
+  handedAt?: string | null;
   /** The recheck's newest index of whose turn each item is, the same way. */
   turns?: { run?: number | null; artifact?: number | null; index?: TurnIndex | null };
+  /** The issues read one by one for who tries them. */
+  issues?: SavedItem[];
   /** The issues whose words were read for their Discord mark, by number, and the comments, by id. */
   discordRead?: number[];
   commentsRead?: string[];
 };
 export type LabNow = { off: LabOff; week?: Week };
-export type HandoffIndexItem = { number: number; actAt: string | null; file: string | null; reproducedAt?: string };
+export type HandoffIndexItem = { number: number; actAt: string | null; file: string | null; reproducedAt?: string; tries?: Tries };
 /** A read of GitHub by its path and fields, or a whole command. */
 export type GithubRead = { file: string; path: string; fields: string[] } | { file: string; command: string };
 /** What a finished step has to say on an issue; `unanswered` while its hand-off label is on, whatever the crew replied since. */
 export type IssueNews = { number: number; at: string; unanswered?: true };
 /** What only a local round knows, which shares the open issues with GitHub's side. */
-export type LocalSide = { now: number; sends: boolean; news?: IssueNews[]; waiting?: number[] };
+export type LocalSide = { now: number; sends: boolean; news?: IssueNews[]; waiting?: number[]; tries?: Map<number, TriesNow> };
 export type OwedItems = {
   since: string | null;
   listed: number;
   noReply: number;
   batches: number[][];
-  skipped: { registry: number; waitingOnAuthor: number; canWrite: number; automation: number; inFlight: number; unchanged: number; onGitHub?: number; quiet?: number };
+  skipped: { registry: number; waitingOnAuthor: number; canWrite: number; automation: number; inFlight: number; unchanged: number; onGitHub?: number; quiet?: number; trying?: number };
   /** The items left out only because a round owed them nothing. */
   rested: number[];
   /** The listed items with no crew reply. */
@@ -88,6 +93,10 @@ export function splitDigests<T extends Pick<OwedItems, "batches" | "acts">>(
   batchSize?: number,
 ): T & { digests: { run: number; artifact: number; file: string; items: number[] }[] };
 export function labNews(index: HandoffIndexItem[] | null | undefined): IssueNews[];
+export function triesOf(saved: Pick<Saved, "open" | "handoff" | "handedAt">, now: number): Map<number, TriesNow>;
+export function crewNews(tries: Map<number, TriesNow>): { number: number; at: string }[];
+export function heldSteps(tries: Map<number, TriesNow>, waiting: number[]): number[];
+export function triesReads(saved: Saved, options: { repo: string; numbers: number[] }): GithubRead[];
 export function overdueLines(overdue: number[]): string[];
 export function labLines(lab: LabNow | null | undefined, when: { now: number; firstToday: boolean }): string[];
 export function botCommentsToRead(saved: Saved): number[];

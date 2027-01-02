@@ -10,9 +10,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { HANDOFF_LABELS, isRegistryItem } from "../../intake-labels.mjs";
+import { HANDOFF_LABELS, isRegistryItem, NEEDS_REPRODUCE } from "../../intake-labels.mjs";
 import { AWAITS_JUDGE, hasCrewReply, mayReply, newestCrewReply, openPullsNaming, readMetas } from "./gate.mjs";
 import { weekOf } from "../reproduce/week.mjs";
+import { whoTries } from "../reproduce/who-tries.mjs";
 import { gitHubReader } from "./github.mjs";
 import { isOwnRun } from "./newest-artifact.mjs";
 
@@ -94,7 +95,8 @@ function factsNow({ actAt, digest }, labels, crewRepliedAt, openPulls = []) {
 
 /**
  * What the reproduce lab found, by issue: its newest counted reproduction (docs/outside-intake.md,
- * "Reproduced on GitHub"). Only settle.mjs writes "reproduced", and any other end hands over nothing.
+ * "Reproduced on GitHub"). Only settle.mjs writes "reproduced", and of any other end the hand-off
+ * says only whose turn the bug is then.
  */
 export function reproductions(entries) {
   const found = new Map();
@@ -110,23 +112,49 @@ export function reproductions(entries) {
 const reproducedOf = ({ version, runner, run, high, why, failureLine, did }) => ({ reproduced: "yes", high, why, version, machine: runner, failureLine, did, labRun: run });
 
 /**
+ * When each bug labeled "needs reproduce" that the previous hand-off's `items` give no turn got that
+ * label. One GitHub would not say is left out, and counts from when its issue was filed.
+ */
+export async function labelTimes(gh, labeled, items = []) {
+  const told = new Set(items.filter((item) => item.tries).map((item) => item.number));
+  const times = new Map();
+  for (const { number, labels } of labeled) {
+    if (!labels.includes(NEEDS_REPRODUCE) || told.has(number)) continue;
+    const events = await gh.readAll(`/{repo}/issues/${number}/events?per_page=100`).catch(() => []);
+    const put = events.findLast((event) => event.event === "labeled" && event.label?.name === NEEDS_REPRODUCE);
+    if (put) times.set(number, put.created_at);
+  }
+  return times;
+}
+
+/**
  * The artifact's files. `times` is what `replyTimes` found and `pulls` what `pullsNaming` did. `digests` maps a number to
  * `{actAt, digest}`, the newest one known; an issue with none is listed with no file, so the local
- * round reads it itself.
+ * round reads it itself. `turns` is what deciding who tries each bug takes: the release `tags`, or
+ * null, the previous hand-off's index `items`, what `labelTimes` found as `labeledAt`, and `now`.
+ * Without it no item says who.
  */
-export function handoffFiles(labeled, digests, times, pulls, lab = null) {
-  const found = reproductions(lab?.entries);
+export function handoffFiles(labeled, digests, times, pulls, lab = null, turns = null) {
+  const counted = reproductions(lab?.entries);
+  // A reproduction of an older report says nothing of a newer one, which is tried again.
+  const found = new Map([...counted].filter(([number, entry]) => digests.get(number)?.actAt === entry.actAt));
+  const before = new Map((turns?.items ?? []).map((item) => [item.number, item.tries]));
+  const triesOf = ({ number, labels, createdAt }) =>
+    turns && labels.includes(NEEDS_REPRODUCE)
+      ? { tries: whoTries({ number, known: digests.get(number), labeledAt: turns.labeledAt?.get(number) ?? createdAt, tags: turns.tags, lab, before: before.get(number), now: turns.now }) }
+      : {};
   const items = [];
   const chunks = [];
-  for (const { number, labels, allLabels } of labeled) {
+  for (const issue of labeled) {
+    const { number, labels, allLabels } = issue;
     const known = digests.get(number);
     if (!known) {
-      items.push({ number, labels, actAt: null, file: null });
+      items.push({ number, labels, actAt: null, file: null, ...triesOf(issue) });
       continue;
     }
     if (!chunks.length || chunks.at(-1).items.length === DIGESTS_PER_FILE) chunks.push({ items: [] });
     chunks.at(-1).items.push({ actAt: known.actAt, ...factsNow(known, allLabels, times.get(number), pulls.get(number)), ...(found.has(number) ? { reproduced: reproducedOf(found.get(number)) } : {}) });
-    items.push({ number, labels, actAt: known.actAt, file: `digests-${chunks.length}.json`, ...(found.has(number) ? { reproducedAt: found.get(number).endedAt } : {}) });
+    items.push({ number, labels, actAt: known.actAt, file: `digests-${chunks.length}.json`, ...(found.has(number) ? { reproducedAt: found.get(number).endedAt } : {}), ...triesOf(issue) });
   }
   return {
     "index.json": { items, ...(lab ? { lab: { off: lab.off, week: weekOf(lab.entries, lab.now) } } : {}) },
@@ -190,8 +218,14 @@ export function readLab(dir, now = Date.now()) {
   return { off, entries: results?.entries ?? [], now };
 }
 
+/** The release tags a step saved, one a line, or null when it saved none: GitHub then tries a bug whatever its version says. */
+function readTags(path) {
+  const tags = path && existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : [];
+  return tags.length ? tags : null;
+}
+
 async function main() {
-  const { values } = parseArgs({ options: { "check-run": { type: "string" }, source: { type: "string" }, previous: { type: "string" }, lab: { type: "string" }, out: { type: "string" } } });
+  const { values } = parseArgs({ options: { "check-run": { type: "string" }, source: { type: "string" }, previous: { type: "string" }, lab: { type: "string" }, tags: { type: "string" }, out: { type: "string" } } });
   const gh = gitHubReader({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
   if (values["check-run"]) {
     if (!/^\d+$/.test(values["check-run"])) throw new Error("--check-run takes a run's id");
@@ -199,17 +233,19 @@ async function main() {
     return;
   }
   if (!values.out) {
-    console.error("Usage: handoff.mjs --check-run ID\n       handoff.mjs [--source DIR] [--previous DIR] [--lab DIR] --out DIR");
+    console.error("Usage: handoff.mjs --check-run ID\n       handoff.mjs [--source DIR] [--previous DIR] [--lab DIR] [--tags FILE] --out DIR");
     process.exit(2);
   }
   const labeled = await readLabeled(gh);
   const digests = readDigests(values);
   const times = await replyTimes(gh, labeled, digests);
-  const files = handoffFiles(labeled, digests, times, await pullsNaming(gh, labeled, times), readLab(values.lab));
+  const items = jsonUnder(values.previous, /^index\.json$/)[0]?.items;
+  const turns = { tags: readTags(values.tags), items, labeledAt: await labelTimes(gh, labeled, items), now: Date.now() };
+  const files = handoffFiles(labeled, digests, times, await pullsNaming(gh, labeled, times), readLab(values.lab), turns);
   mkdirSync(values.out, { recursive: true });
   for (const [name, content] of Object.entries(files)) writeFileSync(join(values.out, name), `${JSON.stringify(content, null, 2)}\n`);
-  const { items } = files["index.json"];
-  console.log(`Handed over ${items.length} issues, ${items.filter((item) => item.file).length} with a digest.`);
+  const handed = files["index.json"].items;
+  console.log(`Handed over ${handed.length} issues, ${handed.filter((item) => item.file).length} with a digest.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

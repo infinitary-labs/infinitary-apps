@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outside-bugs-github-first",
+      "reason": "Internal: how this project works through bugs filed on its own repository - GitHub's machines try each one first, up to 24 a day and on a Mac only when the bug involves the Mac itself, and the maintainer's crew tries what they cannot take or did not reproduce; nothing in the app changes."
+    }
+  ]
+}

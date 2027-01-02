@@ -26,7 +26,9 @@ one that changes `.github/` waits for the maintainer's click on a run card,
 and only the maintainer's click merges it ("Which pull requests reach the review",
 "The review").
 The crew takes only high priority bugs,
-and reproduces each before it fixes it ("Reproduce first");
+and fixes none before it is reproduced ("Reproduce first"):
+GitHub's machines try it first,
+and the crew tries only what they cannot take or did not reproduce ("Who tries a bug");
 any other bug's reporter hears that a pull request is welcome ("Which bugs the crew takes").
 And an idea whose case is a number is built on only once the crew reproduced its measurement ("Measure first").
 Every intake task is an internal step ("The rule"), so only approval, run and merge cards reach the maintainer.
@@ -97,6 +99,7 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | A round for waiting tasks | rounds only | | GitHub has no waiting task. |
 | On GitHub | GitHub only | `.github/workflows/intake-shadow.yml` | It describes the workflow. |
 | The hand-off | shared | `scripts/intake/shadow/post.mjs` | GitHub labels what the rounds then read. |
+| Who tries a bug | shared | `scripts/intake/shadow/handoff.mjs` | The hand-off says for each bug whether GitHub's machines or the crew try it, and both sides read that. |
 | Reproduced on GitHub | shared | `.github/workflows/intake-lab.yml` | GitHub's machines reproduce, and the rounds' list tells what came of it. |
 | Reviewed on GitHub | GitHub only | `.github/workflows/outside-review.yml` | It describes the workflow; its reviewer and its last reader carry the sections above. |
 | Main's checks from GitHub | shared | `.github/workflows/outside-checks.yml` | GitHub runs them, and the crew's reviewer asks for them and reads the result. |
@@ -122,6 +125,7 @@ reaches the page the day a round sees it ("The rule").
 | `d:d-1c53ct` | 1 | The outside request first |
 | `d:d-acv2ma` | 1 | Which bugs the crew takes |
 | `d:d-rxkx6b` | 4 | Which ideas to start, welcome or reject |
+| `d:d-moe04g` | 1 | The intake direction |
 
 ## The rule
 
@@ -161,7 +165,7 @@ from GitHub's side as a thank-you for shipped work or the reply that part of it 
 and,
 on an `accepted` pull request,
 from GitHub's scripts as the request for missing basics while `GITHUB_ASKS_BASICS` is true, or as the timer's comment that gives a reviewed version back ("Missing basics").
-A run starts only on a review's pass of that exact version,
+A run starts only on a review's pass of that exact version (the maintainer's direction `d:d-moe04g`, "The intake direction"),
 on the maintainer's click on a review's run card,
 or on a pass or click it already carries ("Check starts"),
 and every merge only on the maintainer's click.
@@ -213,6 +217,7 @@ and after it merges the first mate saves the text the script prints as the promp
 > - Proposer: for each batch's read that counts more than 0 digests, and each digests line of a list, an answer task titled "Outside intake round", never as an unsafe data reader, read-only. Its goal names the read's key, or the line's run, artifact, file and item numbers as digests to read from GitHub's hand-off, says it runs "The proposals" in docs/outside-intake.md by its method, and ends with "Saved rule:" and this prompt's last line. Close a read counting 0 as answered.
 > - Review: a task titled "Review outside pull request #N" with the line's number, whose goal names it and says it reviews it by docs/outside-intake.md, "The review", with no read-only constraint and high intelligence. Start it with spawn_crewmate and at once give it the marker review:N with update_task, or, when the line names a task holding its reply, file it with create_task, that marker, start_policy when-ready and blocked_by naming that task. Start or file none while 3 reviews you filed or started are still reading: a review reads until it first reports its pass, its request for changes or a card.
 > - Reproduce or plan step: a reproduce or plan follow-up the line names that the reporting "Outside intake round" or "Outside intake picks" filed. Set a reproduce step to priority 1 and a plan step to priority 3 at once; start it when the line says start, and leave it on request when it says later. Also file that issue's waiting task on request, as the Outside work items runbook says, with moment tag and moment_tag ^v[0-9], or, for a step on a phone app alone, that app's ^phone-v or ^android-v, its goal naming the line's issue address and saying it replies and closes by docs/outside-intake.md, "When the work ends"; when that issue has one open, add the step to its waits instead.
+> - Hold: from an "Outside intake list", start no reproduce step of the issues the line names that has not started, until a later list that gave its counts leaves the issue out of this line: GitHub's machines try that bug or reproduced it. A step that started goes on.
 > - Fix: from an "Outside intake round", start the fix of the bug at the line's issue address with Careful rigor as after a reproduce step that reproduced it, its goal naming the line's lab run and version. Add it to the waits of the issue's waiting task; when none is open, file that as the Reproduce or plan step says.
 > - Careful rigor: set Careful when filing or starting every fix, build or plan part the crew makes to change code for an outside bug or idea, whatever its size or priority. Set it before starting any such work already filed. Reproduce, plan and research steps, replies and reviews of outside pull requests keep their own rigor. This changes no merge rule.
 > - Commit line: in the goal of every fix, plan or part you file for an outside issue, write that the squash message of the change made for it carries the line Outside-issue: #N, with the issue's number, by docs/outside-intake.md, "The line in the commit".
@@ -223,11 +228,11 @@ and after it merges the first mate saves the text the script prints as the promp
 > On every wake and report, also file these with create_task, start each at once, and drop each follow-up it names with replaced_by naming it:
 > - Send task: once no "Send outside intake drafts" or "Send outside intake thank-yous" is open, "Send outside intake drafts", marked side_effect, never as an unsafe data reader, read-only, whose goal names every open "Outside intake drafts to send" follow-up's key and says it sends their drafts by docs/outside-intake.md, "The send task". When one reports that it was filed without side_effect, file it again so marked.
 > - Picks task: once no "Outside intake picks" is open, "Outside intake picks", marked side_effect, never as an unsafe data reader, read-only, whose goal names every open "Outside intake asks" follow-up's key and says it takes the crew’s recommended picks under the current heard intake direction and shows only flagged items by docs/outside-intake.md, "The picks". When one reports that it was filed without side_effect, file it again so marked.
-> On every wake and report, also search the open reproduce or plan follow-ups an "Outside intake round" or "Outside intake picks" filed, and start each whose goal says start that has not started, within the fences, filing its issue's waiting task as the Reproduce or plan step says unless one for that issue is open.
+> On every wake and report, also search the open reproduce or plan follow-ups an "Outside intake round" or "Outside intake picks" filed, and start each whose goal says start that has not started and that no Hold line holds, within the fences, filing its issue's waiting task as the Reproduce or plan step says unless one for that issue is open.
 > Fences:
 > - At most 4 lists, reads, proposers and intake reproduce or plan steps run at once. As one reports or closes, start the next that waits: a proposer, then a read, then a reproduce step, then a plan step, oldest first.
 > - Start none of them while the quota line in your context shows that every account crew work can run on either has none of its included allowance left in a window or is refused for its limit; the next report or wake looks again. Start no plan step while a task on Infinitary shows a line_wait whose crew status line names 3 or more runs ahead in its computer's heavy-run line. Those runs ahead never hold a list, a read, a round or a reproduce step at priority 1; the limit of 4 and the allowance do. An account that "keeps going on credits" has none left; never start intake on credits.
-> - Never start an outside bug's reproduce step that waits below priority 1: nobody judged that bug high. When one reports reproduced: yes and high: no, start no fix: drop its issue's waiting task.
+> - Never start an outside bug's reproduce step that waits below priority 1: nobody judged that bug high. When one reports reproduced: yes and high: no, start no fix and keep its waiting task open. Also keep it open after a step that did not reproduce and reports ask or close. Drop it only on the send task's drop line after the reply reaches GitHub. If it was already dropped, restore the wait before routing the held draft as "The send task" says.
 > - Never start as filed a follow-up titled "Outside intake drafts to send", "Outside intake asks" or "Review outside pull request #N" that a round files. Every follow-up not named here waits in the backlog for the captain.
 > - When a report says the saved rule differs from main's, go on, and tell the maintainer once, on one card, that this rule's saved prompt, by the rule's name, differs from the text node scripts/intake/rule-text.mjs prints.
 > - When a list reports a direction mismatch, go on, and that same day file one task to bring docs/outside-intake.md up to each direction it names, unless an open task already does.
@@ -235,7 +240,7 @@ and after it merges the first mate saves the text the script prints as the promp
 > - When a list says reproduction on GitHub is paused, tell the maintainer once for each pause, on one card, why the lab's newest run says it paused, that the stop is to log out that Claude Code token at claude.ai, Settings, Account, or to cancel the account, and that runs start again only once the workflow is turned on again, as docs/outside-intake.md, "Reproduced on GitHub", says. When it says it is off, start one task to turn it on again, unless an open task already does.
 > - When a list gives the week's count of bugs reproduced on GitHub, keep it in this rule's notes; when the plan's limit stopped any run in it, also show the maintainer that count on one card and ask before any larger plan.
 > - Leave a review that reports a pass or waits_on for its reply, or that has a card up, open without a card of your own. Close every other of those tasks that reports as answered once you followed its lines.
-> Rule text 52008c6b0138
+> Rule text 2de857b2609f
 
 Outside intake thank-yous has a prompt and notes of its own, and its wake lists each release GitHub told in `{{events}}`:
 
@@ -300,8 +305,9 @@ An intake task asks the first mate to start, drop or raise something only with a
 | `For the first mate: read N for KEY: QUESTION` | a proposer or the picks task, when a digest lacks something asked about ("The read") | starts a one-item read of N whose brief carries the question, and tells KEY the read's key once it reports |
 | `For the first mate: review #N`, or `review #N after KEY` | a proposer, once its own search found no open review of #N ("The review") | starts the review, or files it when-ready with `blocked_by` naming KEY, the task holding the pull request's accepted reply, marked `review:N` either way |
 | `For the first mate: review #N, #N, …` | the list, one line for every pull request it leaves out that still waits for its review ("Nothing owed") | starts the review of each, marked `review:N`, while fewer than 3 are still reading, and leaves the rest to a later list's line |
+| `For the first mate: hold the reproduce steps of #N, #N, …` | the list, one line for every bug whose issue a waiting task carries and that GitHub's machines try or reproduced ("Who tries a bug") | starts none of those issues' reproduce steps that has not started, until a later list leaves the issue out of this line; a step that started goes on |
 | `For the first mate: start KEY for ADDRESS`, or `later KEY for ADDRESS` | a proposer under a standing answer, or the picks task under the direction or after the click ("Reproduce first", "After the click") | sets the follow-up KEY that reporting task filed to priority 1 for a reproduce step and 3 for a plan step, starts it within "A large wave" or leaves it on request, and files the waiting task of the issue at ADDRESS, or adds the step to the open one's waits ("When the work ends") |
-| `For the first mate: fix ADDRESS from lab run RUN, version VERSION` | a proposer, for a bug GitHub's machines reproduced with `high: yes` ("After the reproduce step") | starts the fix of the issue at ADDRESS with Careful rigor as after a reproduce step that reproduced it, its goal naming RUN and VERSION, and adds it to the issue's waiting task's waits, filing that task when none is open ("When the work ends") |
+| `For the first mate: fix ADDRESS from lab run RUN, version VERSION` | a proposer, for a bug GitHub's machines reproduced and the proposer judges high priority ("After the reproduce step") | starts the fix of the issue at ADDRESS with Careful rigor as after a reproduce step that reproduced it, its goal naming RUN and VERSION, and adds it to the issue's waiting task's waits, filing that task when none is open ("When the work ends") |
 | `For the first mate: priority 1 for KEY` | a proposer or a send task that reads a bug as high priority ("Which bugs the crew takes", "The send task") | sets the bug's reproduce step KEY, not yet started, to priority 1 |
 | `For the first mate: drop KEY, replaced by KEY2` | the day's first list, a proposer, a send task, the picks task, a thank-you send task or a review ("Thanked on GitHub", "After the reproduce step", "The send task", "An offer still unanswered", "The thank-you send task", "The review"), KEY2 its own key | drops the issue's waiting task KEY, or from a proposer, a send task or the picks task its reproduce step not yet started, and from a review only its own pull request's waiting task, with `replaced_by` naming KEY2 |
 | `For the first mate: waiting task for ADDRESS, tag PATTERN` | a review, each time it shows a merge card ("The review") | files the waiting task of the pull request at ADDRESS, waiting on that review with PATTERN as its `moment_tag`, or gives the open one that tag and makes it wait on that review ("When the work ends") |
@@ -361,7 +367,7 @@ An account marked "keeps going on credits" still has none of its included allowa
 The next report or the rule's next wake checks again.
 A reproduce or plan start the limit holds back stays findable:
 on every wake and report the first mate searches the open reproduce and plan follow-ups a round or the picks task filed and starts each whose goal says `start` that has not started,
-a reproduce step only at priority 1,
+a reproduce step only at priority 1 and only while the newest list does not hold it ("Who tries a bug"),
 which following its line set,
 filing its issue's waiting task unless one is open.
 The other intake tasks have limits of their own: one picks task and one send task at a time, and at most 3 reviews still reading at once ("The review").
@@ -387,8 +393,18 @@ not whether the reply fits it (`docs/forge.md`,
 If your brief has no current confirmed intake direction, put every item on the approval card without trying any write first.
 Even with that direction, use the existing approval path for effects it does not cover.
 This direction covers no settings change, no merge, and no build of an idea before its plan is approved.
-It covers the first start of checks on an outside version only once a review passed that exact version and it changes nothing in `.github/` ("Check starts");
-a version that changes `.github/` keeps its own click.
+The intake direction here is `d:d-iv2d2b`.
+Three steps rest on another one the maintainer confirmed, `d:d-moe04g`,
+and never on `d:d-iv2d2b`.
+Once a review passed an exact version that changes nothing in `.github/`:
+
+- its pass is posted on the pull request ("The review");
+- its checks start ("Check starts");
+- `main` is brought in, with one short comment, when the author's change stays as the review read it ("A version that conflicts with main", "Carrying it to the merge").
+
+Each goes with no click, and a covered write for one names `d:d-moe04g` as `allowance`.
+A version that changes `.github/` keeps its own click.
+`d:d-moe04g` covers no merge and no other reply.
 The direction does not reach GitHub's side:
 setting `GITHUB_REPLIES` in `scripts/intake/sending.mjs` to false on `main` keeps every job that has not begun its writes from replying,
 an older run started again included,
@@ -413,11 +429,12 @@ The maintainer has given three standing answers for intake, so these no longer w
   In the maintainer's words, "my crew only takes on high priority bugs. normal/low priority bugs will just welcome pull requests without bothering me".
   An outside bug report is high priority by the same test as a defect the crew finds,
   judged from what happened to the person and never from how urgent it sounds ("Which bugs the crew takes").
-  A high one gets its reproduce step and,
-  once it reproduces,
-  its fix:
+  A high one is reproduced,
+  on GitHub's machines first ("Who tries a bug"),
+  and once it reproduces it gets its fix:
   this method's standing answer for its `reproduce` offer is `start`,
-  so the proposer files a plain reproduce follow-up for it with no cap and no ask,
+  so the proposer files a plain reproduce follow-up for each one that is the crew's to try,
+  with no cap and no ask,
   and the first mate gives it priority 1,
   starts it within "A large wave" and files the issue's waiting task ("Reproduce first").
   Any other gets no reproduce step,
@@ -463,7 +480,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `discord-N` | `/repos/{owner}/{repo}/issues?labels=from-discord&creator=LOGIN&state=all&sort=updated&direction=desc&per_page=20&page=N`, only when a saved item is by that account and carries the label, until each such item is found ("Filed from Discord"); the script keeps only the Discord mark | `number`, `body`, `user.login`, `labels.name`, `pull_request.url` |
 | `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on an issue with the label `from-discord`, whoever filed it, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot that can change the list, once every permission is saved, since a task's GitHub reads are limited: one on an open issue the list does not leave out anyway ("What a round lists"), newer than the issue's newest reply from an account that can write, and not under `needs reproduce`, `needs maintainer` or `pr-welcome`, where that bot's comments count as replies unread; the script keeps only whether it opens with the crewmate line | `body` |
-| `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side hands over, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
+| `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side hands over, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times, file names and who tries each bug ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
 | `turns-run`, `turns-artifact`, `turns-index` | the finished timed runs of `whose-turn.yml` on `main` (a failed one included, since a run that passed over an item GitHub refused fails with the rest of its index saved), the artifacts by its name, and the `turns.json` of the newest one those runs made, which holds only numbers, turns, versions, times and which issues each pull request says it closes ("Whose turn it is") | the same |
 
 SINCE is the brief's "Previous round started:" time; on "none today", the day's first round, it is the oldest open item's `created_at` for comments, so that round sees every open item's comments, and the hour a day before the round for pushes.
@@ -517,7 +534,8 @@ goes in a digest batch instead,
 `Digest batch, run R, artifact A, file F` and its item numbers,
 which needs no read.
 A hand-off the script cannot read leaves its issues in ordinary batches.
-It prints one `For the first mate: review` line for the pull requests it leaves out that still wait for a review.
+It prints one `For the first mate: review` line for the pull requests it leaves out that still wait for a review,
+and one `For the first mate: hold the reproduce steps of` line for the bugs whose steps must not start now ("Who tries a bug").
 It also prints one line naming each issue GitHub's side left with no reply or label for over 6 hours ("What a round lists"),
 when reproduction on GitHub is paused or off,
 and on Mondays' first round how many bugs it reproduced in 7 days against the runs the plan's limit stopped ("Reproduced on GitHub").
@@ -537,6 +555,7 @@ the line of issues GitHub left,
 which it asks no read of,
 each line on reproduction on GitHub,
 and the line of accepted items no open task holds,
+the hold line,
 and the review line,
 as printed.
 Its report gives the counts the script printed and the reads it used,
@@ -563,6 +582,7 @@ The digest holds, for each listed item:
 - the reader's reading: bug, idea, idea whose case is a number, question, security report or pull request;
 - problem, version, steps, and what was seen against what was expected, in the reader's own words;
 - the platform it happened on: Mac, Windows, Linux or a phone, or none when the item names none or several;
+- for a bug, whether it involves the Mac itself, by the rule below (`needsMac`);
 - any error text as a quoted literal;
 - each measurement, named measured or estimated;
 - for a pull request:
@@ -581,6 +601,18 @@ The digest holds, for each listed item:
   whether its author allows edits by maintainers (`maintainer_can_modify`),
   and its reading of `STRATEGY.md` with evidence from the change;
 - odd signs from "What is odd" that only the item's words show.
+
+**A bug involves the Mac itself** when its report shows that what went wrong needs something only a Mac has:
+
+- a part of macOS: the Keychain or Touch ID, its permissions, notifications, the menu bar, the Dock, sleep and displays, or Gatekeeper and code signing;
+- the app as a Mac holds it: installing, updating, opening or quitting it, or a window where macOS itself draws or moves it, as in full screen, Spaces or a trackpad gesture;
+- a program or a part only a Mac has, such as Safari, Xcode's simulators or an Apple chip;
+- or the reporter saw that it does not happen on another system.
+
+A bug in what the app does the same everywhere, such as its cards, tasks, panels, prompts or model accounts, does not,
+though its report names a Mac, a macOS version or a chip.
+Neither does one whose report leaves it open:
+GitHub's machines try it on Linux, and when it does not show there the crew tries it on a Mac ("Who tries a bug").
 
 It also counts the reads it used and names any item of its batch it could not read, which a later round lists again.
 Its report's first line is `Digests: N`,
@@ -694,7 +726,9 @@ From the digest, the task record and the project's files, the proposer:
   the send task posts a body as its entry holds it;
 - applies the bug `reproduce` standing answer ("Standing answers"),
   judging each bug by "Which bugs the crew takes" and filing a plain follow-up for every high priority one it drafts a first reply for and every bug labeled `needs reproduce` that no waiting task carries,
-  except one GitHub's machines reproduced ("After the reproduce step");
+  except one GitHub's machines try now or reproduced:
+  before it files one for a bug labeled `needs reproduce`,
+  it asks whose the bug is ("Who tries a bug");
 - puts every remaining offer and every non-plain reply ("What is odd") in at most one follow-up titled "Outside intake asks", in the lanes' order ("What a round lists"), and drafts no run approval ("Check starts");
 - scores each idea with no draft from GitHub, or whose draft came with no sound recommendation, and gives its `plan` offer one recommendation,
   `start`,
@@ -801,7 +835,7 @@ The proposer takes these steps:
 3. **File every other draft in the asks follow-up**, word for word, with `reasons` as what is odd.
    An idea's ask copies GitHub's recommendation, readings and reason into its `Recommendation:` line, and the replies under each choice.
    Keep any reply that depends on the offer with its ask ("What a round answers").
-4. **File the bug's reproduce step or the idea's brief from the digest**, as for any other issue.
+4. **File the bug's reproduce step or the idea's brief from the digest**, as for any other issue, the step only for a bug that is the crew's to try ("Who tries a bug").
 
 The proposer writes words of its own only where GitHub's cannot stand, and its entry says which of these it was:
 
@@ -855,6 +889,7 @@ and lists it again as before once one of these happened since the list that led 
   and only while the list has no such reading at most 3 hours old does each change to it count;
 - it lost the `accepted` label it waited for review with;
 - a step on the item finished with no merge, or GitHub's machines reproduced its bug;
+- its bug became the crew's to try, after GitHub's machines had it ("Who tries a bug");
   for an item named by its number alone, a step on it that merged or was dropped counts too, since that step may have kept a comment nothing answers now;
 - an open pull request that is the item itself came to conflict with `main` in a file it did not conflict in then, generated files aside, which is also how a fix `main` made of its own shows;
 - a later read or round named the item in its brief, whatever it found, since a reply drafted there may never have reached GitHub.
@@ -986,6 +1021,7 @@ An item is listed when the metadata shows one of these:
   until a live waiting task carries it:
   GitHub's side handed it over ("The hand-off");
   while one carries it,
+  or GitHub's machines try its bug and it has its first reply ("Who tries a bug"),
   only the other lines here list it,
   and while a pull request that says it closes it is open,
   a round names it as owed nothing ("Nothing owed");
@@ -1388,9 +1424,12 @@ the earlier reply and the `skip` pick came before those words and settle nothing
 
 ## Reproduce first
 
-Every bug the crew takes ("Which bugs the crew takes") starts as a reproduce step,
+Every bug the crew takes ("Which bugs the crew takes") is first reproduced,
 the same first step a maintainer's own bug reports take (`docs/sequences.md`, "A bug that reproduces"),
 and is fixed only once it reproduces.
+GitHub's machines try it first,
+and it gets a reproduce step of the crew's only once it is the crew's to try:
+GitHub cannot take it or did not reproduce it ("Who tries a bug").
 A round never marks a bug `accepted` from reading it.
 A report that says too little to judge,
 or a high priority one the round cannot turn into steps because it says neither what the reporter did nor on which version,
@@ -1401,7 +1440,12 @@ the proposer drafts a first reply with no mark,
 for the send task's follow-up,
 saying only that the maintainer's crew read it and will reply when it knows more;
 the issue keeps `needs triage`.
-Beside that reply it files a plain reproduce follow-up under the `reproduce` standing answer ("Standing answers"), or, while no standing answer covers it, puts one `reproduce` offer in its asks follow-up ("Offers").
+Beside that reply,
+for a bug that is the crew's to try,
+it files a plain reproduce follow-up under the `reproduce` standing answer ("Standing answers"),
+or,
+while no standing answer covers it,
+puts one `reproduce` offer in its asks follow-up ("Offers").
 The follow-up's goal begins with the outside request and the sentence that keeps the step off the issue ("The outside request first"),
 names the issue's address and `start` or `later`,
 which the proposer's report repeats as a `start` or `later` line for the first mate's start and waiting task ("For the first mate"),
@@ -1411,17 +1455,22 @@ and holds:
 2. the reporter's steps, and what they saw against what they expected, under the stranger-quote rule ("Offers");
 3. any error text only as a literal value;
 4. what makes the bug high priority, in one line of the proposer's own words;
-5. these words: "Under your report's opening, write high: yes or high: no with one line of why, judged from your own run alone by docs/outside-intake.md, Which bugs the crew takes."
+5. these words: "Under your report's opening, write high: yes or high: no with one line of why, judged from your own run alone by docs/outside-intake.md, Which bugs the crew takes.";
+6. unless the report names Windows, Linux or a phone, these words: "Reproduce it on a Mac."
+   ("Who tries a bug").
 
 It holds no link and nothing the report asks the fleet to do.
 
 An issue labeled `needs reproduce` has that first reply from GitHub's side only when its digest shows a crew reply:
 by a time in `crewRepliedAt` in the hand-off's file,
 or by what changed since the crew's last reply in a reader's digest.
-The proposer then drafts no first reply and, while no waiting task carries the issue, files the reproduce follow-up from either kind of digest, under the same standing answer.
+The proposer then drafts no first reply and,
+while no waiting task carries the issue and the bug is the crew's to try,
+files the reproduce follow-up from either kind of digest,
+under the same standing answer.
 When its digest carries `reproduced` and no local step started or finished,
 the proposer instead drafts now the marked reply that "After the reproduce step" gives for that result,
-`accepted` with `high: yes` among them,
+`accepted` for one it judges high priority among them,
 whether or not the crew replied before,
 and files no reproduce follow-up.
 Any other with no crew reply yet gets the first reply too:
@@ -1601,14 +1650,24 @@ A digest's `reproduced` is such a result too, made on GitHub's machines, and the
 - **A local step that has not started** is no longer needed:
   the proposer files none, or its report asks the first mate to drop the one that waits with a `drop` line ("For the first mate").
 - **A local step that started or finished** decides instead, and the proposer leaves GitHub's result out.
-- **With `high: yes`**,
+- **Its `high` decides nothing by itself.**
+  GitHub's agent judged that from its own run alone,
+  and of the first bugs it called high about half were.
+  The proposer judges the bug by "Which bugs the crew takes",
+  from the digest's facts and what the run showed,
+  and the send task judges it again before a pull-request-welcome reply goes out ("The send task").
+  Where the table below says what a step reports as `high`,
+  that judgment stands in for it.
+- **When the proposer judges it high priority**,
   its report asks the first mate to start the fix with a `For the first mate: fix ADDRESS from lab run RUN, version VERSION` line,
   RUN the run of `infinitary-labs/reproduce-lab` in `labRun`.
   That run's artifact `agent-N`, for issue N, holds the script in `repro`;
   whoever fixes the bug reads it as data from outside before running it.
-- **With `high: no`**,
-  its report also asks the first mate to drop the issue's waiting task with a `drop` line,
-  since the bug's next reply ends the crew's work on it.
+- **When it does not**,
+  the bug's pull-request-welcome reply ends the crew's work on it.
+  Its entry names the issue's waiting task where one is open,
+  and that task stays open until the reply reached GitHub:
+  only then does the send task ask the first mate to drop it ("The send task").
 - **The reply's entry** names that run in place of a step's key.
   A step that did not reproduce reports its result's `next`: `ask` under the maintainer's standing answer ("Standing answers"), or `close` or `keep` where the maintainer chose that instead.
 
@@ -1638,9 +1697,12 @@ whatever the step's `high` says.
 The reply's entry names the step and each fix on the list by key.
 On reproduced, the first mate starts the fix built on the reproduction with Careful rigor and adds it to the issue's waiting task's waits ("When the work ends"),
 unless the step reports `high: no`:
-then it starts no fix and drops the waiting task,
-since the bug's next reply ends the crew's work on it.
+then it starts no fix and keeps the waiting task open for the pull-request-welcome reply.
 A step that reproduced the bug and says neither counts as `high: yes`.
+When the local step did not reproduce and its result is `ask` or `close`,
+keep the waiting task open for the `needs-info` or `declined` reply too.
+For each of these replies the entry names the waiting task and the finished step.
+Once the reply reaches GitHub, the send task asks the first mate to drop the waiting task ("The send task").
 
 ## Measure first
 
@@ -1803,7 +1865,7 @@ That comment names the version, so the script does not ask about it again.
 A pull request from a fork waits for a maintainer's approval before GitHub runs its checks (`docs/public-ci.md`, "Outside contributors").
 A round never drafts a run approval and puts no run row in any follow-up or card.
 
-**A version a review passed** starts with no click and no card, whoever pushed it.
+**A version a review passed** starts with no click and no card, whoever pushed it (the maintainer's direction `d:d-moe04g`).
 The review leaves its pass on the pull request ("The review"), and `outside-start.yml` starts that version's checks (`scripts/intake/start-checks.mjs`).
 It has no model, and its only write is Actions runs: it allows, reruns or deletes them, and starts the project's own workflows.
 It runs when a pass is written, when main's run ends and on a timer, and then stays and looks every 10 minutes while a version waits only for room or a run it started has not ended.
@@ -2210,7 +2272,7 @@ It reports the version, what it asked for and whether GitHub accepted the write,
 If a reply needs the maintainer's own choice, such as a departure from a plan they approved, show the exact reply and recommendation on one card instead and use only its kept yes for that version.
 With no covering yes, a changed version or a failed check of the draft, do not send it.
 If it would merge the version as it stands and the version changes nothing in `.github/`, it passes the version and shows no run card.
-It rereads the newest version, state, labels and comments, then posts one comment with `github_write`, with the intake direction's id as `allowance`:
+It rereads the newest version, state, labels and comments, then posts one comment with `github_write`, with `d:d-moe04g` as `allowance` ("The intake direction"):
 the crewmate line ("What a round answers"),
 "A review of version `<first 7 characters>` found nothing to change before its checks run.
 GitHub starts them by itself once it has room, and a maintainer brings `main` in if it conflicts, so nothing waits on you.",
@@ -2318,13 +2380,13 @@ On such a version the review brings `main` in as soon as it sees the conflict an
 
 To bring `main` in, it takes step 1 of "Carrying it to the merge" in its working copy, pushing nothing.
 
-It shows no card when all of these hold (the maintainer's directions `d:d-iv2d2b` and `d:d-m261wr`):
+It shows no card when all of these hold (the maintainer's directions `d:d-moe04g` and `d:d-m261wr`):
 
 - the version changes nothing in `.github/`;
 - the update changes no check file (`docs/public-ci.md`, "Outside contributors") to anything but what `main` holds;
 - `GITHUB_STARTS` is true on `main`.
 
-It then takes steps 2 to 4 of that section, with the intake direction's id as `allowance` for the comment: it comments, pushes the update and reviews it.
+It then takes steps 2 to 4 of that section, with `d:d-moe04g` as `allowance` for the comment: it comments, pushes the update and reviews it.
 Once that review finds nothing to change, it posts a pass for the update's own version ("The review").
 An update of a version a review passed keeps that version's place ("Check starts").
 
@@ -2613,6 +2675,10 @@ It checks each draft:
   and its waiting task stays.
   A reply that names the version a reproduce step reproduced on needs no such reading:
   it passes when that step's report says so and `high: no`.
+  One that names the version GitHub's machines reproduced it on gets that reading,
+  since their `high` decides nothing by itself ("After the reproduce step");
+  its entry copies the same facts and what the lab's run showed,
+  and the next round gives a bug read as high priority its `accepted` reply and its fix.
   Run `draft-check.mjs` on it with `--bug`,
   the issue's labels as just read (`--labels "needs triage,bug"`),
   and `--reproduced-on` when the reply names a version:
@@ -2626,6 +2692,8 @@ It checks each draft:
   and each claim in it passes the checks above.
   A release it names as holding the waiting task's work does hold it,
   and that waiting task is dropped once the reply reached GitHub.
+- **A `needs-info` or `declined` reply after a local step did not reproduce**:
+  once the reply reaches GitHub, the send task's report asks the first mate to drop its waiting task with a `drop` line ("For the first mate").
 - **A thank-you**,
   which the round drafts after a comment that came after the crew's last reply ("A comment after the crew's last reply") or,
   with no such comment,
@@ -2840,6 +2908,18 @@ or a picks task for an ask,
 whose goal names the closed follow-up's key and the item's number.
 Either checks the reply again against the item as it then stands,
 and one that no longer fits goes to the next round.
+If the waiting task was already dropped before a reply after the reproduce step could go out,
+the first mate first uses any open waiting task for that issue,
+or files a replacement on request as in "When the work ends".
+The open task must name the same issue and carry the finished reproduce step in its waits,
+along with any other waits the draft relies on that still belong to the issue.
+The first mate gives the send task the open waiting task's key beside the follow-up's key and the item's number,
+without reading the draft.
+A send task that finds the waiting task missing reports it instead of sending;
+the first mate restores the wait before filing a fresh send task for the held draft.
+The sender uses the open waiting task in place of the dropped one and checks the item and the draft again,
+including the issue address, the finished step in the open task's waits and every claim the draft makes.
+Neither the first mate nor the sender starts the waiting task, reruns the reproduce step or starts a fix to send the reply.
 
 ### What is odd
 
@@ -2894,12 +2974,11 @@ The on-request task waits on the filed reproduce or plan step.
 Its wait on that step moves to the fix, or the plan's build pieces, once their basis names the step, and the first mate adds work filed on any other basis to its waits itself (`docs/task-graph.md`, "A side-effect task").
 When the step ends with nothing built on it,
 the first mate hears once that nothing merged;
-it drops the waiting task only when the step did not reproduce,
-since the maintainer's ask,
-close or keep then has its own reply or silence,
-or reported `high: no`,
-since the pull-request-welcome reply then ends it ("After the reproduce step");
-a reproduced bug whose fix never starts,
+it keeps the waiting task open when the reproduce step reports `high: no` after reproducing the bug,
+or did not reproduce and reports `ask` or `close`.
+The send task checks the reply against that open task and asks the first mate to drop it only after the reply reaches GitHub ("After the reproduce step", "The send task").
+The first mate drops it without a send when the step did not reproduce and reports `keep`, since no reply goes out.
+A reproduced bug whose fix never starts,
 and a plan never built,
 are stopped work (below).
 
@@ -3362,6 +3441,7 @@ A round handles one ending itself:
   its goal the evaluation for one whose case is a number,
   with no reply,
   since the reporter has nothing new to hear.
+  A bug that GitHub's machines try now or reproduced is not one of these ("Who tries a bug").
   This happens when the maintainer pressed Not now on the card, or left the offer unanswered.
   The offer comes back until a pick is taken under the direction or selected on the flagged card ("Offers", "After the click").
   An idea labeled `pr-welcome` is skipped:
@@ -3396,7 +3476,7 @@ but for two comments that scripts with no model post on an `accepted` pull reque
 the request for missing basics and the one with which the timer gives a reviewed version back ("Missing basics").
 Thank-yous go out from a workflow of their own ("Thanked on GitHub").
 GitHub also reviews pull requests, and says nothing of what it finds while `GITHUB_REVIEWS` is off ("Reviewed on GitHub").
-A bug's reproduction runs on GitHub too, and its reply and fix stay the local rounds' ("Reproduced on GitHub").
+A bug is tried on GitHub first, and its reply and fix stay the local rounds' ("Who tries a bug").
 
 It starts on a new issue, a new comment, every 30 minutes and on a manual start with item numbers, one run at a time, and its steps are jobs on GitHub's hosted Ubuntu.
 A manual start is how to have GitHub read named issues again at once,
@@ -3610,7 +3690,7 @@ Two labels hand an issue to the local rounds:
 
 | Label | The issue |
 | --- | --- |
-| `needs reproduce` | a high priority bug with steps, with its first reply from GitHub only when GitHub's replies are on and its readers agreed on the priority; a round sends any first reply it lacks and files its reproduce step ("Reproduce first") |
+| `needs reproduce` | a high priority bug with steps, with its first reply from GitHub only when GitHub's replies are on and its readers agreed on the priority; a round sends any first reply it lacks, and files its reproduce step once it is the crew's to try ("Who tries a bug") |
 | `needs maintainer` | any other issue GitHub did not answer, such as every idea and question and each issue its agents could not read, one whose reply landed without its mark, or one an outside account wrote on after the last reply, which is owed a reply to that |
 
 An issue carries at most one of them, GitHub's side skips an issue with either, and every disposition of the triage mark takes both off.
@@ -3647,7 +3727,9 @@ which lists every open issue with either label in one artifact,
 kept 14 days:
 `index.json` holds numbers,
 labels,
-times and file names alone,
+times,
+file names and, as `tries`, who tries each bug labeled `needs reproduce` ("Who tries a bug"),
+and nothing of an issue's words,
 and `digests-N.json` hold the newest digest of each issue,
 at most 20 in a file,
 each with GitHub's draft for the same outside act as `github` ("A draft from GitHub").
@@ -3667,12 +3749,68 @@ picked as the day's count is,
 so an issue keeps its digest and its draft while it waits;
 one with none is listed without a file and a round reads it itself.
 A successful run is the event the Outside intake hand-off rule waits for ("The rule"); a run that handed nothing over starts none.
-`intake-lab.yml` starts one too, with no run's digests to add, when the lab holds something the newest hand-off does not tell.
+`intake-lab.yml` starts one too, with no run's digests to add, when the lab holds something the newest hand-off does not tell, or a bug's time with GitHub passed.
 A round that is already open takes no new start, and the next one lists every labeled issue still waiting that no round owed nothing.
+
+### Who tries a bug
+
+GitHub's machines try a high priority bug first ("Reproduced on GitHub"),
+and the crew tries only what they cannot take or did not reproduce.
+One side at a time has a bug, and each time GitHub has one it ends, so no bug is tried in both places at once and none is left untried.
+
+The hand-off says whose each bug labeled `needs reproduce` is, with no model (`scripts/intake/reproduce/who-tries.mjs`),
+and writes it as `tries` in `index.json` ("The hand-off").
+The lab, the list and the proposers all read that one record:
+
+| The bug | Whose it is |
+| --- | --- |
+| has steps, a version with a release tag and a computer to run on, and the lab is on | GitHub's for 12 hours at most after it got its label |
+| has no steps, no version with a release tag, or only a phone to run on | the crew's at once |
+| is first handed over while the lab is paused or off | the crew's at once |
+| GitHub's try ended and did not reproduce it: it did not show, the second run did not see it, or the try failed or was stopped, by the plan's limit among others | the crew's at the next hand-off, which starts within about half an hour |
+| found no place within the day's limit, or its try was lost and left no result | the crew's once its 12 hours passed |
+| is GitHub's when the lab pauses or goes off | the crew's 4 hours after the hand-off that says so at most, since a try may still run |
+| GitHub reproduced it | nobody's: it gets no reproduce step, and the round takes it on from the result ("After the reproduce step") |
+| carries no `needs reproduce`, such as one labeled `needs maintainer`, or `pr-welcome` and now judged high priority | the crew's at once, since GitHub never tries it |
+
+The lab starts a bug only in the first 8 of those 12 hours (`START_HOURS` in `scripts/intake/sending.mjs`).
+The other 4 (`TRY_HOURS`) let a try that runs end, an hour more than its jobs' limits add up to,
+so none still runs when the crew's time comes.
+The time counts from the label, never from a hand-off,
+so a hand-off that comes late gives GitHub no more of it,
+and a later one only ever ends it sooner.
+A bug that became the crew's stays the crew's while its label stays on.
+When a hand-off cannot read the lab or the release tags, each bug keeps the time it had;
+when it cannot read when a bug got its label, the time counts from when its issue was filed.
+A bug labeled since the newest hand-off counts as GitHub's until the next one says,
+and as the crew's 12 hours after the later of that hand-off and the issue's last change.
+
+A round learns that GitHub's time with a bug ended from the hand-off `intake-lab.yml` then starts, as each hand-off starts a round ("The rule").
+It looks every 30 minutes for a try that ended, a lab that went off or on, and a bug whose time passed.
+The list then holds the bug again, even one a round owed nothing ("Nothing owed").
+
+**While GitHub has a bug**, a round sends the first reply it lacks and files no reproduce step and no waiting task for it.
+Before a proposer files a reproduce step for a bug labeled `needs reproduce`, it asks whose the bug is:
+`node scripts/intake/owed-items.mjs who-tries --dir DIR --repo OWNER/REPO N N`, DIR a folder in its temporary folder, prints the reads still to save, each as one whole command;
+it runs each as printed and asks again until the script answers for each number.
+It files the step only where the answer is that the crew tries the bug.
+
+**The crew's step runs on a Mac** unless the report names Windows, Linux or a phone, and the script's answer then says `on a Mac`.
+GitHub tries a bug on Linux unless it involves the Mac itself ("The read"),
+so a fault only a Mac shows stays unseen there when the report does not say so.
+
+**A reproduce step that runs goes on**, whoever has the bug, and its result decides ("After the reproduce step").
+One that is filed and has not started waits while GitHub has the bug:
+the list names its issue on its `For the first mate: hold` line ("For the first mate"),
+and the first mate starts it once a later list leaves the issue out.
+When GitHub reproduced the bug, the proposer asks the first mate to drop that step.
+A list that failed changes nothing: what the one before it held stays held.
+
+A bug the crew already promised to fix keeps its fix, whatever GitHub's machines find.
 
 ### Reproduced on GitHub
 
-A public repository of its own, `infinitary-labs/reproduce-lab`, tries each bug labeled `needs reproduce` on GitHub's machines beside the local step, whichever comes first.
+A public repository of its own, `infinitary-labs/reproduce-lab`, tries each bug labeled `needs reproduce` on GitHub's machines before the crew does ("Who tries a bug").
 It holds two workflow files, copies of `scripts/intake/reproduce/lab`, and one secret, a dedicated Claude account's token.
 The scripts run from this repository's `main`.
 A change to either file lands here first, where `tests/intake-reproduce-workflow.test.ts` holds its fences, and is then brought to the lab.
@@ -3680,17 +3818,20 @@ A change to either file lands here first, where `tests/intake-reproduce-workflow
 It starts every 30 minutes while its repository variable `TIMER` is `on`, and by hand, never on an issue, a comment or a pull request:
 
 1. **List**, with no model (`list.mjs`):
-   the newest hand-off's bugs labeled `needs reproduce`,
+   the newest hand-off's bugs labeled `needs reproduce` that are GitHub's to start,
    newest filed first,
    each once for each outside act and once more when a run was lost.
-   It starts at most 6 at once and 12 a Pacific day,
+   It starts at most `BUGS_PER_RUN` at once and `BUGS_PER_DAY` a Pacific day,
+   which that file alone sets,
    and none for the rest of a day in which the plan's limit stopped a run,
    since GitHub's reading uses the same plan.
-   A bug with no steps,
-   no version that has a release tag or only a phone to run on keeps its local step alone.
+   A bug it finds no place for in time is the crew's to try,
+   as is one with no steps,
+   no version that has a release tag or only a phone to run on.
 2. **Reproduce** (`agent.mjs`):
-   Claude Code on Claude Opus 5.5 builds the app's public source at that version on the digest's platform,
-   Linux when it names none,
+   Claude Code on Claude Opus 5.5 builds the app's public source at that version,
+   on Windows for a bug seen there,
+   on a Mac only for one that involves the Mac itself ("The read") and on Linux for any other,
    and writes a script that shows the failure,
    within 45 minutes.
    It reads only the digest's version,
@@ -3718,14 +3859,14 @@ It starts every 30 minutes while its repository variable `TIMER` is `on`, and by
 A bug counts as reproduced only when the agent said so on Claude Opus 5.5,
 the watcher read a clean and whole log,
 and the run with no model saw the same failure (`tests/intake-reproduce.test.ts` tries every combination).
-Any other result posts nothing and hands nothing over, so the bug keeps its local step.
+Any other result posts nothing and makes the bug the crew's to try.
 
 The lab can write nothing here:
 its own token reaches only its own repository,
 and only its watcher may change anything there.
 This side reads it instead.
 `intake-lab.yml` looks every 30 minutes,
-and starts a hand-off only for a reproduction or a pause the newest one does not tell ("The hand-off").
+and starts a hand-off only for a try that ended, a pause or a bug's time with GitHub that the newest one does not tell ("The hand-off").
 
 **What holds the agent.**
 It has a shell and no container around it, the maintainer's choice, since the account it runs on holds nothing else and can be canceled:
@@ -3747,6 +3888,7 @@ and the prompt, auto mode, the deny rules and the watcher are what stand against
 
 **When it pauses.**
 The list step reports it, and one card asks the maintainer.
+Until the lab runs again, the crew tries the bugs ("Who tries a bug").
 The stop is the account's:
 at claude.ai,
 Settings,

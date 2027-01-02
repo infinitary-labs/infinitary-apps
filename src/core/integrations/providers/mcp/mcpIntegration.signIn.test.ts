@@ -174,6 +174,32 @@ describe("an MCP server that asks for a sign-in", () => {
     expect(world.row()?.health).toBe("ok");
   });
 
+  // #799: the key it gives only for `offline_access` was never asked for.
+  it("outlasts its access key and a restart where the sign-in gives a lasting key only for offline_access", async () => {
+    const world = await signInWorld("modern", { offline: true, listed: ["openid"] });
+    await world.add();
+    allowIntegrationReads(world.service);
+    world.clock.now += 61 * 60_000;
+    expect((await world.list()).text).toContain(`1. ${SAMPLE_NOTES[0]}`);
+    expect(world.standIn.renewals).toHaveLength(1);
+
+    await world.service.dispose();
+    const relaunched = serviceIn(world.root, world.secrets.restart(), {
+      now: () => world.clock.now,
+    });
+    opened.push({ service: relaunched.service, close: relaunched.close });
+    await relaunched.binding.moveKeys();
+    const listed = await relaunched.service.call(
+      task,
+      "Notes",
+      "list_notes",
+      {},
+      "To perform the task’s requested action.",
+    );
+    expect(listed.text).toContain(`1. ${SAMPLE_NOTES[0]}`);
+    expect(world.pages).toHaveLength(1);
+  });
+
   it("turns signed out when the sign-in refuses its lasting key, and signs in again keeping its switches", async () => {
     const world = await signInWorld("modern");
     await world.add();

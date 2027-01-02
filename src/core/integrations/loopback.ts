@@ -26,6 +26,8 @@ export type LoopbackAnswer = { code: string; iss?: string };
 export class LoopbackError extends Error {
   /** Another program holds the port it was to listen on. */
   taken?: true;
+  /** The error code the place's page sent the browser back with (RFC 6749 §4.1.2.1). */
+  refused?: string;
 }
 
 export type Loopback = {
@@ -151,14 +153,15 @@ function waitForCode(
       signal.removeEventListener("abort", cancelled);
       const iss = url.searchParams.get("iss");
       if (code) resolve({ code, ...(iss ? { iss } : {}) });
-      else
-        reject(
+      else {
+        const refusal = new LoopbackError(
           error === "access_denied"
-            ? new LoopbackError(`The sign-in was declined on ${name}'s page.`)
-            : new LoopbackError(
-                `${name} did not sign in${error ? ` (${cutText(error, 64)})` : ""}.`,
-              ),
+            ? `The sign-in was declined on ${name}'s page.`
+            : `${name} did not sign in${error ? ` (${cutText(error, 64)})` : ""}.`,
         );
+        if (error) refusal.refused = error;
+        reject(refusal);
+      }
     });
   });
 }

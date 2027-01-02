@@ -767,6 +767,16 @@ It stays so through Check now and a restart until someone signs in.
 The binding keeps each address's latest 401 challenge in memory, so Sign in uses the documents that 401 named when the handshake asks for nothing.
 A bare 401 with no challenge, or one heard before a restart, signs in through the well-known addresses instead (RFC 9728 §3).
 Its documents name where its sign-in lives (RFC 9728, RFC 8414); Infinitary registers itself there as a new app for this server alone (RFC 7591), opens the sign-in page in the person's browser, and takes the code the browser brings back to this computer's loopback address (`src/core/integrations/loopback.ts`, which Google's sign-in uses too).
+It asks the scopes the server's 401 or document names,
+and `offline_access` beside them when the sign-in's own document lists that scope,
+since some sign-ins give a lasting key only for it (`scopeToAsk`);
+the page then asks for consent at each sign-in.
+An app of the person's own asks it too,
+unless the app was made from a fixed list (Slack, X),
+but forces no consent page for it, since a company may let only an administrator approve apps;
+a strict OpenID sign-in then gives that app no lasting key, and it lasts as long as its access key.
+A sign-in that refuses it runs once more without it, and then lasts as long as its access key:
+the page sends the browser back with `invalid_scope`, or the registration or the key trade is refused for a reason that may be the scope (`mayRefuseScope`), never for passing trouble such as a 503.
 PKCE (S256) ties the code to the sign-in, the state ties the browser's answer to the page, the issuer the browser brings back is checked (RFC 9207), and the keys are asked for this server alone (RFC 8707).
 A sign-in that does not let Infinitary register itself is refused before the browser opens, in words saying to register an app of the person's own there and connect with it under "Use an app of your own".
 Every request of the sign-in goes through `guardedSignInFetch`, ending at Cancel or after 30 seconds without an answer, at whatever address the documents name, since a sign-in often lives at another address than the server: each is https, resolves its name again, connects only to the checked addresses and follows no redirect.

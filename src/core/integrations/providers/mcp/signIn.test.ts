@@ -1,12 +1,13 @@
-import { MCP_OWN_APP_PORT } from "@shared/integrations";
+import { MCP_OWN_APP_PORT, mcpOwnAppReturn } from "@shared/integrations";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { requestDeadlinesOnLoadClock, unitLoadClock } from "../../../../../tests/helpers/budgets";
+import { claimedPort } from "../../../../../tests/helpers/claimedPort";
 import {
   type SignInStandIn,
   type SignInStandInOptions,
   serveSignInNotes,
 } from "../../../../../tests/helpers/mcpSignInStandIn";
-import { type McpChallenge, signInToServer } from "./signIn";
+import { type McpChallenge, type McpOwnApp, signInToServer } from "./signIn";
 
 /**
  * Issue #799: a sign-in that gives a lasting key only for `offline_access`
@@ -23,7 +24,11 @@ afterEach(async () => {
   for (const standIn of served.splice(0)) await standIn.close();
 });
 
-async function signIn(options: SignInStandInOptions, challenge: McpChallenge = {}) {
+async function signIn(
+  options: SignInStandInOptions,
+  challenge: McpChallenge = {},
+  own: { app: McpOwnApp; declared: readonly string[]; port: number } | undefined = undefined,
+) {
   const standIn = await serveSignInNotes("modern", options);
   served.push(standIn);
   const pages: URL[] = [];
@@ -34,7 +39,8 @@ async function signIn(options: SignInStandInOptions, challenge: McpChallenge = {
     challenge,
     signal: new AbortController().signal,
     now: Date.now,
-    appPort: MCP_OWN_APP_PORT,
+    appPort: own?.port ?? MCP_OWN_APP_PORT,
+    ...(own ? { app: own.app, declared: own.declared } : {}),
     open: async (page) => {
       pages.push(new URL(page));
       await standIn.browse(page);
@@ -71,5 +77,22 @@ describe("the scopes an MCP sign-in asks", () => {
       { scope: "notes:read notes:write" },
     );
     expect(page?.getAll("prompt")).toEqual(["login", "select_account"]);
+  });
+
+  // The app's declared list bounds the scopes (its sign-in page refuses one the
+  // app lacks), so offline_access, which no manifest declares, is not added.
+  it("adds nothing to the scopes an own app declares", async () => {
+    const port = await claimedPort();
+    const { page } = await signIn(
+      {
+        offline: true,
+        register: false,
+        ownApp: { id: "own-app-1", redirect: mcpOwnAppReturn(port), scopes: ["notes:read"] },
+      },
+      { scope: "notes:read notes:write" },
+      { app: { clientId: "own-app-1" }, declared: ["notes:read"], port },
+    );
+    expect(page?.get("scope")).toBe("notes:read");
+    expect(page?.getAll("prompt")).toEqual([]);
   });
 });

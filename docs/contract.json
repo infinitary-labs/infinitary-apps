@@ -46836,6 +46836,10 @@
                       },
                       "version": {
                         "type": "string"
+                      },
+                      "anywhere": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -49654,6 +49658,10 @@
                         },
                         "version": {
                           "type": "string"
+                        },
+                        "anywhere": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -52763,6 +52771,10 @@
                         },
                         "version": {
                           "type": "string"
+                        },
+                        "anywhere": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -59524,6 +59536,10 @@
                           },
                           "version": {
                             "type": "string"
+                          },
+                          "anywhere": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -62657,6 +62673,10 @@
                         },
                         "version": {
                           "type": "string"
+                        },
+                        "anywhere": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -65733,6 +65753,10 @@
                     },
                     "version": {
                       "type": "string"
+                    },
+                    "anywhere": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -102931,6 +102955,10 @@
                           },
                           "version": {
                             "type": "string"
+                          },
+                          "anywhere": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -103164,6 +103192,10 @@
                       },
                       "version": {
                         "type": "string"
+                      },
+                      "anywhere": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -119564,6 +119596,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "anywhere": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -119661,6 +119697,40 @@
                                               "type": "string",
                                               "minLength": 1,
                                               "maxLength": 1000
+                                            },
+                                            "terminal": {
+                                              "type": "object",
+                                              "properties": {
+                                                "command": {
+                                                  "type": "string",
+                                                  "minLength": 1
+                                                },
+                                                "on": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 128
+                                                  }
+                                                },
+                                                "folder": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 1024
+                                                },
+                                                "version": {
+                                                  "type": "string"
+                                                },
+                                                "anywhere": {
+                                                  "type": "boolean",
+                                                  "const": true
+                                                }
+                                              },
+                                              "required": [
+                                                "command",
+                                                "on"
+                                              ]
                                             }
                                           }
                                         }
@@ -119851,6 +119921,118 @@
                                 "runId",
                                 "computer",
                                 "at"
+                              ]
+                            },
+                            "commandChange": {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "firstmate",
+                                    "crewmate",
+                                    "refiled"
+                                  ]
+                                },
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "generation": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "previous": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "by",
+                                "at",
+                                "generation",
+                                "previous"
+                              ]
+                            },
+                            "commandNext": {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "terminal": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "taskId"
                               ]
                             }
                           },
@@ -122626,6 +122808,10 @@
                                     },
                                     "version": {
                                       "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
                                     }
                                   },
                                   "required": [
@@ -122723,6 +122909,40 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "maxLength": 1000
+                                      },
+                                      "terminal": {
+                                        "type": "object",
+                                        "properties": {
+                                          "command": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "on": {
+                                            "minItems": 1,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          },
+                                          "folder": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                          },
+                                          "version": {
+                                            "type": "string"
+                                          },
+                                          "anywhere": {
+                                            "type": "boolean",
+                                            "const": true
+                                          }
+                                        },
+                                        "required": [
+                                          "command",
+                                          "on"
+                                        ]
                                       }
                                     }
                                   }
@@ -122913,6 +123133,118 @@
                           "runId",
                           "computer",
                           "at"
+                        ]
+                      },
+                      "commandChange": {
+                        "type": "object",
+                        "properties": {
+                          "by": {
+                            "type": "string",
+                            "enum": [
+                              "firstmate",
+                              "crewmate",
+                              "refiled"
+                            ]
+                          },
+                          "taskId": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "previous": {
+                            "type": "object",
+                            "properties": {
+                              "command": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "on": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "folder": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024
+                              },
+                              "version": {
+                                "type": "string"
+                              },
+                              "anywhere": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "command",
+                              "on"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "by",
+                          "at",
+                          "generation",
+                          "previous"
+                        ]
+                      },
+                      "commandNext": {
+                        "type": "object",
+                        "properties": {
+                          "taskId": {
+                            "type": "string"
+                          },
+                          "terminal": {
+                            "type": "object",
+                            "properties": {
+                              "command": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "on": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "folder": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024
+                              },
+                              "version": {
+                                "type": "string"
+                              },
+                              "anywhere": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "command",
+                              "on"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "taskId"
                         ]
                       }
                     },
@@ -125595,6 +125927,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "anywhere": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -125692,6 +126028,40 @@
                                               "type": "string",
                                               "minLength": 1,
                                               "maxLength": 1000
+                                            },
+                                            "terminal": {
+                                              "type": "object",
+                                              "properties": {
+                                                "command": {
+                                                  "type": "string",
+                                                  "minLength": 1
+                                                },
+                                                "on": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 128
+                                                  }
+                                                },
+                                                "folder": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 1024
+                                                },
+                                                "version": {
+                                                  "type": "string"
+                                                },
+                                                "anywhere": {
+                                                  "type": "boolean",
+                                                  "const": true
+                                                }
+                                              },
+                                              "required": [
+                                                "command",
+                                                "on"
+                                              ]
                                             }
                                           }
                                         }
@@ -125882,6 +126252,118 @@
                                 "runId",
                                 "computer",
                                 "at"
+                              ]
+                            },
+                            "commandChange": {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "firstmate",
+                                    "crewmate",
+                                    "refiled"
+                                  ]
+                                },
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "generation": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "previous": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "by",
+                                "at",
+                                "generation",
+                                "previous"
+                              ]
+                            },
+                            "commandNext": {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "terminal": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "taskId"
                               ]
                             }
                           },
@@ -128537,6 +129019,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "anywhere": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -128634,6 +129120,40 @@
                                               "type": "string",
                                               "minLength": 1,
                                               "maxLength": 1000
+                                            },
+                                            "terminal": {
+                                              "type": "object",
+                                              "properties": {
+                                                "command": {
+                                                  "type": "string",
+                                                  "minLength": 1
+                                                },
+                                                "on": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 128
+                                                  }
+                                                },
+                                                "folder": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 1024
+                                                },
+                                                "version": {
+                                                  "type": "string"
+                                                },
+                                                "anywhere": {
+                                                  "type": "boolean",
+                                                  "const": true
+                                                }
+                                              },
+                                              "required": [
+                                                "command",
+                                                "on"
+                                              ]
                                             }
                                           }
                                         }
@@ -128824,6 +129344,118 @@
                                 "runId",
                                 "computer",
                                 "at"
+                              ]
+                            },
+                            "commandChange": {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "firstmate",
+                                    "crewmate",
+                                    "refiled"
+                                  ]
+                                },
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "generation": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "previous": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "by",
+                                "at",
+                                "generation",
+                                "previous"
+                              ]
+                            },
+                            "commandNext": {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "terminal": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "taskId"
                               ]
                             }
                           },
@@ -142691,6 +143323,10 @@
                                       },
                                       "version": {
                                         "type": "string"
+                                      },
+                                      "anywhere": {
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [
@@ -142788,6 +143424,40 @@
                                           "type": "string",
                                           "minLength": 1,
                                           "maxLength": 1000
+                                        },
+                                        "terminal": {
+                                          "type": "object",
+                                          "properties": {
+                                            "command": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "on": {
+                                              "minItems": 1,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 128
+                                              }
+                                            },
+                                            "folder": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 1024
+                                            },
+                                            "version": {
+                                              "type": "string"
+                                            },
+                                            "anywhere": {
+                                              "type": "boolean",
+                                              "const": true
+                                            }
+                                          },
+                                          "required": [
+                                            "command",
+                                            "on"
+                                          ]
                                         }
                                       }
                                     }
@@ -142978,6 +143648,118 @@
                             "runId",
                             "computer",
                             "at"
+                          ]
+                        },
+                        "commandChange": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "firstmate",
+                                "crewmate",
+                                "refiled"
+                              ]
+                            },
+                            "taskId": {
+                              "type": "string"
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "at": {
+                              "type": "number"
+                            },
+                            "generation": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "previous": {
+                              "type": "object",
+                              "properties": {
+                                "command": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "on": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  }
+                                },
+                                "folder": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "anywhere": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "command",
+                                "on"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "by",
+                            "at",
+                            "generation",
+                            "previous"
+                          ]
+                        },
+                        "commandNext": {
+                          "type": "object",
+                          "properties": {
+                            "taskId": {
+                              "type": "string"
+                            },
+                            "terminal": {
+                              "type": "object",
+                              "properties": {
+                                "command": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "on": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  }
+                                },
+                                "folder": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "anywhere": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "command",
+                                "on"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "taskId"
                           ]
                         }
                       },
@@ -145682,6 +146464,10 @@
                                       },
                                       "version": {
                                         "type": "string"
+                                      },
+                                      "anywhere": {
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [
@@ -145779,6 +146565,40 @@
                                           "type": "string",
                                           "minLength": 1,
                                           "maxLength": 1000
+                                        },
+                                        "terminal": {
+                                          "type": "object",
+                                          "properties": {
+                                            "command": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "on": {
+                                              "minItems": 1,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 128
+                                              }
+                                            },
+                                            "folder": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 1024
+                                            },
+                                            "version": {
+                                              "type": "string"
+                                            },
+                                            "anywhere": {
+                                              "type": "boolean",
+                                              "const": true
+                                            }
+                                          },
+                                          "required": [
+                                            "command",
+                                            "on"
+                                          ]
                                         }
                                       }
                                     }
@@ -145969,6 +146789,118 @@
                             "runId",
                             "computer",
                             "at"
+                          ]
+                        },
+                        "commandChange": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "firstmate",
+                                "crewmate",
+                                "refiled"
+                              ]
+                            },
+                            "taskId": {
+                              "type": "string"
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "at": {
+                              "type": "number"
+                            },
+                            "generation": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "previous": {
+                              "type": "object",
+                              "properties": {
+                                "command": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "on": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  }
+                                },
+                                "folder": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "anywhere": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "command",
+                                "on"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "by",
+                            "at",
+                            "generation",
+                            "previous"
+                          ]
+                        },
+                        "commandNext": {
+                          "type": "object",
+                          "properties": {
+                            "taskId": {
+                              "type": "string"
+                            },
+                            "terminal": {
+                              "type": "object",
+                              "properties": {
+                                "command": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "on": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  }
+                                },
+                                "folder": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "anywhere": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "command",
+                                "on"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "taskId"
                           ]
                         }
                       },
@@ -148675,6 +149607,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "anywhere": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -148772,6 +149708,40 @@
                                               "type": "string",
                                               "minLength": 1,
                                               "maxLength": 1000
+                                            },
+                                            "terminal": {
+                                              "type": "object",
+                                              "properties": {
+                                                "command": {
+                                                  "type": "string",
+                                                  "minLength": 1
+                                                },
+                                                "on": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 128
+                                                  }
+                                                },
+                                                "folder": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 1024
+                                                },
+                                                "version": {
+                                                  "type": "string"
+                                                },
+                                                "anywhere": {
+                                                  "type": "boolean",
+                                                  "const": true
+                                                }
+                                              },
+                                              "required": [
+                                                "command",
+                                                "on"
+                                              ]
                                             }
                                           }
                                         }
@@ -148962,6 +149932,118 @@
                                 "runId",
                                 "computer",
                                 "at"
+                              ]
+                            },
+                            "commandChange": {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "firstmate",
+                                    "crewmate",
+                                    "refiled"
+                                  ]
+                                },
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "generation": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "previous": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "by",
+                                "at",
+                                "generation",
+                                "previous"
+                              ]
+                            },
+                            "commandNext": {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "terminal": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "taskId"
                               ]
                             }
                           },
@@ -204932,6 +206014,10 @@
                             },
                             "version": {
                               "type": "string"
+                            },
+                            "anywhere": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -207163,6 +208249,41 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 1000
+                      },
+                      "terminal": {
+                        "type": "object",
+                        "properties": {
+                          "command": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "on": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "folder": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1024
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "anywhere": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "command",
+                          "on"
+                        ],
+                        "additionalProperties": false
                       }
                     }
                   },
@@ -208954,6 +210075,10 @@
                             },
                             "version": {
                               "type": "string"
+                            },
+                            "anywhere": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -210406,6 +211531,10 @@
                                 },
                                 "version": {
                                   "type": "string"
+                                },
+                                "anywhere": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -229899,6 +231028,10 @@
                       },
                       "version": {
                         "type": "string"
+                      },
+                      "anywhere": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -235538,6 +236671,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "anywhere": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -235635,6 +236772,40 @@
                                               "type": "string",
                                               "minLength": 1,
                                               "maxLength": 1000
+                                            },
+                                            "terminal": {
+                                              "type": "object",
+                                              "properties": {
+                                                "command": {
+                                                  "type": "string",
+                                                  "minLength": 1
+                                                },
+                                                "on": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 128
+                                                  }
+                                                },
+                                                "folder": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 1024
+                                                },
+                                                "version": {
+                                                  "type": "string"
+                                                },
+                                                "anywhere": {
+                                                  "type": "boolean",
+                                                  "const": true
+                                                }
+                                              },
+                                              "required": [
+                                                "command",
+                                                "on"
+                                              ]
                                             }
                                           }
                                         }
@@ -235825,6 +236996,118 @@
                                 "runId",
                                 "computer",
                                 "at"
+                              ]
+                            },
+                            "commandChange": {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "firstmate",
+                                    "crewmate",
+                                    "refiled"
+                                  ]
+                                },
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "generation": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "previous": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "by",
+                                "at",
+                                "generation",
+                                "previous"
+                              ]
+                            },
+                            "commandNext": {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "terminal": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "taskId"
                               ]
                             }
                           },
@@ -238551,6 +239834,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "anywhere": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -238648,6 +239935,40 @@
                                               "type": "string",
                                               "minLength": 1,
                                               "maxLength": 1000
+                                            },
+                                            "terminal": {
+                                              "type": "object",
+                                              "properties": {
+                                                "command": {
+                                                  "type": "string",
+                                                  "minLength": 1
+                                                },
+                                                "on": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 128
+                                                  }
+                                                },
+                                                "folder": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 1024
+                                                },
+                                                "version": {
+                                                  "type": "string"
+                                                },
+                                                "anywhere": {
+                                                  "type": "boolean",
+                                                  "const": true
+                                                }
+                                              },
+                                              "required": [
+                                                "command",
+                                                "on"
+                                              ]
                                             }
                                           }
                                         }
@@ -238838,6 +240159,118 @@
                                 "runId",
                                 "computer",
                                 "at"
+                              ]
+                            },
+                            "commandChange": {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "firstmate",
+                                    "crewmate",
+                                    "refiled"
+                                  ]
+                                },
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "generation": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "previous": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "by",
+                                "at",
+                                "generation",
+                                "previous"
+                              ]
+                            },
+                            "commandNext": {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "terminal": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    },
+                                    "anywhere": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "taskId"
                               ]
                             }
                           },

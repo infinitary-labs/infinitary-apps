@@ -49,6 +49,18 @@ export function herePress(card: Pick<Card, "actions">): TerminalHerePress | unde
   return undefined;
 }
 
+/**
+ * The step an open terminal stands for: the run keeps the one it ran, and a prompt reads its card
+ * as it is now, unless the step's command was corrected meanwhile. Then it keeps the command it
+ * showed, which a Return is refused for, so no Return runs one the person has not read.
+ */
+export function shownPress(card: Pick<Card, "actions">, open: StepTerminal): TerminalHerePress {
+  const now = open.run ? undefined : herePress(card);
+  return now && now.command === open.press.command && now.folder === open.press.folder
+    ? now
+    : open.press;
+}
+
 /** Whether a card's button starts its step's command. */
 export function runsStep({ effect }: Pick<CardAction, "effect">): boolean {
   return (

@@ -15,11 +15,23 @@ import { startSshServer } from "../helpers/sshServer";
 import { cardBody } from "./frames";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { startHelper } from "./helperRun";
+import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { readInMain } from "./mainProcess";
 import { joinByLink } from "./replacedPage";
+import { captainWords } from "./scenarios/agentsReach";
 import { showCard, shownCard, shownEntry } from "./stack";
-import { openStep, seed, showStep, stepCard, TITLE, thread } from "./terminalStepCard";
+import {
+  keyboard,
+  openHere,
+  openStep,
+  pane,
+  seed,
+  showStep,
+  stepCard,
+  TITLE,
+  thread,
+} from "./terminalStepCard";
 import { pressKey, untilFocused } from "./windowKeys";
 
 /**
@@ -414,6 +426,80 @@ test("I ran it myself finishes the step from a window in front of none of its co
         ),
       )
       .toBe(false);
+  } finally {
+    await launched.close();
+  }
+});
+
+// docs/required-actions.md, "Correcting the command": the first mate puts a wrong command right in place.
+test("a corrected command shows on the card, and a prompt opened before it runs nothing", async () => {
+  test.setTimeout(120_000);
+  const ran = join(scratchDir("infinitary-terminal-step-"), "ran");
+  const wrong = `: > '${ran}'; echo wrong`;
+  const right = "echo switched";
+  const reason = "It named the other Mac's system";
+  const userDataDir = scratchDir("infinitary-terminal-step-");
+  const row = seed(userDataDir, wrong, ["this-mac"]);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page } = await showStep(launched, row);
+    if (!launched.mockProvider) throw new Error("This journey scripts the first mate's correction");
+    const body = cardBody(page, TITLE);
+    await expect(body.locator("pre")).toHaveText(wrong);
+    await openHere(page);
+    const generation = await page.evaluate(async (id) => {
+      const card = (await window.infinitary.cards.list()).find((open) => open.id === id);
+      const effect = card?.actions.find((action) => action.id === "run-here")?.effect;
+      return effect?.kind === "host" ? JSON.parse(effect.arg ?? "{}").generation : undefined;
+    }, stepCard(row.id));
+    const words = "The step's command names the other Mac";
+    const turn = launched.mockProvider.scriptFirstmateTurn(captainWords(words), [
+      {
+        name: "update_task",
+        args: {
+          task: row.key,
+          revise_required_action: {
+            source: "nix-source",
+            action_id: "rebuild",
+            expected_generation: generation,
+            patch: { terminal: { command: right, on: ["this-mac"], anywhere: true } },
+            reason,
+            operation_id: "correct-the-command",
+            same_action: true,
+          },
+        },
+      },
+    ]);
+    await askFirstmate(page, words);
+    await expect.poll(() => turn.outcome().state).toBe("closed");
+
+    await showCard(page, TITLE);
+    await expect(body.locator("figure[data-inf-terminal-command] pre")).toHaveText(right);
+    await expect(body.getByText(m.cardRequiredActionTerminalAnywhere())).toBeVisible();
+    const change = body.locator("[data-inf-command-change]");
+    await expect(change).toContainText(m.cardRequiredActionCommandByFirstmate({ reason }));
+    await expect(change.locator("pre")).toBeHidden();
+    await change.locator("summary").evaluate((fold) => (fold as HTMLElement).click());
+    await expect(change.locator("pre")).toHaveText(wrong);
+
+    // The prompt still shows the command it opened with, and its Return is refused.
+    await expect(pane(page).locator("[data-step-terminal-command]")).toContainText(wrong);
+    await pressKey(keyboard(page), "Enter");
+    await expect(pane(page)).toContainText(m.cardRequiredActionHereChanged());
+    expect(existsSync(ran)).toBe(false);
+
+    await openHere(page);
+    await expect(pane(page).locator("[data-step-terminal-command]")).toContainText(right);
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+            (task) => task.key === row.key,
+          )?.status,
+      )
+      .toBe("done");
+    expect(existsSync(ran)).toBe(false);
   } finally {
     await launched.close();
   }

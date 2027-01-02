@@ -1,7 +1,7 @@
 import type { CardAction } from "@shared/cards";
 import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
-import { drawnRuns } from "./stepTerminals";
+import { drawnRuns, shownPress } from "./stepTerminals";
 
 // docs/required-actions.md, "The card": the button that runs the step leads,
 // and the card overlay, which draws no terminal, leads with one that works there.
@@ -49,5 +49,36 @@ describe("the run buttons a page draws", () => {
   it("leaves a card with one way to run, or none, as it is", () => {
     for (const actions of [[later], [later, here(true)], [later, terminal(false)]])
       for (const overlay of [true, false]) expect(drawnRuns(actions, overlay)).toBe(actions);
+  });
+});
+
+// docs/terminals.md, "A step in its card": a Return runs only the command the person read.
+describe("the command a prompt shows", () => {
+  const press = (generation: number, command: string, folder?: string) => ({
+    task: "task-1",
+    generation,
+    command,
+    ...(folder ? { folder } : {}),
+    computers: [{ id: "this-mac", name: "Studio" }],
+  });
+  const card = (now: ReturnType<typeof press>) => ({
+    actions: [
+      {
+        ...here(true),
+        effect: { kind: "host" as const, op: TERMINAL_HERE_OP, arg: JSON.stringify(now) },
+      },
+    ],
+  });
+  const open = { press: press(1, "echo old"), uncovered: true, focus: false };
+
+  it("follows its card while the command stays, and keeps the one it showed once it is corrected", () => {
+    expect(shownPress(card(press(2, "echo old")), open)).toEqual(press(2, "echo old"));
+    expect(shownPress(card(press(2, "echo new")), open)).toBe(open.press);
+    expect(shownPress(card(press(2, "echo old", "/tmp")), open)).toBe(open.press);
+  });
+
+  it("keeps the one it ran whatever its card says", () => {
+    const run = { ...open, run: { id: "run-1", computer: "this-mac" } };
+    expect(shownPress(card(press(2, "echo old")), run)).toBe(open.press);
   });
 });

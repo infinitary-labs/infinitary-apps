@@ -28,7 +28,7 @@ async function closedWithCopyGoing() {
   await tick();
   const gone = deferred<void>();
   let removing = false;
-  h.workspace.retireTaskWorktree.mockImplementation(async () => {
+  vi.spyOn(h.workspace, "retireTaskWorktree").mockImplementation(async () => {
     removing = true;
     await gone.promise;
     return { outcome: "removed" as const, kept: null };

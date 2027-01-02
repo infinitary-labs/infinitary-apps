@@ -33,6 +33,7 @@ describe("the first mate's computer writes words spoken on a phone", () => {
   let ready = false;
   let finishDownload = () => {};
   let downloads = 0;
+  let refused = false;
   const heard: number[] = [];
 
   /** A piece the stand-in helper hears as its number. */
@@ -57,6 +58,7 @@ describe("the first mate's computer writes words spoken on a phone", () => {
       voice: {
         modelReady: async () => ready,
         ensureModel: async (progress) => {
+          if (refused) throw new Error("The disk is full.");
           downloads++;
           progress({ file: "model", fileIndex: 0, fileCount: 1, fraction: 0.5 });
           await new Promise<void>((done) => {
@@ -84,6 +86,18 @@ describe("the first mate's computer writes words spoken on a phone", () => {
     await connection?.close();
     await core?.dispose();
     rmSync(userDataDir, { recursive: true, force: true });
+  });
+
+  it("keeps why a download a phone asked for failed in this computer's log, and answers the phone", async () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    refused = true;
+    try {
+      expect(await piece("unready", 0)).toEqual({ state: "failed", why: "download" });
+      expect(log).toHaveBeenCalledWith(expect.stringContaining("The disk is full."));
+    } finally {
+      refused = false;
+      log.mockRestore();
+    }
   });
 
   it("downloads the model on the first use, then answers each piece in order and once", async () => {
@@ -118,13 +132,13 @@ describe("the first mate's computer writes words spoken on a phone", () => {
   });
 
   it("writes nothing with this computer's Dictation off, and says so", async () => {
-    await core.dispatch("inf:settings:dictation:set", [{ enabled: false, key: "right-option" }]);
+    await core.dispatch("inf:settings:dictation:set", [{ enabled: false, key: "AltRight" }]);
     await phone.push(
       (push) =>
         push.channel === "inf:phone-dictation" && (push.payload as { why?: string }).why === "off",
     );
     expect(await piece("second", 0)).toEqual({ state: "failed", why: "off" });
-    await core.dispatch("inf:settings:dictation:set", [{ enabled: true, key: "right-option" }]);
+    await core.dispatch("inf:settings:dictation:set", [{ enabled: true, key: "AltRight" }]);
     expect(await piece("second", 0)).toEqual({ state: "words", words: "piece 0" });
   });
 
@@ -134,7 +148,7 @@ describe("the first mate's computer writes words spoken on a phone", () => {
     await expect(core.dispatch("inf:phone-dictation:piece", [ask])).rejects.toThrow(
       "Only a paired phone",
     );
-    const mac = await connectClient(await pair("Studio Mac"), { system: { system: "darwin" } });
+    const mac = await connectClient(await pair("Studio Mac"), { system: { system: "macos" } });
     await expect(mac.invoke("inf:phone-dictation:piece", [ask])).rejects.toThrow(
       "Only a paired phone",
     );

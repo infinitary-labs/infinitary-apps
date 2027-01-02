@@ -9,7 +9,8 @@ export const RunEnvironmentSchema = z.object({
   observedAt: z.string().datetime(),
   display: z.enum(["own", "session", "none", "unknown"]),
   keychain: z.enum(["locked", "unlocked", "absent", "unknown", "not-applicable"]),
-  voice: z.literal("unavailable"),
+  /** Asked only at a phone's first question; `unavailable` is what an earlier version noted. */
+  voice: z.enum(["unknown", "unavailable"]),
   notifications: z.literal("unknown"),
 });
 export type RunEnvironment = z.infer<typeof RunEnvironmentSchema>;
@@ -59,7 +60,7 @@ export function runEnvironment(options: {
           : "none"
         : "unknown",
     keychain: options.platform === "darwin" ? options.keychain() : "not-applicable",
-    voice: "unavailable",
+    voice: "unknown",
     notifications: "unknown",
   };
 }

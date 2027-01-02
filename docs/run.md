@@ -33,7 +33,14 @@ The main entry (`src/main/index.ts`) reads the words before anything of the app 
   With no Xvfb and no display, it says "Infinitary needs Xvfb to run on a computer with no screen." and "Install Xvfb with your system's software, then run this again." and exits 1.
   With Xvfb that would not start and no display, it says so and why, in the work mode's words, and exits 1 (`docs/helper.md`, "No screen needed", "Xvfb that would not start").
 - **Nobody to ask.**
-  Voice is not prepared, and an installed Linux app's checks at start (`docs/linux-packages.md`, "What the app checks at start") are said instead of asked: with no git it exits 1, and with Chromium's sandbox off it says so and runs, since its starter chose to start it that way.
+  Nothing listens here,
+  so where speech runs is settled only at a paired phone's first question (`docs/composer.md`,
+  "Words spoken on a phone"),
+  and an installed Linux app's checks at start (`docs/linux-packages.md`,
+  "What the app checks at start") are said instead of asked:
+  with no git it exits 1,
+  and with Chromium's sandbox off it says so and runs,
+  since its starter chose to start it that way.
 
 Once its core runs, it says "Infinitary is running here with no window, started by a command." on its output; the notes the app's parts leave go to the same output, each starting with `[`.
 While it holds the folder it keeps `run.json` there,
@@ -259,7 +266,7 @@ The environment is explicitly a snapshot **when the command started**, not a liv
   It never asks for the default Keychain: for a run outside the logged-in session, such as a system job, that is the Mac's own unlocked System Keychain while the account's stays locked (INF-1416's check on a disposable Mac).
   An unlocked Keychain promises no sign-in, and a lock changed after start does not change this dated reading.
   Isolated launches never touch the person's Keychain and record unknown; other systems record `not-applicable`, which makes no claim about Linux's separate keyring.
-- `voice`: `unavailable`, since a run does not prepare voice.
+- `voice`: `unknown`, since a run settles whether this computer can write a phone's words only when a phone first asks; a record from an earlier version says `unavailable`.
 - `notifications`: `unknown`, since delivery in that session has not been checked.
 
 The status command itself never queries the Keychain or creates a display, so an SSH reader does not substitute its own session's capabilities for the command's.

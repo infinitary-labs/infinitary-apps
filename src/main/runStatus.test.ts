@@ -81,6 +81,16 @@ describe("the status command", () => {
     expect(readFileSync(join(dir, RUN_MARKER), "utf8")).toBe(before);
   });
 
+  it("says voice was not checked, and still reads what an earlier version noted of it", () => {
+    const { dir } = fixture();
+    expect(readRunStatus(dir).environment).toMatchObject({ voice: "unknown" });
+    const marker = JSON.parse(readFileSync(join(dir, RUN_MARKER), "utf8"));
+    marker.environment.voice = "unavailable";
+    writeFileSync(join(dir, RUN_MARKER), JSON.stringify(marker));
+    expect(readRunStatus(dir).environment).toMatchObject({ voice: "unavailable" });
+    expect(statusText(readRunStatus(dir))).toContain(STATUS_WORDS.voice);
+  });
+
   it("notes a run as running before a Mac's Keychain reading arrives, and adds the reading once it does", async () => {
     // A defect found by INF-1659's check on a disposable Mac: the run waited
     // for that reading, which waits for the app to be ready, which waits for

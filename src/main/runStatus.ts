@@ -46,7 +46,7 @@ export const STATUS_WORDS = {
     unknown: "This account's login Keychain's lock state was not available.",
     "not-applicable": "The macOS Keychain is not used on this system.",
   },
-  voice: "Voice is not prepared when a command starts Infinitary.",
+  voice: "Voice was not checked when the command started.",
   notifications: "Delivery of notifications in this session has not been checked.",
 } as const;
 

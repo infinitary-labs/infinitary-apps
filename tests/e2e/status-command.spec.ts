@@ -97,7 +97,7 @@ test("status observes a live command, its clean stop and its forced stop without
     running: true,
     run: { pid: running.child.pid },
     environment: {
-      voice: "unavailable",
+      voice: "unknown",
       notifications: "unknown",
       keychain: process.platform === "darwin" ? "unknown" : "not-applicable",
     },

@@ -437,7 +437,7 @@ export const pushContract = {
   "inf:call:now": { payload: callNowSchema, surface: "core" },
   // The integrations, whole, after every change to one or to a sign-in it reads.
   "inf:integrations": { payload: integrationsViewSchema, surface: "core" },
-  // The whisper model download the renderer drives; the shell serves it.
+  // The whisper model's download, started by a window or by a paired phone's speech; the shell serves it.
   "inf:voice:progress": { payload: voiceDownloadProgressSchema, surface: "core" },
   // Whether the first mate's computer writes words spoken on a phone, and its speech model, whole, after either changes
   // (docs/composer.md, "Words spoken on a phone").

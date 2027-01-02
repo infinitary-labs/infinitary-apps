@@ -22,8 +22,6 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:sharing",
   // Every device that controls the first mate shows a call that is on, and can end it.
   "inf:call:now",
-  // A phone shows its microphone while the first mate's computer writes its words, and the model's download.
-  "inf:phone-dictation",
   // Settings -> Sharing lists the first mate's card links.
   "inf:card-links",
   "inf:browser:private-sites",

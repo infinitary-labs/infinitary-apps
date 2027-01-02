@@ -811,7 +811,14 @@ Persistence:
   "Words spoken on a phone").
 - **A call's speech detector** runs on the CPU in the main process, beside the core that holds the call (`src/core/call/speechDetector.ts`): Silero VAD is a 2 MB model that reads a 32 ms window in under a millisecond, uses no graphics card and loads no other weights, so it needs no process of its own.
   Where `onnxruntime-node` cannot load, as on an Intel Mac, a call keeps its session open.
-- **Where speech runs** (Linux plan piece 4, FI3-1432): the main process decides once per run, at startup, from what the computer can do, never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
+- **Where speech runs** (Linux plan piece 4,
+  FI3-1432):
+  the main process decides once per run,
+  at startup or,
+  in a run with no window,
+  at a paired phone's first question,
+  from what the computer can do,
+  never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
   It first asks whether the computer has a graphics card its speech library can run on (`src/main/voice/graphicsCard.ts`).
   Every Mac has one (Metal); Linux reads the kernel's render nodes (`/sys/class/drm/renderD*`) and counts Intel's, AMD's and NVIDIA's drivers (`i915`, `xe`, `amdgpu`, `nvidia`, `nouveau`), never a virtual device or a processor standing in for a card.
   Windows reads its display adapters as Chromium does (`app.getGPUInfo("basic")`) and counts any vendor but Microsoft's own (`0x1414`):
@@ -895,7 +902,9 @@ Persistence:
   rename,
   single-flight,
   progress) into `userData/models/`;
-  download starts on first voice use with progress + consent,
+  download starts on first voice use in a window with progress + consent,
+  when a paired phone starts a recording or sends its first piece,
+  with progress on the phone and no question on this computer,
   or on a captain-requested catalog action.
   Progress counts the bytes received against each file's size pinned beside the revision (`VOICE_MODEL_FILE_BYTES`), so it moves with the download whether or not the host sends a content-length; it goes out once per 0.1% of the download and at each file's end.
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.

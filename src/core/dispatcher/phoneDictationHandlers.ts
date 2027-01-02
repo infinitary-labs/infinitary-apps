@@ -49,7 +49,13 @@ export function homeDictation(
     enabled: () => local.choice.enabled,
     place: helper?.place ?? (async () => "none"),
     modelReady: () => voiceModelReady(voice, host.app),
-    ensureModel: () => downloadVoiceModel(voice, emit),
+    ensureModel: () =>
+      downloadVoiceModel(voice, emit).catch((error: unknown) => {
+        // The phone hears only that it failed, and a run has no window to say why.
+        // i18n-exempt: a log line, never shown to a person
+        console.warn(`[voice] Download requested by a phone failed: ${String(error)}`);
+        throw error;
+      }),
     warmUp: helper?.warmUp ?? noHelper,
     transcribe: helper?.transcribe ?? noHelper,
     tell: (view) => emit("inf:phone-dictation", view),

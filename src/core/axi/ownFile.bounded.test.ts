@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
-import { appToolAxi, CREW_COMMAND_TABLE, type JsonSchema } from "./appToolCommands";
+import { appToolAxi, type JsonSchema } from "./appToolCommands";
+import { CREW_COMMAND_TABLE } from "./appToolRegistry";
 import { runTaskAxiCli } from "./cli";
 
 // Formal verification (bounded check), intent: issue #4068 - two tasks wrote one file name to a
@@ -89,7 +90,7 @@ it("reads what it publishes from the task's own folders and working copy alone, 
         async () => ({
           call: async () => {
             called = true;
-            return { text: "ran" };
+            return { kind: "answer", answer: { text: "ran" } };
           },
         }),
         at.copy,

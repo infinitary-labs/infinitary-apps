@@ -958,11 +958,15 @@ describe("a task's own browser (docs/task-browser.md)", () => {
     });
     await tick();
     expect(asked).toEqual([taskId]);
+    const ownTemp = ({ sessionSpecs }: typeof h) => {
+      const temp = sessionSpecs.at(-1)?.scratch;
+      return { TMPDIR: temp, TMP: temp, TEMP: temp };
+    };
     expect(h.specs.at(-1)?.browser).toBe(browser);
     // It reaches that browser through its shell's command, on whichever
     // backend runs it: the task's channel, and the one prompt line.
     expect(h.sessionSpecs.at(-1)?.shell).toEqual({
-      env: { INFINITARY_AXI_KEY: `/channel/${taskId}.key` },
+      env: { INFINITARY_AXI_KEY: `/channel/${taskId}.key`, ...ownTemp(h) },
       path: ["/app/axi-bin"],
     });
     expect(h.sessionSpecs.at(-1)?.instructions.base).toContain(CREWMATE_BROWSER_LINE);
@@ -977,7 +981,7 @@ describe("a task's own browser (docs/task-browser.md)", () => {
     });
     await tick();
     expect(bare.specs.at(-1)?.browser).toBeUndefined();
-    expect(bare.sessionSpecs.at(-1)?.shell).toBeUndefined();
+    expect(bare.sessionSpecs.at(-1)?.shell).toEqual({ env: ownTemp(bare), path: [] });
     expect(bare.sessionSpecs.at(-1)?.instructions.base).not.toContain(CREWMATE_BROWSER_LINE);
     const emitCardOf = (harness: typeof h) =>
       heldTools(harness.sessionSpecs.at(-1)).find((tool) => tool.name === "emit_card");

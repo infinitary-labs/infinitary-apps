@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { shellWord } from "@core/devices/shellWord";
 import type { Core } from "@core/index";
 import { appPathsFor } from "@core/paths";
 import { PluginRecords } from "@core/plugins/pluginRecords";
@@ -11,6 +12,7 @@ import { repoProjectId } from "@core/storage/projectStore";
 import { UsageStore } from "@core/storage/usageStore";
 import { seedTask } from "@core/tasks/seedTask";
 import { TaskService } from "@core/tasks/taskService";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { AutomationSave } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
 import type { Listing } from "@shared/listings";
@@ -64,8 +66,10 @@ function gitRepo(dir: string): string {
   return dir;
 }
 
+const ANTIGRAVITY_ACCOUNT = "acct_phone_antigravity";
+
 /** Sign-ins as the vault lays them out, with invented credentials that expire long after the run. */
-function seedAccounts(userData: string, now: number): void {
+function seedAccounts(userData: string, now: number, antigravity: boolean): void {
   const { personal, work, team, metered } = PHONE_SETTINGS_ACCOUNTS;
   seedAccountRoot(userData);
   const oauth = (id: string) => {
@@ -87,6 +91,7 @@ function seedAccounts(userData: string, now: number): void {
   seedAccountAuth(userData, "openrouter", metered, {
     openrouter: { type: "api_key", key: "openrouter-invented-key" },
   });
+  if (antigravity) seedAccountStore(userData, ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_ACCOUNT);
   seedAccountRegistry(userData, [
     {
       id: personal,
@@ -120,6 +125,18 @@ function seedAccounts(userData: string, now: number): void {
       enabled: true,
       createdAt: now - 10 * DAY,
     },
+    ...(antigravity
+      ? [
+          {
+            id: ANTIGRAVITY_ACCOUNT,
+            providerId: ANTIGRAVITY_PROVIDER_ID,
+            kind: "subscription_oauth",
+            label: "Google AI",
+            enabled: true,
+            createdAt: now - DAY,
+          },
+        ]
+      : []),
   ]);
 }
 
@@ -127,7 +144,7 @@ function seedAccounts(userData: string, now: number): void {
  * The allowance readings: one account well inside both of its windows, one
  * the provider says must sign in again, one whose last reading is stale.
  */
-function seedAllowance(dir: string, now: number, session = 74): string {
+function seedAllowance(dir: string, now: number, session = 74, antigravity?: number): string {
   const { personal, work, team } = PHONE_SETTINGS_ACCOUNTS;
   return seedQuotaFixture(dir, {
     generatedAt: new Date(now).toISOString(),
@@ -182,8 +199,45 @@ function seedAllowance(dir: string, now: number, session = 74): string {
         stale: true,
         windows: [{ id: "credits", label: "credits", percentRemaining: 57 }],
       },
+      ...(antigravity === undefined
+        ? []
+        : [
+            {
+              provider: "antigravity",
+              label: "Antigravity",
+              accountId: ANTIGRAVITY_ACCOUNT,
+              status: "ok" as const,
+              stale: false,
+              windows: [
+                { id: "model:gemini:7d", label: "weekly (Gemini)", percentRemaining: antigravity },
+              ],
+            },
+          ]),
     ],
   });
+}
+
+/** Only the Android Settings journey: the usage command advances its disposable snapshot. */
+function scriptAntigravityReading(root: string, now: number): void {
+  const fresh = 41;
+  const next = shellWord(
+    join(seedAllowance(join(root, "allowance-next"), now, 74, fresh), "snapshot.json"),
+  );
+  const current = shellWord(join(allowanceDir(root), "snapshot.json"));
+  const bucket = { window: "weekly", remaining_fraction: fresh / 100 };
+  const groups = [{ name: "Gemini Models", buckets: [bucket] }];
+  const report = shellWord(JSON.stringify({ command: { name: "usage", data: { groups } } }));
+  const bin = join(root, "home", ".local", "bin");
+  mkdirSync(bin, { recursive: true });
+  const script = `#!/bin/sh
+case "$1:$2" in
+  usage:--json) exit 0 ;;
+  -p:/usage) if [ -f ${next} ]; then mv -f ${next} ${current} || exit 1; fi
+    printf '%s\\n' ${report} ;;
+  *) exit 2 ;;
+esac
+`;
+  writeFileSync(join(bin, "agy"), script, { mode: 0o700 });
 }
 
 const workId = (index: number) => `phone-usage-${index}`;
@@ -320,12 +374,19 @@ const allowanceDir = (root: string) => join(root, "allowance");
 export async function seedPhoneSettings(
   root: string,
   userData: string,
+  antigravity = false,
 ): Promise<{ close(): Promise<void> }> {
   const now = Date.now();
   mkdirSync(userData, { recursive: true });
-  seedAccounts(userData, now);
+  seedAccounts(userData, now, antigravity);
+  if (antigravity) scriptAntigravityReading(root, now);
   // Read once the computer's allowance reader starts, in place of every provider's own address.
-  process.env.INFINITARY_QUOTA_FIXTURE_DIR = seedAllowance(allowanceDir(root), now);
+  process.env.INFINITARY_QUOTA_FIXTURE_DIR = seedAllowance(
+    allowanceDir(root),
+    now,
+    74,
+    antigravity ? 74 : undefined,
+  );
   seedWork(userData, now);
   const made = await seedMade(root, userData);
   const list = await seedAddedRunbook(root, userData, now, made.listings);
@@ -625,16 +686,31 @@ export async function phoneAppearanceCommand(
   return core.dispatch("inf:settings:appearance:set", [{ ...look, ambientMusic: true }]);
 }
 
-/** What is left of the first account's session window once the computer reads its allowance again. */
-export const PHONE_SETTINGS_SESSION_LATER = 41;
-
-/**
- * The computer reads its allowance again, as it does on its own clock, and
- * finds the first account's session window further used.
- */
-export async function readPhoneAllowanceAgain(core: Core, root: string): Promise<void> {
-  seedAllowance(allowanceDir(root), Date.now(), PHONE_SETTINGS_SESSION_LATER);
-  await core.dispatch("inf:quota:refresh", []);
+export async function phoneSettingsControls(
+  core: Core,
+  root: string,
+  seeded: boolean,
+  antigravity = false,
+) {
+  const rules = seeded ? await seedRunningPhoneSettings(core) : {};
+  const allowance = { allowanceOpens: 0, allowanceReads: 0 };
+  return {
+    observeAllowance: antigravity
+      ? (fact: keyof typeof allowance) => {
+          allowance[fact] += 1;
+        }
+      : undefined,
+    async state() {
+      return { ...(await phoneSettingsState(core, rules)), ...(antigravity ? allowance : {}) };
+    },
+    async refreshCodexAllowance() {
+      if (!seeded) throw new Error("This computer was started without Settings data");
+      const session = 41;
+      seedAllowance(allowanceDir(root), Date.now(), session);
+      await core.dispatch("inf:quota:refresh", []);
+      return { session };
+    },
+  };
 }
 
 /** The prompt of the one automation that has run, with the detail the computer fills in as it runs. */

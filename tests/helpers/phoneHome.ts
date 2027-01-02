@@ -113,14 +113,7 @@ import { phoneSecretBringCommand } from "./phoneSecretBrings";
 import { phoneSecretsElsewhere } from "./phoneSecretsElsewhere";
 import { phoneSecretUses } from "./phoneSecretUses";
 import { phoneSentRowControls } from "./phoneSentRows";
-import {
-  PHONE_SETTINGS_SESSION_LATER,
-  phoneAppearanceCommand,
-  phoneSettingsState,
-  readPhoneAllowanceAgain,
-  seedPhoneSettings,
-  seedRunningPhoneSettings,
-} from "./phoneSettings";
+import { phoneAppearanceCommand, phoneSettingsControls, seedPhoneSettings } from "./phoneSettings";
 import { phonePreviewDrawer, startPhoneShare } from "./phoneShareCard";
 import { phoneSshControls } from "./phoneSsh";
 import { cardClosed } from "./phoneSwipeFixture";
@@ -177,7 +170,9 @@ export async function startPhoneHome(
     paths.modelsPath,
     JSON.stringify(options.launch ? prepareLaunchHome(models) : models),
   );
-  const settingsSeed = options.settings ? await seedPhoneSettings(root, userData) : undefined;
+  const settingsSeed = options.settings
+    ? await seedPhoneSettings(root, userData, options.settingsAntigravity)
+    : undefined;
   const call = options.call ? await startPhoneCall(userData, provider) : undefined;
   let secretConfirms = 0;
   /** INF-5265: the cards `homes-card` made on this home. */
@@ -239,7 +234,12 @@ export async function startPhoneHome(
   const scene = phoneSceneFixture(core, userData, () => connection.settled());
   const driftCard = phoneSceneDrift(core);
   const google = phoneGoogleControls(core, googleStandIn);
-  const settingsRules = options.settings ? await seedRunningPhoneSettings(core) : {};
+  const settings = await phoneSettingsControls(
+    core,
+    root,
+    options.settings === true,
+    options.settingsAntigravity,
+  );
   const panels = phonePanelControls(core, frameLib);
   const launch = phoneLaunchWorld(core, userData, frameLib, () => connection.settled());
   const cardReads = phoneCardReadControls(core, async () => {
@@ -623,6 +623,7 @@ export async function startPhoneHome(
         }
         if (channel === "inf:cards:picture" && Array.isArray(args) && args[0] === latePicture?.name)
           latePicture?.asked.resolve();
+        if (channel === "inf:quota:opened") settings.observeAllowance?.("allowanceOpens");
         const held = [cardHold?.channel].flat().includes(channel) ? cardHold : undefined;
         if (held && !(Number((args as unknown[])[2]) < held.from)) {
           held.entered.resolve();
@@ -638,6 +639,7 @@ export async function startPhoneHome(
         if (update) return update as Awaited<ReturnType<typeof core.dispatch<typeof channel>>>;
         moveReach.heard(channel, args, actor);
         const result = await core.dispatch(channel, args, actor, viewer);
+        if (channel === "inf:quota:snapshot") settings.observeAllowance?.("allowanceReads");
         const lost = channel === "inf:converse" ? loseNextReply : undefined;
         if (lost === "after" || typeof lost === "number") loseNextReply = undefined;
         if (lost === "after") await connection.close();
@@ -1113,13 +1115,10 @@ export async function startPhoneHome(
         }
         // INF-3563: what the computer holds after the phone's Settings pages asked it to change something.
         case "GET settings-state":
-          result = await phoneSettingsState(core, settingsRules);
+          result = await settings.state();
           break;
         case "POST settings-allowance":
-          // Only a computer started on the stand-in readings reads them again.
-          if (!options.settings) throw new Error("This computer was started without Settings data");
-          await readPhoneAllowanceAgain(core, root);
-          result = { session: PHONE_SETTINGS_SESSION_LATER };
+          result = await settings.refreshCodexAllowance();
           break;
         // INF-3830 piece 2's phone part: the fixture panel on the computer, its data, its stop and its library.
         case "POST panel-seed":

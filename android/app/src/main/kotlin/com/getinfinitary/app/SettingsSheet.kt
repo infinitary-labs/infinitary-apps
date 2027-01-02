@@ -256,6 +256,13 @@ fun SettingsSheet(
     // Projects' list, as the iPhone's does.
     val projectGone = (detail as? SettingsDetail.Project)?.let { open -> pages.projects?.projects?.none { it.id == open.id } } == true
     LaunchedEffect(projectGone) { if (projectGone) path = emptyList() }
+    var intelligenceWasOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(page, settings) {
+        val open = page == SettingsPage.Intelligence
+        val justOpened = open && !intelligenceWasOpen
+        intelligenceWasOpen = open
+        if (justOpened) settings?.intelligenceOpened()
+    }
     // Reads what the open page shows: at once as it opens, once after a burst of changes settles, and again as often
     // as the computer's own page does; the list reads every page for its one-line summaries. It reads again as the
     // computer comes into reach and on what the computer says changed, and Usage on new work too; out of reach each

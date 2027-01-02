@@ -4,6 +4,7 @@ import { standInDnsSd } from "./dnsSdStandIn";
 export type PhoneHomeStarts = {
   /** INF-3563: accounts, projects, usage and automations, for the Settings pages part. */
   settings?: boolean;
+  settingsAntigravity?: boolean;
   /** INF-5265: the name a second computer beside it gives itself (tests/helpers/phoneSecondHome.ts). */
   name?: string;
   launch?: boolean;

@@ -1,6 +1,7 @@
 package com.getinfinitary.app.journeys
 
 import android.os.Build
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.javascriptengine.JavaScriptSandbox
@@ -8,6 +9,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiObject2
+import com.getinfinitary.app.PhoneApp
+import com.getinfinitary.app.PhoneHome
 import com.getinfinitary.app.SettingsScript
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -23,8 +26,8 @@ import java.util.regex.Pattern
  * deleting stay on the computer. Community is the `settings-community` part's; here it is read only as one of the pages a
  * phone that may only read, larger text and Arabic reach.
  *
- * Data: the test home starts on the Settings data (`tests/helpers/phoneSettings.ts`): four accounts, the allowance
- * readings of three, two projects, a few weeks of recorded usage and four automations, each written by the app's own
+ * Data: the test home starts on the Settings data (`tests/helpers/phoneSettings.ts`): five accounts, the allowance
+ * readings of four, two projects, a few weeks of recorded usage and four automations, each written by the app's own
  * writers, and one runbook added from the public list it reads at its own loopback address.
  * Completion: each page shows what the computer holds; each change made here is the computer's own afterwards
  * (`settings-state`); a new allowance reading reaches the open page, after the sandbox the script runs in has died; the
@@ -72,7 +75,7 @@ class SettingsPagesJourney : SettingsJourney() {
             requireThat(!exists(By.res("settings-appearance")), "Appearance shows on the First mate side")
         }
         rowSays("projects", "2 projects")
-        rowSays("intelligence", "4 accounts\u20031 needs a sign-in")
+        rowSays("intelligence", "5 accounts\u20031 needs a sign-in")
         rowSays("runbooks", "$on on\u2003${books.length() - on} off")
         rowSays("usage", "19.00M tokens\u2003Last 30 days")
         rowSays("automation", "1 active\u20031 paused")
@@ -131,15 +134,51 @@ class SettingsPagesJourney : SettingsJourney() {
         }
     }
 
+    private fun allowanceOpens() = home("settings-state", method = "GET").getInt("allowanceOpens")
+    private fun allowanceReads() = home("settings-state", method = "GET").getInt("allowanceReads")
+
+    private fun awaitPassiveAllowanceRead() {
+        val app = instrumentation.targetContext.applicationContext as PhoneApp
+        val session = (app.home.screen.value as PhoneHome.Screen.Joined).session
+        fun readingVersion() = session.settingsRevision.value to session.reachCount.value
+        var version = readingVersion()
+        var quietSince = SystemClock.elapsedRealtime()
+        var readsAfterQuiet: Int? = null
+        // Pushes and reconnects also reread the page. Count only a read after a full quiet poll interval.
+        requireSoon("Intelligence did not read saved allowance after a quiet poll interval", 35_000) {
+            val reads = allowanceReads()
+            val current = readingVersion()
+            val now = SystemClock.elapsedRealtime()
+            if (version != current) {
+                version = current
+                quietSince = now
+                readsAfterQuiet = null
+            }
+            if (now - quietSince < 10_000) false
+            else readsAfterQuiet?.let { reads > it } ?: run { readsAfterQuiet = reads; false }
+        }
+    }
+
+    private fun antigravityMeter() = meter(ANTIGRAVITY_WINDOW)
+
     private fun intelligence() {
+        val opens = allowanceOpens()
+        requireThat(opens == 0, "The Settings list asked for fresh allowance")
+        home("hold-card-action", body = """{"channel":"inf:quota:opened"}""")
         pressRow("intelligence")
+        fact("Opening Intelligence asks for fresh allowance while showing the saved reading") {
+            home("card-action-held")
+            requireThat(antigravityMeter().startsWith("weekly (Gemini), 74%"), "The saved Antigravity reading is missing")
+            still("settings-intelligence-saved")
+        }
         val summary = settingsReveal(By.res("intelligence-summary"), "Intelligence's summary")
-        requireThat(summary.text == "4 accounts\u20031 needs a sign-in", "Intelligence's summary reads \"${summary.text}\"")
-        val accounts = listOf("personal", "work", "team", "metered").map { By.res("intelligence-account-acct_phone_$it") }
+        requireThat(summary.text == "5 accounts\u20031 needs a sign-in", "Intelligence's summary reads \"${summary.text}\"")
+        val names = listOf("personal", "work", "team", "antigravity", "metered")
+        val accounts = names.map { By.res("intelligence-account-acct_phone_$it") }
         fact("Intelligence lists the accounts in the computer's order") {
             // The sheet lists its parts in the order it draws them, but leaves out a part scrolled wholly out of sight,
             // so a small phone is read at the top and again with the last account in sight.
-            val expected = listOf("personal", "work", "team", "metered").map { "intelligence-account-acct_phone_$it" }
+            val expected = names.map { "intelligence-account-acct_phone_$it" }
             settingsToTop()
             val top = sheetParts().filter { it.startsWith("intelligence-account-") }
             settingsReveal(By.res(expected.last()), "the last account")
@@ -172,18 +211,29 @@ class SettingsPagesJourney : SettingsJourney() {
         settingsToTop()
         appearances("settings-intelligence", By.res("intelligence-summary"), "Intelligence's summary")
 
-        // The sandbox dies the way running out of memory ends it; the next reading, which Intelligence takes every ten
-        // seconds, starts it again and still shows the computer's new allowance on the open page.
+        // The next reading starts the sandbox again if it ran out of memory.
         val restarts = script.restarts
         val killed = script.way == "sandbox" && runBlocking { script.exhaustSandbox() }
-        val later = home("settings-allowance").getInt("session")
-        fact("A new allowance reading reaches the open page") {
-            requireSoon("The session meter never said $later% left: \"${meter("session")}\"", 40_000) { meter("session").startsWith("session, $later%") }
+        fact("The Antigravity push updates the open page without another refresh request") {
+            val selector = By.res("intelligence-meter-$ANTIGRAVITY_WINDOW")
+            settingsReveal(selector, "the Antigravity meter")
+            // Release just after a saved read, before the next ten-second poll can update the meter.
+            val beforeRelease = allowanceReads()
+            requireSoon("Intelligence did not read saved allowance while the refresh was held", 15_000) { allowanceReads() > beforeRelease }
+            val deadline = SystemClock.elapsedRealtime() + 8_000
+            home("release-card-action")
+            requireSoon("The Antigravity meter did not say 41% before the next poll", 8_000) {
+                device.findObject(selector)?.meterWords()?.startsWith("weekly (Gemini), 41%") == true &&
+                    SystemClock.elapsedRealtime() < deadline
+            }
+            awaitPassiveAllowanceRead()
+            requireThat(allowanceOpens() == opens + 1, "The page asked for fresh allowance again without opening")
         }
         if (killed) fact("The sandbox starts again after it dies") {
             requireThat(script.restarts > restarts, "The runner started no new sandbox: ${script.restarts} restarts")
             requireThat(script.way == "sandbox", "After its death the page was built in ${script.way}")
         }
+        antigravityMeter()
         still("settings-intelligence-later")
         computers(accounts[0])
     }
@@ -201,7 +251,7 @@ class SettingsPagesJourney : SettingsJourney() {
             val other = settingsReveal(By.res("intelligence-computers-dev_phone_builder"), "Builder Mac's pick")
             requireThat(home.visibleBounds.left < other.visibleBounds.left, "The first mate's computer comes first")
             requireThat(home.isChecked, "Intelligence opened on another computer")
-            requireThat(home.spoken == "Test Mac mini: 4 accounts\u20031 needs a sign-in", "The first mate's computer reads \"${home.spoken}\"")
+            requireThat(home.spoken == "Test Mac mini: 5 accounts\u20031 needs a sign-in", "The first mate's computer reads \"${home.spoken}\"")
             // Never reached since its computer started, Builder Mac reads connecting or out of reach.
             requireThat(other.spoken?.startsWith("Builder Mac: ") == true, "Builder Mac reads \"${other.spoken}\"")
             requireThat(!device.hasObject(group), "Another computer's accounts show before it is picked")
@@ -559,6 +609,12 @@ class SettingsPagesJourney : SettingsJourney() {
         }
         still("settings-community-read-only")
         backToList()
+        pressRow("intelligence")
+        fact("A phone that may only read shows saved allowance") {
+            settingsReveal(By.res("intelligence-summary"), "Intelligence on a read-only phone")
+            requireThat(antigravityMeter().startsWith("weekly (Gemini), 41%"), "The read-only phone lost the saved allowance")
+        }
+        backToList()
         pressRow("runbooks")
         home("offline")
         backInReach { home("online") }
@@ -701,11 +757,11 @@ class SettingsPagesJourney : SettingsJourney() {
     // ---- Helpers
 
     private fun meter(id: String): String =
-        runCatching {
-            // The meter's tag and its spoken words sit on two nodes of the same place, the words on the inner one.
-            val meter = settingsReveal(By.res("intelligence-meter-$id"), "the $id meter")
-            meter.contentDescription ?: meter.findObject(By.desc(Pattern.compile(".+")))?.contentDescription.orEmpty()
-        }.getOrDefault("")
+        runCatching { settingsReveal(By.res("intelligence-meter-$id"), "the $id meter").meterWords() }.getOrDefault("")
+
+    // The meter's tag and its spoken words can sit on separate nodes.
+    private fun UiObject2.meterWords(): String =
+        contentDescription ?: findObject(By.desc(Pattern.compile(".+")))?.contentDescription.orEmpty()
 
     /**
      * What TalkBack says on focusing this choice: its own words, or those of the one part drawn inside it that holds
@@ -804,6 +860,7 @@ class SettingsPagesJourney : SettingsJourney() {
     private companion object {
         /** A rule row's own button (`automation-<action>-<rule>`), never Pause all. */
         val RULE_ACTION: Pattern = Pattern.compile("automation-(pause|resume|review|apply)-(?!all\\b).+")
+        const val ANTIGRAVITY_WINDOW = "model:gemini:7d"
         const val MOST_KEYS = 30
     }
 }

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "android-antigravity-allowance-on-open",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Antigravity usage updates when Intelligence opens on Android",
+      "body": "Intelligence shows the last reading while your computer checks for a new one. The Settings list does not start a check.",
+      "noPicture": "The existing allowance meters show a newer reading without a layout change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

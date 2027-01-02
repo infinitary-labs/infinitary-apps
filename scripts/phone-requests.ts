@@ -28,7 +28,7 @@ export const requests = {
   otherAccount: "inf:integrations:other-account",
   // INF-3563: the phone's Settings pages read what the computer's Settings reads and change it through the
   // computer's own actions (docs/ios.md, "Settings pages in the computer's words").
-  accounts: "inf:accounts:list", quota: "inf:quota:snapshot", providers: "inf:auth:providers",
+  accounts: "inf:accounts:list", quota: "inf:quota:snapshot", quotaOpened: "inf:quota:opened", providers: "inf:auth:providers",
   devicesShown: "inf:devices:shown", deviceSignIns: "inf:devices:sign-ins", firstmateAccount: "inf:settings:firstmate-account:get",
   automations: "inf:automation:list", automationHistory: "inf:automation:history", automationPreview: "inf:automation:preview",
   automationProjects: "inf:projects:list",

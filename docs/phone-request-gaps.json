@@ -179,7 +179,6 @@
   "inf:projects:tag-checks": "first-mate: Ask the first mate to rename a project or work with its tags.",
   "inf:projects:tags": "first-mate: Ask the first mate to rename a project or work with its tags.",
   "inf:quota:models": "task: INF-24990 — Plans phone Settings coverage for allowance refresh and the model menu that reads it.",
-  "inf:quota:opened": "not-needed: Only the desktop allowance window reports when its view is open.",
   "inf:quota:refresh": "task: INF-24990 — Plans phone Settings coverage for allowance refresh and the model menu that reads it.",
   "inf:repos:apply-file-settings": "task: INF-24990 — Plans phone Settings coverage for project defaults, applying file settings and controls for batch merges.",
   "inf:repos:batch-answer": "task: INF-24990 — Plans phone Settings coverage for project defaults, applying file settings and controls for batch merges.",

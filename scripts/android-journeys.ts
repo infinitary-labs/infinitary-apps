@@ -633,6 +633,7 @@ async function main() {
     const started = Date.now();
     const row = rowOf(testClass);
     const starts = [...(row?.settings ? ["--settings"] : []), ...(row?.call ? ["--call"] : []), ...(row?.browser ? ["--browser"] : [])];
+    if (row?.name === "settings-pages") starts.push("--settings-antigravity");
     const { child, control } = await startHome(scratch, row?.live === true, starts);
     let watch: LinkWatch | undefined;
     try {

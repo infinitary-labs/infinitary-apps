@@ -49,7 +49,8 @@ interface SettingsHome {
 
 val PhoneSession.settingsHome: SettingsHome
     get() = object : SettingsHome {
-        override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>) = this@settingsHome.ask(channel, args)
+        override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>) =
+            this@settingsHome.ask(channel, args, waits = channel != PhoneRequest.`quotaOpened`)
         override val canChange get() = this@settingsHome.canChange
         override val name get() = mac.value.name
         override val previewsRule get() = homePreviewsRule
@@ -136,6 +137,11 @@ class PhoneSettings(
     }
 
     // Intelligence
+
+    suspend fun intelligenceOpened() {
+        // The new reading comes through the usual quota push; a home without this request keeps its saved reading.
+        if (home.canChange) ask(PhoneRequest.`quotaOpened`)
+    }
 
     private suspend fun readIntelligence() = coroutineScope {
         val accounts = async { ask(PhoneRequest.`accounts`) }

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { sameSize } from "@core/browser/browserRecord";
 import { applyClickable } from "@core/browser/clickable";
 import {
   applyDrawn,
@@ -29,6 +30,7 @@ import {
   type HostPageEvents,
   type HostPageStorage,
 } from "@core/host";
+import { readPicture } from "@core/pictureFormat";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
 import { namedScript } from "./namedScripts";
 import { chosenWords } from "./pageChoose";
@@ -321,6 +323,8 @@ export type ProtocolState = {
   strayUntil?: number;
   /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
   streamHeld?: boolean;
+  /** The size a resize keeps the stream stopped for (`takeSize`, pageResize.ts): one asked for meanwhile starts at its end. */
+  sizing?: HostBrowserViewport;
   /** Called at the first picture of the stream asked for after a still. */
   shown?: () => void;
   /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
@@ -531,7 +535,14 @@ export function protocolMessage(
       width: Math.round(metadata?.deviceWidth ?? state.size.width),
       height: Math.round(metadata?.deviceHeight ?? state.size.height),
     };
-    keepToSize((command, options) => sendTo(command, options), state, frame);
+    // Chrome says the size the page has as it takes the picture, which may still show the page
+    // before a resize, fitted into the new size, and sends each of up to three as it is encoded,
+    // so one may also come after a right one. Only its own size tells.
+    const drawn = readPicture(Buffer.from(frame.data, "base64"))?.size ?? frame;
+    const asDrawn = sameSize(drawn, frame);
+    const atSize = asDrawn && sameSize(frame, state.size);
+    keepToSize((command, options) => sendTo(command, options), state, atSize);
+    if (!asDrawn) return true;
     state.watcher?.(frame);
     state.shown?.();
     state.shown = undefined;
@@ -778,10 +789,10 @@ export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknow
 /**
  * Ask for the page's picture stream. A stream asked for while a new
  * document commits may be lost with the old one, so a watched page asks
- * again once its document is in. A still starts it at its own end.
+ * again once its document is in. A still and a resize start it at their end.
  */
 export function screencast(send: ProtocolSend, state: ProtocolState): void {
-  if (state.streamHeld) return;
+  if (state.streamHeld || state.sizing) return;
   void send("Page.startScreencast", {
     format: "jpeg",
     quality: WATCH_QUALITY,
@@ -825,13 +836,13 @@ const WRONG_SIZE_ASKS = 8;
 /**
  * Chrome may send a picture at the old size after the one at the new size,
  * when a page is resized as its document commits. A page at rest draws no
- * other, so a newest picture that is not the page's size is asked for again.
+ * other, so while the newest is not the page at its size it is asked for again.
  */
-function keepToSize(send: ProtocolSend, state: ProtocolState, frame: HostBrowserViewport): void {
+function keepToSize(send: ProtocolSend, state: ProtocolState, atSize: boolean): void {
   const asked = state.wrongSize?.asked ?? 0;
   state.wrongSize?.cancel();
   state.wrongSize = undefined;
-  if (frame.width === state.size.width && frame.height === state.size.height) return;
+  if (atSize) return;
   const timer = setTimeout(() => {
     // A still asks for the stream again as it ends.
     if (asked >= WRONG_SIZE_ASKS || state.still) return;

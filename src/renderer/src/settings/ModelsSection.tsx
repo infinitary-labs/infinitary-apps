@@ -1,5 +1,5 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
-import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
+import type { DecisionModelId, DecisionsSetRequest, DecisionsView } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
@@ -112,7 +112,7 @@ export function ModelsSection({
   onSetReasoning?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
   onResetSlots: () => void;
   /** The row, never a key. */
-  onSetDecisions: (decisions: DecisionsSettings, asks?: boolean) => unknown;
+  onSetDecisions: (decisions: DecisionsSetRequest, asks?: boolean) => unknown;
   /** Write-only: the key goes down, the row's new state comes back. */
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;

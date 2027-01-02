@@ -574,6 +574,7 @@
   "settingsDecisionsGivenAnswers": "Từ giờ {model} trả lời các quyết định của bạn, thay cho lựa chọn hiện tại.",
   "settingsDecisionsGoogleChoice": "Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ {model}.",
   "settingsDecisionsGoogleCost": "Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả ${price} cho mỗi triệu token đầu vào. Nếu {model} không thể trả lời, các mô hình của bạn sẽ trả lời thay.",
+  "settingsDecisionsGoogleKeyScope": "Quyết định của Google",
   "settingsDecisionsGoogleShared": "{model} ({vendor}) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.",
   "settingsDecisionsHeading": "Quyết định",
   "settingsDecisionsKeyActions": "Thao tác với khóa {vendor}",

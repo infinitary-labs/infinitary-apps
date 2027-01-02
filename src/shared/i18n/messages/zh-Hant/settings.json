@@ -574,6 +574,7 @@
   "settingsDecisionsGivenAnswers": "從現在起由 {model} 回覆你的決定，取代你目前的選擇。",
   "settingsDecisionsGoogleChoice": "在決定清單中關閉任一用途，或移除 {model}。",
   "settingsDecisionsGoogleCost": "免費層級的金鑰不收費，Google 設有上限。計費金鑰按每百萬輸入 token ${price} 付費。如果 {model} 無法回答，由你自己的模型回答。",
+  "settingsDecisionsGoogleKeyScope": "Google 決定",
   "settingsDecisionsGoogleShared": "{model}（{vendor}）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。",
   "settingsDecisionsHeading": "決定",
   "settingsDecisionsKeyActions": "{vendor} 金鑰操作",

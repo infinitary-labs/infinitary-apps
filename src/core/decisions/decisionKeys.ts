@@ -7,6 +7,9 @@ import {
   type DecisionQuestion,
   type DecisionState,
   decisionConsentRows,
+  decisionKeyScopeName,
+  decisionModelIdSchema,
+  decisionModelRow,
 } from "@shared/decisions";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
@@ -64,7 +67,8 @@ export type DecisionKeysDeps = {
    * an earlier version kept one, which moves into Secrets.
    */
   files: Pick<DecisionKeyStore, "has" | "read" | "set" | "remove">;
-  settings: Pick<SettingsStore, "getDecisionKeys" | "readDecisionKeys" | "setDecisionKey">;
+  settings: Pick<SettingsStore, "getDecisionKeys" | "readDecisionKeys" | "setDecisionKey"> &
+    Partial<Pick<SettingsStore, "getDecisionGeminiModel">>;
   /** The address a model's client posts to, which its key is sent to alone. */
   endpoint: (row: DecisionModelCatalogRow) => string;
   /** What a kept secret given as a model's key reaches; without it no place is offered. */
@@ -85,7 +89,7 @@ export type KeptDecisionKeys = DecisionKeys & {
 };
 
 /**
- * The keys a person gives Jev and Gemini Decision 1 (docs/decision-models.md,
+ * The keys a person gives Jev and Google Decisions (docs/decision-models.md,
  * "Egress and opt-in"): each kept in Secrets as a hidden entry of the
  * `decision-models` consumer, which the crew's catalog never lists, and spent
  * only through this broker, which sends it to that model's own address alone.
@@ -151,6 +155,8 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
   /** The model answering through Secrets: the key is applied inside each use, never here. */
   const kept = (row: DecisionModelCatalogRow, create: CreateNative): DecisionModel => ({
     id: row.id,
+    name: row.name,
+    ...(row.id === "gemini" ? { pick: `${row.id}/${row.model}` } : {}),
     native: true,
     async decide(caller, state, questions, signal) {
       const { fail } = nativeServing(questions, `${row.id}/${row.model}`);
@@ -246,18 +252,25 @@ function decisionPlace(
   inTurn: <T>(id: DecisionModelId, work: () => Promise<T>) => Promise<T>,
   saveKey: (id: DecisionModelId, ref: string) => Promise<void>,
 ): KeyPlace {
+  const resolveRow = (id: DecisionModelId): DecisionModelCatalogRow =>
+    id === "gemini"
+      ? decisionModelRow("gemini", deps.settings.getDecisionGeminiModel?.())
+      : decisionModelRow(id);
   const refOf = (id: DecisionModelId) => deps.settings.getDecisionKeys()[id];
   const held = (refs: readonly string[]) =>
-    DECISION_MODEL_CATALOG.filter((row) => refs.includes(refOf(row.id) ?? ""));
+    DECISION_MODEL_CATALOG.filter((row) => refs.includes(refOf(row.id) ?? "")).map((row) =>
+      resolveRow(row.id),
+    );
   return {
     id: "decision-model",
     // i18n-exempt: served to the asking agent, which reads English
     takes: `name, a decision model: ${DECISION_MODEL_CATALOG.map((row) => row.id).join(" or ")}`,
     reads: ["name"],
     find({ name }) {
-      const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === name);
+      const parsed = decisionModelIdSchema.safeParse(name);
       // i18n-exempt: served to the asking agent, which reads English
-      if (!row) return { refused: "it needs one of its models as name" };
+      if (!parsed.success) return { refused: "it needs one of its models as name" };
+      const row = resolveRow(parsed.data);
       const keyed = () => refOf(row.id) ?? (deps.files.has(row.id) ? "file" : null);
       const turnsOn = !gives.on(row.id);
       return {
@@ -279,6 +292,7 @@ function decisionPlace(
           : {}),
         at: () => ({
           model: row.id,
+          ...(row.id === "gemini" ? { geminiModel: row.model } : {}),
           endpoint: deps.endpoint(row),
           key: keyed(),
           on: gives.on(row.id),
@@ -312,7 +326,7 @@ function decisionPlace(
 
 function keyLabel(id: DecisionModelId): string {
   const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
-  return m.settingsDecisionsKeyLabel({ model: row?.name ?? id });
+  return m.settingsDecisionsKeyLabel({ model: row ? decisionKeyScopeName(row) : id });
 }
 
 /** Settles empty once the caller gives up, so a use Secrets has not ended never holds a decision. */
@@ -360,7 +374,7 @@ function decisionsBroker(deps: DecisionKeysDeps, pending: Map<string, Pending>):
           label: m.settingsDecisionsHeading(),
           destination: new URL(deps.endpoint(row)).origin,
           operation: m.settingsDecisionsUseOperation({ model: row.name }),
-          inputDigest: sha256(canonical({ model: row.id, facts: state.facts, questions })),
+          inputDigest: sha256(canonical({ model: row.model, facts: state.facts, questions })),
           read: true,
           result: m.settingsDecisionsUseResult(),
           secrets: { key: ref },

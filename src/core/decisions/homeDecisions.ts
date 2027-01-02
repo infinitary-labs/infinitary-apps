@@ -43,6 +43,7 @@ export function startHomeDecisions(options: {
     | "getFirstmateAccount"
     | "getDecisions"
     | "setDecisions"
+    | "getDecisionGeminiModel"
     | "getDecisionUses"
     | "setDecisionUses"
     | "getDecisionRefusals"

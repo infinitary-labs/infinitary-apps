@@ -103,10 +103,10 @@ Siehe [Integrationen](/de/integrations/).
 
 ## Entscheidungsmodelle, die du einschaltest {#decision-models-you-turn-on}
 
-Unter Einstellungen → **Intelligenz** → **Entscheidungen** kann ein Modell, das du selbst einschaltest, die Entscheidungsfragen von Infinitary beantworten, etwa Jev von TypeSafe oder Gemini Decision 1 von Google.
+Unter Einstellungen → **Intelligenz** → **Entscheidungen** kann ein Modell, das du selbst einschaltest, die Entscheidungsfragen von Infinitary beantworten, etwa Jev von TypeSafe oder Gemini Decision 1 und Gemini Decision 2 von Google.
 Jedes ist aus, bis du deinen eigenen Schlüssel einfügst und seinen Bestätigungsbildschirm akzeptierst.
 Eine Frage kann Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.
-Sie geht mit deinem Schlüssel von deinem Computer an den Dienst des Herstellers: Jev an TypeSafe und Gemini Decision 1 an die Gemini-API von Google unter `generativelanguage.googleapis.com`.
+Sie geht mit deinem Schlüssel von deinem Computer an den Dienst des Herstellers: Jev an TypeSafe und Gemini Decision 1 oder Gemini Decision 2 an die Gemini-API von Google unter `generativelanguage.googleapis.com`.
 Der Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf deinem Computer, und weder dein erster Offizier noch deine Crew bekommt ihn.
 Infinitary sendet ihn nur an den Dienst dieses Modells, mit jeder Frage und ohne dich zu fragen: Dass du das Modell mit deinem Schlüssel eingeschaltet hast, war deine Zustimmung.
 Bei einem Schlüssel von Google AI Studio im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.

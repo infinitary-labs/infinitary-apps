@@ -9,6 +9,7 @@ import {
   type DecisionUseSwitches,
 } from "@shared/decisionUses";
 import { describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { CLASSIFIER_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import type { SlottedRef } from "../routing/routingEngine";
 import type { SessionSpec } from "../session/session";
@@ -573,6 +574,58 @@ describe("DecisionModels", () => {
     // Once per key: a standing state the row already carries is not news
     // every time the tick comes round.
     expect(notes).toHaveLength(1);
+  });
+
+  it("ignores Decision 2 rejecting the old Google key after replacement", async () => {
+    let key = STORED_KEY;
+    const held = deferred<DecisionRun>();
+    const decide = vi.fn(() => held.promise);
+    const onNote = vi.fn();
+    let model: "gemini-decision-1" | "gemini-decision-2" = "gemini-decision-2";
+    const settings = settingsPort({
+      ...DEFAULT_DECISIONS,
+      answerer: { kind: "native", id: "gemini" },
+      egress: { gemini: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+    });
+    const service = new DecisionModels({
+      settings: {
+        ...settings,
+        getDecisionGeminiModel: () => model,
+        setDecisions: (next, selected) => {
+          settings.setDecisions(next);
+          if (selected !== undefined) model = selected;
+        },
+      },
+      keys: {
+        ...KEY_PORT.keys,
+        model: (row, create) => create(row, key),
+        set: async (_id, next) => {
+          key = next;
+        },
+      },
+      adapted: answering("adapted", false, "left"),
+      createNative: (row, usedKey) => {
+        expect([row.model, usedKey]).toEqual(["gemini-decision-2", STORED_KEY]);
+        return { id: row.id, name: row.name, native: true, decide };
+      },
+      onNote,
+    });
+    const request = service.decide(
+      { purpose: "test", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(decide).toHaveBeenCalledOnce();
+    await service.setKey("gemini", `${STORED_KEY}-new`);
+    held.resolve({ answers: { q: failedAnswer(QUESTION, "key-rejected", "test") }, usage: [] });
+    await request;
+    expect(service.view().natives.find((row) => row.id === "gemini")?.state).toBe("ready");
+    expect(service.view()).toMatchObject({
+      settings: { answerer: { kind: "native", id: "gemini" } },
+      geminiModel: "gemini-decision-2",
+    });
+    expect(onNote).not.toHaveBeenCalled();
   });
 
   it("a rate limit is transient: the row keeps saying ready", async () => {
@@ -1183,5 +1236,239 @@ describe("the uses' switches", () => {
     });
     await expect(service.setKey("jev", STORED_KEY)).rejects.toThrow("could not keep");
     expect(settings.getDecisions()).toEqual(DEFAULT_DECISIONS);
+  });
+
+  // Intent: issue #2313 (opt-in Gemini Decision 2) - one shared Google key serves
+  // both versions with explicit 1 -> 2 -> 1 switching, per-version last answers,
+  // shared key rejection naming the called version, fallback to adapted (never the
+  // other Gemini version), clean removal of both versions' answers, and late-reply guards.
+  it("switches Gemini 1 -> 2 -> 1 on one key, keeps per-version last answers, and guards late replies", async () => {
+    let savedDecisions: DecisionsSettings = DEFAULT_DECISIONS;
+    let savedGeminiModel: "gemini-decision-1" | "gemini-decision-2" = "gemini-decision-1";
+    let savedUses: DecisionUseSwitches = {};
+    let hasGeminiKey = false;
+    const notes: string[] = [];
+    const created: string[] = [];
+    const usages: { model?: { provider: string; id: string } }[] = [];
+
+    let resolveInFlight: ((run: DecisionRun) => void) | undefined;
+    let failNextReason: string | undefined;
+    let holdNext = false;
+
+    const service = new DecisionModels({
+      settings: {
+        getDecisions: () => savedDecisions,
+        setDecisions: (next, geminiModel) => {
+          savedDecisions = next;
+          if (geminiModel !== undefined) savedGeminiModel = geminiModel;
+        },
+        getDecisionGeminiModel: () => savedGeminiModel,
+        getDecisionUses: () => savedUses,
+        setDecisionUses: (next) => {
+          savedUses = next;
+        },
+      },
+      keys: {
+        has: (id) => id === "gemini" && hasGeminiKey,
+        model: (row, create) =>
+          row.id === "gemini" && hasGeminiKey ? create(row, STORED_KEY) : undefined,
+        set: async (id) => {
+          if (id === "gemini") hasGeminiKey = true;
+        },
+        remove: async (id) => {
+          if (id === "gemini") hasGeminiKey = false;
+        },
+      },
+      adapted: answering("adapted", false, "left"),
+      createNative: (row) => {
+        created.push(row.model);
+        return {
+          id: row.id,
+          name: row.name,
+          pick: row.id === "gemini" ? `${row.id}/${row.model}` : undefined,
+          native: true,
+          decide: async (_caller, _state, questions) => {
+            if (holdNext) {
+              holdNext = false;
+              return new Promise<DecisionRun>((resolve) => {
+                resolveInFlight = resolve;
+              });
+            }
+            if (failNextReason) {
+              const reason = failNextReason;
+              failNextReason = undefined;
+              return {
+                answers: Object.fromEntries(
+                  Object.entries(questions).map(([id, q]) => [
+                    id,
+                    failedAnswer(q, reason, `${q.version}-test`),
+                  ]),
+                ),
+                usage: [],
+              };
+            }
+            const choice = row.model === "gemini-decision-2" ? "right" : "left";
+            return {
+              answers: Object.fromEntries(
+                Object.entries(questions).map(([id, q]) => [
+                  id,
+                  {
+                    value: choice,
+                    outcome: "answered" as const,
+                    source: `gemini/${row.model}`,
+                    version: `${q.version}-test`,
+                  },
+                ]),
+              ),
+              usage: [
+                {
+                  model: { provider: "google", id: row.model },
+                  usage: { input: row.model === "gemini-decision-2" ? 200 : 100 },
+                },
+              ],
+            };
+          },
+        };
+      },
+      recordUsage: (entry) => usages.push(entry),
+      onNote: (note) => notes.push(note),
+    });
+
+    // Fresh install defaults to Auto and Decision 1.
+    expect(service.view().settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+    expect(service.view().geminiModel).toBe("gemini-decision-1");
+
+    // Add key and turn on Gemini Decision 1.
+    await service.setKey("gemini", STORED_KEY);
+    await service.setSettings({
+      ...service.view().settings,
+      answerer: { kind: "native", id: "gemini" },
+      egress: { gemini: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+      geminiModel: "gemini-decision-1",
+    });
+    const ans1 = await service.decide(
+      { purpose: "kind", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(ans1.q).toMatchObject({ value: "left", source: "gemini/gemini-decision-1" });
+    expect(service.view().natives.find((n) => n.id === "gemini")?.last?.tokens).toBe(100);
+
+    // Switch 1 -> 2 without re-entering key or changing consent.
+    const view2 = await service.setSettings({
+      ...service.view().settings,
+      answerer: { kind: "native", id: "gemini" },
+      geminiModel: "gemini-decision-2",
+    });
+    expect(view2.geminiModel).toBe("gemini-decision-2");
+    expect(view2.natives.find((n) => n.id === "gemini")?.last).toBeNull();
+    expect(service.answererName()).toBe("Gemini Decision 2");
+
+    const ans2 = await service.decide(
+      { purpose: "kind", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(ans2.q).toMatchObject({ value: "right", source: "gemini/gemini-decision-2" });
+    expect(service.view().natives.find((n) => n.id === "gemini")?.last?.tokens).toBe(200);
+    expect(created).toEqual(["gemini-decision-1", "gemini-decision-2"]);
+    expect(usages.map((u) => u.model?.id)).toEqual(["gemini-decision-1", "gemini-decision-2"]);
+
+    // Transient failure on Decision 2 falls back to adapted, never to Decision 1.
+    failNextReason = "rate-limited";
+    const fallback = await service.decide(
+      { purpose: "kind", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(fallback.q).toMatchObject({ value: "left", outcome: "answered" });
+    expect(fallback.q?.detail).toContain("rate-limited");
+    expect(fallback.q?.detail).toContain("answered by adapted");
+    expect(created).toEqual(["gemini-decision-1", "gemini-decision-2"]);
+
+    // Key rejection on Decision 2 condemns the shared key and names Decision 2.
+    failNextReason = "key-rejected";
+    await service.decide(
+      { purpose: "kind", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(service.view().natives.find((n) => n.id === "gemini")?.state).toBe("key-rejected");
+    expect(notes).toContain(
+      "Gemini Decision 2 rejected the key - decisions are running on your own models until it is replaced",
+    );
+
+    // Replacing key clears rejection and keeps Decision 2 selected.
+    await service.setKey("gemini", `${STORED_KEY}-2`);
+    expect(service.view().natives.find((n) => n.id === "gemini")?.state).toBe("ready");
+    expect(service.view().geminiModel).toBe("gemini-decision-2");
+
+    // Writing without geminiModel (e.g. an older window switching to Auto or Jev)
+    // preserves the saved Decision 2 version without activating Decision 2.
+    await service.setSettings({
+      ...service.view().settings,
+      answerer: { kind: "adapted", offering: "auto" },
+    });
+    expect(service.view().geminiModel).toBe("gemini-decision-2");
+    expect(service.view().settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+
+    // Switch 2 -> 1 restores Decision 1's own last answer.
+    await service.setSettings({
+      ...service.view().settings,
+      answerer: { kind: "native", id: "gemini" },
+      geminiModel: "gemini-decision-1",
+    });
+    expect(service.view().natives.find((n) => n.id === "gemini")?.last?.tokens).toBe(100);
+
+    // Disabled use sends nothing.
+    savedUses = { "reply-checks": { on: false } };
+    const off = await service.decide(
+      { purpose: "reply", use: "reply-checks" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(off.q).toMatchObject({ outcome: "failed", reason: "use-off" });
+
+    // Late response after removeKey must not restore deleted last answers or rejection.
+    holdNext = true;
+    const inFlight = service.decide(
+      { purpose: "kind", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    await service.removeKey("gemini");
+    resolveInFlight?.({
+      answers: {
+        q: { value: "left", outcome: "answered", source: "gemini/gemini-decision-1", version: "t" },
+      },
+      usage: [{ model: { provider: "google", id: "gemini-decision-1" }, usage: { input: 55 } }],
+    });
+    await inFlight;
+    const afterRemove = service.view();
+    expect(afterRemove.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+    expect(afterRemove.settings.egress.gemini).toBeUndefined();
+    expect(afterRemove.natives.find((n) => n.id === "gemini")?.last).toBeNull();
+
+    // Reject unknown geminiModel and geminiModel on non-Gemini pick.
+    await expect(
+      service.setSettings({
+        ...afterRemove.settings,
+        answerer: { kind: "native", id: "gemini" },
+        geminiModel: "gemini-decision-9" as never,
+      }),
+    ).rejects.toThrow();
+    await expect(
+      service.setSettings({
+        ...afterRemove.settings,
+        answerer: { kind: "adapted", offering: "auto" },
+        geminiModel: "gemini-decision-2",
+      }),
+    ).rejects.toThrow();
   });
 });

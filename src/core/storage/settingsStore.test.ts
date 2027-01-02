@@ -284,6 +284,43 @@ describe("SettingsStore preferences", () => {
     expect(settings.getDecisions()).toEqual(decisions);
   });
 
+  // Intent: issue #2313 (opt-in Gemini Decision 2) - keep `decision-gemini-model`
+  // apart from the strict `decisions` row, default to Decision 1, preserve across
+  // writes that omit the version, and reject unknown versions.
+  it("stores decision-gemini-model apart from decisions and preserves it when omitted", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    expect(settings.getDecisionGeminiModel()).toBe("gemini-decision-1");
+
+    const geminiPick = {
+      version: 1 as const,
+      answerer: { kind: "native" as const, id: "gemini" as const },
+      egress: { gemini: { enabled: true, consentedVersion: 2 } },
+    };
+    settings.setDecisions(geminiPick, "gemini-decision-2");
+    expect(settings.getDecisions()).toEqual(geminiPick);
+    expect(settings.getDecisionGeminiModel()).toBe("gemini-decision-2");
+    const rawDecisions = JSON.parse(
+      (db.prepare("SELECT value FROM settings WHERE key = ?").get("decisions") as { value: string })
+        .value,
+    );
+    expect(rawDecisions).not.toHaveProperty("geminiModel");
+
+    // Writing without geminiModel preserves the saved Decision 2 choice.
+    const autoPick = {
+      ...geminiPick,
+      answerer: { kind: "adapted" as const, offering: "auto" },
+    };
+    settings.setDecisions(autoPick);
+    expect(settings.getDecisions()).toEqual(autoPick);
+    expect(settings.getDecisionGeminiModel()).toBe("gemini-decision-2");
+
+    // Reject unknown version without mutating stored rows.
+    expect(() => settings.setDecisions(geminiPick, "gemini-decision-3" as never)).toThrow();
+    expect(settings.getDecisions()).toEqual(autoPick);
+    expect(settings.getDecisionGeminiModel()).toBe("gemini-decision-2");
+  });
+
   // Intent: a bug report that the window was unreadable over a bright
   // desktop; the fix moves saved 0% to the 40% default once. Saved 20% went
   // to 0% on an earlier move, so it lands at 40% too.

@@ -594,6 +594,7 @@
   "settingsDecisionsGivenAnswers": "{model} répond désormais à vos décisions, à la place de votre choix actuel.",
   "settingsDecisionsGoogleChoice": "Désactivez n’importe quel usage dans la liste Décisions, ou retirez {model}.",
   "settingsDecisionsGoogleCost": "Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie ${price} par million de jetons en entrée. Si {model} ne peut pas répondre, vos propres modèles répondent à sa place.",
+  "settingsDecisionsGoogleKeyScope": "Décisions Google",
   "settingsDecisionsGoogleShared": "{model} ({vendor}) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.",
   "settingsDecisionsHeading": "Décisions",
   "settingsDecisionsKeyActions": "Actions de la clé {vendor}",

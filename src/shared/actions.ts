@@ -15,7 +15,12 @@ import { cardMoveLines } from "./cardMoveActions";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewActionsLines } from "./crewActionsActions";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
-import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
+import {
+  type DecisionsView,
+  decisionAnswererSchema,
+  decisionModelDone,
+  geminiDecisionModelIdSchema,
+} from "./decisions";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
 import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
@@ -1359,16 +1364,54 @@ const actionLines = {
       `model pins ${(v.pins as { provider: string; id: string }[]).map((p) => `${p.provider}/${p.id}`).join(", ") || "cleared"}`,
   },
   "decision-model": {
-    fields: ["answerer"],
+    fields: ["answerer", "geminiModel"],
     area: "intelligence",
     tier: "asked",
     change: "inf:settings:decisions:set",
     current: "inf:settings:decisions",
-    value: z.strictObject({ answerer: decisionAnswererSchema }),
-    line: "Choose the decision model. Existing outbound consent is preserved; keys and consent stay in Settings.",
-    toRequest: (v, c) => [{ ...(c as DecisionsView).settings, answerer: v.answerer }],
-    readValue: (c) => ({ answerer: (c as DecisionsView).settings.answerer }),
-    done: (v) => decisionModelDone(v.answerer),
+    value: z
+      .strictObject({
+        answerer: decisionAnswererSchema,
+        geminiModel: geminiDecisionModelIdSchema.optional(),
+      })
+      .superRefine((v, ctx) => {
+        if (
+          v.geminiModel !== undefined &&
+          (v.answerer.kind !== "native" || v.answerer.id !== "gemini")
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["geminiModel"],
+            // i18n-exempt: schema validation message, never shown to a person
+            message: "geminiModel applies only when choosing Google Gemini",
+          });
+        }
+      }),
+    line: "Choose the decision model (for Google Gemini, optionally set geminiModel to gemini-decision-1 or gemini-decision-2). Existing outbound consent is preserved; keys and consent stay in Settings.",
+    toRequest: (v, c) => [
+      {
+        ...(c as DecisionsView).settings,
+        answerer: v.answerer,
+        ...(v.geminiModel ? { geminiModel: v.geminiModel } : {}),
+      },
+    ],
+    readValue: (c) => {
+      const view = c as DecisionsView;
+      const answerer = view.settings.answerer;
+      return {
+        answerer,
+        ...(answerer.kind === "native" && answerer.id === "gemini" && view.geminiModel
+          ? { geminiModel: view.geminiModel }
+          : {}),
+      };
+    },
+    done: (v) =>
+      decisionModelDone(
+        v.answerer,
+        typeof v.geminiModel === "string"
+          ? geminiDecisionModelIdSchema.parse(v.geminiModel)
+          : undefined,
+      ),
   },
   "refresh-usage": {
     area: "intelligence",

@@ -12,7 +12,9 @@ import {
   decisionCheckLine,
   decisionConsent,
   decisionKeyRejectedNote,
+  decisionKeyScopeName,
   decisionModelRow,
+  GEMINI_DECISION_MODELS,
   providerDecisionConsent,
 } from "../../src/shared/decisions";
 import {
@@ -328,6 +330,8 @@ test.describe("the surface", () => {
     );
   }
 
+  const googleKeyName = () => decisionKeyScopeName(decisionModelRow("gemini"));
+
   test.beforeAll(async () => {
     const fixtureDir = codexQuotaFixture();
     const userDataDir = scratchDir("infinitary-e2e-decisions-ui-");
@@ -506,7 +510,67 @@ test.describe("the surface", () => {
       .getByRole("button", { name: m.settingsDecisionsKeyActions({ vendor: "Google" }) })
       .click();
     await page
-      .getByRole("menuitem", { name: m.settingsDecisionsRemove({ model: "Gemini Decision 1" }) })
+      .getByRole("menuitem", { name: m.settingsDecisionsRemove({ model: googleKeyName() }) })
+      .click();
+    await expect
+      .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
+      .toBe(false);
+    await closeSettings(page);
+  });
+
+  // Intent: #2313 - one Google key serves both versions, 1 -> 2 -> 1 persists decision-gemini-model apart from decisions.
+  test("Google switches Gemini Decision 1 -> 2 -> 1 on one key and stores the version apart from decisions", async () => {
+    const { page, userDataDir } = launched;
+    const group = await openDecisions(page);
+    const google = group.locator('[data-decision-provider="gemini"]');
+    await expect(google).toContainText(
+      GEMINI_DECISION_MODELS.map((variant) => variant.name).join("\u2003"),
+    );
+    await google
+      .getByRole("button", { name: m.settingsDecisionsAddKey({ vendor: "Google" }) })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Turn on Gemini Decision 1" });
+    await dialog.getByLabel("Gemini Decision 1 key").fill("AIza-e2e-version-0000");
+    await dialog.getByRole("button", { name: "Turn on" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    const d1 = google.locator('[data-decision-choice="native-gemini-decision-1"]');
+    const d2 = google.locator('[data-decision-choice="native-gemini-decision-2"]');
+    await expect(d1).toHaveAttribute("aria-checked", "true");
+    await expect(d2).toHaveAttribute("aria-checked", "false");
+
+    await d2.click();
+    await expect(d2).toHaveAttribute("aria-checked", "true");
+    await expect(d1).toHaveAttribute("aria-checked", "false");
+    await expect
+      .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
+      .toMatchObject({
+        geminiModel: "gemini-decision-2",
+        settings: { answerer: { kind: "native", id: "gemini" } },
+      });
+    const storedVersion = readSavedData(
+      userDataDir,
+      (db) =>
+        db.prepare("SELECT value FROM settings WHERE key = 'decision-gemini-model'").get() as
+          | { value: string }
+          | undefined,
+    );
+    expect(JSON.parse(storedVersion?.value ?? "null")).toBe("gemini-decision-2");
+
+    await d1.click();
+    await expect(d1).toHaveAttribute("aria-checked", "true");
+    await expect
+      .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
+      .toMatchObject({
+        geminiModel: "gemini-decision-1",
+        settings: { answerer: { kind: "native", id: "gemini" } },
+      });
+
+    await group
+      .getByRole("button", { name: m.settingsDecisionsKeyActions({ vendor: "Google" }) })
+      .click();
+    await page
+      .getByRole("menuitem", { name: m.settingsDecisionsRemove({ model: googleKeyName() }) })
       .click();
     await expect
       .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
@@ -1702,5 +1766,31 @@ test.describe("Gemini Decision 1", () => {
     const before = gemini.seen.length;
     await spawn(`Back to our own: ${LOOKUP_ASK_MARKER}`);
     expect(gemini.seen.slice(before)).toEqual([]);
+  });
+
+  // Intent: #2313 - choosing Gemini Decision 2 sends model=gemini-decision-2 and records its usage.
+  test("explicitly picking Gemini Decision 2 sends gemini-decision-2 and records its usage", async () => {
+    const { page, userDataDir } = launched;
+    await turnOnGemini();
+    await page.evaluate(async () => {
+      const current = await window.infinitary.models.decisions();
+      await window.infinitary.models.setDecisions({
+        ...current.settings,
+        answerer: { kind: "native", id: "gemini" },
+        geminiModel: "gemini-decision-2",
+      });
+    });
+    gemini.status = 200;
+    const before = gemini.seen.length;
+    const task = await spawn(`Verify Gemini Decision 2 routing: ${LOOKUP_ASK_MARKER}`);
+    const calls = gemini.seen.slice(before);
+    expect(calls).toHaveLength(1);
+    expect((calls[0]?.body as { model?: string } | undefined)?.model).toBe("gemini-decision-2");
+    expect(shapeOf(task).kind).toBe("retrieval");
+    expect(shapeOf(task).kind_source).toBe("classifier:gemini/gemini-decision-2");
+    expect(readUsage(userDataDir)).toContainEqual({
+      provider: "google",
+      model: "gemini-decision-2",
+    });
   });
 });

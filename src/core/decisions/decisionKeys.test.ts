@@ -10,6 +10,7 @@ import type { SecretBroker } from "../secrets/brokers";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { type DecisionKeysDeps, decisionKeys } from "./decisionKeys";
+import { GeminiDecisionModel } from "./gemini/geminiClient";
 import { JevDecisionModel } from "./jev/jevClient";
 import { DecisionKeyStore } from "./jev/jevKeyStore";
 
@@ -422,4 +423,105 @@ describe("the move, stopped at any step", () => {
       }
     expect(cases).toBe(STEPS.length ** 2);
   }, 120_000);
+});
+
+describe("Secrets give place for Gemini Decision 2", () => {
+  // Intent: issue #2313 (opt-in Gemini Decision 2) - the Secrets consent card,
+  // test question, and actual model must all match the chosen Gemini version,
+  // and replacing the key through Secrets must not reset the version.
+  it("names Gemini Decision 2 in consent and test question and preserves the version on replace", async () => {
+    const seenModels: string[] = [];
+    const server = createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { model?: string };
+        if (body.model) seenModels.push(body.model);
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            answers: { check: { type: "choice", choice: "color", confidence: 0.95 } },
+            usage: { total_input_tokens: 42 },
+          }),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1beta/decisions`;
+    try {
+      const secrets = integrationKeys();
+      let registeredPlace:
+        | Parameters<NonNullable<DecisionKeysDeps["secrets"]["registerPlace"]>>[0]
+        | undefined;
+      const settings = new SettingsStore(openInMemoryDatabase());
+      settings.setDecisions(
+        {
+          ...DEFAULT_DECISIONS,
+          answerer: { kind: "native", id: "gemini" },
+          egress: {},
+        },
+        "gemini-decision-2",
+      );
+      let isOn = false;
+      let replacedCount = 0;
+      decisionKeys({
+        secrets: {
+          shown: () => secrets.keys.shown(),
+          reference: (label) => secrets.keys.reference(label),
+          keepHidden: (input) => secrets.keys.keepHidden(input),
+          forgetHidden: (ref) => secrets.keys.forgetHidden(ref),
+          registerBroker: (broker) => secrets.keys.registerBroker(broker),
+          registerPlace: (place) => {
+            registeredPlace = place;
+          },
+          use: (input) => secrets.keys.use(input),
+        },
+        files: new DecisionKeyStore(scratchDir("infinitary-decision-keys-gemini-")),
+        settings,
+        endpoint: () => url,
+        gives: {
+          create: (row, key) => new GeminiDecisionModel({ row, key: () => key, endpoint: url }),
+          on: () => isOn,
+          turnedOn: () => {
+            isOn = true;
+          },
+          replaced: () => {
+            replacedCount += 1;
+          },
+        },
+      });
+      const found = await registeredPlace?.find({ name: "gemini" }, { kind: "firstmate" });
+      if (!found || "refused" in found) throw new Error("expected gemini place");
+      expect(found.name).toBe("Gemini Decision 2");
+      expect(found.details?.map((d) => d.value).join(" ")).toContain("Gemini Decision 2");
+      const keptLabels: string[] = [];
+      await found.give({
+        value: Buffer.from("AIza-secrets-test-key"),
+        keep: async (label) => {
+          keptLabels.push(label);
+          return "ref-gemini-1";
+        },
+      });
+      expect(keptLabels).toEqual(["Google Decisions key"]);
+      expect(seenModels).toEqual(["gemini-decision-2"]);
+      expect(isOn).toBe(true);
+      expect(settings.getDecisionGeminiModel()).toBe("gemini-decision-2");
+      expect(registeredPlace?.holding(["ref-gemini-1"])).toEqual(["Gemini Decision 2"]);
+
+      // Replacing through Secrets keeps gemini-decision-2.
+      const replaceFound = await registeredPlace?.find({ name: "gemini" }, { kind: "firstmate" });
+      if (!replaceFound || "refused" in replaceFound) throw new Error("expected replace place");
+      expect(replaceFound.adds).toBe(false);
+      expect(replaceFound.replaces).toBe(true);
+      await replaceFound.give({
+        value: Buffer.from("AIza-secrets-test-key-2"),
+        keep: async () => "ref-gemini-2",
+      });
+      expect(replacedCount).toBe(1);
+      expect(seenModels).toEqual(["gemini-decision-2", "gemini-decision-2"]);
+      expect(settings.getDecisionGeminiModel()).toBe("gemini-decision-2");
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
 });

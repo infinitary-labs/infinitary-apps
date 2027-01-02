@@ -34,6 +34,40 @@ import { catalogEntry } from "./providers";
 export const decisionModelIdSchema = z.enum(["jev", "gemini"]);
 export type DecisionModelId = z.infer<typeof decisionModelIdSchema>;
 
+export const geminiDecisionModelIdSchema = z.enum(["gemini-decision-1", "gemini-decision-2"]);
+export type GeminiDecisionModelId = z.infer<typeof geminiDecisionModelIdSchema>;
+
+export const DEFAULT_GEMINI_DECISION_MODEL: GeminiDecisionModelId = "gemini-decision-1";
+
+export const GEMINI_DECISION_MODELS = [
+  {
+    model: "gemini-decision-1" as const,
+    // i18n-exempt: a model's name
+    name: "Gemini Decision 1",
+    abstainBelow: 0.6,
+    /** The billed rate in dollars per million input tokens; a free-tier key is not charged. */
+    inputPrice: 0.1,
+  },
+  {
+    model: "gemini-decision-2" as const,
+    // i18n-exempt: a model's name
+    name: "Gemini Decision 2",
+    abstainBelow: 0.6,
+    /** The billed rate in dollars per million input tokens; a free-tier key is not charged. */
+    inputPrice: 0.1,
+  },
+] as const;
+
+export type GeminiDecisionModelVariant = (typeof GEMINI_DECISION_MODELS)[number];
+
+export function geminiDecisionModelRow(
+  model: GeminiDecisionModelId = DEFAULT_GEMINI_DECISION_MODEL,
+): GeminiDecisionModelVariant {
+  const entry = GEMINI_DECISION_MODELS.find((candidate) => candidate.model === model);
+  if (!entry) throw new Error(`unknown gemini decision model ${model}`);
+  return entry;
+}
+
 /**
  * The shapes a typed question can take. A yes/no question is a two-option
  * `choice`; it needs no third shape. `score` is here because the class is
@@ -196,10 +230,18 @@ export type DecisionCaller = {
  */
 export type DecisionConsentText = readonly [shared: string, choice: string, cost: string];
 
+const GEMINI_DECISION_BASE = {
+  id: "gemini",
+  // i18n-exempt: a maker's name
+  vendor: "Google",
+  endpoint: "https://generativelanguage.googleapis.com/v1beta/decisions",
+  keysUrl: "https://aistudio.google.com/api-keys",
+} as const;
+
 /**
  * The native decision models this app knows. NOT a `PROVIDER_CATALOG` row:
  * there is no backend, no role, no account and no quota window here - one
- * endpoint, one pinned model alias, and the certainty below which the
+ * endpoint, pinned model aliases, and the certainty below which the
  * implementation answers the question's abstention instead.
  */
 export const DECISION_MODEL_CATALOG = [
@@ -216,21 +258,14 @@ export const DECISION_MODEL_CATALOG = [
     keysUrl: "https://console.typesafe.ai/keys",
   },
   {
-    id: "gemini",
-    // i18n-exempt: a model's name
-    name: "Gemini Decision 1",
-    // i18n-exempt: a maker's name
-    vendor: "Google",
-    endpoint: "https://generativelanguage.googleapis.com/v1beta/decisions",
-    model: "gemini-decision-1",
-    abstainBelow: 0.6,
-    keysUrl: "https://aistudio.google.com/api-keys",
-    /** The billed rate in dollars per million input tokens; a free-tier key is not charged. */
-    inputPrice: 0.1,
+    ...GEMINI_DECISION_BASE,
+    ...GEMINI_DECISION_MODELS[0],
   },
 ] as const;
 
-export type DecisionModelCatalogRow = (typeof DECISION_MODEL_CATALOG)[number];
+export type DecisionModelCatalogRow =
+  | (typeof DECISION_MODEL_CATALOG)[0]
+  | (typeof GEMINI_DECISION_BASE & GeminiDecisionModelVariant);
 
 /**
  * The catalog rows a view may offer: only the models the home sends. An older
@@ -243,10 +278,33 @@ export function offeredDecisionModels(
   return DECISION_MODEL_CATALOG.filter((row) => natives.some((native) => native.id === row.id));
 }
 
-export function decisionModelRow(id: DecisionModelId): DecisionModelCatalogRow {
+export function decisionModelRow(
+  id: DecisionModelId,
+  geminiModel?: GeminiDecisionModelId,
+): DecisionModelCatalogRow {
+  if (id === "gemini") {
+    return {
+      ...GEMINI_DECISION_BASE,
+      ...geminiDecisionModelRow(geminiModel ?? DEFAULT_GEMINI_DECISION_MODEL),
+    };
+  }
   const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
   if (!row) throw new Error(`unknown decision model ${id}`);
   return row;
+}
+
+/**
+ * The scope name for a native family's shared key in Secrets and key-menu actions:
+ * Google's key serves both Gemini Decision 1 and Gemini Decision 2, so key replace/remove
+ * and new Secrets entries name the shared Google Decisions key rather than one version.
+ */
+export function decisionKeyScopeName(
+  row: Pick<DecisionModelCatalogRow, "id" | "name">,
+  supportsGeminiVersion = true,
+): string {
+  return row.id === "gemini" && supportsGeminiVersion
+    ? m.settingsDecisionsGoogleKeyScope()
+    : row.name;
 }
 
 /**
@@ -295,12 +353,14 @@ export function decisionProviderPick(
 }
 
 /** The first mate's settings action's done line for a chosen answerer. */
-export function decisionModelDone(value: unknown): string {
+export function decisionModelDone(value: unknown, geminiModel?: GeminiDecisionModelId): string {
   const answerer = decisionAnswererSchema.parse(value);
   const pick = decisionProviderPick(answerer);
   const name =
     answerer.kind === "native"
-      ? answerer.id
+      ? answerer.id === "gemini" && geminiModel
+        ? geminiModel
+        : answerer.id
       : pick
         ? `${decisionProviderName(pick.provider)}${FACT_GAP}${pick.model}`
         : answerer.kind === "adapted" && answerer.offering !== "auto"
@@ -350,6 +410,31 @@ export const decisionsSettingsSchema = z.strictObject({
 export type DecisionsSettings = z.infer<typeof decisionsSettingsSchema>;
 
 /**
+ * The `inf:settings:decisions:set` request: the strict `decisions` row plus an
+ * optional `geminiModel` when explicitly picking Google Gemini. Stored apart
+ * from `decisions` in `SettingsStore` so older builds reading `decisions` never
+ * see an unknown field; omitting `geminiModel` preserves the saved version.
+ */
+export const decisionsSetRequestSchema = decisionsSettingsSchema
+  .extend({
+    geminiModel: geminiDecisionModelIdSchema.optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (
+      value.geminiModel !== undefined &&
+      (value.answerer.kind !== "native" || value.answerer.id !== "gemini")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["geminiModel"],
+        // i18n-exempt: schema validation message, never shown to a person
+        message: "geminiModel applies only when choosing Google Gemini",
+      });
+    }
+  });
+export type DecisionsSetRequest = z.infer<typeof decisionsSetRequestSchema>;
+
+/**
  * The default IS today's behaviour, byte for byte: the adapter's own walk
  * over the cheapest slotted model, and no native endpoint in existence
  * until the user acts twice (paste a key, turn it on).
@@ -368,14 +453,17 @@ export const DEFAULT_DECISIONS: DecisionsSettings = {
  * every use in the list. It states what Infinitary sends and to whom, and
  * makes no claim on the vendor's behalf about what happens next.
  */
-export function decisionConsent(row: DecisionModelCatalogRow): DecisionConsentText {
+export function decisionConsent(
+  row: DecisionModelCatalogRow,
+  supportsGeminiVersion = true,
+): DecisionConsentText {
   // The app cannot tell a free-tier key from a billed one, so the Shared row
   // warns that a free-tier key lets Google use what is sent.
   if (row.id === "gemini") {
     const words = { model: row.name, vendor: row.vendor, price: decisionPrice(row.inputPrice) };
     return [
       m.settingsDecisionsGoogleShared(words),
-      m.settingsDecisionsGoogleChoice(words),
+      m.settingsDecisionsGoogleChoice({ model: decisionKeyScopeName(row, supportsGeminiVersion) }),
       m.settingsDecisionsGoogleCost(words),
     ];
   }
@@ -607,6 +695,12 @@ export type DecisionCatalogEntry = z.infer<typeof decisionCatalogEntrySchema>;
 export const decisionsViewSchema = z.strictObject({
   settings: decisionsSettingsSchema,
   /**
+   * Which Google Gemini Decision version answers when Gemini is chosen
+   * (`gemini-decision-version.md`); absent from a home before this change, so
+   * a newer view on an older home never offers Decision 2.
+   */
+  geminiModel: geminiDecisionModelIdSchema.optional(),
+  /**
    * The first approval screen's version, which an older view writes when it
    * turns Jev or OpenRouter on: it never approves a newer screen by echoing
    * a newer number.
@@ -699,6 +793,31 @@ export function decisionsViewBeforeChecks(view: DecisionsView): DecisionsView {
       models: row.models.map(({ refused: _refused, ...model }) => model),
     })),
   };
+}
+
+/**
+ * The view as a home before `gemini-decision-version` drew it, for a view that
+ * reads the Decisions view strictly and only knows Gemini Decision 1: `geminiModel`
+ * is left out, and whenever the saved Google version is newer than Decision 1
+ * (even when another answerer such as Auto or Jev is currently active), the
+ * incompatible Gemini row is omitted so an older window cannot label Decision 2
+ * as Decision 1 or re-enable Decision 2 implicitly without an explicit pick.
+ */
+export function decisionsViewBeforeGeminiVersion(view: DecisionsView): DecisionsView {
+  if (view.geminiModel === undefined) return view;
+  const { geminiModel, ...rest } = view;
+  if (geminiModel !== DEFAULT_GEMINI_DECISION_MODEL) {
+    const pickedGemini =
+      rest.settings.answerer.kind === "native" && rest.settings.answerer.id === "gemini";
+    return {
+      ...rest,
+      settings: pickedGemini
+        ? { ...rest.settings, answerer: { kind: "adapted", offering: "auto" } }
+        : rest.settings,
+      natives: rest.natives.filter((native) => native.id !== "gemini"),
+    };
+  }
+  return rest;
 }
 
 /**

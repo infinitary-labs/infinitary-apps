@@ -11,6 +11,7 @@ import { z } from "zod";
 import {
   DECISION_CHECKS,
   DECISION_GEMINI,
+  DECISION_GEMINI_VERSION,
   DECISION_LAST_USE,
   DECISION_PROVIDERS,
   decisionsFor,
@@ -339,4 +340,99 @@ it("answers every view with each last answer in the shape its hello reads", () =
   // 36 native lists (1 + 5 + 5 + 25), 37 provider lists (1 + 1 + 5 + 5 + 25), 6 OpenRouter rows.
   expect(views.length).toBe(36 * 37 * 6);
   expect(answers).toBeGreaterThan(0);
+});
+
+// Intent: issue #2313 (opt-in Gemini Decision 2) - an older window without
+// `gemini-decision-version` must never receive `geminiModel` on any of the five
+// Decisions channels and must never label an active Decision 2 pick as Decision 1.
+it("strips geminiModel and hides an active Decision 2 pick from views before gemini-decision-version", () => {
+  const beforeVersionSchema = decisionsViewSchema.omit({ geminiModel: true });
+  const baseNatives: DecisionsView["natives"] = [
+    {
+      id: "jev",
+      name: "Jev",
+      vendor: "TypeSafe",
+      keysUrl: "https://console.typesafe.ai/keys",
+      state: "absent",
+      keyStored: false,
+      consented: false,
+      last: null,
+    },
+    {
+      id: "gemini",
+      name: "Gemini Decision 2",
+      vendor: "Google",
+      keysUrl: "https://aistudio.google.com/api-keys",
+      state: "ready",
+      keyStored: true,
+      consented: true,
+      last: null,
+    },
+  ];
+  const decision2Active: DecisionsView = {
+    settings: {
+      ...DEFAULT_DECISIONS,
+      answerer: { kind: "native", id: "gemini" },
+      egress: { gemini: { enabled: true, consentedVersion: 2 } },
+    },
+    geminiModel: "gemini-decision-2",
+    stateVersion: 1,
+    providers: [],
+    natives: baseNatives,
+  };
+  const olderHello = [DECISION_PROVIDERS, DECISION_CHECKS, DECISION_GEMINI, DECISION_LAST_USE];
+  for (const channel of [
+    "inf:settings:decisions",
+    "inf:settings:decisions:set",
+    "inf:decisions:key:set",
+    "inf:decisions:key:remove",
+    "inf:decisions:use:set",
+  ]) {
+    const older = decisionsFor(channel, decision2Active, olderHello) as DecisionsView;
+    expect(beforeVersionSchema.safeParse(older).success, channel).toBe(true);
+    expect(older.geminiModel).toBeUndefined();
+    expect(older.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+    expect(older.natives.map((row) => row.id)).toEqual(["jev"]);
+
+    // After Decision 2 -> Auto or Decision 2 -> Jev, an older window still must not
+    // receive a Gemini row that looks like Decision 1 and would silently re-enable Decision 2.
+    for (const answerer of [
+      { kind: "adapted" as const, offering: "auto" },
+      { kind: "native" as const, id: "jev" as const },
+    ]) {
+      const inactiveD2: DecisionsView = {
+        ...decision2Active,
+        settings: { ...decision2Active.settings, answerer },
+      };
+      const olderInactive = decisionsFor(channel, inactiveD2, olderHello) as DecisionsView;
+      expect(beforeVersionSchema.safeParse(olderInactive).success, channel).toBe(true);
+      expect(olderInactive.geminiModel).toBeUndefined();
+      expect(olderInactive.settings.answerer).toEqual(answerer);
+      expect(olderInactive.natives.map((row) => row.id)).toEqual(["jev"]);
+    }
+  }
+
+  const decision1Active: DecisionsView = {
+    ...decision2Active,
+    geminiModel: "gemini-decision-1",
+    natives: baseNatives.map((row) =>
+      row.id === "gemini" ? { ...row, name: "Gemini Decision 1" } : row,
+    ),
+  };
+  const olderWithD1 = decisionsFor(
+    "inf:settings:decisions",
+    decision1Active,
+    olderHello,
+  ) as DecisionsView;
+  expect(beforeVersionSchema.safeParse(olderWithD1).success).toBe(true);
+  expect(olderWithD1.geminiModel).toBeUndefined();
+  expect(olderWithD1.settings.answerer).toEqual({ kind: "native", id: "gemini" });
+  expect(olderWithD1.natives.map((row) => row.id)).toEqual(["jev", "gemini"]);
+
+  expect(
+    decisionsFor("inf:settings:decisions", decision2Active, [
+      ...olderHello,
+      DECISION_GEMINI_VERSION,
+    ]),
+  ).toBe(decision2Active);
 });

@@ -71,8 +71,10 @@ function genericTail(): ActionName[] {
 /**
  * Keys a value leaves out on purpose: only a theme of the captain's own has a name, and the
  * voice model's status says whether it is ready, never that its download was requested.
+ * The decision model includes a Gemini version only when Google Gemini is selected and a version is set.
  */
 const LEFT_OUT: Partial<Record<ActionName, readonly string[]>> = {
+  "decision-model": ["geminiModel"],
   theme: ["name"],
   "voice-model": ["requested"],
 };

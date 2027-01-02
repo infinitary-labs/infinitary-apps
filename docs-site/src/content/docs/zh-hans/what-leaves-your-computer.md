@@ -104,10 +104,10 @@ Infinitary 仍会显示 Claude 工作的费用：Claude Code 只把它报告给�
 
 ## 你自己开启的决定模型 {#decision-models-you-turn-on}
 
-在设置 → **智能** → **决定**中，你可以让自己开启的模型来回答 Infinitary 的决定问题，例如 TypeSafe 的 Jev 或 Google 的 Gemini Decision 1。
+在设置 → **智能** → **决定**中，你可以让自己开启的模型来回答 Infinitary 的决定问题，例如 TypeSafe 的 Jev 或 Google 的 Gemini Decision 1 和 Gemini Decision 2。
 每一个在你粘贴自己的密钥并接受它的批准界面之前都是关闭的。
 问题可能包含任务详情、你的回复、附近的对话和代码。
-问题会带着你的密钥，从你的电脑发送到制造商的服务：Jev 发送到 TypeSafe，Gemini Decision 1 发送到 `generativelanguage.googleapis.com` 上的 Google Gemini API。
+问题会带着你的密钥，从你的电脑发送到制造商的服务：Jev 发送到 TypeSafe，Gemini Decision 1 或 Gemini Decision 2 发送到 `generativelanguage.googleapis.com` 上的 Google Gemini API。
 密钥留在你电脑上的[机密](/zh-hans/secrets/)中，你的大副和船员们都拿不到它。
 Infinitary 每次提问时只把它发送到该模型的服务，不会询问你：你用自己的密钥开启这个模型，就已经是同意。
 使用 Google AI Studio 免费层级的密钥时，Google 可能会用所发送的内容改进其产品，也可能有人阅读。

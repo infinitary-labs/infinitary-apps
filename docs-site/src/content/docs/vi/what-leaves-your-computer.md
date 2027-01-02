@@ -103,10 +103,10 @@ Xem [Tích hợp](/vi/integrations/).
 
 ## Các mô hình quyết định bạn bật {#decision-models-you-turn-on}
 
-Trong Cài đặt → **Trí tuệ** → **Quyết định**, một mô hình do chính bạn bật có thể trả lời các câu hỏi quyết định của Infinitary, chẳng hạn Jev của TypeSafe hoặc Gemini Decision 1 của Google.
+Trong Cài đặt → **Trí tuệ** → **Quyết định**, một mô hình do chính bạn bật có thể trả lời các câu hỏi quyết định của Infinitary, chẳng hạn Jev của TypeSafe hoặc Gemini Decision 1 và Gemini Decision 2 của Google.
 Mỗi mô hình tắt cho đến khi bạn dán khóa của riêng mình và chấp nhận màn hình phê duyệt của nó.
 Một câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn.
-Câu hỏi đi từ máy tính của bạn đến dịch vụ của nhà sản xuất bằng khóa của bạn: Jev đến TypeSafe, còn Gemini Decision 1 đến API Gemini của Google tại `generativelanguage.googleapis.com`.
+Câu hỏi đi từ máy tính của bạn đến dịch vụ của nhà sản xuất bằng khóa của bạn: Jev đến TypeSafe, còn Gemini Decision 1 hoặc Gemini Decision 2 đến API Gemini của Google tại `generativelanguage.googleapis.com`.
 Khóa ở lại trên máy tính của bạn, trong [Bí mật](/vi/secrets/), và cả thuyền phó lẫn thủy thủ đoàn của bạn đều không nhận được khóa.
 Infinitary chỉ gửi khóa đến dịch vụ của mô hình đó, kèm mỗi câu hỏi, mà không hỏi bạn: việc bạn bật mô hình bằng khóa của mình đã là sự đồng ý.
 Với khóa Google AI Studio gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.

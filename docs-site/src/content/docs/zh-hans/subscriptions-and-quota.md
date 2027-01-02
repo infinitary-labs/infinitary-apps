@@ -244,7 +244,7 @@ Codex 的回复不会说明实际使用的速度，因此任务的活动只会�
 ## 决定模型 {#decision-models}
 
 在设置 → **智能** → **决定**中，你可以选择回答 Infinitary 决定问题的模型，例如一个任务属于哪类工作。
-那里会列出每个选项：**自动**，即你放置的最便宜的模型；从你放置的模型中挑选的**指定模型**；各用你自己的密钥的 TypeSafe 的 **Jev** 和 Google 的 **Gemini Decision 1**；以及 **OpenRouter** 和 **OpenCode Go** 的决定模型，并标出各自提供的数量。
+那里会列出每个选项：**自动**，即你放置的最便宜的模型；从你放置的模型中挑选的**指定模型**；各用你自己的密钥的 TypeSafe 的 **Jev** 和 Google 的 **Gemini Decision 1** 或 **Gemini Decision 2**；以及 **OpenRouter** 和 **OpenCode Go** 的决定模型，并标出各自提供的数量。
 还不能使用的选项会说明它需要什么，例如一个密钥或一次登录，它的按钮会开始这一步。
 当你保存的选择还不能回答时，该组顶部的那一行会说明这一点，以及在那之前由哪个模型回答。
 你开启的模型会收到什么，请参阅[哪些内容会离开你的电脑](/zh-hans/what-leaves-your-computer/#decision-models-you-turn-on)。

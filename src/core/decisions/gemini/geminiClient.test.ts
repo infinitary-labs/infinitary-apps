@@ -1,4 +1,9 @@
-import { DECISION_MODEL_CATALOG, type DecisionQuestion } from "@shared/decisions";
+import {
+  DECISION_MODEL_CATALOG,
+  type DecisionModelCatalogRow,
+  type DecisionQuestion,
+  decisionModelRow,
+} from "@shared/decisions";
 import { describe, expect, it } from "vitest";
 import { type QuotaHttp, QuotaTransportError } from "../../quota/http";
 import { GeminiDecisionModel } from "./geminiClient";
@@ -23,7 +28,7 @@ type Call = { url: string; init: Parameters<QuotaHttp>[1] };
 
 function modelWith(
   answer: { status: number; json?: unknown } | (() => never),
-  options: { key?: string | undefined } = {},
+  options: { key?: string | undefined; row?: DecisionModelCatalogRow } = {},
 ) {
   const calls: Call[] = [];
   const http: QuotaHttp = async (url, init) => {
@@ -32,7 +37,7 @@ function modelWith(
     return { status: answer.status, json: answer.json };
   };
   const model = new GeminiDecisionModel({
-    row: ROW,
+    row: options.row ?? ROW,
     key: () => ("key" in options ? options.key : KEY),
     http,
   });
@@ -257,5 +262,54 @@ describe("GeminiDecisionModel", () => {
   it("never lets the key reach a failure reason or a detail", async () => {
     const run = await ask(modelWith({ status: 401, json: { error: { message: KEY } } }).model);
     expect(JSON.stringify(run)).not.toContain(KEY);
+  });
+
+  // Intent: issue #2313 (opt-in Gemini Decision 2) - send the selected version,
+  // price input tokens from the selected row rather than a Decision 1 constant,
+  // and keep the 0.60 floor, [0, 1] bounds, and error classification unchanged.
+  it("calls gemini-decision-2 with its own source, usage model, row price, and [0, 1] / 0.60 bounds", async () => {
+    const row2 = decisionModelRow("gemini", "gemini-decision-2");
+    const { model, calls } = modelWith(good("fix", 1, 500_000), { row: row2 });
+    const run = await ask(model);
+    expect(model.name).toBe("Gemini Decision 2");
+    expect(model.pick).toBe("gemini/gemini-decision-2");
+    const body = JSON.parse(new TextDecoder().decode(calls[0]?.init.body));
+    expect(body.model).toBe("gemini-decision-2");
+    expect(run.answers.kind).toMatchObject({
+      value: "fix",
+      outcome: "answered",
+      source: "gemini/gemini-decision-2",
+      detail: "p=1.00",
+    });
+    expect(run.usage).toEqual([
+      {
+        model: { provider: "google", id: "gemini-decision-2" },
+        usage: { input: 500_000, cost: 0.05, costSource: "listed-prices" },
+      },
+    ]);
+
+    const zero = await ask(modelWith(good("fix", 0), { row: row2 }).model);
+    expect(zero.answers.kind).toMatchObject({ value: "unclear", outcome: "abstained" });
+    const below = await ask(modelWith(good("fix", 0.59), { row: row2 }).model);
+    expect(below.answers.kind).toMatchObject({ value: "unclear", outcome: "abstained" });
+    const at = await ask(modelWith(good("fix", 0.6), { row: row2 }).model);
+    expect(at.answers.kind).toMatchObject({ value: "fix", outcome: "answered" });
+
+    const customPriceRow = { ...row2, inputPrice: 0.25 } as unknown as DecisionModelCatalogRow;
+    const priced = await ask(modelWith(good("fix", 0.9, 1_000_000), { row: customPriceRow }).model);
+    expect(priced.usage[0]?.usage.cost).toBe(0.25);
+
+    const safety = await ask(
+      modelWith({ status: 400, json: { error: { status: "INVALID_ARGUMENT" } } }, { row: row2 })
+        .model,
+    );
+    expect(safety.answers.kind).toMatchObject({ outcome: "failed", reason: "rejected" });
+    const invalidKey = await ask(
+      modelWith(
+        { status: 400, json: { error: { code: 400, details: [{ reason: "API_KEY_INVALID" }] } } },
+        { row: row2 },
+      ).model,
+    );
+    expect(invalidKey.answers.kind).toMatchObject({ outcome: "failed", reason: "key-rejected" });
   });
 });

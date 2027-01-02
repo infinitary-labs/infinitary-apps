@@ -11,12 +11,15 @@ import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
   DEFAULT_DECISIONS,
+  DEFAULT_GEMINI_DECISION_MODEL,
   type DecisionModelId,
   type DecisionRefusals,
   type DecisionsSettings,
   decisionModelIdSchema,
   decisionRefusalsSchema,
   decisionsSettingsSchema,
+  type GeminiDecisionModelId,
+  geminiDecisionModelIdSchema,
 } from "@shared/decisions";
 import { type DecisionUseSwitches, decisionUseSwitchesSchema } from "@shared/decisionUses";
 import { DEFAULT_DICTATION, type DictationKey, dictationSettingsSchema } from "@shared/dictation";
@@ -521,9 +524,29 @@ export class SettingsStore {
     return () => this.decisionListeners.delete(listener);
   }
 
-  setDecisions(decisions: DecisionsSettings): void {
-    this.set("decisions", decisions);
+  setDecisions(decisions: DecisionsSettings, geminiModel?: GeminiDecisionModelId): void {
+    const validated = decisionsSettingsSchema.parse(decisions);
+    const validatedModel =
+      geminiModel === undefined ? undefined : geminiDecisionModelIdSchema.parse(geminiModel);
+    if (validatedModel !== undefined) {
+      this.db.transaction(() => {
+        this.set("decisions", validated);
+        this.set("decision-gemini-model", validatedModel);
+      })();
+    } else {
+      this.set("decisions", validated);
+    }
     this.decisionsChanged();
+  }
+
+  /**
+   * Which Google Gemini Decision version answers when Gemini is chosen,
+   * stored apart from the strict `decisions` row so older builds reading
+   * `decisions` keep working. Absent or unreadable: Gemini Decision 1.
+   */
+  getDecisionGeminiModel(): GeminiDecisionModelId {
+    const parsed = geminiDecisionModelIdSchema.safeParse(this.get("decision-gemini-model"));
+    return parsed.success ? parsed.data : DEFAULT_GEMINI_DECISION_MODEL;
   }
 
   /**

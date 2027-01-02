@@ -244,7 +244,7 @@ An older version of Infinitary, or another computer that has not updated yet, ru
 ## Decision models
 
 Settings → **Intelligence** → **Decisions** picks the model that answers Infinitary's decision questions, such as what kind of work a task is.
-It lists every choice in the open: **Auto**, your cheapest placed model; **A specific model** from your placed models; **Jev** from TypeSafe and **Gemini Decision 1** from Google, each with your own key; and the decision models of **OpenRouter** and **OpenCode Go**, with how many each offers.
+It lists every choice in the open: **Auto**, your cheapest placed model; **A specific model** from your placed models; **Jev** from TypeSafe and **Gemini Decision 1** or **Gemini Decision 2** from Google, each with your own key; and the decision models of **OpenRouter** and **OpenCode Go**, with how many each offers.
 A choice you can't use yet says what it needs, such as a key or a sign-in, and its button starts that step.
 When the choice you saved can't answer yet, the line at the top of the group says so and which model answers until then.
 See [What leaves your computer](/what-leaves-your-computer/#decision-models-you-turn-on) for what a model you turn on is sent.

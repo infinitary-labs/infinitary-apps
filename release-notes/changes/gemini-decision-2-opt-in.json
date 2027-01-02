@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "gemini-decision-2-opt-in",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Choose Google's Gemini Decision 2 beside Gemini Decision 1 on the same key",
+      "body": "Settings → Intelligence → Decisions now lists both Gemini Decision 1 and Gemini Decision 2 under Google on the same kept Gemini API key. Existing installations keep Gemini Decision 1 until you switch, and you can switch between Gemini Decision 1 and Gemini Decision 2 at any time without re-entering your key or approving again. Pricing stays $0.10 per million input tokens on a billed key, with free-tier quotas and fallback to your own models unchanged.",
+      "picture": {
+        "dark": "gemini-decision-2-opt-in-dark.webp",
+        "light": "gemini-decision-2-opt-in-light.webp",
+        "alt": "Settings → Intelligence → Decisions showing Google with a kept key, Gemini Decision 1 and Gemini Decision 2 as selectable rows, and one key menu."
+      },
+      "docsSite": ["subscriptions-and-quota", "what-leaves-your-computer"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

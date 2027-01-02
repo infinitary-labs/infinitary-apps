@@ -245,7 +245,7 @@ OpenAI가 Persistent를 거부하거나 계정의 목록에 더 이상 없으면
 ## 결정 모델 {#decision-models}
 
 설정 → **지능** → **결정**에서 작업이 어떤 종류의 일인지 같은 Infinitary의 결정 질문에 답할 모델을 골라요.
-여기에는 모든 선택지가 그대로 보여요. 배치한 모델 중 가장 저렴한 **자동**, 배치한 모델에서 고르는 **특정 모델**, 각자 내 키로 쓰는 TypeSafe의 **Jev**와 Google의 **Gemini Decision 1**, 그리고 각각 몇 개를 제공하는지와 함께 **OpenRouter**와 **OpenCode Go**의 결정 모델이에요.
+여기에는 모든 선택지가 그대로 보여요. 배치한 모델 중 가장 저렴한 **자동**, 배치한 모델에서 고르는 **특정 모델**, 각자 내 키로 쓰는 TypeSafe의 **Jev**와 Google의 **Gemini Decision 1** 또는 **Gemini Decision 2**, 그리고 각각 몇 개를 제공하는지와 함께 **OpenRouter**와 **OpenCode Go**의 결정 모델이에요.
 아직 쓸 수 없는 선택지는 키나 로그인처럼 필요한 것을 알려 주고, 그 버튼으로 그 단계를 시작해요.
 저장한 선택이 아직 답할 수 없으면, 그룹 맨 위 줄이 그 사실과 그때까지 어떤 모델이 답하는지 알려 줘요.
 켠 모델에 무엇이 보내지는지는 [컴퓨터 밖으로 나가는 것](/ko/what-leaves-your-computer/#decision-models-you-turn-on)을 참고하세요.

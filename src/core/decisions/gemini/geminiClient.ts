@@ -4,7 +4,7 @@ import {
   type DecisionModelCatalogRow,
   type DecisionQuestion,
   type DecisionState,
-  decisionModelRow,
+  geminiDecisionModelRow,
 } from "@shared/decisions";
 import type { FmUsage } from "@shared/events";
 import {
@@ -23,7 +23,7 @@ import {
 } from "../decisionModel";
 
 /**
- * Google's Gemini Decision 1, natively. The Decisions API takes one text
+ * Google's selected Gemini Decision version, natively. The Decisions API takes one text
  * `input` and a map of typed questions, and answers each choice with its
  * option, a probability per option and a confidence. It is not a Pi provider:
  * Pi 1.8.0 has no Google decisions call, so the request and the reply are
@@ -32,11 +32,6 @@ import {
  *
  * The key is the user's own, placed in `x-goog-api-key` and nowhere else.
  */
-
-/** Google's list price for the model, dollars per million input tokens; output is always zero. */
-const GEMINI_INPUT_PRICE_PER_MTOK = (
-  decisionModelRow("gemini") as Extract<DecisionModelCatalogRow, { id: "gemini" }>
-).inputPrice;
 
 const MAX_OPTIONS = 255;
 const QUESTION_ID = /^[A-Za-z0-9_-]{1,64}$/u;
@@ -63,13 +58,13 @@ function reasonOf(json: unknown): string | undefined {
   return undefined;
 }
 
-function usageOf(json: unknown): FmUsage | undefined {
+function usageOf(json: unknown, inputPrice: number): FmUsage | undefined {
   if (!isRecord(json) || !isRecord(json.usage)) return undefined;
   const tokens = json.usage.total_input_tokens;
   if (typeof tokens !== "number" || !Number.isFinite(tokens) || tokens < 0) return undefined;
   return {
     input: tokens,
-    cost: (tokens * GEMINI_INPUT_PRICE_PER_MTOK) / 1_000_000,
+    cost: (tokens * inputPrice) / 1_000_000,
     costSource: "listed-prices",
   };
 }
@@ -84,6 +79,14 @@ export class GeminiDecisionModel implements DecisionModel {
 
   get id(): string {
     return this.options.row.id;
+  }
+
+  get name(): string {
+    return this.options.row.name;
+  }
+
+  get pick(): string {
+    return `${this.options.row.id}/${this.options.row.model}`;
   }
 
   async decide(
@@ -143,7 +146,8 @@ export class GeminiDecisionModel implements DecisionModel {
     if (status === 400) return fail("rejected");
     if (!isSuccess(status)) return fail(`http-${status}`);
 
-    const usage = usageOf(json);
+    const inputPrice = "inputPrice" in row ? row.inputPrice : geminiDecisionModelRow().inputPrice;
+    const usage = usageOf(json, inputPrice);
     const burned = usage ? [{ model: { provider: "google", id: row.model }, usage }] : [];
     const replied = isRecord(json) && isRecord(json.answers) ? json.answers : undefined;
     if (!replied) return { ...fail("schema"), usage: burned };

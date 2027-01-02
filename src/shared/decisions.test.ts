@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   DECISION_MODEL_CATALOG,
   DEFAULT_DECISIONS,
+  DEFAULT_GEMINI_DECISION_MODEL,
   type DecisionsView,
   decisionConsent,
   decisionKeyRejectedNote,
+  decisionModelDone,
+  decisionModelRow,
   decisionProviderPick,
+  decisionsSetRequestSchema,
   decisionsSettingsSchema,
   decisionsViewBeforeProviders,
   offeredDecisionModels,
@@ -51,7 +55,7 @@ describe("decision consent wording", () => {
     expect(shared).toBe(
       "Gemini Decision 1 (Google) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.",
     );
-    expect(choice).toBe("Turn off any use in the Decisions list, or remove Gemini Decision 1.");
+    expect(choice).toBe("Turn off any use in the Decisions list, or remove Google Decisions.");
     expect(cost).toBe(
       "A free-tier key costs nothing and Google caps it. A billed key pays $0.10 per million input tokens. If Gemini Decision 1 cannot answer, your own models answer instead.",
     );
@@ -168,5 +172,58 @@ describe("the decision models a view offers", () => {
       "jev",
       "gemini",
     ]);
+  });
+
+  // Intent: issue #2313 (opt-in Gemini Decision 2) - resolve named Gemini
+  // versions with pricing from one catalog owner and reject invalid version requests.
+  it("resolves Gemini Decision 2 with its name, model id, pricing, and consent wording", () => {
+    const row = decisionModelRow("gemini", "gemini-decision-2");
+    expect(row).toMatchObject({
+      id: "gemini",
+      name: "Gemini Decision 2",
+      vendor: "Google",
+      model: "gemini-decision-2",
+      abstainBelow: 0.6,
+      inputPrice: 0.1,
+    });
+    expect(decisionModelRow("gemini").model).toBe(DEFAULT_GEMINI_DECISION_MODEL);
+    const [shared, choice, cost] = decisionConsent(row);
+    expect(shared).toContain("Gemini Decision 2 (Google)");
+    expect(choice).toContain("remove Google Decisions");
+    expect(cost).toContain("$0.10 per million input tokens");
+    expect(decisionModelDone({ kind: "native", id: "gemini" }, "gemini-decision-2")).toBe(
+      "decision model gemini-decision-2",
+    );
+  });
+
+  it("allows geminiModel only for explicit Google Gemini picks and rejects unknown versions", () => {
+    expect(
+      decisionsSetRequestSchema.safeParse({
+        ...DEFAULT_DECISIONS,
+        answerer: { kind: "native", id: "gemini" },
+        geminiModel: "gemini-decision-2",
+      }).success,
+    ).toBe(true);
+    expect(
+      decisionsSetRequestSchema.safeParse({
+        ...DEFAULT_DECISIONS,
+        answerer: { kind: "native", id: "gemini" },
+        geminiModel: "gemini-decision-3",
+      }).success,
+    ).toBe(false);
+    expect(
+      decisionsSetRequestSchema.safeParse({
+        ...DEFAULT_DECISIONS,
+        answerer: { kind: "adapted", offering: "auto" },
+        geminiModel: "gemini-decision-2",
+      }).success,
+    ).toBe(false);
+    expect(
+      decisionsSetRequestSchema.safeParse({
+        ...DEFAULT_DECISIONS,
+        answerer: { kind: "native", id: "jev" },
+        geminiModel: "gemini-decision-2",
+      }).success,
+    ).toBe(false);
   });
 });

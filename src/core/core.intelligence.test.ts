@@ -273,5 +273,29 @@ describe("the core, driven with no Electron in the process", () => {
     );
     await core.dispatch("inf:settings:routing:set", [routing]);
     await core.dispatch("inf:settings:decisions:set", [decisions.settings]);
+
+    // Intent: issue #2313 (opt-in Gemini Decision 2) - decision-model action carries
+    // geminiModel for explicit Google picks, reads it back, and still blocks consent edits.
+    const picked2 = await core.dispatch("inf:settings:decisions:set", [
+      {
+        ...decisions.settings,
+        answerer: { kind: "native", id: "gemini" },
+        geminiModel: "gemini-decision-2",
+      },
+    ]);
+    expect(picked2.geminiModel).toBe("gemini-decision-2");
+    expect(ACTIONS["decision-model"].readValue(picked2)).toEqual({
+      answerer: { kind: "native", id: "gemini" },
+      geminiModel: "gemini-decision-2",
+    });
+    expect(
+      ACTIONS["decision-model"].done({
+        answerer: { kind: "native", id: "gemini" },
+        geminiModel: "gemini-decision-2",
+      }),
+    ).toBe("decision model gemini-decision-2");
+    // Restoring Auto without geminiModel preserves the saved Gemini version.
+    const restored = await core.dispatch("inf:settings:decisions:set", [decisions.settings]);
+    expect(restored.geminiModel).toBe("gemini-decision-2");
   });
 });

@@ -1,5 +1,5 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
-import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
+import type { DecisionModelId, DecisionsSetRequest, DecisionsView } from "@shared/decisions";
 import {
   type ModelSlotsView,
   offeringKey,
@@ -64,12 +64,17 @@ export const MODEL_DRAWS = {
 };
 
 export const DECISION_DRAWS = {
-  /** Whether a pinned model answers is the home's to say, so the row names none until it does. */
+  /**
+   * Whether a pinned model answers is the home's to say, so the row names none until it does.
+   * The home keeps Gemini's version beside `settings`: drawn inside it, the next press would send
+   * the version with another answerer, which the home refuses.
+   */
   settings:
-    (settings: DecisionsSettings): SettingDraw<DecisionsView> =>
+    ({ geminiModel, ...settings }: DecisionsSetRequest): SettingDraw<DecisionsView> =>
     (view) => ({
       ...view,
       settings,
+      ...(geminiModel ? { geminiModel } : {}),
       ...(settings.answerer.kind === "adapted" &&
       view.settings.answerer.kind === "adapted" &&
       settings.answerer.offering === view.settings.answerer.offering

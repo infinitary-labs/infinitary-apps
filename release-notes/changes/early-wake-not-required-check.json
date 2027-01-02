@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "early-wake-not-required-check",
+      "reason": "What the agent on a pull request is told: the early wake for a failed GitHub check now also says when no rule on the pull request's base branch names that check as required; nothing a person sees changes."
+    }
+  ]
+}

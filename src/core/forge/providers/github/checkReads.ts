@@ -1,5 +1,5 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
-import { checkSnapshotSummary, noCheckRan } from "@shared/checkSnapshot";
+import { checkSnapshotSummary, isRedCheckState, noCheckRan } from "@shared/checkSnapshot";
 import {
   awaitingWorkflows,
   type HostWorkflow,
@@ -268,6 +268,19 @@ export class GitHubChecks {
         };
       }),
     ];
+    // A pushed branch has no base branch of its own: its batch's pull request has one.
+    if (change.number !== undefined)
+      await markNotRequired(read, async () => {
+        const required = await requiredNames();
+        // For a pull request, requiredNames reads the base branch's rules into `rules` before it
+        // answers with a list.
+        const ruleSets = await rules;
+        // A list GitHub refused or cut short reads as no rules, and a rule such as one requiring
+        // workflows to pass holds checks it does not name: neither proves that no rule requires a
+        // check (#4016).
+        if (ruleSets?.unread || ruleSets?.unnamedHolds) return undefined;
+        return required && [...required, ...(ruleSets?.codeScanning ?? [])];
+      });
     read.push(...jobless(scoped, runs.items));
     // The checks no workflow owns, before the rows below that stand for one not reported yet.
     const unowned = change.batch
@@ -1201,6 +1214,26 @@ export class GitHubChecks {
       listed.items.filter((job) => job.run_id === run && neverStarted(job)).map((job) => job.id),
     );
   }
+}
+
+/**
+ * Marks each failed check run or status that the base branch's rules and protection do not name
+ * (`ForgeCheck.notRequired`, #4016), once GitHub says in full what the branch requires and no rule
+ * there holds checks it does not name.
+ * `heldNames` also names the tools a code scanning rule waits for, whose failed check can hold the
+ * pull request too (#1939). A jobless run's row is never marked: it is named after its workflow,
+ * which no rule names, while the jobs a rule requires never reported.
+ */
+async function markNotRequired(
+  read: ForgeCheck[],
+  heldNames: () => Promise<string[] | undefined>,
+): Promise<void> {
+  if (!read.some((check) => isRedCheckState(check.state))) return;
+  const held = await heldNames();
+  if (held === undefined) return;
+  for (const [index, check] of read.entries())
+    if (isRedCheckState(check.state) && !held.includes(check.name))
+      read[index] = { ...check, notRequired: true };
 }
 
 /**

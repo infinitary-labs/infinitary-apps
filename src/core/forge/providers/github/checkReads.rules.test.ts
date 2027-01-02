@@ -39,6 +39,8 @@ type Scenario = {
   branchRules?: unknown[];
   /** The checks the branch's own classic protection requires. */
   protects?: string[];
+  /** `GET /branches/main` answers 404, so GitHub does not say what the branch requires. */
+  branchUnread?: true;
   /** `GET /actions/jobs/<id>` by the job's id; one left out answers 404. */
   jobs?: Record<number, unknown>;
   contribution?: boolean;
@@ -170,7 +172,7 @@ async function github(scenario: Scenario) {
       scenario.branchRules
     )
       json(scenario.branchRules);
-    else if (req.method === "GET" && path === `${PROJECT}/branches/main`)
+    else if (req.method === "GET" && path === `${PROJECT}/branches/main` && !scenario.branchUnread)
       json({
         name: "main",
         protection: { required_status_checks: { contexts: scenario.protects ?? [] } },
@@ -690,5 +692,172 @@ describe("checks GitHub holds a pull request for without a check run or status (
     expect(refusal).toContain(
       "The project's host reads this pull request blocked, and nothing in the reading explains it, so the reading may be incomplete",
     );
+  });
+});
+
+// Issue #4016: the early wake for a failed check says when no rule on the base branch names
+// it, which only a reading that knows what the branch requires can tell.
+describe("a failed check no rule on the base branch names as required", () => {
+  const failed = (id: number, name: string) => ({
+    ...lintPassed,
+    id,
+    name,
+    conclusion: "failure",
+  });
+  const reviewBot = {
+    state: "failure",
+    context: "review-bot",
+    created_at: "2026-12-18T20:01:00Z",
+    updated_at: "2026-12-18T20:02:00Z",
+  };
+  const rulesAndProtection = {
+    mergeableState: "blocked",
+    checkRuns: [failed(9101, "CodeQL"), failed(9102, "build"), failed(9103, "lint")],
+    statuses: [reviewBot],
+    workflowRuns: [],
+    branchRules: requiresCodeql,
+    protects: ["build"],
+  };
+  const marks = (items: { name: string; notRequired?: true }[]) =>
+    items.map(({ name, notRequired }) => ({ name, notRequired }));
+
+  it("marks each failed check run and status that neither a rule set nor the branch protection names", async () => {
+    const { forge } = await github(rulesAndProtection);
+    const reading = await forge.checks(CHANGE);
+    expect(reading.complete).toBe(true);
+    expect(marks(reading.items)).toEqual([
+      { name: "CodeQL", notRequired: undefined },
+      { name: "build", notRequired: undefined },
+      { name: "lint", notRequired: true },
+      { name: "review-bot", notRequired: true },
+    ]);
+  });
+
+  it("marks nothing where GitHub does not say what the branch requires", async () => {
+    const { forge } = await github({ ...rulesAndProtection, branchUnread: true });
+    const reading = await forge.checks(CHANGE);
+    expect(reading.items.filter((check) => check.notRequired)).toEqual([]);
+    expect(reading.items.map(({ name, state }) => ({ name, state }))).toEqual([
+      { name: "CodeQL", state: "failure" },
+      { name: "build", state: "failure" },
+      { name: "lint", state: "failure" },
+      { name: "review-bot", state: "failure" },
+    ]);
+  });
+
+  // A list GitHub refused or cut short reads as no rules, which cannot tell that a rule does not
+  // require a check.
+  it.each([
+    ["does not answer", undefined],
+    ["cuts short", Array.from({ length: 100 }, () => requiresCodeql[0])],
+  ])("marks nothing where GitHub %s the base branch's rules list", async (_, branchRules) => {
+    const { forge } = await github({ ...rulesAndProtection, branchRules });
+    const reading = await forge.checks(CHANGE);
+    expect(reading.items.filter((check) => check.notRequired)).toEqual([]);
+    expect(reading.items.map(({ name, state }) => ({ name, state }))).toEqual([
+      { name: "CodeQL", state: "failure" },
+      { name: "build", state: "failure" },
+      { name: "lint", state: "failure" },
+      { name: "review-bot", state: "failure" },
+    ]);
+  });
+
+  // Such a rule can hold the pull request on a check it does not name, as a required workflow does
+  // with a failed job.
+  it.each([
+    [
+      "a workflows rule",
+      {
+        type: "workflows",
+        parameters: { workflows: [{ path: ".github/workflows/ci.yml", repository_id: 1 }] },
+      },
+    ],
+    [
+      "a required_deployments rule",
+      {
+        type: "required_deployments",
+        parameters: { required_deployment_environments: ["staging"] },
+      },
+    ],
+    ["a code_quality rule", { type: "code_quality", parameters: { severity: "errors" } }],
+    ["a kind of rule the reader does not know", { type: "rule_github_adds_later" }],
+  ])("marks nothing where the base branch has %s", async (_, rule) => {
+    const { forge } = await github({
+      ...rulesAndProtection,
+      branchRules: [...requiresCodeql, rule],
+    });
+    const reading = await forge.checks(CHANGE);
+    expect(reading.complete).toBe(true);
+    expect(reading.items.filter((check) => check.notRequired)).toEqual([]);
+    expect(reading.items.map(({ name, state }) => ({ name, state }))).toEqual([
+      { name: "CodeQL", state: "failure" },
+      { name: "build", state: "failure" },
+      { name: "lint", state: "failure" },
+      { name: "review-bot", state: "failure" },
+    ]);
+  });
+
+  it("still marks where the base branch's other rules hold no check", async () => {
+    const { forge } = await github({
+      ...rulesAndProtection,
+      branchRules: [
+        ...requiresCodeql,
+        { type: "pull_request", parameters: { required_approving_review_count: 1 } },
+        { type: "non_fast_forward" },
+        { type: "merge_queue", parameters: { merge_method: "SQUASH" } },
+      ],
+    });
+    expect(marks((await forge.checks(CHANGE)).items)).toEqual([
+      { name: "CodeQL", notRequired: undefined },
+      { name: "build", notRequired: undefined },
+      { name: "lint", notRequired: true },
+      { name: "review-bot", notRequired: true },
+    ]);
+  });
+
+  it("marks nothing on a pushed branch with no pull request, whose batch's pull request has the base branch", async () => {
+    const { forge } = await github(rulesAndProtection);
+    const reading = await forge.checks({ branch: BRANCH, headSha: HEAD, url: null });
+    expect(reading.items.map(({ name }) => name)).toEqual(
+      expect.arrayContaining(["CodeQL", "build", "lint", "review-bot"]),
+    );
+    expect(reading.items.filter((check) => check.notRequired)).toEqual([]);
+  });
+
+  it("marks no failed check a code scanning rule on the base branch waits for", async () => {
+    const { forge } = await github({
+      mergeableState: "blocked",
+      checkRuns: [lintPassed, codeqlCheck("failure")],
+      statuses: [reviewBot],
+      workflowRuns: [codeqlRun("failure")],
+      branchRules: codeScanning,
+    });
+    expect(marks((await forge.checks(CHANGE)).items)).toEqual([
+      { name: "lint", notRequired: undefined },
+      { name: "CodeQL", notRequired: undefined },
+      { name: "review-bot", notRequired: true },
+    ]);
+  });
+
+  it("marks no check that passed or still runs", async () => {
+    const { forge } = await github({
+      ...rulesAndProtection,
+      checkRuns: [
+        // A required check that failed, so the passed and running ones are read against the rules.
+        failed(9102, "build"),
+        lintPassed,
+        {
+          ...lintPassed,
+          id: 9104,
+          name: "docs",
+          status: "in_progress",
+          conclusion: null,
+          completed_at: null,
+        },
+      ],
+      statuses: [{ ...reviewBot, state: "pending" }],
+    });
+    const reading = await forge.checks(CHANGE);
+    expect(reading.items.filter((check) => check.notRequired)).toEqual([]);
   });
 });

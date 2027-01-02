@@ -810,6 +810,8 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     readonly hasChecks;
     headSha = "cafe0001feedbeef";
     states: ForgeCheckState[] = ["pending", "pending"];
+    /** The checks no rule on the base branch names as required, as GitHub's reading marks a failed one. */
+    notRequired = new Set<string>();
     /** Every read of the checks, by anyone: the crewmate's, the watch's. */
     checkReads = 0;
     failNext: ForgeError | undefined;
@@ -838,10 +840,16 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
       this.failNext = undefined;
       if (fail) throw fail;
       if (!this.hasChecks) return { overall: "green" as const, items: [] };
-      const items = this.states.map((state, index) => ({
-        name: ["linux-checks", "lint"][index] ?? `check-${index}`,
-        state,
-      }));
+      const items = this.states.map((state, index) => {
+        const name = ["linux-checks", "lint"][index] ?? `check-${index}`;
+        return {
+          name,
+          state,
+          ...(state === "failure" && this.notRequired.has(name)
+            ? { notRequired: true as const }
+            : {}),
+        };
+      });
       return { items };
     }
     async putIn() {
@@ -1037,6 +1045,33 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
       new Date(record.delivery?.ciAt as number).toISOString(),
     );
     expect(record.delivery?.ciRounds ?? 0).toBe(0);
+  });
+
+  it("says in the early wake that no rule on the base branch names the failed check as required, and still asks for its diagnosis (#4016)", async () => {
+    const { crewmate, forge, at } = await waiting();
+    forge.notRequired.add("lint");
+    const prompts = crewmate.promptCalls.length;
+    for (let minute = 1; minute <= 5; minute++) await at(minutes(minute));
+    expect(crewmate.promptCalls).toHaveLength(prompts);
+
+    forge.states = ["pending", "failure"];
+    for (let minute = 6; minute <= 20; minute++) await at(minutes(minute));
+    expect(crewmate.promptCalls.slice(prompts)).toEqual([
+      renderWake({
+        facts: {
+          kind: "checks-settled",
+          outcome: "first-failure",
+          change: "pull request #7 https://github.com/o/r/pull/7",
+          head: forge.headSha,
+          checks: [{ name: "lint", state: "failure", notRequired: true }],
+        },
+      }),
+    ]);
+    const woke = crewmate.promptCalls.at(-1);
+    expect(woke).toContain("lint (failure). Read its log and diagnose it.");
+    expect(woke).toContain(
+      "No rule on the base branch names lint as required, though a required check that depends on it can still hold the merge;",
+    );
   });
 
   it("forwards changed check facts and refreshes the card strip independently of the crew judgment (captain F1)", async () => {

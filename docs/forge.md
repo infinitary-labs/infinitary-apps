@@ -1983,6 +1983,16 @@ Each tool a `code_scanning` rule waits on with no check run of its name reads `e
 The manual check and the contribution watch reuse the same numbered pull request response for this rule, comparison totals and review facts; the base branch's rule list remains a separate read.
 If the same request moves to another head or base between those reads, the check discards the mixed result and a standing watch reads again within its time bound.
 An `expected` check is also `manual`: it holds the change, the checks cell words it as required and not reported, and nothing runs for the check watch to wait on, so `check_change` and the merge card's checks hold tell the crewmate to read once more if it may still start, else to report it, and an absence declaration never passes it.
+A failed check run or status that no `required_status_checks` rule,
+`code_scanning` rule or that protection names carries `notRequired` (#4016),
+which the check watch's early wake names ("The check watch").
+Nothing is marked on a pushed branch with no pull request,
+where GitHub does not say what the branch requires,
+where it refuses or cuts short the branch's rules list (`unread`),
+where a rule there can hold checks it does not name (`unnamedHolds`),
+such as a `workflows`, `required_deployments` or `code_quality` rule or a type the reader does not know,
+or on a jobless run's row,
+which is named after its workflow while the jobs a rule requires never reported.
 A rules list GitHub refuses or cuts short reads as no rules, and a branch it refuses names no protection, so a reading can miss what holds a pull request.
 When GitHub reads the pull request blocked and nothing in the reading explains it - no failed, running or held check, no missing part, no review the host requires still holding it - `check_change` says the reading may be incomplete and asks the crewmate to say so on the merge card, and the merge card's checks hold says the same when it refuses the card.
 A pull request the host reads as conflicting with its base at the version read (`ForgePull.readiness` `conflict`; on GitHub `mergeable_state` `dirty`) never reads passed (#544, #1757).
@@ -5534,6 +5544,11 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   A reading the crewmate takes itself that finds the checks finished ends the watch (it already knows); the merge card gate's does not, so the crewmate still hears.
 - **Two wakes at most** for one head, each a `checks-settled` steer on the crewmate's own lane, the supervisor's, through the ordinary steer path (it resumes an idle task).
   The first is `first-failure`, naming each red check, while others are still running.
+  On GitHub it also names those no rule on the pull request's base branch names as required (`notRequired`; #4016),
+  saying that a required check that depends on them can still hold the merge,
+  such as a job that `needs` them and runs `always()`,
+  and it still asks for their diagnosis,
+  since the merge card holds for any failed check until it has one or fails on the default branch too.
   A read that first sees a failure and also sees the checks finished sends only the end wake.
   At a version the captain's standing approval covers, a finish with every check passed sends no wake and runs the approval instead, and any other wake carries the approval's line (INF-4018, `docs/delivery-rigor.md` "No second card for an approved version").
   A `gone` wake after the pull request read merged outside the app carries no approval line, since nothing is left for the approval to merge or repair (INF-4161).

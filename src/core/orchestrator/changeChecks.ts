@@ -1563,6 +1563,7 @@ function named(
     manual?: boolean;
     expected?: boolean;
     failureAllowed?: boolean;
+    notRequired?: true;
     queued?: true;
     queuedAt?: number;
   }[],
@@ -1581,7 +1582,11 @@ function named(
                 queued: true,
                 ...(item.queuedAt !== undefined ? { queuedAt: item.queuedAt } : {}),
               }
-            : { name: item.name, state: item.state },
+            : {
+                name: item.name,
+                state: item.state,
+                ...(item.notRequired ? { notRequired: true as const } : {}),
+              },
   );
 }
 

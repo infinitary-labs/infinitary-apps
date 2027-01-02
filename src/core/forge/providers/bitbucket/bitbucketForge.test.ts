@@ -1227,7 +1227,8 @@ describe("a Bitbucket Cloud contribution from a fork", () => {
       source: { branch: { name: BRANCH }, repository: { full_name: "jo-field/field-notes" } },
       destination: { branch: { name: "main" } },
     });
-    expect(opened).toMatchObject({ number: 7, headSha: HEAD });
+    // Outside review of PR #2403: the task's own change keeps its push source separate from review identity.
+    expect(opened).toMatchObject({ number: 7, headSha: HEAD, headPushRepo: source.fullName });
     expect(await forge.branchHead(BRANCH)).toBe(HEAD);
     expect((await forge.checks(opened)).items.map((item) => item.state)).toEqual(["success"]);
     // The upstream's own pull request #6 from a branch of the same name is not the fork's.

@@ -1341,7 +1341,7 @@ describe("a task that runs on a computer that runs work", () => {
       createdFile: join(scratchDir("infinitary-there-endpoint-"), "created.json"),
       hosts: () => [],
       signInFor: async () => undefined,
-      ownedBranches: () => [],
+      taskPushBranches: () => ({ owned: [], working: [] }),
       log: () => {},
     });
     try {

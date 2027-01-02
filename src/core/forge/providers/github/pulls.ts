@@ -29,6 +29,7 @@ export type PullStateJson = PullJson & {
 };
 
 export function changeOf(pull: PullJson, branch: string): ForgeChange {
+  const headPushRepo = pull.head.repo?.full_name;
   return {
     number: pull.number,
     url: pull.html_url,
@@ -38,6 +39,7 @@ export function changeOf(pull: PullJson, branch: string): ForgeChange {
     title: pull.title,
     body: pull.body ?? "",
     ...(pull.base?.ref ? { base: pull.base.ref } : {}),
+    ...(headPushRepo ? { headPushRepo } : {}),
   };
 }
 

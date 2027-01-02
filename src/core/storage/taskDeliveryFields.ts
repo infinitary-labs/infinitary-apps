@@ -27,6 +27,7 @@ export const PERMISSION_COLUMNS = {
   mergeOrder: "merge_order_json",
   completionOffers: "completion_offers_json",
   mergeReviews: "merge_reviews_json",
+  openedPushHeads: "opened_push_heads_json",
   checkTarget: "check_target_json",
   writeAsks: "write_asks_json",
   requiredActionOffer: "required_action_offer_json",

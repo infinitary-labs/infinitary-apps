@@ -62,8 +62,6 @@ async function forgeOver(heads: Record<string, string>, host = "github.com") {
   return { github: stub, forge };
 }
 
-const mergeRequests = (stub: GitHubStub) => stub.mergeRequests();
-
 describe("the GitHub stand-in, through the app's forge", () => {
   // INF-18500's plan reads watched runs over GraphQL, a POST; the journeys that say the app
   // changed nothing at GitHub still have to see a GraphQL request that changes something.
@@ -345,6 +343,7 @@ describe("the GitHub stand-in, through the app's forge", () => {
       branch: "fm/task-a",
       base: await forge.defaultBranch(),
       headSha: sha("a"),
+      headPushRepo: "octo/meterlab",
       title: "feat: the crewmate's work",
       body: "Why it matters.",
     });
@@ -472,7 +471,7 @@ describe("the GitHub stand-in, through the app's forge", () => {
       expect(refusal).toBeInstanceOf(ForgeError);
       expect(refusal).toMatchObject({ failure: "refused" });
       expect(String((refusal as Error).message)).toContain("Head branch was modified");
-      expect(mergeRequests(github)).toHaveLength(1);
+      expect(github.mergeRequests()).toHaveLength(1);
       expect(github.merges()).toEqual([]);
     });
 

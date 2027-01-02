@@ -20,6 +20,7 @@ import {
   gunzipSync,
   inflateSync,
 } from "node:zlib";
+import type { GitPushRepository, ReadTaskPushBranches } from "@shared/gitPush";
 import { type CreatedBranches, GIT_KEY_USER, GitKeys, type KeyOwner } from "./keys";
 import { holdsSignIn, type IssuedLink, rewriteBatchReply, signInForms } from "./lfs";
 import {
@@ -31,7 +32,8 @@ import {
   refusalReport,
   reportedUpdates,
 } from "./pktLine";
-import { type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
+import { pushAuthorityOf } from "./pushAuthority";
+import { pushVerdicts, type RepositoryFacts } from "./refRule";
 
 /**
  * The app's git endpoint (`docs/forge.md`, "Crew git through the app"): a
@@ -72,14 +74,9 @@ export type GitEndpointOptions = {
    * this host; never "the host's only sign-in" (INF-14553 gives a task one
    * of several).
    */
-  /**
-   * The sign-in that serves this owner's request for this repository
-   * (`signInServing`): its project's account alone, or none.
-   */
   signInFor: (owner: KeyOwner, host: string, repository: string) => Promise<GitSignIn | undefined>;
-  /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
-  ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
-  /** The working branches of the app's projects in this repository, which only a merge moves. */
+  taskPushBranches: ReadTaskPushBranches;
+  /** Cleanup still needs working-branch protection after the task's live rights expire. */
   workingBranches?: (
     host: string,
     repository: string,
@@ -888,19 +885,17 @@ export class GitEndpoint {
     await pipeline(answer, response);
   }
 
-  private async rightsOf(owner: KeyOwner, host: string, repository: string): Promise<PushRights> {
-    if (owner.kind === "fetch") return { kind: "fetch" };
-    if (owner.kind === "app") return { kind: "app", refs: owner.refs };
-    if (owner.kind === "cleanup")
-      return {
-        kind: "cleanup",
-        created: new Set(owner.branches[repositoryKey(host, repository)] ?? []),
-      };
-    return {
-      kind: "task",
-      owned: new Set(await this.options.ownedBranches(owner.taskId)),
-      createdHere: new Set(this.created[owner.taskId]?.[repositoryKey(host, repository)] ?? []),
-    };
+  private pushAuthority(owner: KeyOwner, { host, repository }: GitPushRepository) {
+    return pushAuthorityOf(owner, {
+      destination: { host, repository },
+      taskPushBranches: this.options.taskPushBranches,
+      createdAt: (taskId) => {
+        const created = owner.kind === "cleanup" ? owner.branches : this.created[taskId];
+        return created?.[repositoryKey(host, repository)];
+      },
+      cleanupWorking: () => this.options.workingBranches?.(host, repository) ?? [],
+      log: this.options.log,
+    });
   }
 
   /** The repository's default branch, read from the host's fetch advertisement. */
@@ -1016,19 +1011,13 @@ export class GitEndpoint {
       return;
     }
     const { opening, raw, rest } = read;
-    // Rights or working branches that cannot be read push nothing.
-    const working = await Promise.resolve(this.options.workingBranches?.(host, repository) ?? [])
-      .then((names) => new Set(names))
-      .catch(() => undefined);
-    const rights: PushRights = working
-      ? await this.rightsOf(owner, host, repository).catch((): PushRights => ({ kind: "fetch" }))
-      : { kind: "fetch" };
+    const { rights, workingBranches } = await this.pushAuthority(owner, { host, repository });
     const facts: RepositoryFacts = {
       defaultBranch:
         (rights.kind === "task" || rights.kind === "cleanup") && opening.commands.length > 0
           ? await this.defaultBranch(host, signIn, repository)
           : "",
-      workingBranches: working ?? new Set(),
+      workingBranches,
     };
     const verdicts = pushVerdicts(opening.commands, rights, facts);
     if (verdicts.some((verdict) => !verdict.allowed)) {

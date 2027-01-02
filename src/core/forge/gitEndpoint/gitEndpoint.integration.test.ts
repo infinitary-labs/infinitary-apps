@@ -8,7 +8,7 @@ import {
 } from "node:http";
 import type { AddressInfo } from "node:net";
 import { delimiter, join } from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, test, vi } from "vitest";
 import {
   cleanGitEnv,
   type Exchange,
@@ -399,8 +399,8 @@ beforeAll(async () => {
     upstream: () => ({ origin: host.origin }),
   });
   route.attach({
-    ownedBranches: () => owned,
-    workingBranches: () => ["release"],
+    taskPushBranches: () => ({ owned, working: ["release"] }),
+    workingBranches: () => ["release", "tmp/check-release"],
     accountFor: (_owner, _host, repository) =>
       repository.startsWith("o/held") ? { account: SIGNED_OUT } : {},
   });
@@ -629,7 +629,7 @@ describe("a task that moved to another computer", () => {
       createdFile: join(run.dir, "landed", "created.json"),
       hosts: () => [HOST],
       signInFor: async () => ({ user: PERSON, token: SIGN_IN }),
-      ownedBranches: () => [],
+      taskPushBranches: () => ({ owned: [], working: ["release"] }),
       workingBranches: () => ["release"],
       log: (line) => logs.push(line),
       upstream: () => ({ origin: host.origin }),
@@ -1082,17 +1082,14 @@ describe("what a crew process can read", () => {
 });
 
 describe("a stop a closed task left", () => {
-  // The defect: a close ran each stop with the key every child carries,
-  // which only fetches, so each recorded deletion of a check-only branch
-  // the task had pushed failed, and one ending in `|| true` read as done.
-  it("deletes the branches the task created, and fails plainly on any other", async () => {
+  // A branch refusal must still fail a stop that masks Git’s exit status.
+  test("deletes only the closed task's unprotected branches", async () => {
     const run = prepare("closed task stop", "endpoint");
-    const made = await inClient(run, ["push", "origin", `${OWNED}:refs/heads/tmp/check-made`]);
-    expect(made.code).toBe(0);
+    const refs = ["tmp/check-made", "tmp/check-release"].map((branch) => `${OWNED}:${branch}`);
+    expect((await inClient(run, ["push", "origin", ...refs])).code).toBe(0);
     const taskFolder = join(run.dir, "task");
     // Its git reads the run's own home, never the person's.
     const git = `HOME='${run.home}' GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL='${join(run.home, ".gitconfig")}' git`;
-    // What git said, for a failure's message: a stop's own output goes nowhere.
     const said = join(run.dir, "stops.err");
     const stops = taskStopsCommand(taskFolder, () => 0);
     stops.add({
@@ -1101,25 +1098,24 @@ describe("a stop a closed task left", () => {
       cwd: run.client,
     });
     stops.add({
-      label: "another task's branch",
-      command: `${git} push origin --delete someone-else 2>> '${said}' || true`,
+      label: "protected or unrelated branches",
+      command: `${git} push origin --delete tmp/check-release 2>> '${said}'; ${git} push origin --delete someone-else 2>> '${said}' || true`,
       cwd: run.client,
     });
-    // The record closes before the sweep: its key opens nothing from here on.
     route.endpoint.revoke(TASK);
     const report = await sweepLeftovers({ taskId: TASK, taskFolder, folders: [] });
     const gitSaid = existsSync(said) ? readFileSync(said, "utf8") : "";
     // Newest first, as the close runs them.
     expect(report.stops, gitSaid).toEqual([
-      { label: "another task's branch", outcome: "failed" },
+      { label: "protected or unrelated branches", outcome: "failed" },
       { label: "the check-only branch", outcome: "ran" },
     ]);
-    const remoteRefs = gitSync(
-      ["for-each-ref", "--format=%(refname)"],
-      join(run.dir, "host", "o", "r.git"),
-    );
+    const remoteRefs = gitSync(["show-ref"], join(run.dir, "host", "o", "r.git"));
     expect(remoteRefs, gitSaid).not.toContain("refs/heads/tmp/check-made");
     expect(remoteRefs).toContain("refs/heads/someone-else");
+    const tip = gitSync(["rev-parse", OWNED], run.client);
+    expect(remoteRefs, gitSaid).toContain(`${tip} refs/heads/tmp/check-release`);
+    expect(gitSaid).toContain("tmp/check-release is a working branch");
     expect(logs.join("\n")).toContain(
       "refused: the closed task did not create someone-else, so its stop may not delete it",
     );

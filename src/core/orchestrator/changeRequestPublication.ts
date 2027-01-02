@@ -422,6 +422,7 @@ export abstract class ChangeRequestPublication {
         this.context.now(),
         { opened: true, ...(elsewhere ? { repoId: elsewhere.id } : {}) },
       ),
+      { pushRepository: change.headPushRepo ?? change.headRepo },
     );
   }
 }

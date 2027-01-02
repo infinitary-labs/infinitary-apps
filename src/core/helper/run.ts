@@ -534,9 +534,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const projectAccounts = new ProjectAccounts(() => computerKnownHosts(dataDir));
   gitRoute
     ?.then((route) =>
-      // Until the conversations load and attach their own reads, no task has a branch here.
       route.attach({
-        ownedBranches: () => [],
         accountFor: (_owner, host, repository) => projectAccounts.at(host, repository),
       }),
     )

@@ -1,11 +1,13 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { mkdtemp, readdir, rename, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rename } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { powerShellWord } from "../devices/powerShellWord";
 import { hostEnv } from "../hostEnv";
+// A copy holds app.asar, where Electron's own recursive delete stops.
+import { rm } from "../plainFs";
 import {
   type AccessRun,
   encodedCommand,

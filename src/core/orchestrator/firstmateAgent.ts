@@ -60,6 +60,7 @@ export type { FirstmateTurn } from "./firstmateTurn";
 import { unstepped } from "../freeze/passSteps";
 import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
+import { messageHint } from "./messageHint";
 import type { ProjectFilter } from "./projectFilter";
 import { replyLine, replyWords } from "./replyLine";
 import {
@@ -606,7 +607,9 @@ export class FirstmateAgent {
     const captainPlace = typeof turn === "string" ? undefined : turn.captainPlace;
     // The ask row exists before anything runs (capture, P1): the open card
     // or the record card is the hint the fallback prefers.
-    const hintTaskId = this.resolveHint(turn, visibleCardId, pastCardId);
+    const hint = messageHint(this.options, turn, visibleCardId, pastCardId);
+    // Only a task the captain opened is what the turn is about; a card merely in view stays a maybe.
+    const openedTaskId = hint?.opened ? hint.taskId : undefined;
     const correctionOf = this.takeBacks.replaces(turn);
     // Read before this message opens, so the newest message is the one before it.
     const stuck =
@@ -620,7 +623,8 @@ export class FirstmateAgent {
       images: images?.map((image) => ({ mimeType: image.mimeType })),
       attachments,
       messageFiles: typeof turn === "string" ? [] : (turn.messageFiles ?? []),
-      hintTaskId,
+      hintTaskId: hint?.taskId,
+      hintOpened: hint?.opened,
       ...(typeof turn !== "string" && turn.retryOf ? { retryOf: turn.retryOf } : {}),
       ...(typedUnder ? { typedUnder } : {}),
       ...(correctionOf ? { correctionOf } : {}),
@@ -716,7 +720,7 @@ export class FirstmateAgent {
     const contextNow = () =>
       this.context.forTurn(
         visibleCardId,
-        hintTaskId,
+        openedTaskId,
         typedUnder,
         pastCardId,
         sourceFacts,
@@ -847,31 +851,6 @@ export class FirstmateAgent {
     raiseCard: (model) => this.seat.raisePicturesCard(model),
     withdrawCard: () => this.seat.withdrawPicturesCard("served"),
   });
-
-  /**
-   * The task a turn points at without saying so: an explicit record-card
-   * task id, else the on-screen card's task, else the decision row an
-   * on-screen Firstmate decision card carries. A hint only - the fallback
-   * prefers it, the tools decide.
-   */
-  private resolveHint(
-    turn: TurnPayload,
-    visibleCardId: string | undefined,
-    pastCardId?: string,
-  ): string | undefined {
-    const tasks = this.options.tasks;
-    if (typeof turn !== "string") {
-      const explicit = turn.taskId?.trim();
-      if (explicit && tasks.get(explicit)) return explicit;
-    }
-    const past = pastCardId ? this.options.supervisor.cards.past(pastCardId) : undefined;
-    if (past?.taskId && tasks.get(past.taskId)) return past.taskId;
-    if (!visibleCardId) return undefined;
-    const card = this.options.supervisor.cards.snapshot().find((c) => c.id === visibleCardId);
-    if (!card) return undefined;
-    if (card.taskId && tasks.get(card.taskId)) return card.taskId;
-    return tasks.capture.openDecisionFor(card.id)?.id;
-  }
 
   /**
    * Queue a typed operational wake on the durable inbox. The row is acknowledged only when the

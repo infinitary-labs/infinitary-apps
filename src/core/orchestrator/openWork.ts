@@ -468,6 +468,11 @@ function threadSummary(host: OpenWorkHost, thread: AskThread, words: number) {
   };
 }
 
+/** The task the captain had opened as they wrote; a card only in view points at nothing. */
+function pointedAt(ask: AskRecord) {
+  return ask.hintTaskId && ask.deliveryFacts.hintOpened ? { pointed_at: ask.hintTaskId } : {};
+}
+
 function messageOf(host: OpenWorkHost, ask: AskRecord, words: number) {
   const text = ask.text.replace(/\s+/g, " ").trim();
   const start = () => (text.length <= words ? text : `${cutText(text, words).trimEnd()}…`);
@@ -477,7 +482,7 @@ function messageOf(host: OpenWorkHost, ask: AskRecord, words: number) {
     ...(words > 0 ? { words: servedReplyStart(ask, host.served.servedAsk(ask), start()) } : {}),
     ...(text.length > words ? { whole: `ask ${ask.id}` } : {}),
     ...(ask.attachments.length > 0 ? { pictures: ask.attachments.length } : {}),
-    ...(ask.hintTaskId ? { pointed_at: ask.hintTaskId } : {}),
+    ...pointedAt(ask),
   };
 }
 
@@ -550,7 +555,7 @@ function readAsk(host: OpenWorkHost, askId: string): Read {
       ...(ask.messageFiles?.length
         ? { files: ask.messageFiles.map((file) => ({ name: file.name, path: keptFilePath(file) })) }
         : {}),
-      ...(ask.hintTaskId ? { pointed_at: ask.hintTaskId } : {}),
+      ...pointedAt(ask),
       work: work.map((task) => ({
         task: task.key || task.id,
         task_id: task.id,

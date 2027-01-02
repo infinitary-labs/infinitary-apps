@@ -81,7 +81,10 @@ export type AskRecord = {
    */
   attachments: AttachmentRef[];
   messageFiles?: MessageFile[];
-  /** The task the open card or the panel pointed at when the turn began. */
+  /**
+   * The task the card in view or the open record pointed at when the turn began: where the message is
+   * filed when nothing else claims it. Only `deliveryFacts.hintOpened` makes the message about it.
+   */
   hintTaskId: string | null;
   /** The first task the ask attached to (further attachments are `ask` events). */
   taskId: string | null;
@@ -132,7 +135,10 @@ export type AskRecord = {
  * of the model's text, so dropping it would show the preview again.
  */
 function factsJson(facts: DeliveryFacts): string | null {
-  return facts.entries.length > 0 || facts.retryOf || facts.receipt !== undefined
+  return facts.entries.length > 0 ||
+    facts.retryOf ||
+    facts.receipt !== undefined ||
+    facts.hintOpened
     ? JSON.stringify(facts)
     : null;
 }

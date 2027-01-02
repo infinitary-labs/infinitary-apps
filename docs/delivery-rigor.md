@@ -1716,6 +1716,11 @@ so its guide and that refusal say that a question,
 a greeting or a remark about something else is no yes,
 and is asked on a card instead (`QUOTE_RULE`,
 `src/core/prompts/captainQuote.ts`).
+For a merge,
+the same rule and the merge's own refusal add that words pass it only when they name it,
+or answer a card or Crewmate tab message about it,
+and that words naming no merge are asked about on a card whatever card is on screen (`MERGE_WORDS_RULE`,
+`src/shared/holds.ts`).
 The host therefore still accepts a question the first mate quotes:
 it reads closed facts,
 and refusing a question by its shape would guess at its meaning and could turn away a real yes put as one.

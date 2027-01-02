@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "card-in-view-is-no-topic",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate no longer assumes a message is about the card on screen",
+      "body": "When a card is only on screen, your first mate now treats it as a hint, not as what your message is about. Words that don't name a merge are asked about on a card instead of being taken as your yes to one. A task you open still tells your first mate what you mean.",
+      "noPicture": "No screen changes: this is what your first mate understands from a message.",
+      "noDocsSite": "No page describes how a message is tied to the card on screen or to a task you opened.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

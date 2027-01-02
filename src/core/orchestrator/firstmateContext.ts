@@ -358,7 +358,7 @@ export class FirstmateContext {
    */
   forTurn(
     visibleCardId?: string,
-    hintTaskId?: string,
+    openedTaskId?: string,
     about?: AboutCard,
     pastCardId?: string,
     sourceFacts = this.source,
@@ -369,7 +369,7 @@ export class FirstmateContext {
     const parts = this.options.tasks.readProjection(() =>
       this.contextParts(
         visibleCardId,
-        hintTaskId,
+        openedTaskId,
         about,
         pastCardId,
         this.captainFilter,
@@ -756,13 +756,13 @@ export class FirstmateContext {
    */
   buildContextBlock(
     visibleCardId?: string,
-    hintTaskId?: string,
+    openedTaskId?: string,
     about?: AboutCard,
     pastCardId?: string,
     filter?: ProjectFilter,
   ): string {
     const parts = this.options.tasks.readProjection(() =>
-      this.contextParts(visibleCardId, hintTaskId, about, pastCardId, filter),
+      this.contextParts(visibleCardId, openedTaskId, about, pastCardId, filter),
     );
     const { payload } = new ContextDelivery().render(parts.saved);
     return contextText({ delivery: inSeatCommands(DELIVERY_COMPLETE), ...payload, ...parts.turn });
@@ -776,7 +776,7 @@ export class FirstmateContext {
    */
   private contextParts(
     visibleCardId?: string,
-    hintTaskId?: string,
+    openedTaskId?: string,
     replied?: AboutCard,
     pastCardId?: string,
     filter?: ProjectFilter,
@@ -906,10 +906,10 @@ export class FirstmateContext {
       : shown
         ? maybeCardContextLine(shown, this.readerMark(shown))
         : undefined;
-    // The task the turn points at (the open card, or the record card): the
-    // fallback prefers it, and the agent should pass its task_id (P1). A
+    // The task the captain opened (its record, or a past card of it): the agent
+    // should pass its task_id (P1). A card only in view is the maybe-line's. A
     // Firstmate-card reply names the card instead - that card IS the topic.
-    const hinted = hintTaskId ? this.options.tasks.get(hintTaskId) : undefined;
+    const hinted = openedTaskId ? this.options.tasks.get(openedTaskId) : undefined;
     const past = pastCardId ? this.options.supervisor.cards.past(pastCardId) : undefined;
     const pastLine = past
       ? `past card ${past.id} "${this.readerMark(past)(past.title)}" (${inLanguage(SOURCE_LANGUAGE, () => pastCardEndingWords(past))}) - the captain is reading it as history${

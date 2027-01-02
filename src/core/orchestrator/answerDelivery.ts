@@ -57,6 +57,11 @@ export type DeliveryFacts = {
   retryOf?: string;
   /** The readable receipt when the saved turn text also carries model-only detail. */
   receipt?: string;
+  /**
+   * Whether the captain opened the message's hint task (`AskRecord.hintTaskId`), so the message is
+   * about it. Absent when its card was only in view, which says nothing about the message.
+   */
+  hintOpened?: true;
 };
 
 /** An entry as the recorder takes it: the check stamps `at`. */
@@ -109,7 +114,12 @@ function entryOf(value: unknown): DeliveryEntry | undefined {
 export function parseDeliveryFacts(json: string | null | undefined): DeliveryFacts {
   if (!json) return { entries: [] };
   try {
-    const parsed = JSON.parse(json) as { entries?: unknown; retryOf?: unknown; receipt?: unknown };
+    const parsed = JSON.parse(json) as {
+      entries?: unknown;
+      retryOf?: unknown;
+      receipt?: unknown;
+      hintOpened?: unknown;
+    };
     const entries = Array.isArray(parsed.entries)
       ? parsed.entries.flatMap((value) => entryOf(value) ?? [])
       : [];
@@ -117,6 +127,7 @@ export function parseDeliveryFacts(json: string | null | undefined): DeliveryFac
       entries,
       ...(typeof parsed.retryOf === "string" ? { retryOf: parsed.retryOf } : {}),
       ...(typeof parsed.receipt === "string" ? { receipt: parsed.receipt } : {}),
+      ...(parsed.hintOpened === true ? { hintOpened: true as const } : {}),
     };
   } catch {
     return { entries: [] };

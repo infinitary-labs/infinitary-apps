@@ -50,6 +50,8 @@ export type OpenTurnAsk = {
   attachments?: AttachmentRef[] | undefined;
   messageFiles?: MessageFile[] | undefined;
   hintTaskId?: string | undefined;
+  /** The captain opened that task, rather than only having its card in view. */
+  hintOpened?: boolean | undefined;
   /** The message this one sends again (Ask again on the answer-delivery notice). */
   retryOf?: string | undefined;
   /** The card the message was typed under and its line there (INF-6115 piece 3). */
@@ -154,6 +156,7 @@ export class AskCapture {
       images: input.images ?? [],
       ...(input.attachments?.length ? { attachments: input.attachments } : {}),
       hintTaskId: hint,
+      ...(input.hintOpened ? { hintOpened: true } : {}),
       ...(input.retryOf ? { retryOf: input.retryOf } : {}),
       ...(input.typedUnder ? { typedUnder: input.typedUnder } : {}),
       ...(input.correctionOf ? { correctionOf: input.correctionOf } : {}),

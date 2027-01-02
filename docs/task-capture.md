@@ -20,6 +20,11 @@ An answer given while the first mate handles a crewmate's report saves that repo
 
 1. `inf:converse` opens a `captain_asks` row before the first mate turn runs (`TaskService.capture.openAsk`, policy in `src/core/orchestrator/askCapture.ts`).
    The hint is the task the open card points at: an explicit `taskId` on the turn (the P4 record card), else the visible card's `taskId`, else the decision row a visible first mate decision card carries.
+   The hint only files a message nothing else claims.
+   The first mate is told the message is about that task only when the captain opened it,
+   by its record or a past card of it (`deliveryFacts.hintOpened`):
+   then the turn carries its `about` line and `open_work` gives `pointed_at`.
+   A card only in view gives neither, just the `visible_card_hint` that says it may not be the topic, and a message sent again keeps what its first sending said.
 2. The first mate's attributing tools accept `ask_id`: a message this turn has read, a message the session accepted as a steer into the running turn, any open message a finished reply has read (INF-2664), or the empty string for operational work unrelated to a captain message.
    Which message work serves is the first mate's to declare: its description tells it to name the message on work that comes from a click on its card or a report on its work.
    The host checks only typed facts (`AskEnding.nameRefusal`): a message still waiting for its own step is refused as unread, and one that has ended - answered, or its notice closed - is refused with a reason saying it ended.
@@ -100,7 +105,10 @@ Only a turn end that names an ask closes it (`AskCapture.endTurn` takes the asks
 
 ## Context block and prompt
 
-The `[fm-op]` context carries the started work in `crew`, the unstarted work as a `backlog` count per project, and an `about` line when a hint exists (`docs/orchestrator-contract.md`, "What a context carries").
+The `[fm-op]` context carries the started work in `crew`,
+the unstarted work as a `backlog` count per project,
+and an `about` line when the captain opened a task or replied on a card (`docs/orchestrator-contract.md`,
+"What a context carries").
 Unstarted and closed work are not listed here and stay reachable on demand through the `tasks` tool.
 `FIRSTMATE_PROMPT_CORE` gained one rule before the six classes: every turn is about a task, find it first, pass its `task_id` to a tool that acts on it, and name it only in words and `related` on an answer.
 The C5 dispatch extractor parses the new lines as noise (`tests/extract-dispatch-corpus.test.ts` pins that the fleet parses identically).

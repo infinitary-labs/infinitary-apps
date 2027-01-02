@@ -545,6 +545,11 @@ export function overrideRestSaid(override: Pick<HoldOverride, "words" | "holds" 
   );
 }
 
+/** What makes the captain's words a yes to a merge, in a merge's refusal and in the rule on quoting them. */
+// i18n-exempt: served to the first mate, never shown to a person
+export const MERGE_WORDS_RULE =
+  "The captain's words pass a merge only when they name it, or answer a card or Crewmate tab message about it: words that name no merge, such as a bare go-ahead, are no yes to one whatever card is on screen, so ask them on a card what they mean.";
+
 /**
  * The sentence a soft refusal ends with, naming the override for whoever
  * reads it: the first mate declares one on the captain's words; a crewmate
@@ -562,7 +567,7 @@ export function softHoldWords(
   if ("way" in hold)
     return `Soft hold ${kind}: it passes when ${hold.way.replace(WRITE_SLOT, write)}.`;
   return audience === "firstmate"
-    ? `Soft hold ${kind}: the captain's own words pass it; when their words in this turn, or their reply or click on a card of the task or Crewmate tab line, pass it, declare it with update_task override, quote their exact words (from cites one not in this turn).`
+    ? `Soft hold ${kind}: the captain's own words pass it; when their words in this turn, or their reply or click on a card of the task or Crewmate tab line, pass it, declare it with update_task override, quote their exact words (from cites one not in this turn).${kind === "asks-first" ? ` ${MERGE_WORDS_RULE}` : ""}`
     : `Soft hold ${kind}: only the captain's words pass it, relayed by the first mate; if they gave them, in a reply, a click on your card's button or the Crewmate tab, report them, naming the card or the Crewmate tab they came in.`;
 }
 

@@ -77,6 +77,8 @@ export type OpenAskInput = {
   attachments?: AttachmentRef[];
   messageFiles?: MessageFile[];
   hintTaskId?: string | null;
+  /** The captain opened that task, rather than only having its card in view. */
+  hintOpened?: boolean;
   at?: number;
   /** The message this one sends again (Ask again on the answer-delivery notice). */
   retryOf?: string;
@@ -908,6 +910,7 @@ export class TaskCapture {
         entries: [],
         ...(input.retryOf ? { retryOf: input.retryOf } : {}),
         ...(input.receipt !== undefined ? { receipt: input.receipt } : {}),
+        ...(input.hintTaskId && input.hintOpened ? { hintOpened: true as const } : {}),
       },
       noticeCardId: null,
       followed: true,

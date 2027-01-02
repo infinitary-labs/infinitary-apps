@@ -847,14 +847,16 @@ describe("FirstmateAgent capture", () => {
     await tick();
   });
 
-  it("falls back to the on-screen card's task, and names it in the about line", async () => {
+  it("falls back to the on-screen card's task, which stays a maybe to the first mate", async () => {
     const { agent, session, tasks } = setup({
       seedTasks: [{ id: "t1", title: "Add pagination", status: "idle" }],
       seedCards: [crewCard("card-crew-1", "t1", "Pagination landed", "Both endpoints paginate.")],
     });
     await agent.converse({ text: "and the tests?", visibleCardId: "card-crew-1" });
-    expect(decodeContext(session.prompts[0] as string).about).toMatch(
-      /SCR-\d+ "Add pagination" \(idle\) - task_id t1/,
+    const context = decodeContext(session.prompts[0] as string);
+    expect(context.about).toBeUndefined();
+    expect(context.visible_card_hint).toContain(
+      "a hint only, not necessarily the topic: card card-crew-1",
     );
     session.emitTurnEnd("They pass.");
     session.resolveNextPrompt();

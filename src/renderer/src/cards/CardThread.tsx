@@ -823,10 +823,10 @@ export function ThreadCue({
   /** Opens the thread; `byKey` when a key pressed the row. */
   onOpen: (byKey: boolean) => void;
 }) {
-  const { fresh, messages } = useAsStood({
-    fresh: useShellStore((s) =>
-      turns ? newReplies(s.cardSides[cardId], othersIn(s.threads[cardId])) : 0,
-    ),
+  const fresh = useShellStore((s) =>
+    turns ? newReplies(s.cardSides[cardId], othersIn(s.threads[cardId])) : 0,
+  );
+  const { messages } = useAsStood({
     messages: useShellStore((s) => s.threads[cardId]) ?? [],
   });
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);

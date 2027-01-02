@@ -175,9 +175,12 @@ class PhoneConnectionsTest {
         runCurrent()
         val second = CompletableDeferred<JsonElement>()
         t.home.store = second
-        repeat(3) { t.home.onStoreChanged!!() }
+        t.home.onStoreChanged!!()
         runCurrent()
-        assertEquals("One reading is out for all three changes", 2, asks())
+        assertEquals("The change leads to another reading", 2, asks())
+        repeat(2) { t.home.onStoreChanged!!() }
+        runCurrent()
+        assertEquals("One such reading is out at a time", 2, asks())
         t.home.store = CompletableDeferred(store("ready"))
         second.complete(store("locked-typed"))
         runCurrent()

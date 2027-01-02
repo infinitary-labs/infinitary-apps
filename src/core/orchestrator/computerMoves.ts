@@ -272,9 +272,9 @@ export class ComputerMoves {
   moveOnRecord(
     taskId: string,
     ask: string,
-    keep: readonly string[] = [],
-    leaveBehind = false,
-    by: "captain" | "firstmate" = "captain",
+    keep: readonly string[],
+    leaveBehind: boolean,
+    by: "captain" | "firstmate",
   ) {
     const no = (refused: MoveAnswer) => ({ refused });
     const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
@@ -436,7 +436,14 @@ export class ComputerMoves {
         ...(away && SourceConfirmations.mayList(now, from) ? { listed: true as const } : {}),
         ...(card ? { card } : {}),
         ...(own ? ("workHours" in own ? { hours: own } : own) : {}),
-        ...(reviewStays ? { reviewStays: true as const } : {}),
+        // Why it waits for its review, which a repeated ask and the record name.
+        ...(reviewStays
+          ? {
+              reviewStays: true as const,
+              problem: lineOf(reviewStays).text,
+              problemSaid: lineOf(reviewStays).said,
+            }
+          : {}),
       },
       own
         ? {

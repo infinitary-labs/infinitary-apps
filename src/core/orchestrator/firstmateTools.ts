@@ -578,7 +578,7 @@ export function buildFirstmateTools(
               : supervisor.moves.moveOnRecord(
                   taskId,
                   computer,
-                  keep,
+                  keep ?? [],
                   leaveBehind === true,
                   "firstmate",
                 );
@@ -732,7 +732,11 @@ export function buildFirstmateTools(
       // The computer the work runs on has yet to answer the move or its cancel.
       const { computer_move: move, move_cancel } = host.options.tasks.resolve(taskId)?.shape ?? {};
       const unconfirmed = computer === null ? (move ?? move_cancel) : move?.unconfirmed;
-      return done.ok && unconfirmed ? { ...done, unconfirmed: true as const } : done;
+      // A move that waits for a review that cannot run there says why, which the first mate hears.
+      const told = computer !== null && move?.reviewStays;
+      return done.ok && (unconfirmed || told)
+        ? { ...done, ...(unconfirmed ? { unconfirmed: true as const } : { told: true as const }) }
+        : done;
     },
     keepInLine: (taskId, from) => {
       const done = keepInLine(

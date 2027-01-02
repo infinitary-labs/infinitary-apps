@@ -55,7 +55,14 @@ async function asked(options: Parameters<typeof setup>[0] = {}) {
   return { ...f, run, endTurn, told };
 }
 
-async function withTask({ inReach = () => true }: { inReach?: () => boolean } = {}) {
+async function withTask({
+  inReach = () => true,
+  withReview = false,
+}: {
+  inReach?: () => boolean;
+  /** An open review of the task, whose model no account on the Mac mini serves. */
+  withReview?: boolean;
+} = {}) {
   const served = deferred<unknown>();
   const machines = {
     computers: () => [MINI],
@@ -65,7 +72,12 @@ async function withTask({ inReach = () => true }: { inReach?: () => boolean } = 
     takesMoves: () => true,
     takesNewWork: () => true,
     moveIn: async () => {},
-    served: () => served.promise,
+    served: async (_id: string, _fresh?: boolean, taskId?: string) => {
+      const answer = (await served.promise) as Record<string, unknown>;
+      return withReview && taskId === "export-review"
+        ? { ...answer, modelAccounts: { has: () => false } }
+        : answer;
+    },
   } as unknown as CrewMachines;
   const f = await asked({
     machines,
@@ -79,6 +91,20 @@ async function withTask({ inReach = () => true }: { inReach?: () => boolean } = 
         worktreeDir: "/work/export",
         sessionFile: "/sessions/export.jsonl",
       },
+      ...(withReview
+        ? [
+            {
+              id: "export-review",
+              title: "Review the CSV export",
+              status: "running" as const,
+              parentId: "export",
+              shape: { kind: "review" as const, review_of: "export" },
+              model: { provider: "anthropic-claude", id: "claude-opus-5" },
+              worktreeDir: "/work/export-review",
+              sessionFile: "/sessions/export-review.jsonl",
+            },
+          ]
+        : []),
     ],
   });
   return { ...f, served };
@@ -122,6 +148,25 @@ describe("a move of a started task", () => {
     expect(more).toEqual([]);
     expect(note?.data).toMatchObject({ news: true, said: { m: "crewmateMoveCannot" } });
     expect(f.tasks.get("export")?.shape?.computer_move).toBeUndefined();
+  });
+
+  it("tells the first mate why it waits for a review that cannot run there, and names that again when asked again", async () => {
+    // docs/helper/review-goes-along.md: a review that cannot run there keeps the move waiting, and the answer says why.
+    const f = await withTask({ withReview: true });
+    await f.run("move_task", { task_id: "export", computer: MINI });
+    await f.endTurn();
+    f.served.resolve({ accounts: { has: () => true }, modelAccounts: { has: () => true } });
+    await vi.waitFor(() => expect(f.settings.getFirstmateSavedAsks()).toEqual([]));
+    const move = f.tasks.get("export")?.shape?.computer_move;
+    expect(move).toMatchObject({ to: MINI, phase: "waiting", reviewStays: true });
+    expect(move?.problem).toContain("cannot run there");
+    await f.endTurn();
+    expect(f.told()).toHaveLength(1);
+    expect(f.told()[0]).toContain("cannot run there");
+
+    const again = await f.run("move_task", { task_id: "export", computer: MINI });
+    expect(again).toContain("already");
+    expect(again).toContain("cannot run there");
   });
 
   /** The mini goes out of reach once the move is recorded, so the move waits and can be cancelled. */

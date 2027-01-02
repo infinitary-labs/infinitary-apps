@@ -378,7 +378,14 @@ export type CrewDelegate = NamedWords & {
     keep?: string[],
     leaveBehind?: boolean,
     asked?: MoveAskedOn,
-  ): Promise<{ ok: boolean; text: string; said?: Said; unconfirmed?: true }>;
+  ): Promise<{
+    ok: boolean;
+    text: string;
+    said?: Said;
+    unconfirmed?: true;
+    /** A success whose words the first mate hears, such as why the move waits. */
+    told?: true;
+  }>;
   /** move_task's `stay_from`: the captain's keep of a task in its computer's heavy-run line. */
   keepInLine?(taskId: string, from: string): { ok: boolean; text: string };
   /**
@@ -1295,7 +1302,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       return {
         text: done.text,
         ...(done.said ? { said: done.said } : {}),
-        ...(done.ok && !done.unconfirmed ? { plain: true } : {}),
+        ...(done.ok && !done.unconfirmed && !done.told ? { plain: true } : {}),
       };
     },
   });

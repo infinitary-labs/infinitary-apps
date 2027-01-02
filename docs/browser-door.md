@@ -501,6 +501,7 @@ A card's replies are on its back, as in the iPhone app (`docs/ios.md`, "A card's
 Once a card has a message, one line above its reply box names who wrote last and their newest words (`TurnLine`, `src/renderer/src/cards/CardThread.tsx`),
 then that the author is working, how many messages came since the back last showed, or how many there are.
 That line, Chat with nothing typed, or the thread's key turns the card over in `--dur-med`, a cut with reduced motion (`useCardTurn`, `src/renderer/src/app/stage/cardTurn.ts`).
+The side it turns from keeps what it drew until the card stands edge-on, and only then does what the turn brought show (`useAsStood`, `src/renderer/src/cards/asStood.ts`).
 The back's top line holds Card, which turns it back, the thread's count and the card's corner buttons, over the card's title in one quiet line;
 the messages follow,
 and its foot holds the same reply box and buttons and always stays.

@@ -65,6 +65,7 @@ import { TypingMark } from "../design/core/TypingMark";
 import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
+import { useAsStood } from "./asStood";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
 import { keepThreadPlace, threadPlace } from "./cardReadingPlace";
 import { newReplies, othersIn } from "./cardSide";
@@ -402,7 +403,7 @@ export function ReplyRow({
   inThread,
   away = false,
   chat,
-  lead,
+  lead: leadNow,
   collect,
   onScrollCard,
 }: {
@@ -423,16 +424,25 @@ export function ReplyRow({
   collect?: CollectAnswers;
   onScrollCard?: (dir: 1 | -1) => boolean;
 }) {
-  const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
   const attachPaste = useShellStore((s) => s.attachReplyPaste);
   const removePaste = useShellStore((s) => s.removeReplyPaste);
-  const attachedFiles = useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES);
   const removeAttachedFile = useShellStore((s) => s.removeReplyFile);
-  const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
-  const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
+  // The side that faces is typed in at once.
+  const { draft, images, pastes, attachedFiles } = useAsStood(
+    {
+      draft: useShellStore((s) => s.replyDrafts[cardId] ?? ""),
+      images: useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES),
+      pastes: useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES),
+      attachedFiles: useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES),
+    },
+    !away,
+  );
+  const { error, notice, lead } = useAsStood({
+    error: useShellStore((s) => s.replyErrors[cardId]),
+    notice: useShellStore((s) => s.replyNotices[cardId]),
+    lead: leadNow,
+  });
   const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
-  const error = useShellStore((s) => s.replyErrors[cardId]);
-  const notice = useShellStore((s) => s.replyNotices[cardId]);
   const setReplyDraft = useShellStore((s) => s.setReplyDraft);
   const attachReplyImages = useShellStore((s) => s.attachReplyImages);
   const showReplyNotice = useShellStore((s) => s.showReplyNotice);
@@ -817,10 +827,12 @@ export function ThreadCue({
   /** Opens the thread; `byKey` when a key pressed the row. */
   onOpen: (byKey: boolean) => void;
 }) {
-  const fresh = useShellStore((s) =>
-    turns ? newReplies(s.cardSides[cardId], othersIn(s.threads[cardId])) : 0,
-  );
-  const messages = useShellStore((s) => s.threads[cardId]) ?? [];
+  const { fresh, messages } = useAsStood({
+    fresh: useShellStore((s) =>
+      turns ? newReplies(s.cardSides[cardId], othersIn(s.threads[cardId])) : 0,
+    ),
+    messages: useShellStore((s) => s.threads[cardId]) ?? [],
+  });
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const waiting = useThreadWait(card);
   const doing = useReplyDoing(card, messages, working === true);

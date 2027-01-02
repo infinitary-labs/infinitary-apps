@@ -80,14 +80,50 @@ function held(share = 0.5): Animation {
 /** How much of its width the turning card shows: 1 flat, 0 edge-on. */
 const width = () =>
   new DOMMatrix(window.getComputedStyle(inShown("[data-card-surface]")).transform).m11;
+const cue = () => shownEntry()?.querySelector("[data-thread-cue-turns]");
 /** The card stands still on `side`, with nothing left of the other one to draw over it. */
 async function turnedTo(side: "back" | "face"): Promise<void> {
   await expect.poll(facing).toEqual([side]);
   await expect.poll(() => turns().length).toBe(0);
   await expect
-    .poll(() => window.getComputedStyle(side === "back" ? face() : line()).opacity)
+    .poll(() => window.getComputedStyle(side === "back" ? face() : (cue() ?? face())).opacity)
     .toBe(side === "back" ? "0" : "1");
   await stageAtRest();
+}
+/** What stands on a side, and where; what the reply box holds left it as it was sent. */
+const standsOn = (side: "back" | "face") =>
+  [
+    ...(side === "back" ? inShown("[data-card-back]") : face()).querySelectorAll<HTMLElement>(
+      "[data-thread-message], [data-thread-working], [data-thread-cue], [data-card-reply], [data-card-actions], [data-card-actions] button",
+    ),
+  ].map((each) => {
+    const { top, bottom } = each.getBoundingClientRect();
+    const what = each.matches("[data-card-reply]") ? "the reply box" : each.textContent;
+    return { what, top, bottom };
+  });
+/** `turn` turns the card from `side`, which keeps all it holds, in its place, until the card stands edge-on. */
+async function keepsUntilEdgeOn(side: "back" | "face", turn: () => void): Promise<void> {
+  const before = standsOn(side);
+  // Long enough to be met under way, however late it starts.
+  document.documentElement.style.setProperty("--dur-med", "20s");
+  turn();
+  await expect.poll(() => turning().length).toBe(1);
+  const first = held(0);
+  document.documentElement.style.removeProperty("--dur-med");
+  expect(facing()).toEqual([side === "back" ? "face" : "back"]);
+  // What the turn brought has had the time to be drawn.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const after = standsOn(side);
+  expect(after.map(({ what }) => what)).toEqual(before.map(({ what }) => what));
+  // A turning card rounds its parts to another half of a pixel.
+  for (const [index, { what, top, bottom }] of after.entries()) {
+    expect(Math.abs(top - (before[index]?.top ?? 0)), what).toBeLessThan(1);
+    expect(Math.abs(bottom - (before[index]?.bottom ?? 0)), what).toBeLessThan(1);
+  }
+  first.finish();
+  await expect.poll(() => turning().filter((each) => each !== first).length).toBe(1);
+  turning()[0]?.finish();
+  await turnedTo(side === "back" ? "face" : "back");
 }
 /** The controls of that name a person can reach. A role query also finds those on an inert side. */
 const reachable = (role: "button" | "textbox", name: string) =>
@@ -138,7 +174,9 @@ test("a card's replies are on its back on a phone, and only the person turns it"
     cardId,
     messages: cardId === merge.id ? thread : [],
   }));
+  const unsent = Promise.withResolvers<never>();
   bridge.answer("inf:cards:reply", (cardId, reply) => {
+    if (cardId !== merge.id) return unsent.promise;
     thread = [
       ...thread,
       message(
@@ -157,6 +195,15 @@ test("a card's replies are on its back on a phone, and only the person turns it"
 
   // Section: a card nobody wrote under has no line and no other side.
   expect(shownEntry()?.querySelector("[data-thread-cue-turns], [data-card-back]")).toBeNull();
+
+  // Section: a first reply turns the card with its line, and refused it turns back: each side stays whole until edge-on.
+  await userEvent.fill(replyFields()[0] as HTMLElement, "Is anyone there?");
+  await keepsUntilEdgeOn("face", () => (reachable("button", "Chat")[0] as HTMLElement).click());
+  expect(back()?.querySelectorAll("[data-thread-message]")).toHaveLength(1);
+  await keepsUntilEdgeOn("back", () => unsent.reject(new Error("The home took no reply")));
+  expect(back()).toBeNull();
+  expect(shownEntry()?.querySelector("[data-thread-cue-turns]")).toBeNull();
+  expect(replyFields().map((each) => each.value)).toEqual(["Is anyone there?"]);
   await userEvent.click(button(m.uiCardStackPrevious()));
   await expect.poll(cardTitle).toBe(MERGE);
   await bodyDrawn(MERGE);
@@ -257,6 +304,11 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(line().querySelector("[data-thread-cue-dot]")).not.toBeNull();
   expect(facing()).toEqual(["face"]);
 
+  // Section: the front it turns from keeps its line as it stood, what is new on it included.
+  await keepsUntilEdgeOn("face", () => line().click());
+  await userEvent.click(cardButton());
+  await turnedTo("face");
+
   // Section: by key: the thread's key turns it over and back, and so do Enter on the line and on Card.
   const threadKey = () => bridge.push("inf:keyboard:command", { command: "cards.thread" });
   (document.activeElement as HTMLElement | null)?.blur();
@@ -295,6 +347,10 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   await userEvent.click(line());
   await turnedTo("back");
   expect(back()?.querySelector("[data-thread-working]")).not.toBeNull();
+  // Turned from while it works: the back keeps the working row, its buttons and its reply box.
+  await keepsUntilEdgeOn("back", () => cardButton().click());
+  await userEvent.click(line());
+  await turnedTo("back");
   mate("idle");
   await expect.poll(() => back()?.querySelector("[data-thread-working]")).toBeNull();
   await userEvent.click(cardButton());

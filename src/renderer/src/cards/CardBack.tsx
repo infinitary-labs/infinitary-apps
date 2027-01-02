@@ -7,6 +7,7 @@ import { CardCorner } from "../design/cards/CardSize";
 import { PHONE_EDGE_TO_EDGE, PHONE_WHOLE, usePhoneCard } from "../design/cards/phoneCard";
 import { ICON_BUTTON_SIZE } from "../design/core/IconButton";
 import { CardCount } from "../phone/PhonePager";
+import { useAsStood } from "./asStood";
 import { byKey, turnIcon } from "./CardThread";
 import { threadCountWords } from "./threadWords";
 
@@ -19,14 +20,11 @@ import { threadCountWords } from "./threadWords";
  */
 export function CardBack({
   cardId,
-  title,
-  count,
-  updated = false,
   away,
   onCard,
   foot,
   style,
-  children,
+  ...drawn
 }: {
   cardId: string;
   title: string;
@@ -44,6 +42,7 @@ export function CardBack({
   /** The messages, given the scroller they stand in. */
   children: (scroller: React.RefObject<HTMLDivElement | null>) => React.ReactNode;
 }) {
+  const { title, count, updated, children } = useAsStood(drawn);
   const scroller = useRef<HTMLDivElement>(null);
   // The messages place themselves in their scroller as they are first drawn, and a parent's ref
   // is set only after its children's effects ran, so they come one pass later, before the paint.

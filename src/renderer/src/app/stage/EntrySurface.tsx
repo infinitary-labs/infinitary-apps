@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { CardTurnsAway } from "../../cards/asStood";
 import { dockedCardOf } from "../../cards/browserRequest";
 import { CardBack } from "../../cards/CardBack";
 import {
@@ -96,12 +97,14 @@ function CardSurface({
   beside,
   thread,
   surface,
+  turnsAway,
   children,
 }: {
   beside: boolean;
   thread: number;
   /** The one box a phone's card turns over (`useCardTurn`). */
   surface?: RefObject<HTMLDivElement | null>;
+  turnsAway: boolean;
   children: React.ReactNode;
 }) {
   const phone = usePhoneLayout();
@@ -120,7 +123,7 @@ function CardSurface({
         minHeight: cardFloor(340),
       }}
     >
-      {children}
+      <CardTurnsAway.Provider value={turnsAway}>{children}</CardTurnsAway.Provider>
     </div>
   );
 }
@@ -239,6 +242,7 @@ export function EntrySurface({
     faced.current = onBack;
     if (active) closeCardFind(false);
   }, [onBack, active]);
+  const turnsAway = phone && onBack !== backDrawn;
   const front = backDrawn ? UNDRAWN : SIDE;
   // Until the card stands edge-on the back takes no part in its height.
   const back: CSSProperties = backDrawn ? SIDE : { ...UNDRAWN, position: "absolute", inset: 0 };
@@ -257,7 +261,7 @@ export function EntrySurface({
     if (view.turns) {
       const turned = past.messages;
       return (
-        <CardSurface beside={false} thread={0} surface={surface}>
+        <CardSurface beside={false} thread={0} surface={surface} turnsAway={turnsAway}>
           {(onBack || backDrawn) && (
             <CardBack
               cardId={id}
@@ -456,20 +460,19 @@ export function EntrySurface({
     Promise.resolve(useShellStore.getState().cardAnswers[id]);
   // One place shows that the answerer works: the thread, its folded latest
   // line, or the row a crewmate's card has before its first message.
-  const sign = cardWorkingSign(
-    entry,
-    {
-      replyable,
-      home: view.home,
-      collapsed: view.collapsed || view.turns === true,
-      messages: messageCount,
-    },
-    working,
-  );
+  const thread = {
+    replyable,
+    home: view.home,
+    collapsed: view.collapsed || view.turns === true,
+    messages: messageCount,
+  };
+  const sign = cardWorkingSign(entry, thread, working);
+  // A phone card's face says the same whichever side shows, so it never changes as the card turns.
+  const faceSign = onBack ? cardWorkingSign(entry, { ...thread, home: "none" }, working) : sign;
   // Mounted while the card could show it, so its held height outlives the turn.
   const beforeThread =
-    replyable && !beside && messageCount === 0 && sign !== "thread" ? (
-      <WorkingBeforeThread card={entry} working={sign === "before-thread"} />
+    replyable && !beside && messageCount === 0 && faceSign !== "thread" ? (
+      <WorkingBeforeThread card={entry} working={faceSign === "before-thread"} />
     ) : undefined;
   const says = view.turns === true && (messageCount > 0 || entry.ended !== undefined);
   const turnOver = () => onThread?.(true, false, true);
@@ -478,8 +481,7 @@ export function EntrySurface({
       cardId={id}
       card={entry}
       turns
-      // Said on both sides, so the line never changes as the card turns.
-      working={sign === "latest-line" || (onBack && sign === "thread")}
+      working={faceSign === "latest-line"}
       onOpen={(byKey) => onThread?.(true, byKey)}
     />
   ) : view.collapsed && !inPlace ? (
@@ -507,8 +509,9 @@ export function EntrySurface({
       onOpen={() => onThread?.(true, true)}
       onFace={view.turns ? () => showCardFace(id) : undefined}
     >
-      <CardSurface beside={beside} thread={view.thread} surface={surface}>
-        {(onBack || backDrawn) && view.turns && !prepared && (
+      <CardSurface beside={beside} thread={view.thread} surface={surface} turnsAway={turnsAway}>
+        {/* A refused first reply leaves the card no back: it is drawn until the card turned from it. */}
+        {(onBack || backDrawn) && phone && !prepared && (
           <CardBack
             cardId={id}
             title={wordedTitle(entry.title, entry.body)}
@@ -553,7 +556,7 @@ export function EntrySurface({
                 // line or the working row alone, above the choices, and Chat
                 // opens the thread beside the card. With no field to hold its
                 // room, the row comes and goes with the turn.
-                cue || sign === "before-thread" ? (
+                cue || faceSign === "before-thread" ? (
                   lead
                 ) : undefined
               ) : replyable && !beside ? (
@@ -571,7 +574,7 @@ export function EntrySurface({
               : {})}
             onTurn={says ? turnOver : undefined}
             away={onBack}
-            backChoices={onBack ? backChoices : null}
+            backChoices={backChoices}
             collectRef={collectRef}
             collect={collect}
             size={shownCardSize(view.card)}

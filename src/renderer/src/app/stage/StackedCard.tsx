@@ -51,6 +51,7 @@ import { AskedLine } from "../../cards/AskedLine";
 import { afterMergeParts } from "../../cards/afterMergeStrip";
 import { pressQueuedNote } from "../../cards/annotationBridge";
 import { answersLine } from "../../cards/answersLine";
+import { useAsStood } from "../../cards/asStood";
 import { BroughtOver } from "../../cards/BroughtOver";
 import { BuildSplit, buildPickWords } from "../../cards/BuildSplit";
 import { useBodyWouldScroll } from "../../cards/bodyWouldScroll";
@@ -192,7 +193,7 @@ export type StackedCardProps = {
   onTurn?: (() => void) | undefined;
   /** Its back shows: this side takes nothing. */
   away?: boolean;
-  /** The place under the back's reply box where the same choices go while the back shows. */
+  /** The place under the back's reply box where the same choices go while the back is drawn. */
   backChoices?: HTMLElement | null;
   /**
    * Whether its head draws Point at: wherever the card's field is drawn, under
@@ -1142,32 +1143,34 @@ export function StackedCard({
             .map(drawGroup)}
       </>
     ) : undefined;
-  const footer = footerOf(false);
+  const footer = useAsStood(footerOf(false), !away);
+  const backFoot = useAsStood(
+    backChoices && (
+      <>
+        {error && (
+          <div style={{ padding: "0 16px var(--space-2)" }}>
+            <ActionError text={error} />
+          </div>
+        )}
+        <div
+          data-card-actions=""
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+            gap: "var(--space-2)",
+            padding: "0 16px 16px",
+          }}
+        >
+          {footerOf(true)}
+        </div>
+      </>
+    ),
+    away,
+  );
   return (
     <>
-      {backChoices &&
-        createPortal(
-          <>
-            {error && (
-              <div style={{ padding: "0 16px var(--space-2)" }}>
-                <ActionError text={error} />
-              </div>
-            )}
-            <div
-              data-card-actions=""
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "flex-end",
-                gap: "var(--space-2)",
-                padding: "0 16px 16px",
-              }}
-            >
-              {footerOf(true)}
-            </div>
-          </>,
-          backChoices,
-        )}
+      {backChoices && createPortal(backFoot, backChoices)}
       {choicesIn &&
         footer &&
         createPortal(

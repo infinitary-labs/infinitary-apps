@@ -365,23 +365,20 @@ export class Scheduler {
         timeZone: timeZoneOf(record.spec),
         missed,
       });
-      this.options.store.recordFire(
-        {
-          scheduleId: record.id,
-          revision: record.revision,
-          plannedAt: record.nextFire,
-          firedAt: now,
-          catchUp,
-          missed,
-          prompt,
-          ...(record.source ? { sourceCommit: record.source.commit } : {}),
-        },
-        next,
-        now,
-        (run) =>
-          this.deliver(record, run, now, () =>
-            wakeOf(record, { prompt, catchUp, missed, run }, project, this.repositoryOf(record)),
-          ),
+      const fire = {
+        scheduleId: record.id,
+        revision: record.revision,
+        plannedAt: record.nextFire,
+        firedAt: now,
+        catchUp,
+        missed,
+        prompt,
+        ...(record.source ? { sourceCommit: record.source.commit } : {}),
+      };
+      this.options.store.recordFire(fire, next, now, (run) =>
+        this.deliver(record, run, now, () =>
+          wakeOf(record, { ...fire, run }, project, this.repositoryOf(record)),
+        ),
       );
     }
   }
@@ -400,22 +397,20 @@ export class Scheduler {
     if (this.options.store.waiting(record.id).length > 0) return;
     const beat = this.options.heartbeat?.(now, record.prompt);
     if (!beat) return;
+    const fire = {
+      scheduleId: record.id,
+      revision: record.revision,
+      plannedAt: now,
+      firedAt: now,
+      catchUp: false,
+      missed: 0,
+      prompt: beat.prompt,
+    };
     const fired = this.options.store.recordFire(
-      {
-        scheduleId: record.id,
-        revision: record.revision,
-        plannedAt: now,
-        firedAt: now,
-        catchUp: false,
-        missed: 0,
-        prompt: beat.prompt,
-      },
+      fire,
       { nextFire: computeNextFire(record.spec, now), state: "enabled" },
       now,
-      (run) =>
-        this.deliver(record, run, now, () =>
-          wakeOf(record, { prompt: beat.prompt, catchUp: false, missed: 0, run }, undefined),
-        ),
+      (run) => this.deliver(record, run, now, () => wakeOf(record, { ...fire, run }, undefined)),
     );
     if (fired) beat.seen();
   }
@@ -817,38 +812,29 @@ export class Scheduler {
       missed: 0,
       events: eventsWords(kept),
     });
-    this.options.store.recordFire(
-      {
-        scheduleId: record.id,
-        revision: record.revision,
-        plannedAt: now,
-        firedAt: now,
-        catchUp: false,
-        missed: 0,
-        prompt,
-        events: items,
-      },
-      next,
-      now,
-      (run) =>
-        this.deliver(
-          rule,
-          run,
-          now,
-          () =>
-            wakeOf(
-              rule,
-              {
-                prompt,
-                catchUp: false,
-                missed: 0,
-                run,
-                events: eventsFact(found, kept.length, rule.spec),
-              },
-              project,
-            ),
-          eventsWords(kept),
-        ),
+    const fire = {
+      scheduleId: record.id,
+      revision: record.revision,
+      plannedAt: now,
+      firedAt: now,
+      catchUp: false,
+      missed: 0,
+      prompt,
+      events: items.map((item) => ({ ...item, folded: false })),
+    };
+    this.options.store.recordFire(fire, next, now, (run) =>
+      this.deliver(
+        rule,
+        run,
+        now,
+        () =>
+          wakeOf(
+            rule,
+            { ...fire, run, events: eventsFact(found, kept.length, rule.spec) },
+            project,
+          ),
+        eventsWords(kept),
+      ),
     );
   }
 
@@ -864,7 +850,7 @@ export class Scheduler {
     const inbox = this.options.inbox;
     if (!inbox || run.inboxId === null) return false;
     const inboxId = run.inboxId;
-    const events = [...(run.events ?? []), ...fresh];
+    const events = [...(run.events ?? []), ...fresh.map((item) => ({ ...item, folded: true }))];
     const delivered = events.filter((item) => !item.screened);
     const prompt = fillScheduleDetails(record.prompt, {
       plannedAt: run.plannedAt,
@@ -879,6 +865,8 @@ export class Scheduler {
         catchUp: false,
         missed: 0,
         run: run.id,
+        plannedAt: run.plannedAt,
+        firedAt: run.firedAt,
         waited: true,
         events: eventsFact(found, delivered.length, record.spec),
       },
@@ -1001,7 +989,15 @@ export class Scheduler {
     });
     const wake = wakeOf(
       record,
-      { prompt, catchUp: true, missed: total, run: run.id, waited: true },
+      {
+        prompt,
+        catchUp: true,
+        missed: total,
+        run: run.id,
+        plannedAt: run.plannedAt,
+        firedAt: run.firedAt,
+        waited: true,
+      },
       project,
       this.repositoryOf(record),
     );
@@ -1337,6 +1333,12 @@ export class Scheduler {
   history(id: string): RunView[] {
     const inbox = this.options.inbox;
     return this.options.store.runs(id).map((run) => runView(run, inbox));
+  }
+
+  /** One run of a rule by its id while its record is kept, with where its delivery stands now. */
+  run(id: string, runId: number): RunView | undefined {
+    const run = this.options.store.run(id, runId);
+    return run && runView(run, this.options.inbox);
   }
 
   /**
@@ -1728,6 +1730,8 @@ function wakeOf(
     catchUp: boolean;
     missed: number;
     run: number;
+    plannedAt: number;
+    firedAt: number;
     waited?: true;
     events?: { integration: string; label: string; count: number; onlyIf?: string };
   },
@@ -1743,6 +1747,8 @@ function wakeOf(
     ...(run.waited ? { waited: true as const } : {}),
     ...(run.events ? { events: run.events } : {}),
     run: run.run,
+    plannedAt: run.plannedAt,
+    firedAt: run.firedAt,
     rule: { id: record.id, ...(record.name ? { name: record.name } : {}) },
     ...(project ? { project } : {}),
     ...(repository ? { repository } : {}),

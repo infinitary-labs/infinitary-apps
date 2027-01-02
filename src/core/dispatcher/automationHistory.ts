@@ -1,16 +1,43 @@
+import type { AutomationRun } from "@shared/automation";
 import type { InvokeResponse } from "@shared/ipc";
 import type { CoreServices } from "../coreServices";
-import { eventCounts } from "../storage/scheduleStore";
+import type { RunView } from "../orchestrator/scheduleRunView";
+import { eventCounts, foldedEvents } from "../storage/scheduleStore";
 
 /** A rule's recent runs as Settings → Automation reads them (`inf:automation:history`). */
 export function automationHistoryOf(
   services: CoreServices,
   id: string,
 ): InvokeResponse<"inf:automation:history"> {
-  // What a delivery led to, as it is now: a task by its key, a card by
-  // its title, and whether that card is still up.
-  const shown = new Map(services.supervisor.cards.snapshot().map((card) => [card.id, card]));
-  return services.scheduler.history(id).map((run) => ({
+  const shown = shownCards(services);
+  return services.scheduler.history(id).map((run) => runOf(services, shown, run));
+}
+
+/** One run by its rule and id while its record is kept (`inf:automation:run`). */
+export function automationRunOf(
+  services: CoreServices,
+  id: string,
+  runId: number,
+): InvokeResponse<"inf:automation:run"> {
+  const run = services.scheduler.run(id, runId);
+  return run
+    ? { ...runOf(services, shownCards(services), run), ...foldedEvents(run.events) }
+    : null;
+}
+
+type Shown = ReadonlyMap<string, { title: string }>;
+
+function shownCards(services: CoreServices): Shown {
+  return new Map(services.supervisor.cards.snapshot().map((card) => [card.id, card]));
+}
+
+/**
+ * One run as the history answers it. What a delivery led to is read as it
+ * is now: a task by its key, a card by its title, and whether that card is
+ * still up.
+ */
+function runOf(services: CoreServices, shown: Shown, run: RunView): AutomationRun {
+  return {
     id: run.id,
     revision: run.revision,
     plannedAt: run.plannedAt,
@@ -35,5 +62,5 @@ export function automationHistoryOf(
     }),
     ...(run.found ? { found: run.found } : {}),
     ...(run.sourceCommit ? { sourceCommit: run.sourceCommit } : {}),
-  }));
+  };
 }

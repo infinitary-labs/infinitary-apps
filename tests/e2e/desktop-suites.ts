@@ -21,6 +21,7 @@ export const DESKTOP_SUITES = [
   "automation-run-source.spec.ts",
   "automation-standing.spec.ts",
   "automation-times.spec.ts",
+  "automation-wake-record.spec.ts",
   "background-start-ended.spec.ts",
   "basis-placement.spec.ts",
   "batch-branch-name.spec.ts",

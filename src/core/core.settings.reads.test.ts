@@ -265,7 +265,7 @@ describe("what the first mate and panels read of Settings, driven through the co
       expect((await read("automation.history", { id: rule.id })).value).toEqual([listedRun]);
       expect((await read("automation.history", { id: rule.id, run: ran.id })).value).toEqual(ran);
       expect(await read("automation.history", { id: rule.id, run: ran.id + 1 })).toBe(
-        `The read automation.history could not answer: The rule "${rule.id}" has no recent run ${ran.id + 1}.`,
+        `The read automation.history could not answer: The rule "${rule.id}" has no kept run ${ran.id + 1}.`,
       );
       const automationLines = (await state.run({ area: "automation" })).text;
       const editLine = JSON.parse((await state.run({ action: "automation-edit" })).text);

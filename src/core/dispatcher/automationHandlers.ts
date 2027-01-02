@@ -14,7 +14,7 @@ import {
   NO_ANSWER_CURSOR,
   WATCH_PREVIEW_LINES,
 } from "../integrations/answerWatch";
-import { automationHistoryOf } from "./automationHistory";
+import { automationHistoryOf, automationRunOf } from "./automationHistory";
 
 type AutomationHandlers = {
   [C in Extract<CoreInvokeChannel, `inf:automation:${string}`>]: (
@@ -44,6 +44,7 @@ export function automationHandlers(
       }
     },
     "inf:automation:history": (id) => automationHistoryOf(services, id),
+    "inf:automation:run": (id, run) => automationRunOf(services, id, run),
     "inf:automation:apply": (id, commit) => automationApplyOf(services, id, commit),
     "inf:automation:preview": (spec, options) => ({
       dates: services.scheduler.preview(spec, options),

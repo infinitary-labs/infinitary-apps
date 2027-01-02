@@ -5,6 +5,7 @@ import {
   automationPreviewOptionsSchema,
   automationPreviewSchema,
   automationRuleSchema,
+  automationRunRecordSchema,
   automationRunSchema,
   automationSaveSchema,
   automationSpecSchema,
@@ -78,6 +79,15 @@ export const activityChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1)]),
     response: z.array(automationRunSchema),
+  },
+  // One run by its rule and id while its record is kept, for the first mate's
+  // read of the run a scheduled wake names; null when it is not kept.
+  "inf:automation:run": {
+    effect: "read",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.string().min(1), z.number().int()]),
+    response: automationRunRecordSchema.nullable(),
   },
   // The next dates a schedule would run; it sends nothing and changes nothing.
   "inf:automation:preview": {

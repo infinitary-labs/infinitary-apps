@@ -797,6 +797,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     ],
     specs: [
       "automation-events.spec.ts",
+      "automation-wake-record.spec.ts",
       "card-places.spec.ts",
       "event-screen-offer.spec.ts",
       "integrations-google.spec.ts",

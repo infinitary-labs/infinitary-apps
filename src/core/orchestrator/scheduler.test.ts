@@ -66,6 +66,9 @@ function handledTurn(startedAt: number, inboxIds: number[], tasks: string[]): De
   };
 }
 
+/** A time as a scheduled wake names it. */
+const iso = (ms: number) => new Date(ms).toISOString();
+
 function setup() {
   const store = new ScheduleStore(openInMemoryDatabase());
   const fired: string[] = [];
@@ -98,7 +101,8 @@ it("persists captain authority across a scheduler restart and carries it in type
     notify: (wake) => wakes.push(wake),
     broadcastEvent: () => {},
   });
-  restarted.tick(Math.max(requested.nextFire, autonomous.nextFire));
+  const at = Math.max(requested.nextFire, autonomous.nextFire);
+  restarted.tick(at);
   expect(wakes.map((wake) => wake.facts)).toEqual([
     {
       kind: "scheduled",
@@ -106,6 +110,8 @@ it("persists captain authority across a scheduler restart and carries it in type
       catchUp: false,
       captainRequested: true,
       run: expect.any(Number),
+      plannedAt: requested.nextFire,
+      firedAt: at,
       rule: { id: requested.id },
     },
     {
@@ -114,6 +120,8 @@ it("persists captain authority across a scheduler restart and carries it in type
       catchUp: false,
       captainRequested: false,
       run: expect.any(Number),
+      plannedAt: autonomous.nextFire,
+      firedAt: at,
       rule: { id: autonomous.id },
     },
   ]);
@@ -301,7 +309,7 @@ describe("several times a day", () => {
 
 describe("Scheduler (R3)", () => {
   it("creates with a feed line and fires the prompt into the notify seam", () => {
-    const { scheduler, fired, origins, events } = setup();
+    const { scheduler, store, fired, origins, events } = setup();
     const record = scheduler.create(
       { kind: "every", minutes: 30 },
       "check the release dashboard",
@@ -313,8 +321,10 @@ describe("Scheduler (R3)", () => {
     scheduler.tick(record.nextFire - 1000);
     expect(fired).toEqual([]);
     scheduler.tick(record.nextFire + 1000);
+    const [run] = store.runs(record.id);
+    expect(run).toMatchObject({ plannedAt: record.nextFire, firedAt: record.nextFire + 1000 });
     expect(fired).toEqual([
-      `[fm-op] scheduled by automation ${record.id}: check the release dashboard`,
+      `[fm-op] scheduled by automation ${record.id}, run ${run?.id} planned for ${iso(record.nextFire)} and fired at ${iso(record.nextFire + 1000)}: check the release dashboard`,
     ]);
     // The fire is stamped scheduled - the stamp is what gates note creation.
     expect(origins).toEqual(["scheduled"]);
@@ -326,11 +336,43 @@ describe("Scheduler (R3)", () => {
     // Three intervals pass unseen (the app was closed); one catch-up fire.
     const later = record.nextFire + 3 * 30 * 60_000;
     scheduler.tick(later, { catchUp: true });
+    const [run] = store.runs(record.id);
     expect(fired).toEqual([
-      `[fm-op] scheduled by automation ${record.id} (catch-up - missed while Infinitary was closed; 3 more occurrences folded in): recurring check`,
+      `[fm-op] scheduled by automation ${record.id}, run ${run?.id} planned for ${iso(record.nextFire)} and fired at ${iso(later)} (catch-up - missed while Infinitary was closed; 3 more occurrences folded in): recurring check`,
     ]);
     // The next fire is a full interval from now, not from the missed past.
     expect(store.get(record.id)?.nextFire).toBe(later + 30 * 60_000);
+  });
+
+  it("folds a later occurrence into the run still waiting unsent, keeping its run and times", () => {
+    const db = openInMemoryDatabase();
+    const store = new ScheduleStore(db);
+    const inbox = new InboxStore(db);
+    const scheduler = new Scheduler({
+      store,
+      notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+      inbox,
+      broadcastEvent: () => {},
+    });
+    const record = scheduler.create({ kind: "every", minutes: 30 }, "collector check", true);
+    const firstAt = record.nextFire + 1000;
+    scheduler.tick(firstAt);
+    const laterAt = (store.get(record.id)?.nextFire ?? 0) + 2000;
+    scheduler.tick(laterAt);
+
+    const [row] = inbox.allFor(FIRSTMATE_RECIPIENT);
+    const [run] = scheduler.history(record.id);
+    expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(1);
+    expect(run).toMatchObject({
+      plannedAt: record.nextFire,
+      firedAt: firstAt,
+      catchUp: true,
+      missed: 1,
+      state: "waiting",
+    });
+    expect(row && renderWake(row)).toBe(
+      `[fm-op] scheduled by automation ${record.id}, run ${run?.id} planned for ${iso(record.nextFire)} and fired at ${iso(firstAt)} (catch-up - missed while Infinitary was closed or busy; 1 more occurrence folded in): collector check`,
+    );
   });
 
   it("fires a one-shot once and retires it", () => {
@@ -635,14 +677,19 @@ describe("Scheduler (R3)", () => {
     clock = record.nextFire + 1;
     scheduler.start(ticker);
     scheduler.start(ticker);
+    const [first] = store.runs(record.id);
     expect(fired).toEqual([
-      `[fm-op] scheduled by automation ${record.id} (catch-up - missed while Infinitary was closed): ticker check`,
+      `[fm-op] scheduled by automation ${record.id}, run ${first?.id} planned for ${iso(record.nextFire)} and fired at ${iso(clock)} (catch-up - missed while Infinitary was closed): ticker check`,
     ]);
 
+    const planned = store.get(record.id)?.nextFire ?? 0;
     clock += 30 * 60_000;
     ticker.tick();
     expect(fired).toHaveLength(2);
-    expect(fired[1]).toBe(`[fm-op] scheduled by automation ${record.id}: ticker check`);
+    const [second] = store.runs(record.id);
+    expect(fired[1]).toBe(
+      `[fm-op] scheduled by automation ${record.id}, run ${second?.id} planned for ${iso(planned)} and fired at ${iso(clock)}: ticker check`,
+    );
 
     // Stopped, the schedule leaves the ticker; the name is free again.
     scheduler.stop();

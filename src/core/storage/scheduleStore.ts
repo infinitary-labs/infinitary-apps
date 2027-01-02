@@ -739,6 +739,15 @@ export class ScheduleStore {
     return rows.map(runOf);
   }
 
+  /** One run of a rule by its id while its record is kept, however many runs came after it. */
+  run(scheduleId: string, runId: number): RecordedRun | undefined {
+    // i18n-exempt: a query, read by the database alone
+    const row = this.db
+      .prepare("SELECT * FROM schedule_runs WHERE id = ? AND schedule_id = ?")
+      .get(runId, scheduleId) as RunRow | undefined;
+    return row ? runOf(row) : undefined;
+  }
+
   /**
    * Every run's prompt, event summaries and found words written again
    * through `scrub`, which answers the text with the words from outside it
@@ -1015,4 +1024,15 @@ export function eventCounts(events: readonly { screened?: true }[] | undefined) 
   if (!events) return {};
   const screened = events.filter((event) => event.screened).length;
   return { events: events.length - screened, ...(screened ? { screened } : {}) };
+}
+
+/**
+ * How many of a run's delivered events joined its delivery while it waited
+ * unsent; none when one was saved before events were marked, since the
+ * count is then unknown, never zero.
+ */
+export function foldedEvents(events: readonly { screened?: true; folded?: boolean }[] | undefined) {
+  const delivered = events?.filter((event) => !event.screened);
+  if (!delivered || delivered.some((event) => typeof event.folded !== "boolean")) return {};
+  return { folded: delivered.filter((event) => event.folded).length };
 }

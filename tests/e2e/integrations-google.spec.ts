@@ -794,12 +794,23 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
       at: span?.at ?? 0,
     });
     expect(seen.turns[0]).toContain(`Sort these by urgency: ${eventsWords([{ id, summary }])}`);
+    const fired = readSavedData(
+      userDataDir,
+      (db) =>
+        db
+          .prepare("SELECT id, planned_at, fired_at FROM schedule_runs WHERE schedule_id = ?")
+          .get(rule.id) as { id: number; planned_at: number; fired_at: number } | undefined,
+    );
+    if (!fired) throw new Error("the rule's run was not recorded");
     const wake = NOTICE_WORDS.scheduled(
       {
         kind: "scheduled",
         prompt: `Sort these by urgency: ${eventsWords([{ id, summary }])}`,
         catchUp: false,
         captainRequested: rule.captainRequested,
+        run: fired.id,
+        plannedAt: fired.planned_at,
+        firedAt: fired.fired_at,
         events: {
           integration: INTEGRATION_KIND_NAMES.google,
           label: GMAIL_MESSAGE_EVENT.label,

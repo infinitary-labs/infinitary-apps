@@ -119,12 +119,23 @@ test("a rule saved by keys fires once for three items that arrive together", asy
   await expect.poll(() => seen.turns.length, { timeout: 30_000 }).toBe(1);
   const asked = `Sort these by urgency: ${eventsWords(ITEMS)}`;
   expect(seen.turns[0]).toContain(asked);
+  const fired = readSavedData(
+    userDataDir,
+    (db) =>
+      db
+        .prepare("SELECT id, planned_at, fired_at FROM schedule_runs WHERE schedule_id = ?")
+        .get(rule.id) as { id: number; planned_at: number; fired_at: number } | undefined,
+  );
+  if (!fired) throw new Error("the run was not recorded");
   const wake = NOTICE_WORDS.scheduled(
     {
       kind: "scheduled",
       prompt: asked,
       catchUp: false,
       captainRequested: rule.captainRequested,
+      run: fired.id,
+      plannedAt: fired.planned_at,
+      firedAt: fired.fired_at,
       events: {
         integration: INTEGRATION_KIND_NAMES["stand-in"],
         label: STAND_IN_EVENT.label,
@@ -135,6 +146,9 @@ test("a rule saved by keys fires once for three items that arrive together", asy
     { ways: [], text: "" },
   );
   expect(seen.turns[0]).toContain(wake);
+  expect(seen.turns[0]).toContain(
+    `, run ${fired.id} fired at ${new Date(fired.fired_at).toISOString()}. Each event`,
+  );
 
   const runs = () =>
     readSavedData(userDataDir, (db) =>

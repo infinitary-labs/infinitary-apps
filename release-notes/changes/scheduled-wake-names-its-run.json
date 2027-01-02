@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "scheduled-wake-names-its-run",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Your first mate knows exactly when each automation run was due",
+      "body": "Each automation run your first mate gets now names the run and the exact time it fired. A run on a schedule also names the time it was planned for; a run on an event is planned as it fires. Your first mate can look up that run before acting: whether it caught up, how many missed times or new events folded into it, and where it stands. So an automation meant for one hour can skip a run that is too late or holds folded work. A run can be looked up until its automation is deleted, and for up to 30 days and 1,000 runs once it stops waiting.",
+      "noPicture": "The change is in what your first mate is told with each automation run; no screen looks different.",
+      "noDocsSite": "The docs site describes automations as you set them up and read their history; what your first mate is told with each run is on no page.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

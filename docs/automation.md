@@ -10,6 +10,7 @@ The first mate has made schedules since R3 (`schedule_prompt`, `cancel_schedule`
 The first mate's tools, Settings → Automation (`src/renderer/src/settings/AutomationTab.tsx`) and the host's once-a-minute ticker all go through it.
 The home builds it once at start, with the event screen's offer, the crew's put-off cards and rule notes, and the inbox's rule (`startHomeAutomation`, `src/core/orchestrator/homeAutomation.ts`).
 The `inf:automation:*` channels (`src/shared/channels/activity.ts`, reach `views`) are Settings' door, here and on a computer that controls this one; the reads `automation.list` and `automation.history` the `inf:automation:preview` request and a watch's `inf:automation:watch-preview` feed it, and `automation.list` feeds the Automation panel too.
+`inf:automation:run` (reach `home`) answers one run by its rule and id for the first mate's read of the run a wake names.
 The first mate reads a rule's runs, the jobs kept running and a schedule's next dates through `app_state`'s named reads (`src/core/pi/appReads.ts`).
 `automation.list` answers `ready` with every rule, or `unavailable` with the app's words when the rules cannot be read, never an empty list in its place.
 That reason stays English, since the first mate reads it too; Settings → Automation, on the computer and in the phone's Settings script, says the rules cannot be read in the person's language (`settingsAutomationUnreadable`), and a rule's state word is a catalog message too (`automationState…`).
@@ -26,7 +27,21 @@ It is brief, since its conversation keeps every answer (`src/shared/automationAc
 `automation-edit` adds each rule's next run, last run (`lastFired`), and what stopped it or keeps it failing (`stopped`, `failing`).
 `automation-edit` answers the rule it changed alone, whole, and `automation-state` that rule's id, label and state (`changedValue`, `src/shared/actionLine.ts`).
 `automation-edit`'s line names the `automation.history` read for a rule's runs, which leaves out each run's prompt.
-With `run`, a listed run's id, that read answers the one run whole, its prompt as sent included.
+Each run it lists is that occurrence's record:
+its planned and fired times (`plannedAt`,
+`firedAt`,
+in epoch milliseconds),
+whether it caught up (`catchUp`),
+the occurrences folded into it (`missed`) and where its delivery stands (`delivery`).
+With `run`, the id a scheduled wake or a listed run names, that read answers the one run whole, its prompt as sent included, so the first mate can check a wake against its record before acting on it.
+It finds the run however many runs came after it (`inf:automation:run`),
+while its record is kept ("History and retention");
+a run deleted with its rule or trimmed from its history answers that the rule keeps no such run.
+An event rule's run also says how many of its delivered events joined it while it waited (`folded`),
+which `events` counts too;
+a run whose events were saved before they were marked leaves it out,
+as unknown,
+never zero.
 Settings' own read keeps every run's prompt, which its Details shows.
 Its context cuts each rule's prompt to 80 characters; the read `automation.rule` answers one rule whole by its id, its full prompt included ("A rule's pointer on a wake").
 Pausing, resuming, pausing all and deleting are its own judgment at any turn, as making a schedule is (captain decision Q4); it edits a rule, or turns one on, when the captain asks.
@@ -358,7 +373,11 @@ History keeps the prompt as it was sent.
 
 - A due, enabled rule is recorded in `schedule_runs` and advanced (or completed) in one SQLite transaction with its delivery to the durable inbox.
   A run is unique by rule, revision and planned time, so a restart or a backward clock cannot deliver the same occurrence twice.
-- The prompt the first mate receives names the rule's id and name and its project: `[fm-op] scheduled by automation <id> "<name>" for project <KEY> (<name>): <prompt>`.
+- The prompt the first mate receives names the rule's id and name and its project,
+  then the run and its exact times in UTC:
+  `[fm-op] scheduled by automation <id> "<name>" for project <KEY> (<name>), run <run> planned for <ISO time> and fired at <ISO time>: <prompt>`.
+  An event rule's run is planned when it fires, so its wake names only `run <run> fired at <ISO time>`, after the events it carries.
+  A wake queued before wakes carried the times names the run alone.
 - After downtime an overdue rule runs once and advances to its next future occurrence.
   The occurrences folded into it are counted (`missed`) and named in the prompt the first mate receives.
 - Pause stops new runs.
@@ -376,7 +395,11 @@ History keeps the prompt as it was sent.
 Each run is one delivery of the prompt to the first mate, followed through its inbox row (`schedule_runs.inbox_id`, migration 80).
 
 - **Waiting** from the fire until a first mate turn handles it.
-  The scheduled wake carries the run's id (`run`), so two deliveries of the same prompt are never one.
+  The scheduled wake carries the run's id (`run`) and its planned and fired times (`plannedAt`,
+  `firedAt`),
+  so two deliveries of the same prompt are never one,
+  and a delayed wake binds to its record (`automation.history` with `run`) while the record is kept,
+  never to its words.
 - **Retrying** while it waits and its row is being tried again: the first mate's provider failed it, a turn on it threw, or a quit cut the turn reading it ("The honest retry" and "A turn a quit or crash cut", `docs/inbox.md`).
   This is read off the row, never stored.
 - **Handled** once a turn that served it ended clean.
@@ -390,7 +413,11 @@ Each run is one delivery of the prompt to the first mate, followed through its i
 - A run recorded before migration 80 has no delivery and reads as **sent**.
 
 At most one delivery per rule waits unsent.
-A rule that comes due while one does folds the occurrence into it (`ScheduleStore.foldFire`): the waiting run keeps its planned time, counts the occurrence and those it missed in `missed`, and its message is rewritten in place (`InboxStore.revise`), saying it was missed while Infinitary was closed or busy.
+A rule that comes due while one does folds the occurrence into it (`ScheduleStore.foldFire`):
+the waiting run keeps its id and its planned and fired times,
+counts the occurrence and those it missed in `missed`,
+and its message is rewritten in place (`InboxStore.revise`),
+saying it was missed while Infinitary was closed or busy.
 One a turn already holds is never rewritten: the next occurrence waits behind it as a new delivery.
 
 Pause, Pause all, an edit that makes a new revision and Delete take back the rule's deliveries no turn was handed yet (`InboxStore.withdraw`), in one transaction with marking them cancelled; a delivery a turn holds goes on, and keeps the revision it was planned under.
@@ -414,6 +441,11 @@ A look that fails because Google asked the app to wait, until midnight Pacific t
 - What arrived since the cursor is one run, recorded in one transaction with the new cursor and the delivery.
   A run keeps the events it carried by their ids (`schedule_runs.events`), and an event a run of the rule already carried is never sent again, even when a look overlaps.
 - While the rule's delivery waits unsent, new events fold into it as scheduled occurrences do: the message is rewritten with every event and says more arrived while it waited.
+  The run keeps its id and times,
+  each event is marked whether it joined it (`folded` on its item, false on those the run fired with),
+  and its record counts those delivered that joined (`folded`), or leaves the count out when an event was saved unmarked;
+  `missed` stays 0 and `catchUp` false,
+  as an event rule misses no times.
 - A cursor the integration lost (a mail history that expired, a file cut short) answers `resynced`: the rule listens again from now, sends nothing for the gap, and the feed says so.
 - A paused, signed-out or removed integration answers no look; the rule keeps its place and waits without looking, and none of that time counts as failed looks ("When every look fails").
 - A rule keeps which connection its integration's id stood for when it was pointed there (`schedules.event_connection`; `docs/integrations.md`, "Which connection"), and looks only while the id still stands for it.

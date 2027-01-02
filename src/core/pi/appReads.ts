@@ -234,14 +234,16 @@ export const APP_READS = {
   "automation.history": {
     // i18n-exempt: served to the first mate, a model, never shown
     about:
-      "One automation rule's recent runs, newest first, each with where its delivery stands, what it found and what it led to. The prompts are left out; run, a listed run's id, answers that one run whole, its prompt as sent included.",
+      "One automation rule's recent runs, newest first, each with its planned and fired times, whether it caught up, how many occurrences it folded in (missed), where its delivery stands, what it found and what it led to. The prompts are left out; run, the id a scheduled wake or a listed run names, answers that one run whole while its record is kept, however old, its prompt as sent included, and for an event rule how many of its events joined it while it waited (folded, absent when not known).",
     args: historyArgs,
     run: async (dispatch, args) => {
       const { id, run } = historyArgs.parse(args);
-      const runs = await dispatch("inf:automation:history", [id]);
-      if (run === undefined) return runs.map(({ prompt: _prompt, ...rest }) => rest);
-      const one = runs.find((entry) => entry.id === run);
-      if (!one) throw new Error(`The rule "${id}" has no recent run ${run}.`);
+      if (run === undefined) {
+        const runs = await dispatch("inf:automation:history", [id]);
+        return runs.map(({ prompt: _prompt, ...rest }) => rest);
+      }
+      const one = await dispatch("inf:automation:run", [id, run]);
+      if (!one) throw new Error(`The rule "${id}" has no kept run ${run}.`);
       return one;
     },
   },

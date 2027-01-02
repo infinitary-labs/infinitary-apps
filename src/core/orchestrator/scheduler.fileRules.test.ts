@@ -105,8 +105,9 @@ describe("a file rule in the Scheduler", () => {
     ready.value = true;
     scheduler.tick(now());
     expect(fired).toHaveLength(1);
+    const [run] = scheduler.history(rule.id);
     expect(renderWake(fired[0] as TypedWake)).toBe(
-      `[fm-op] scheduled by automation ${rule.id} "Outside intake", declared in repository harbour's .infinitary/rules/outside-intake.md at aaaaaaa: Reply to each outside reporter.`,
+      `[fm-op] scheduled by automation ${rule.id} "Outside intake", declared in repository harbour's .infinitary/rules/outside-intake.md at aaaaaaa, run ${run?.id} planned for ${new Date(run?.plannedAt ?? 0).toISOString()} and fired at ${new Date(now()).toISOString()}: Reply to each outside reporter.`,
     );
   });
 });

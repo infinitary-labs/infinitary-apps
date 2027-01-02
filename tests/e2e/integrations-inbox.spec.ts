@@ -15,6 +15,7 @@ import { NOTICE_WORDS } from "../../src/core/orchestrator/noticeWakes";
 import type { Card } from "../../src/shared/cards";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
+import { readSavedData } from "./savedData";
 import { type AutomationEventsSeen, automationEvents } from "./scenarios/automationEvents";
 import { settingRow, settingsSection } from "./settings";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
@@ -82,7 +83,7 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
     scenarios: [automationEvents(seen)],
     env: { INFINITARY_INBOX_LINK_DIR: linkDir },
   });
-  const { app, page } = launched;
+  const { app, page, userDataDir } = launched;
 
   await runFromSearch(app, page, "settings.integrations");
   const tab = settingsSection(page, "integrations");
@@ -141,6 +142,14 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
   // up to the rule's prompt, which carries the event fenced (above).
   const [told] = await page.evaluate(async () => (await window.infinitary.automation.list()).rules);
   if (!told) throw new Error("turning the inbox on added no rule");
+  const fired = readSavedData(
+    userDataDir,
+    (db) =>
+      db
+        .prepare("SELECT id, planned_at, fired_at FROM schedule_runs WHERE schedule_id = ?")
+        .get(told.id) as { id: number; planned_at: number; fired_at: number } | undefined,
+  );
+  if (!fired) throw new Error("the inbox rule's run was not recorded");
   expect(seen.turns[0]).toContain(
     NOTICE_WORDS.scheduled(
       {
@@ -148,6 +157,9 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
         prompt: "",
         catchUp: false,
         captainRequested: told.captainRequested,
+        run: fired.id,
+        plannedAt: fired.planned_at,
+        firedAt: fired.fired_at,
         events: {
           integration: INTEGRATION_KIND_NAMES.inbox,
           label: INBOX_EVENT.label,

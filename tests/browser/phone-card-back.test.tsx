@@ -216,8 +216,10 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   await Promise.resolve();
   expect(facing()).toEqual(["face"]);
   expect(turning()).toEqual([first]);
-  expect(first.playbackRate).toBe(-1);
   expect(width()).toBeCloseTo(stood, 2);
+  // A reversed animation keeps its old rate until the browser has started it again.
+  await first.ready;
+  expect(first.playbackRate).toBe(-1);
   await turnedTo("face");
   expect(back()).toBeNull();
   const opening = await heldTurn(line());

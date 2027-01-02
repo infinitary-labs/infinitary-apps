@@ -394,7 +394,7 @@ A wait the first mate puts on the step while its run is out, such as work it nee
 
 `CardService` presents the first confirmation card and records its presented generation in one transaction.
 Its host button records manual completion of that generation in the closing interaction's transaction.
-A submitted stale or remounted offer refuses confirmation, a step's Decline or consequential merging before anything closes.
+A submitted stale or remounted offer refuses confirmation, Run in Terminal, a step's Decline or consequential merging before anything closes.
 The captain's own confirmation reads “Confirmed by you”, even for a terminal step.
 When exit 0 completes a terminal step, the record reads “Ran in your terminal” for a local run, “Ran in its card” for Run here and “Ran over SSH” for an SSH run.
 Instructions are inert text; a confirmation runs nothing.

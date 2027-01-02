@@ -620,6 +620,8 @@ struct MessageComposer: View {
         let words = text, pictures = photos
         var payload: [String: Any] = ["text": words, "images": pictures.map(\.wire)]
         for (key, value) in messageContext.fields { payload[key] = value }
+        // The box is on Home under its card, so a card it names is the one in front.
+        if payload["visibleCardId"] != nil { payload["cardInFront"] = true }
         let replaces = self.replaces
         if let replaces { payload["replaces"] = replaces }
         let args: [Any] = plain ? [words] : [payload]

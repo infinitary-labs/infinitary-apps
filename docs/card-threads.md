@@ -263,6 +263,26 @@ A reply on a card with no place, such as a dated clarification on a card the rec
 A card keeps the captain's turn unless it waits off the stack for someone else, directly or as a row of a waiting card (`keepsCaptainTurn`): a put-aside card keeps its turn without being on screen (INF-1879).
 The reads change nothing: the stack, the phone's stack and the holds themselves stay as they are.
 
+## Which card is on screen
+
+A message says whether the card it names is in front of the person (`cardInFront` on `inf:converse`),
+and the line about that card then tells the first mate that words such as "this" mean it,
+unless the message itself, something sent with it or what was said just before gives the word something else to mean.
+
+- A window says so while the card is the one shown on Home,
+  never with the conversation,
+  the resting list or Settings in its place.
+- iPhone,
+  iPad and Android say so for the card their message box names as `visibleCardId`.
+- Otherwise,
+  and from an app that says nothing,
+  as a version from before this,
+  the line stays a hint.
+- A past card goes as `pastCardId`,
+  and its own line names it as the one being read.
+
+A call names its card as a hint.
+
 ## Moving a card
 
 Every surface moves a card with the same three moves, through the two requests the window's minus and its show already send, so none has a second path (INF-15559):

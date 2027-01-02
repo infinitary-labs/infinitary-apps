@@ -147,12 +147,21 @@ function contextText(context: Record<string, unknown>): string {
 }
 
 /**
- * A maybe-line for the on-screen card. The line carries its own caveat
- * (contract v1, spec 2.2) so the prompt needs no rule about it: a hint
- * only, never assumed to be the topic.
+ * The line for the on-screen card. It carries its own meaning (contract v1,
+ * spec 2.2) so the prompt needs no rule about it: a card the sender says is
+ * in front is what "this" means unless something else gives the word a meaning,
+ * and any other is a hint only.
  */
-function maybeCardContextLine(card: Card, mark: (words: string) => string): string {
-  const head = `maybe on screen, a hint only, not necessarily the topic: card ${card.id} (${cardPresentation(card)}) "${mark(card.title)}"`;
+function maybeCardContextLine(
+  card: Card,
+  mark: (words: string) => string,
+  inFront: boolean,
+): string {
+  // i18n-exempt: served to the first mate, a model, never shown
+  const where = inFront
+    ? 'in front now, so a word that points without naming ("this", "here") means this card, unless the message itself, something sent with it or what was said just before gives that word something else to mean'
+    : "maybe on screen, a hint only, not necessarily the topic";
+  const head = `${where}: card ${card.id} (${cardPresentation(card)}) "${mark(card.title)}"`;
   // A playable preview's body is markup, not copy: an 80-character excerpt of
   // it is noise in the prompt, so the line stops at the title (isPlayableBody).
   if (isPlayableBody(card.body)) return head;
@@ -363,6 +372,7 @@ export class FirstmateContext {
     pastCardId?: string,
     sourceFacts = this.source,
     captainPlace?: CaptainInputPlace,
+    front?: string,
   ): string {
     this.source = sourceFacts;
     const builtAt = Date.now();
@@ -375,6 +385,7 @@ export class FirstmateContext {
         this.captainFilter,
         sourceFacts,
         captainPlace,
+        front,
       ),
     );
     const rendered = this.delivery.render(parts.saved);
@@ -782,6 +793,7 @@ export class FirstmateContext {
     filter?: ProjectFilter,
     sourceFacts?: SelfSourceFacts,
     captainPlace?: CaptainInputPlace,
+    front?: string,
   ): {
     saved: Record<string, ContextSection>;
     turn: Record<string, unknown>;
@@ -904,7 +916,7 @@ export class FirstmateContext {
     const maybeCard = aboutCardLine
       ? undefined
       : shown
-        ? maybeCardContextLine(shown, this.readerMark(shown))
+        ? maybeCardContextLine(shown, this.readerMark(shown), shown.id === front)
         : undefined;
     // The task the turn points at (the open card, or the record card): the
     // fallback prefers it, and the agent should pass its task_id (P1). A

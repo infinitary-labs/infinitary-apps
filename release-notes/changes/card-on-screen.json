@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "card-on-screen",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "“This card” means the card in front of you",
+      "body": "When you write from a computer, iPhone, iPad or Android device with a card in front, your first mate takes “this” and “here” to mean that card, unless your message or what was just said points at something else.",
+      "noPicture": "Nothing on screen changes; only what the first mate is told does.",
+      "noDocsSite": "Nothing to set up or press: the message box works as before.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

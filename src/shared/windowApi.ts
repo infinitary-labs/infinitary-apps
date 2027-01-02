@@ -402,6 +402,7 @@ export type FirstmateApi = SignInsApi & {
               data: string;
             }>;
             visibleCardId?: string;
+            cardInFront?: true;
             taskId?: string;
             pastCardId?: string;
             focusedProjectId?: string;

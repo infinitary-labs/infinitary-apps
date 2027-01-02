@@ -64,8 +64,13 @@ export const talkChannels = {
             // A whole set to a home that lists `message-picture-sets`; the first four ride.
             .refine(picturesFit)
             .optional(),
-          /** The card currently on screen, if any. A hint, not the topic. */
+          /** The card currently on screen, if any: a hint, unless `cardInFront` says it is in front. */
           visibleCardId: z.string().min(1).max(128).optional(),
+          /**
+           * The sender shows that card in front of the person
+           * (docs/card-threads.md, "Which card is on screen").
+           */
+          cardInFront: z.boolean().optional(),
           /**
            * The task the open record card points at (task-system P1/P4): the
            * same kind of hint as the card, filled by the renderer the way

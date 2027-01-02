@@ -49,6 +49,17 @@ describe("submit visible card id", () => {
       text: "and this?",
       images: undefined,
       visibleCardId: "card-fm-1",
+      cardInFront: true,
+      taskId: undefined,
+    });
+    // Under the resting list the card is named and not in front.
+    useShellStore.setState({ cardView: "list", listOpen: false });
+    useShellStore.getState().setInputText("that one");
+    useShellStore.getState().submit();
+    expect(send).toHaveBeenLastCalledWith({
+      text: "that one",
+      images: undefined,
+      visibleCardId: "card-fm-1",
       taskId: undefined,
     });
   });

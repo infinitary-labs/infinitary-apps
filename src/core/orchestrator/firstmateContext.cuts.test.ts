@@ -1,3 +1,4 @@
+import { invokeContract } from "@shared/ipc";
 import { fencedSpans } from "@shared/outsideData";
 // A user's report (INF-3734): after 0.7.0 the first mate stopped answering,
 // with "TypeError: Cannot encode string value containing an unpaired surrogate
@@ -177,6 +178,25 @@ describe("the first mate's context cuts text by whole characters", () => {
     expect(session.prompts).toHaveLength(1);
     expect(session.prompts[0]).toContain(`${text.slice(0, 199)}…`);
     expect(lonelySurrogates(session.prompts[0] ?? "")).toBe(0);
+  });
+
+  it.each([
+    [
+      "means this card, unless the message itself, something sent with it or what was said just before gives that word something else to mean",
+      true,
+    ],
+    ["maybe on screen, a hint only", undefined],
+  ])("says `%s` of the card a message came with", async (words, cardInFront) => {
+    const { agent, session } = setup({
+      seedTasks: [TASK],
+      seedCards: [crewCard("card-t1-1", "t1", "Reader checked", "<p>Done.</p>")],
+    });
+    // Through the channel's own schema, which drops a field it does not know.
+    const [turn] = invokeContract["inf:converse"].request.parse([
+      { text: "explain this card", visibleCardId: "card-t1-1", cardInFront },
+    ]);
+    await agent.converse(turn);
+    expect(session.prompts[0]).toContain(words);
   });
 
   it("serves a turn when the card on screen has an emoji across its 80-character hint", async () => {

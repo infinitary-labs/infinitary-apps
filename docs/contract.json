@@ -1416,6 +1416,9 @@
                     "minLength": 1,
                     "maxLength": 128
                   },
+                  "cardInFront": {
+                    "type": "boolean"
+                  },
                   "taskId": {
                     "type": "string",
                     "minLength": 1,

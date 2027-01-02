@@ -12,6 +12,8 @@ import type { KeptCardDraft } from "@shared/putOff";
 import type { StepRunner } from "../freeze/passSteps";
 import type { CardSliceRead } from "../storage/cardSearch";
 import type { CardStore } from "../storage/cardStore";
+import type { TaskRecord } from "../storage/taskRecords";
+import type { keptYeses } from "../tasks/alreadyAllowed";
 import type { TaskService } from "../tasks/taskService";
 import type { AskEnding } from "./askEnding";
 import type { EndedDrafts } from "./cardDrafts";
@@ -22,6 +24,7 @@ import type { CarriedPicks } from "./carriedPicks";
 import type { AnswerClose, NewerMessages } from "./keepsOpen";
 import type { ReworkVerdict } from "./reworkHold";
 import type { MergeBehind, SettleFactsTarget } from "./settleCardFacts";
+import type { UnsentWords } from "./unsentWords";
 
 /** Who resolved a card: `host` is the app's own choice under a Decision cards setting. */
 export type CardActor = "captain" | "firstmate" | "crewmate" | "host";
@@ -50,6 +53,8 @@ export type CardServiceHost = {
    */
   step?: StepRunner;
   tasks: TaskService;
+  /** Every yes a task's validation requests may rest on now (`keptYeses`); absent, none. */
+  keptYeses?(record: TaskRecord): ReturnType<typeof keptYeses>;
   cardStore: CardStore;
   /** Reads the card search off this thread; absent, `cardStore` reads it here. */
   cardSlices?: CardSliceRead | undefined;
@@ -96,6 +101,8 @@ export type CardServiceHost = {
    * has not merged. Read from typed facts, never the card's words.
    */
   holdsUntilMerge?(card: Card): boolean;
+  /** Whether a card shows its task's own change with the app merging it (`StoryNoteReads.mergesAlone`). */
+  mergesAlone?(card: Card): boolean;
   /**
    * Whether a story note never yet shown closes unshown, since its work
    * merged on its own while its repository's merge notes were off
@@ -170,6 +177,8 @@ export type CardServiceHost = {
    * is kept.
    */
   keptDraft?: (cardId: string) => KeptCardDraft | undefined;
+  /** Which fields of an open card hold words the captain has not sent (`CardDrafts.unsentWords`). */
+  unsentWords?: (cardId: string) => UnsentWords;
   /** A put-off card came back: what the captain left on it becomes its new opening's draft (`CardDrafts.giveBack`). */
   giveBackDraft?: (cardId: string, lifecycle: string | undefined, draft: KeptCardDraft) => void;
   /** The drafts' one writer, which keeps what the captain left unsent on a card that ends in front of them (`EndedCards`). */

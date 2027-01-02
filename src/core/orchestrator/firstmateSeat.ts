@@ -41,7 +41,7 @@ import {
 } from "./firstmateModelPick";
 import { FirstmateRefusals, type RefusedSeat } from "./firstmateRefusals";
 import type { FirstmateSeatHost } from "./firstmateSeatHost";
-import { formatFlagshipError, seatSiblingLine } from "./firstmateSeatLines";
+import { RUNAWAY_REFUSE_AFTER, SEAT_MOVED_REF } from "./firstmateSeatRules";
 import { turnFailureReason } from "./firstmateTurn";
 import {
   creditsOfferSentence,
@@ -74,17 +74,28 @@ import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 import { type Opening, SeatOpening } from "./seatOpening";
 import { SeatSummaryPoint } from "./seatSummaryPoint";
 
+export function formatFlagshipError(
+  model: { provider: string; id: string } | undefined | null,
+  error: string,
+): string {
+  const trimmed = error.trim();
+  if (!trimmed) return "unknown error";
+  // The app's own slowness: naming the model would blame it.
+  if (!model || commandWaitedOn(trimmed) !== undefined) return trimmed;
+  const name = catalogEntry(model.provider)?.name ?? model.provider;
+  const prefix = `${name} ${model.id}: `;
+  if (trimmed.startsWith(prefix)) return trimmed;
+  return `${prefix}${trimmed}`;
+}
+
 /**
- * Consecutive flagship runaways (max_time_limit / token-generation /
- * turn-timeout) after which Firstmate refuses a new turn until Retry.
- * Does not change the captain's chosen flagship model.
+ * The feed line once the seat moves by itself to another account of the
+ * same provider (ladder rung 1, or off credits): the account it moved to,
+ * and why.
  */
-const RUNAWAY_REFUSE_AFTER = 2;
-
-/** The inbox ref the moved seat's wake rides (W1 S9). */
-const SEAT_MOVED_REF = "seat-moved";
-
-export { formatFlagshipError, seatSiblingLine };
+export function seatSiblingLine(to: string, why: string): string {
+  return `Your first mate moved to ${to} - ${why}`;
+}
 
 /**
  * The first mate's seat (docs/architecture.md §16): which account and

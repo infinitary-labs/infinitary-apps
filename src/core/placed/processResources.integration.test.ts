@@ -9,6 +9,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { claudeClientSpawn } from "../claude/claudeClientProcess";
 import { hostEnv } from "../hostEnv";
 import { JobManager } from "../jobs/jobManager";
+import * as programThread from "../programThread";
 import type { DiskTaskFolders } from "./diskFolders";
 import {
   ProcessAttribution,
@@ -16,12 +17,37 @@ import {
   processResources,
   readProcesses,
   readProcessPass,
+  readStopGroup,
+  readStopMembers,
 } from "./processResources";
 import { processRoots } from "./processRoots";
 import { type ProcessWindow, ResourceSampler } from "./resourceSampler";
 
 // Measured live case: 0.77 s on the Mac mini; a 5 s budget covers five times that reading.
 vi.setConfig({ testTimeout: 5_000 });
+
+describe("scoped stop process reads", () => {
+  it.runIf(process.platform !== "win32")(
+    "reads a live process on the programs thread and its group through the platform reader",
+    async () => {
+      const run = vi.spyOn(programThread, "programEnd");
+      try {
+        const until = () => performance.now() + 3000;
+        const rows = await readStopMembers([{ pid: process.pid, group: 0, started: "" }], until());
+        const own = rows?.find((row) => row.pid === process.pid);
+        expect(own?.group).toBeGreaterThan(0);
+        if (!own) throw new Error("The scoped process lookup did not find this process");
+        const group = await readStopGroup(own.group, until());
+        expect(group).toContainEqual(expect.objectContaining({ pid: own.pid, group: own.group }));
+        expect(run.mock.calls.map(([program]) => program.file)).toEqual(
+          process.platform === "linux" ? ["/bin/ps"] : ["/bin/ps", "/bin/ps"],
+        );
+      } finally {
+        run.mockRestore();
+      }
+    },
+  );
+});
 
 /** INF-1621: a task's real shell and Claude-style client remain visible without a screen. No sign-in or real client. */
 describe("live task process observation", () => {

@@ -974,11 +974,21 @@ The same `cancel` takes one of the task's own background jobs, by the eight-char
 A Pi crewmate's job receipt names the command when its shell has the load command, and a timed wait's steer about a still-running job names the job's id and the cancel; a Claude client's background work, which the job manager never runs, is named by neither.
 The job manager, on the computer whose shell runs the job, finds it only among the asking task's jobs: another task's job, or one that already ended, answers as no job, so a task never stops or learns of another's.
 The job's own process group takes a termination signal, and so does each group a program under the job's shell leads, read from the process table before the signal: a heavy run that took its own place, such as a gate that places itself, runs in a group of its own that the job's signal alone never reaches.
-Whatever is left of those groups after `JOB_STOP_GRACE_MS` (5 seconds) is killed, except a group whose leader's number now carries another birth stamp.
+On macOS and Linux the stop keeps watching those groups even if the shell leaves the running list while the stop is in progress.
+When the full process table is unavailable, it tries a scoped lookup of the shell's group but cannot discover additional groups.
+It probes for group presence every 250 ms independently of the scoped reads.
+On macOS those reads run `ps` on the programs' thread rather than the window thread.
+On Linux a group read scans `/proc` on its own thread, and a known member's status is read directly from `/proc`.
+It permanently stops watching a group observed absent, confirmed to contain only exited processes,
+or whose leader is found with a different birth stamp.
+After `JOB_STOP_GRACE_MS` (5 seconds) it sends a kill signal to every group still watched, even if the process reads are unavailable.
+Presence probes cannot detect a group number disappearing and being reused between samples.
 On Windows the job's shell leads a Windows job of its own, which holds every program the shell starts, a heavy run's job inside it included, and the stop ends that whole job by force at once, found by the shell's number and birth (`killGroup`).
 `taskkill /T` finds a tree by parents, and Git Bash's exec ends the program that started each script or program, so the programs a job's shell starts, a heavy run's wrapper and its programs among them, read as having no parent, and `taskkill` alone would leave them running, a heavy run holding its place in the line (#2088); `taskkill` ends only a shell that leads no job, and only while that shell still runs.
 The task's end and the app's quit end each of the task's jobs the same way.
-The answer comes once the stop is done: the stop reads the process table before its signal, waits until every process it listed in the job's groups (on Windows, in its job) has left the table, up to `JOB_STOP_KILL_MS` (2 seconds) after the kill, and says how many it found and names by number those still running, or that the table could not be read.
+The answer comes when no watched group remains or up to `JOB_STOP_KILL_MS` (2 seconds) after the kill; on Windows it waits for the processes it listed to leave the table within that same limit.
+It reports processes still matched by number and birth, when the process list was unavailable to find additional groups, and when it could not confirm cleanup.
+The [background job output guide](axi-commands/background-job-output.md) describes when the shell's own result is reported.
 A heavy run ended this way leaves the line as its group ends.
 The job's end still wakes its owner once, marked as its own stop (`stopped: owner`, `job-stopped-by-owner.md` across computers), and its wake says the crewmate stopped it.
 

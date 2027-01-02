@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { ChildProcess, execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
 import {
   existsSync,
   mkdirSync,
@@ -8,6 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { PassThrough } from "node:stream";
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
@@ -19,12 +21,13 @@ import { plantProgram, writeLoginShellStub } from "../loginShellStub";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir, removeOverflowFiles } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
-import { processesFromPs } from "../placed/processResources";
+import { processesFromPs, readProcesses, readStopMembers } from "../placed/processResources";
 import { JobEnds } from "../session/conversationRules";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { JobStore } from "../storage/jobStore";
 import { TASK_OOM_SCORE_ADJ } from "../taskPrograms";
 import {
+  JOB_STOP_GRACE_MS,
   type JobExit,
   JobManager,
   jobExitWake,
@@ -34,6 +37,11 @@ import {
   SYNC_CAP_MS,
   stillRunning,
 } from "./jobManager";
+
+vi.mock("node:child_process", async (load) => {
+  const actual = await load<typeof import("node:child_process")>();
+  return { ...actual, spawn: vi.fn(actual.spawn) };
+});
 
 // A command JobManager runs below the UI carries the real utility clamp and
 // says so in its own environment, so the clamp test below can tell it apart
@@ -60,10 +68,21 @@ beforeAll(() => initOverflowDir(scratchDir("infinitary-job-overflow-")));
 /** One event-loop turn: I/O callbacks run, and a fake clock does not move. */
 const turn = () => new Promise((resolve) => setImmediate(resolve));
 
-function manager(now?: () => number) {
+function manager(
+  now?: () => number,
+  options?: Pick<
+    ConstructorParameters<typeof JobManager>[0],
+    "processes" | "stopGroup" | "stopMembers" | "groupExists"
+  >,
+) {
   const exits: JobExit[] = [];
   const db = openInMemoryDatabase();
-  const jobs = new JobManager({ db, onExit: (exit) => exits.push(exit), ...(now ? { now } : {}) });
+  const jobs = new JobManager({
+    db,
+    onExit: (exit) => exits.push(exit),
+    ...(now ? { now } : {}),
+    ...options,
+  });
   return { jobs, exits, db };
 }
 
@@ -103,6 +122,138 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "hello" });
     expect(exits).toEqual([]);
     expect(jobs.hasRunningJobs("t1")).toBe(false);
+  });
+
+  it("finishes on shell exit while an inherited writer can still write without changing the result", async () => {
+    const { jobs, exits } = manager();
+    const cwd = scratchDir("inherited-output-");
+    const release = join(cwd, "release");
+    const files: (string | undefined)[] = [];
+    const spawned = vi.mocked(spawn);
+    spawned.mockClear();
+    const outcome = jobs.run({
+      ownerId: "t1",
+      cwd,
+      background: true,
+      command: `
+        (
+          for ((i=0; i<500; i++)); do
+            [[ -e release ]] && break
+            sleep 0.02
+          done
+          [[ -e release ]] && printf '%1048576s' late && echo ok > result
+        ) &
+        printf '%65536s' before
+        echo final >&2
+        exit 17`,
+      jobEnded: ({ file }) => files.push(file),
+    });
+    const child = spawned.mock.results.at(-1)?.value;
+    if (!child) throw new Error("The shell did not start");
+    const closed = once(child, "close");
+    await outcome;
+    try {
+      await vi.waitFor(() => expect(exits).toHaveLength(1), 3000);
+      expect(jobs.runningJobCount("t1")).toBe(0);
+      expect(exits[0]).toMatchObject({
+        exitCode: 17,
+        tail: expect.stringContaining("beforefinal"),
+      });
+      expect(files).toHaveLength(1);
+    } finally {
+      writeFileSync(release, "");
+      await closed;
+      expect(existsSync(join(cwd, "result"))).toBe(true);
+    }
+    expect(readFileSync(files[0] ?? "", "utf8")).toBe(" ".repeat(65536 + 6 - 32768));
+    expect(exits).toHaveLength(1);
+    expect(files).toHaveLength(1);
+  });
+
+  it("keeps the final pipe output when the app is busy past its quiet window", async () => {
+    const { jobs, exits } = manager();
+    const cwd = scratchDir("busy-job-output-");
+    const running = jobs.run({
+      ownerId: "t1",
+      cwd,
+      background: true,
+      command: `
+        (
+          for ((i=0; i<500; i++)); do
+            [[ -e write ]] && break
+            sleep 0.02
+          done
+          echo final
+          : > written
+          for ((i=0; i<500; i++)); do
+            [[ -e release ]] && exit
+            sleep 0.02
+          done
+        ) &
+        exit 17`,
+    });
+    const child = vi.mocked(spawn).mock.results.at(-1)?.value;
+    if (!child) throw new Error("The shell did not start");
+    const closed = once(child, "close");
+    const pause = new Int32Array(new SharedArrayBuffer(4));
+    const written = join(cwd, "written");
+    child.once("exit", () => {
+      writeFileSync(join(cwd, "write"), "");
+      for (let tries = 0; !existsSync(written) && tries < 100; tries += 1)
+        Atomics.wait(pause, 0, 0, 10);
+      Atomics.wait(pause, 0, 0, 100);
+    });
+    await running;
+    try {
+      await vi.waitFor(() => expect(exits).toHaveLength(1), 3000);
+      expect(existsSync(written)).toBe(true);
+      expect(exits[0]).toMatchObject({ exitCode: 17, tail: "final" });
+    } finally {
+      writeFileSync(join(cwd, "release"), "");
+      await closed;
+    }
+  });
+
+  it("keeps a delayed read after shell exit but discards output after completion", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { jobs, exits } = manager();
+    const stdout = new PassThrough();
+    const child = Object.assign(new ChildProcess(), { stdout });
+    vi.mocked(spawn).mockReturnValueOnce(child);
+    await jobs.run({ ownerId: "t1", command: "test", cwd: "/tmp", background: true });
+    stdout.write("before\n");
+    child.emit("exit", 17, null);
+    await turn();
+    stdout.write("pending\n");
+    await vi.runAllTimersAsync();
+    stdout.end("late\n");
+    child.emit("close", 17, null);
+    expect(exits).toHaveLength(1);
+    expect(exits[0]).toMatchObject({ exitCode: 17, tail: "before\npending" });
+  });
+
+  it("bounds completion when a writer keeps the pipe active", async () => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setImmediate", "clearImmediate", "performance"],
+    });
+    const { jobs, exits } = manager();
+    const stdout = new PassThrough();
+    const child = Object.assign(new ChildProcess(), { stdout });
+    vi.mocked(spawn).mockReturnValueOnce(child);
+    await jobs.run({ ownerId: "t1", command: "test", cwd: "/tmp", background: true });
+    child.emit("exit", 0, null);
+    for (let elapsed = 0; elapsed < 1950; elapsed += 25) {
+      stdout.write("more\n");
+      await vi.advanceTimersByTimeAsync(25);
+    }
+    expect(jobs.runningJobCount("t1")).toBe(1);
+    stdout.write("final\n");
+    await vi.advanceTimersByTimeAsync(75);
+    expect(jobs.runningJobCount("t1")).toBe(0);
+    expect(exits).toHaveLength(1);
+    stdout.end("late\n");
+    child.emit("close", 0, null);
+    expect(exits).toHaveLength(1);
   });
 
   // INF-18981: the client's call of a command that runs inside an environment is a run here, and
@@ -504,8 +655,6 @@ describe("JobManager (R2: the exit is the wake)", () => {
     const { jobs, exits } = manager();
     await jobs.run({ ownerId: "t1", command: "sleep 5", cwd: "/tmp", background: true });
     jobs.killForOwner("t1");
-    // The job leaves the running set in the same close handler that would tell its owner, so
-    // once it is gone, any word it was going to send has been sent.
     await expect.poll(() => jobs.hasRunningJobs("t1"), { timeout: 3_000 }).toBe(false);
     expect(exits).toEqual([]);
   });
@@ -1041,14 +1190,8 @@ describe("a job's exit wake", () => {
   });
 });
 
-/** Whether a process group still has a program in it. */
-function groupAlive(group: number): boolean {
-  try {
-    process.kill(-group, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== "ESRCH";
-  }
+async function groupHasLivingMember(group: number): Promise<boolean | undefined> {
+  return (await readProcesses())?.some((row) => row.group === group && !row.exited);
 }
 
 // INF-11899 part H: a crewmate waited an hour on its own earlier test job,
@@ -1081,7 +1224,7 @@ describe.skipIf(process.platform === "win32")(
     it("stops the job and the group a program it started leads, and tells its end once, as its owner's stop", async () => {
       const { jobs, exits } = manager();
       const { jobId, group } = await startJob(jobs);
-      expect(groupAlive(group)).toBe(true);
+      expect(await groupHasLivingMember(group)).toBe(true);
 
       // A second stop while the first waits for the end says it was already stopped.
       const [stop, again] = await Promise.all([
@@ -1092,13 +1235,244 @@ describe.skipIf(process.platform === "win32")(
       expect(stop).toEqual(
         expect.objectContaining({ jobId, already: false, groups: 2, signal: "TERM", left: [] }),
       );
-      expect(groupAlive(group)).toBe(false);
+      expect(await groupHasLivingMember(group)).toBe(false);
       expect(again).toEqual({ jobId, already: true, groups: 0 });
 
       await expect.poll(() => jobs.hasRunningJobs("t1"), { timeout: 5_000 }).toBe(false);
       expect(exits).toHaveLength(1);
       expect(exits[0]).toMatchObject({ jobId, ownerId: "t1", stopped: "owner" });
       expect(await jobs.stopOwned("t1", jobId)).toBeUndefined();
+    });
+
+    it.each(["readable", "unreadable", "later unreadable", "unverifiable", "live shell"])(
+      "handles explicit stop with a process table case of %s",
+      async (table) => {
+        let reads = 0;
+        const { jobs, exits } = manager(undefined, {
+          ...(table === "unverifiable" || table === "live shell"
+            ? { stopGroup: async () => null }
+            : {}),
+          processes: () =>
+            table === "readable" || (table === "later unreadable" && ++reads === 1)
+              ? readProcesses()
+              : Promise.resolve(null),
+        });
+        const cwd = scratchDir("infinitary-job-stop-");
+        const spawned = vi.mocked(spawn);
+        spawned.mockClear();
+        const running = jobs.run({
+          ownerId: "t1",
+          cwd,
+          command: `
+          ${table === "live shell" ? "trap '' TERM;" : ""}
+          (
+            trap '' TERM
+            : > ready
+            for ((i=0; i<200; i++)); do
+              if [[ -e release ]]; then : > released; exit; fi
+              sleep 0.1
+            done
+          ) &
+          printf '%s\\n' "$!" > writer
+          wait`,
+          background: true,
+        });
+        const child = spawned.mock.results.at(-1)?.value;
+        if (!child) throw new Error("The shell did not start");
+        const closed = once(child, "close");
+        const outcome = await running;
+        if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+        const root = child.pid;
+        if (!root) throw new Error("The shell has no process number");
+        const signals: { event: string; at: number; listed: number }[] = [];
+        const mark = (event: string) =>
+          signals.push({ event, at: performance.now(), listed: jobs.runningJobCount("t1") });
+        child.once("exit", (_code: number | null, signal: NodeJS.Signals | null) =>
+          mark(`exit ${signal}`),
+        );
+        const kill = process.kill.bind(process);
+        const probe = vi.spyOn(process, "kill").mockImplementation((pid, sig) => {
+          const sent = kill(pid, sig);
+          if (sent && pid === -root && (sig === "SIGTERM" || sig === "SIGKILL")) mark(sig);
+          return sent;
+        });
+        try {
+          const writer = await vi.waitFor(() => {
+            expect(existsSync(join(cwd, "ready"))).toBe(true);
+            const pid = Number(readFileSync(join(cwd, "writer"), "utf8"));
+            expect(pid).toBeGreaterThan(0);
+            return pid;
+          }, 3000);
+          const result = await jobs.stopOwned("t1", outcome.jobId);
+          const [term, exited, escalated] = signals;
+          expect(term?.event).toBe("SIGTERM");
+          if (table !== "live shell") {
+            expect(exited?.event).toBe("exit SIGTERM");
+            expect((exited?.at ?? Infinity) - (term?.at ?? 0)).toBeLessThan(JOB_STOP_GRACE_MS);
+            expect(jobs.runningJobCount("t1")).toBe(0);
+            expect(exits).toHaveLength(1);
+          }
+          if (table === "live shell") {
+            expect(exited?.event).toBe("SIGKILL");
+            expect(escalated?.event).toBe("exit SIGKILL");
+            expect(result).toMatchObject({ signal: "KILL", unread: true });
+          } else {
+            expect(escalated).toMatchObject({ event: "SIGKILL", listed: 0 });
+            expect(result).toMatchObject({ signal: "KILL" });
+            if (table === "unverifiable") expect(result).toMatchObject({ unread: true });
+            else expect(result).toMatchObject({ left: [] });
+          }
+          const writerRows = await readStopMembers(
+            [{ pid: writer, group: root, started: process.platform === "linux" ? "linux:" : "" }],
+            performance.now() + 2500,
+          );
+          expect(writerRows).not.toBeNull();
+          expect(writerRows?.filter((row) => !row.exited)).toEqual([]);
+          if (table === "later unreadable") expect(reads).toBe(1);
+        } finally {
+          probe.mockRestore();
+          writeFileSync(join(cwd, "release"), "");
+          await closed;
+        }
+        expect(existsSync(join(cwd, "released"))).toBe(false);
+      },
+      16_000,
+    );
+
+    const groupCases = [
+      "new member",
+      "stale member",
+      "zombie sample",
+      "exited group",
+      "timed-out sample",
+      "replaced leader",
+    ];
+    it.each(groupCases)(
+      "does not escalate a retired group but still checks the other group with a %s",
+      async (status) => {
+        vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+        const root = 2_000_000_000;
+        const below = root + 1;
+        const rootRow = {
+          pid: root,
+          parent: 1,
+          group: root,
+          started: "linux:100",
+          cpuMs: 0,
+          residentBytes: 0,
+        };
+        const belowRow = { ...rootRow, pid: below, parent: root, group: below };
+        const child = Object.assign(new ChildProcess(), { pid: root });
+        vi.mocked(spawn).mockReturnValueOnce(child);
+        const kill = process.kill.bind(process);
+        const signal = vi
+          .spyOn(process, "kill")
+          .mockImplementation((pid, sig) =>
+            pid === -root || pid === -below ? true : kill(pid, sig),
+          );
+        const rootProbes: number[] = [];
+        const groupExists = (group: number) => {
+          if (group !== root) return true;
+          const now = performance.now();
+          rootProbes.push(now);
+          return now < 250 || now >= 500;
+        };
+        const { jobs } = manager(undefined, {
+          groupExists,
+          processes: async () => [rootRow, belowRow],
+          stopGroup: async (group) => {
+            if (group !== below) return null;
+            const zombie = { ...belowRow, exited: true };
+            if (status === "exited group") return [zombie];
+            if (status === "stale member") return [];
+            if (status === "zombie sample") return [zombie, { ...belowRow, pid: below + 1 }];
+            return null;
+          },
+          stopMembers: async () => {
+            if (status === "timed-out sample") return new Promise<never>(() => {});
+            if (status === "new member") return [{ ...belowRow, pid: below + 1 }];
+            if (status === "replaced leader") return [{ ...belowRow, started: "linux:200" }];
+            if (status === "zombie sample" || status === "exited group")
+              return [{ ...belowRow, exited: true }];
+            return performance.now() < JOB_STOP_GRACE_MS ? [belowRow] : [];
+          },
+        });
+        try {
+          const outcome = await jobs.run({
+            ownerId: "t1",
+            cwd: "/tmp",
+            command: "test",
+            background: true,
+          });
+          if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+          const stopped = jobs.stopOwned("t1", outcome.jobId);
+          await vi.advanceTimersByTimeAsync(500);
+          Object.assign(child, { exitCode: 143 });
+          child.emit("close", 143, null);
+          let result: Awaited<typeof stopped>;
+          void stopped.then((stop) => {
+            result = stop;
+          });
+          await vi.advanceTimersByTimeAsync(250);
+          if (status === "exited group") {
+            expect(result).toMatchObject({ groups: 2, signal: "TERM", left: [] });
+            expect(result).not.toHaveProperty("unverified");
+          }
+          await vi.advanceTimersByTimeAsync(7250);
+          const retired = status === "replaced leader" || status === "exited group";
+          expect(await stopped).toMatchObject({ groups: 2, signal: retired ? "TERM" : "KILL" });
+          if (!retired) expect(await stopped).toMatchObject({ unverified: true });
+          expect(rootProbes).toEqual([0, 250]);
+          expect(groupExists(root)).toBe(true);
+          expect(signal.mock.calls.filter(([pid]) => pid === -root || pid === -below)).toEqual([
+            [-root, "SIGTERM"],
+            [-below, "SIGTERM"],
+            ...(retired ? [] : [[-below, "SIGKILL"]]),
+          ]);
+        } finally {
+          signal.mockRestore();
+          vi.useRealTimers();
+        }
+      },
+    );
+
+    it("counts a verified shell that was not in the initial snapshot", async () => {
+      vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+      const root = 2_000_000_000;
+      const writer = {
+        pid: root + 1,
+        parent: root,
+        group: root,
+        started: "linux:100",
+        residentBytes: 0,
+      };
+      const child = Object.assign(new ChildProcess(), { pid: root });
+      vi.mocked(spawn).mockReturnValueOnce(child);
+      const kill = process.kill.bind(process);
+      const signal = vi
+        .spyOn(process, "kill")
+        .mockImplementation((pid, sig) => (pid === -root ? true : kill(pid, sig)));
+      try {
+        const { jobs } = manager(undefined, {
+          processes: async () => [writer],
+          stopMembers: async () => [writer],
+          groupExists: () => true,
+        });
+        const outcome = await jobs.run({
+          ownerId: "t1",
+          cwd: "/tmp",
+          command: "test",
+          background: true,
+        });
+        if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+        const stopped = jobs.stopOwned("t1", outcome.jobId);
+        await vi.advanceTimersByTimeAsync(7500);
+        expect(await stopped).toMatchObject({ found: 2, left: [writer.pid, root], signal: "KILL" });
+        child.emit("close", null, "SIGKILL");
+      } finally {
+        signal.mockRestore();
+        vi.useRealTimers();
+      }
     });
 
     // #2088: a stop names the processes it found that the table still lists after it, and only those.
@@ -1129,7 +1503,7 @@ describe.skipIf(process.platform === "win32")(
       expect(await jobs.stopOwned("t2", jobId)).toBeUndefined();
       expect(await jobs.stopOwned("t2", "0000beef")).toBeUndefined();
       expect(jobs.hasRunningJobs("t1")).toBe(true);
-      expect(groupAlive(group)).toBe(true);
+      expect(await groupHasLivingMember(group)).toBe(true);
       expect(exits).toEqual([]);
 
       jobs.killForOwner("t1");

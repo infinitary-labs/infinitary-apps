@@ -76,19 +76,34 @@ function jobStopped(stop: JobStop): string {
   const processes = (count: number) =>
     // i18n-exempt: a command answer served to a model in English
     count === 1 ? "1 process" : `${count} processes`;
-  // i18n-exempt: a command answer served to a model in English
-  const unknown = "whether any of its processes still runs is unknown";
-  const after = stop.unread
-    ? // i18n-exempt: a command answer served to a model in English
-      ` This computer's process list could not be read, so a group a program it started leads may not have taken the signal, and ${unknown}.`
-    : !left
-      ? // i18n-exempt: a command answer served to a model in English
-        ` This computer's process list could not be read${stop.found === undefined ? "" : " after the stop"}, so ${unknown}.`
-      : left.length === 0
-        ? // i18n-exempt: a command answer served to a model in English
-          ` None of the ${processes(stop.found ?? 0)} it found still runs.`
-        : // i18n-exempt: a command answer served to a model in English
-          ` ${left.length} of the ${processes(stop.found ?? left.length)} it found still ${left.length === 1 ? "runs, process" : "run, processes"} ${left.join(", ")}.`;
+  const after = [
+    ...(left?.length
+      ? [
+          // i18n-exempt: a command answer served to a model in English
+          stop.found !== undefined && stop.found >= left.length
+            ? ` ${left.length} of the ${processes(stop.found)} it found still ${left.length === 1 ? "runs, process" : "run, processes"} ${left.join(", ")}.`
+            : ` Still running: ${processes(left.length)} (${left.join(", ")}).`,
+        ]
+      : left && stop.found !== undefined
+        ? [
+            // i18n-exempt: a command answer served to a model in English
+            ` None of the ${processes(stop.found)} it found still runs.`,
+          ]
+        : left && !stop.unverified
+          ? [
+              // i18n-exempt: a command answer served to a model in English
+              " No processes in the groups checked are still running.",
+            ]
+          : []),
+    // i18n-exempt: a command answer served to a model in English
+    ...(stop.unread
+      ? [" The process list was unavailable, so it could not check for additional groups."]
+      : []),
+    // i18n-exempt: a command answer served to a model in English
+    ...(stop.unverified || !left
+      ? [" Cleanup could not be confirmed for every group checked."]
+      : []),
+  ].join("");
   // i18n-exempt: a command answer served to a model in English
   const end = left?.length
     ? " Its end reaches you once, as a job you stopped, which may wait until they end."
@@ -218,7 +233,7 @@ export function loadAxi(
       cancel: {
         usage: "cancel <id>",
         description:
-          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs whose start named this command, by the id it gave: its whole process group takes a termination signal, and a kill if it is still there 5 seconds later. A job's stop reaches the groups of the programs it started too, answers once they have ended, naming any process it found still running, and its end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
+          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs whose start named this command, by the id it gave: its whole process group takes a termination signal, and a kill if it is still there 5 seconds later. A job's stop also reaches the groups of the programs it is known to have started. It names any processes it found still running and says when cleanup could not be confirmed. The job's end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
         flags: {},
         run: async (args, connection) => {
           const [hold, ...rest] = args.positional;

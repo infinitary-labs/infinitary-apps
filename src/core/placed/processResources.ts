@@ -1,10 +1,11 @@
 import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import type { ProcessResources } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { programOutput } from "../programThread";
+import { programEnd, programOutput } from "../programThread";
 import { execFailure } from "./execFailure";
 import { addProgram, type MemorySize } from "./heldMemory";
 import { readProcTable } from "./linuxProcesses";
@@ -206,6 +207,26 @@ function linuxProcessTime(
   return { cpuMs: ((user + system) * 1000) / ticks, started: `linux:${born}` };
 }
 
+function linuxStatFields(stat: string): string[] | undefined {
+  // The kernel puts one space between fields. This runs for every program on the
+  // main thread, where splitting all 52 fields by a pattern held it past 50 ms.
+  const end = stat.lastIndexOf(")");
+  return end < 0 ? undefined : stat.slice(end + 2).split(" ", 20);
+}
+
+function linuxStatIdentity(pid: number, fields: readonly string[]): StopProcess | undefined {
+  const group = Number(fields[2]);
+  const birth = fields[19];
+  if (!Number.isSafeInteger(group) || group < 0 || !birth || !/^\d+$/.test(birth)) return;
+  const state = fields[0] ?? "";
+  return {
+    pid,
+    group,
+    started: `linux:${birth}`,
+    ...(state.includes("Z") || state.includes("X") ? { exited: true } : {}),
+  };
+}
+
 /**
  * One program's row from its /proc/PID/stat and /proc/PID/statm, with the
  * meanings `ps -axo pid,ppid,pgid,time,rss,lstart,stat` gives: resident pages
@@ -223,14 +244,11 @@ export function linuxProcess(
   ticks: number | undefined,
   bootMs: number | undefined,
 ): ProcessReading | undefined {
-  const end = stat.lastIndexOf(")");
-  if (end < 0) return undefined;
-  // The kernel puts one space between fields. This runs for every program on the
-  // main thread, where splitting all 52 fields by a pattern held it past 50 ms.
-  const fields = stat.slice(end + 2).split(" ", 20);
+  const fields = linuxStatFields(stat);
+  if (!fields) return;
+  const identity = linuxStatIdentity(pid, fields);
   const state = fields[0] ?? "";
   const parent = Number(fields[1]);
-  const group = Number(fields[2]);
   const born = fields[19];
   const pages = Number(statm.split(" ", 2)[1]);
   if (
@@ -238,20 +256,15 @@ export function linuxProcess(
     pid <= 0 ||
     !Number.isSafeInteger(parent) ||
     parent < 0 ||
-    !Number.isSafeInteger(group) ||
-    group < 0 ||
-    !born ||
-    !/^\d+$/.test(born) ||
+    !identity ||
     !Number.isSafeInteger(pages) ||
     pages < 0
   )
     return undefined;
   const time = ticks === undefined ? undefined : linuxProcessTime(fields, ticks);
   return {
-    pid,
+    ...identity,
     parent,
-    group,
-    started: `linux:${born}`,
     residentBytes: pages * pageSize,
     ...(time
       ? {
@@ -261,7 +274,6 @@ export function linuxProcess(
             : { bornMs: bootMs + (Number(born) * 1000) / ticks }),
         }
       : {}),
-    ...(state.includes("Z") || state.includes("X") ? { exited: true } : {}),
     ...(state.includes("T") || state.includes("t") ? { stopped: true } : {}),
   };
 }
@@ -364,6 +376,110 @@ async function psPass(): Promise<{ rows: ProcessReading[] | null; failed?: strin
       failed: `ps ${execFailure(caught, RESOURCE_READ_TIMEOUT_MS, performance.now() - began)}`,
     };
   }
+}
+
+export type StopProcess = Pick<ProcessReading, "pid" | "group" | "started" | "exited">;
+
+async function readStopSelection(args: readonly string[], until: number): Promise<string | null> {
+  const remaining = Math.ceil(until - performance.now());
+  if (remaining <= 0) return null;
+  try {
+    const end = await programEnd(
+      { file: "/bin/ps", args, env: hostEnv({ LC_ALL: "C" }), maxBuffer: 16 * 1024 * 1024 },
+      remaining,
+    );
+    if (!end || end.error || end.over || end.late || end.stopped) return null;
+    if (end.code === 0) return end.stdout.trim();
+    return end.code === 1 && !end.stdout.trim() && !end.stderr.trim() ? "" : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readStopPs(
+  selection: readonly string[],
+  until: number,
+): Promise<StopProcess[] | null> {
+  const stdout = await readStopSelection(
+    [...selection, "-o", "pid=,ppid=,pgid=,time=,rss=,lstart=,stat="],
+    until,
+  );
+  return stdout === null ? null : stdout ? processesFromPs(stdout) : [];
+}
+
+const linuxStopPass = new SharedPass(
+  () => readProcTable(RESOURCE_READ_TIMEOUT_MS, "identity"),
+  (table) => table,
+);
+
+async function readLinuxStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
+  if (performance.now() >= until) return null;
+  const table = await linuxStopPass.read();
+  if (!table || performance.now() >= until) return null;
+  const members: StopProcess[] = [];
+  for (const [name, stat] of table.entries) {
+    const fields = linuxStatFields(stat);
+    const row = fields && linuxStatIdentity(Number(name), fields);
+    if (!row) return null;
+    if (row.group === group) members.push(row);
+  }
+  return members;
+}
+
+async function readMacStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
+  const rows = await readStopPs(["-g", String(group)], until);
+  return rows?.filter((row) => row.group === group) ?? null;
+}
+
+export async function readStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
+  const read = hostPlatform() === "linux" ? readLinuxStopGroup : readMacStopGroup;
+  const members = await read(group, until);
+  if (!members?.length || members.some((row) => !row.exited)) return members;
+  const exited = new Map(members.map((row) => [row.pid, row.started]));
+  const current = await read(group, until);
+  return current?.every((row) => row.exited && exited.get(row.pid) === row.started)
+    ? current
+    : null;
+}
+
+export async function readStopMembers(
+  found: readonly StopProcess[],
+  until: number,
+): Promise<StopProcess[] | null> {
+  if (found.length === 0) return [];
+  if (!found.every((row) => row.started.startsWith("linux:")))
+    return readStopPs(["-p", found.map((row) => row.pid).join(",")], until);
+  return readLinuxStopMembers(
+    found.map((row) => row.pid),
+    until,
+  );
+}
+
+async function readLinuxStopMembers(
+  pids: readonly number[],
+  until: number,
+): Promise<StopProcess[] | null> {
+  const rows: StopProcess[] = [];
+  for (const pid of pids) {
+    if (performance.now() >= until) return null;
+    let stat: string;
+    try {
+      stat = await readFile(`/proc/${pid}/stat`, "utf8");
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        (error.code === "ENOENT" || error.code === "ESRCH")
+      )
+        continue;
+      return null;
+    }
+    const fields = linuxStatFields(stat);
+    const row = fields && linuxStatIdentity(pid, fields);
+    if (!row) return null;
+    rows.push(row);
+  }
+  return rows;
 }
 
 async function onePass(): Promise<ProcessPass> {

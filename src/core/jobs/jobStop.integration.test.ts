@@ -17,12 +17,99 @@ import { hostEnv } from "../hostEnv";
 import { createEventBashTool } from "../pi/bashTool";
 import { windowsBash } from "../pi/windowsBash";
 import { NOT_THE_TASKS } from "../placed/groupOwners";
+import * as linuxProcesses from "../placed/linuxProcesses";
 import { LoadLine } from "../placed/loadLine";
-import { readProcesses } from "../placed/processResources";
+import { readProcesses, readStopGroup, readStopMembers } from "../placed/processResources";
 import { ShellGroups } from "../placed/shellGroups";
 import { windowsJobs } from "../placed/windowsProcesses";
+import * as platform from "../platform";
+import * as programThread from "../programThread";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManager";
+
+describe("scoped stop process reads", () => {
+  it.each([false, true])(
+    "reads an exited Linux group without launching commands (new member: %s)",
+    async (newMember) => {
+      const host = vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
+      const run = vi
+        .spyOn(programThread, "programEnd")
+        .mockRejectedValue(new Error("no commands can start"));
+      const table = vi.spyOn(linuxProcesses, "readProcTable");
+      const entry = (pid: number, state: string): linuxProcesses.ProcTable["entries"][number] => [
+        String(pid),
+        `${pid} (process) ${state} 1 123 ${"0 ".repeat(16)}100`,
+        "0 0",
+      ];
+      const zombie = entry(123, "Z");
+      const sample = { entries: [zombie], began: 0, ended: 0, beganWall: 0 };
+      try {
+        table.mockResolvedValueOnce(sample).mockResolvedValueOnce({
+          ...sample,
+          entries: newMember ? [zombie, entry(124, "S")] : [zombie],
+        });
+        expect(await readStopGroup(123, performance.now() + 1000)).toEqual(
+          newMember ? null : [{ pid: 123, group: 123, started: "linux:100", exited: true }],
+        );
+        expect(run).not.toHaveBeenCalled();
+      } finally {
+        table.mockRestore();
+        run.mockRestore();
+        host.mockRestore();
+      }
+    },
+  );
+
+  it("confirms an exited Mac group with one ps selection per reading", async () => {
+    const host = vi.spyOn(platform, "hostPlatform").mockReturnValue("darwin");
+    const started = "Fri Jan  1 00:00:00 2027";
+    const run = vi.spyOn(programThread, "programEnd").mockResolvedValue({
+      stdout: `123 1 123 0:00.00 0 ${started} Z\n456 1 456 0:00.00 0 ${started} S\n`,
+      stderr: "",
+      code: 0,
+      signal: null,
+      stopped: false,
+    });
+    try {
+      expect(await readStopGroup(123, performance.now() + 1000)).toMatchObject([
+        { pid: 123, group: 123, started, exited: true },
+      ]);
+      expect(
+        run.mock.calls.map(([program]) => [program.file, ...program.args.slice(0, 2)]),
+      ).toEqual([
+        ["/bin/ps", "-g", "123"],
+        ["/bin/ps", "-g", "123"],
+      ]);
+    } finally {
+      run.mockRestore();
+      host.mockRestore();
+    }
+  });
+
+  it("distinguishes an empty selection from an unavailable reading", async () => {
+    const run = vi.spyOn(programThread, "programEnd");
+    const host = vi.spyOn(platform, "hostPlatform").mockReturnValue("darwin");
+    const empty = { stdout: "", stderr: "", code: 1, signal: null, stopped: false };
+    try {
+      run
+        .mockResolvedValueOnce(empty)
+        .mockResolvedValueOnce({ ...empty, stderr: "bad selection" })
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ ...empty, over: "stdout" })
+        .mockRejectedValueOnce(new Error("worker unavailable"));
+      const until = () => performance.now() + 1000;
+      const members = [{ pid: 123, group: 123, started: "" }];
+      expect(await readStopGroup(123, until())).toEqual([]);
+      expect(await readStopGroup(123, until())).toBeNull();
+      expect(await readStopMembers(members, until())).toBeNull();
+      expect(await readStopMembers(members, until())).toBeNull();
+      expect(await readStopGroup(123, until())).toBeNull();
+    } finally {
+      run.mockRestore();
+      host.mockRestore();
+    }
+  });
+});
 
 const exec = promisify(execFile);
 

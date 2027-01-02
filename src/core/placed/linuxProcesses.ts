@@ -17,12 +17,12 @@ const PROC_PASS = `
 const { parentPort } = require("node:worker_threads");
 const { readdirSync, readFileSync, readlinkSync } = require("node:fs");
 const clock = () => Number(process.hrtime.bigint()) / 1e6;
-parentPort.on("message", (id) => {
+parentPort.on("message", ({ id, mode }) => {
   const began = clock();
   const beganWall = Date.now();
   let uptime;
   try {
-    uptime = readFileSync("/proc/uptime", "utf8");
+    if (mode === "resources") uptime = readFileSync("/proc/uptime", "utf8");
   } catch {}
   let names;
   try {
@@ -38,8 +38,16 @@ parentPort.on("message", (id) => {
     let statm;
     try {
       stat = readFileSync("/proc/" + name + "/stat", "utf8");
+      if (mode === "identity") {
+        entries.push([name, stat, ""]);
+        continue;
+      }
       statm = readFileSync("/proc/" + name + "/statm", "utf8");
-    } catch {
+    } catch (error) {
+      if (mode === "identity" && error.code !== "ENOENT" && error.code !== "ESRCH") {
+        parentPort.postMessage({ id, failed: String(error) });
+        return;
+      }
       continue;
     }
     let cwd;
@@ -61,6 +69,8 @@ export type ProcTable = {
   ended: number;
   beganWall: number;
 };
+
+type ProcMode = "identity" | "resources";
 
 type Answer = {
   id: number;
@@ -103,7 +113,7 @@ class ProcThread {
     this.worker.unref();
   }
 
-  read(timeoutMs: number): Promise<Answer | undefined> {
+  read(timeoutMs: number, mode: ProcMode): Promise<Answer | undefined> {
     const id = ++this.lastId;
     return new Promise((resolve) => {
       // A pass that ended while the main thread was held still has its answer
@@ -123,7 +133,7 @@ class ProcThread {
         if (this.waiting.size <= 1) this.worker.unref();
         resolve(answer);
       });
-      this.worker.postMessage(id);
+      this.worker.postMessage({ id, mode });
     });
   }
 }
@@ -135,7 +145,10 @@ const forget = (lost: ProcThread) => {
 };
 
 /** The table's files, or undefined when /proc could not be listed or the pass took longer than `timeoutMs`. */
-export async function readProcTable(timeoutMs: number): Promise<ProcTable | undefined> {
+export async function readProcTable(
+  timeoutMs: number,
+  mode: ProcMode = "resources",
+): Promise<ProcTable | undefined> {
   let reader: ProcThread;
   try {
     thread ??= new ProcThread(forget);
@@ -143,7 +156,7 @@ export async function readProcTable(timeoutMs: number): Promise<ProcTable | unde
   } catch {
     return undefined;
   }
-  const answer = await reader.read(timeoutMs);
+  const answer = await reader.read(timeoutMs, mode);
   if (
     !answer?.entries ||
     answer.began === undefined ||

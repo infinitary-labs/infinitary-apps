@@ -296,7 +296,7 @@ export function standbyCopies(
   services.settledBeforeAct.follow(() => stream.settled());
   const stopHearing = subscribe((channel) => {
     if (channel === "inf:devices") sweep();
-    if (channel === "inf:secrets:changed") background.start("seal", secrets.seal());
+    if (channel === "inf:secrets:changed") background.keep("seal", secrets.seal());
   });
   const missingSignIns = async (deviceId: string) => {
     const there = await services.deviceSignIns.signInsOf(deviceId).catch(() => null);

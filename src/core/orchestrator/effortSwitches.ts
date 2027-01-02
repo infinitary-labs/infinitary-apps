@@ -166,7 +166,7 @@ export class EffortSwitches {
         // i18n-exempt: an answer to the first mate's tool, which no view shows (docs/i18n.md)
         text: `${handle} reopens at ${to ? word(to) : "its new"} effort once its crewmate's turn ends.`,
       };
-    background.start("run-effort-switches", this.run(taskId));
+    background.keep("run-effort-switches", this.run(taskId));
     // i18n-exempt: an answer to the first mate's tool, which no view shows (docs/i18n.md)
     return { ok: true, text: `${handle} reopens at ${to ? word(to) : "its new"} effort now.` };
   }
@@ -245,7 +245,7 @@ export class EffortSwitches {
       this.deps.carrying.delete(taskId);
       return { ok: false, text: stopped.text || noEffortWaiting(handle) };
     }
-    background.start("run-effort-switches", this.run(taskId));
+    background.keep("run-effort-switches", this.run(taskId));
     return ok;
   }
 

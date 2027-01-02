@@ -1510,7 +1510,7 @@ export class CrewTurns {
       // A switch to another model asked for mid-turn waits on the record and
       // runs at this boundary, ahead of a move to another computer, and
       // delivers what waits once the task reopens on its new model (INF-849).
-      background.start("run-waiting-switch", this.core.moves.runWaitingSwitch(task.id));
+      background.keep("run-waiting-switch", this.core.moves.runWaitingSwitch(task.id));
     } else if (this.core.moves.runQueuedAccountSwitch(task, deliver)) {
       // Queued mid-turn account switch owns this idle boundary.
     } else if (this.core.options.tasks.get(task.id)?.shape?.computer_move?.phase === "waiting") {
@@ -1525,7 +1525,7 @@ export class CrewTurns {
       // A change of effort asked mid-turn reopens the same conversation at
       // the new effort here, after any reopen above that would carry it,
       // and delivers what waits once reopened (docs/task-record.md).
-      background.start("run-efforts", this.core.moves.efforts.run(task.id, deliver));
+      background.keep("run-efforts", this.core.moves.efforts.run(task.id, deliver));
     } else {
       deliver();
     }

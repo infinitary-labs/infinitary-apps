@@ -278,7 +278,7 @@ export class SavedSignInGrants {
    */
   keptMayOpen(taskId: string, browser: Browser, url: string): boolean {
     if (this.allows(browser, url)) return true;
-    background.start(
+    background.keep(
       "leave-kept-sign-in",
       this.core.serial(taskId, () => this.leaveKept(taskId, browser, url)),
     );

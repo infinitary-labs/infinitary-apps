@@ -399,7 +399,9 @@ export class PersonalExtensions {
             ? { skillsSourceDir: this.options.skillsSourceDir }
             : {}),
           log: this.log,
-          commitLater: (commit) => background.start("serial-write", this.serialWrite(commit)),
+          commitLater: (commit) => {
+            background.keep("serial-write", this.serialWrite(commit));
+          },
         }),
       );
     } catch (error) {
@@ -1043,7 +1045,10 @@ export class PersonalExtensions {
     draft.server?.dispose();
     this.drafts.delete(id);
     this.options.store.clearExtension(draftSlice(id));
-    background.start("clear-kept-files", this.options.keptFiles?.clear(draftSlice(id)));
+    background.keep(
+      "clear-kept-files",
+      Promise.resolve(this.options.keptFiles?.clear(draftSlice(id))),
+    );
   }
 
   private async reconcile(): Promise<void> {

@@ -681,7 +681,9 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
 
   const tailnet = new TailnetListener({
     serverFor,
-    again: () => background.start("reconcile-browser-door", reconcile()),
+    again: () => {
+      background.keep("reconcile-browser-door", reconcile());
+    },
     onProblem,
     // i18n-exempt: the home's log line, which only a developer reads
     way: "at the built-in Tailscale device",
@@ -689,7 +691,9 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
   });
   const anyDevice = new TailnetListener({
     serverFor,
-    again: () => background.start("follow-any-device", followAnyDevice()),
+    again: () => {
+      background.keep("follow-any-device", followAnyDevice());
+    },
     onProblem,
     // i18n-exempt: the home's log line, which only a developer reads
     way: "for any device",
@@ -768,17 +772,17 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
   };
 
   const reconcile = () => {
-    background.start("follow-any-device", followAnyDevice());
+    background.keep("follow-any-device", followAnyDevice());
     tail = tail
       .then(follow)
       // i18n-exempt: the home's log line, which only a developer reads
       .catch((error) => onProblem(`stopped following: ${(error as Error).message}`));
     return tail;
   };
-  const unsubscribe = options.browsers.subscribe(() =>
-    background.start("reconcile-browser-door", reconcile()),
-  );
-  background.start("reconcile-browser-door", reconcile());
+  const unsubscribe = options.browsers.subscribe(() => {
+    background.keep("reconcile-browser-door", reconcile());
+  });
+  background.keep("reconcile-browser-door", reconcile());
 
   return {
     origins,

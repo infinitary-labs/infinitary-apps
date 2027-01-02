@@ -293,11 +293,11 @@ export class PlacedLedger {
     this.placeFile = placeIn(this.dir, this.onDisk);
     // A rewrite of the earlier answers under way may still look at this place,
     // and a quit asks only the files written now (`written`).
-    background.start(
+    background.keep(
       "in-turn",
       this.callLog.inTurn(() => callLog.written()),
     );
-    background.start(
+    background.keep(
       "in-turn",
       this.placeFile.inTurn(() => placeFile.written()),
     );

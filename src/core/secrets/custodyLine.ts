@@ -45,7 +45,7 @@ export class CustodyLine {
     });
     if (!joined) {
       this.waiting.set(slot, shared as unknown as Shared<never>);
-      background.start(
+      background.keep(
         "read-custody-line",
         this.next(async () => {
           if (this.waiting.get(slot) === (shared as unknown)) this.waiting.delete(slot);

@@ -195,7 +195,7 @@ export class StandbyKeeper {
     this.recover();
     this.sweepLeft();
     // Ahead of every order and other reader: a sign-in is no part of a copy (`signInStays`).
-    background.start(
+    background.keep(
       "in-turn",
       this.inTurn(async () => {
         for (const folder of [STANDBY_COPY, INCOMING])

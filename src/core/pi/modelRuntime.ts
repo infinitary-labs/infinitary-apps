@@ -257,7 +257,7 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       : undefined;
   };
   if (!options.connectionProvider && !options.bedrockAccount)
-    background.start(
+    background.keep(
       "refresh-catalog-in-background",
       refreshCatalogInBackground(runtime, options.onCatalogRefreshed),
     );

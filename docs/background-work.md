@@ -8,6 +8,7 @@ A piece of work that nothing awaits is started there under a name, its promise i
 - `background.start(name, work)` starts a piece and keeps it.
   A failure nobody handles stays an unhandled rejection, as a bare `void` leaves it.
 - `background.keep(name, work)` does the same for work whose caller also reads the answer, and the failure is the caller's.
+  A call that hands back a promise it already handles, such as a turn in a queue, is started this way too, since `start` would report that failure a second time.
 - `settled()` answers once no piece is running, those a piece began as it ended included.
 - `begunSettled()` answers once the pieces begun before the call have ended, and a later one holds nothing.
 - `new BackgroundWork(background)` makes a group with its own `settled`, such as git's clean-ups (`src/core/workspace/git.ts`), whose pieces the process's owner holds too.

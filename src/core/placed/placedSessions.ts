@@ -314,11 +314,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     this.log = options.log ?? ((line) => console.warn(`[placed] ${line}`));
     this.ahead = new HandedAhead({
       tasks: options.tasks,
-      retire: (deviceId, task) =>
-        background.start(
+      retire: (deviceId, task) => {
+        background.keep(
           "retire-leftover",
           this.copies.retireLeftover(deviceId, task, this.folders(deviceId, task)?.work),
-        ),
+        );
+      },
     });
     this.closes = new PlacedCloses({
       tasks: options.tasks,
@@ -1139,7 +1140,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       if (record?.deviceId !== device.id) {
         // No task of this Mac's there: its working copy and folder go once
         // any work in them is here.
-        background.start(
+        background.keep(
           "retire-leftover",
           this.copies.retireLeftover(
             device.id,
@@ -1492,7 +1493,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
             const records = recordedOn(this.options.tasks, roster.tasks);
             for (const entry of roster.tasks)
               if (records.get(entry.task)?.deviceId !== device.id)
-                background.start(
+                background.keep(
                   "retire-leftover",
                   this.copies.retireLeftover(
                     device.id,
@@ -1592,7 +1593,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     for (const from of new Set(copies.map((entry) => entry.from))) {
       const left = copies.findLast((entry) => entry.from === from);
       if (left?.kept?.removed !== undefined || !this.options.devices.inReach(from)) continue;
-      background.start(
+      background.keep(
         "retire-leftover",
         this.copies.retireLeftover(from, taskId, this.folders(from, taskId)?.work),
       );

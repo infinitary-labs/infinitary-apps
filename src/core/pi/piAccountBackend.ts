@@ -316,7 +316,7 @@ export class PiAccountBackend implements AccountBackend {
       // The runtime was created, and ran its one pi.dev refresh, before this
       // credential existed, so that refresh skipped the provider.
       if (!bedrock)
-        background.start(
+        background.keep(
           "refresh-catalog-in-background",
           refreshCatalogInBackground(runtime, this.onCatalogRefreshed),
         );

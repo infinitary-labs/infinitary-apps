@@ -505,7 +505,7 @@ export class OwnChromeUse {
   }
 
   private leaveFor(taskId: string, browser: Browser, url: string): void {
-    background.start(
+    background.keep(
       "say-browser-moved",
       this.core.serial(taskId, async () => {
         if (this.core.browsers.get(taskId) !== browser || !browser.own) return;

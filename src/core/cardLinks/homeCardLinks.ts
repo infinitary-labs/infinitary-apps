@@ -128,7 +128,7 @@ export function startHomeCardLinks(options: {
     cardsGone: () => input.forgetGoneCards(),
   });
   options.supervisor.cards.setAnsweredListener((answered, said) => {
-    background.start("answer-card-link", links.answered(answered.id, said));
+    background.keep("answer-card-link", links.answered(answered.id, said));
     if (directionCards.owns(answered.id)) queueMicrotask(() => directionCards.sync());
   });
   options.policy.subscribe(() => options.emit("inf:card-links", links.view()));

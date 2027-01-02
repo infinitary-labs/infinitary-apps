@@ -142,7 +142,7 @@ export class PageWatchers {
     const browser = this.core.browsers.get(taskId);
     if (!browser || this.resizing.has(browser)) return;
     this.resizing.add(browser);
-    background.start(
+    background.keep(
       "steadily",
       this.core.steadily(browser, async () => {
         this.resizing.delete(browser);

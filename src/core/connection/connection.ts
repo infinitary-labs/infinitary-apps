@@ -469,7 +469,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes);
-    background.start("reconcile-connection", reconcile());
+    background.keep("reconcile-connection", reconcile());
   });
   // A yes ended or ran out, or the policy began to ask: each window it no longer covers is cut.
   // A browser whose pairing went is cut in the same call that removed it.
@@ -494,9 +494,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         client.ws.terminate();
       }
     }
-    background.start("reconcile-connection", reconcile());
+    background.keep("reconcile-connection", reconcile());
   });
-  background.start("reconcile-connection", reconcile());
+  background.keep("reconcile-connection", reconcile());
 
   async function start(listed: Listening): Promise<Run | null> {
     // The home's own key, read only once devices are listened for: pairing

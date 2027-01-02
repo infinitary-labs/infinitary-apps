@@ -251,7 +251,7 @@ export async function startHomePlugins({
       }
       if (projectRunbooks && id.startsWith(PROJECT_RUNBOOK_CONSENT)) projectRunbooks.decline(id);
       else if (projectPanels && id.startsWith(PROJECT_PANEL_CONSENT)) projectPanels.decline(id);
-      else background.start("decline", pluginInstaller.decline(id));
+      else background.keep("decline", pluginInstaller.decline(id));
     },
   });
   await pluginInstaller.reconcile();

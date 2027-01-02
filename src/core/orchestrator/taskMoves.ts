@@ -454,7 +454,7 @@ export class TaskMoves {
       this.carrying.delete(taskId);
       return { ok: false, text: stopped.text || noSwitchWaiting(handle) };
     }
-    background.start("run-waiting-switch", this.runWaitingSwitch(taskId));
+    background.keep("run-waiting-switch", this.runWaitingSwitch(taskId));
     return ok;
   }
 
@@ -753,7 +753,7 @@ export class TaskMoves {
       this.waitForTurn(taskId, ask, offeringKey(choice));
       return { ok: true, text: `${handle} moves to ${to} once its crewmate's turn ends.` };
     }
-    background.start("run-move", this.runMove(taskId, ask));
+    background.keep("run-move", this.runMove(taskId, ask));
     return {
       ok: true,
       text: `Moving ${handle} to ${to}; it keeps its key, branch and working copy.`,

@@ -2692,8 +2692,15 @@ no check signs in to a real provider.
 
 ## Settings pages that change
 
-A Settings page a person changes things on is described once, in the script the other Settings pages use, as a list of rows, and the iPhone and iPad, Android and the browser's phone layout each draw those rows with their own controls.
-`settingsPageOf` (`src/renderer/src/settings/phoneSettingsPage.ts`) is the one step over every such page: from what was, what happened and what the computer answered it says what is, what to draw and what to do.
+A Settings page a person changes things on is described once,
+in the script the other Settings pages use,
+as a list of rows,
+and the iPhone and iPad,
+Android and the browser's phone layout each draw those rows with their own controls.
+`settingsPageOf` (`src/renderer/src/settings/phoneSettingsPage.ts`) is the one step over every such page:
+from what was,
+what happened and what the computer answered it says what is,
+what to draw and what to do.
 A page's own file says its rows, the request each one makes and how much of a yes that request needs; `settingsPage` in `phonePages.ts` names the pages.
 
 The kinds of row are a closed list (`PhoneRow`): line, note, group, switch, pick, text, long text, sealed field, amount, hours, action, question, line to copy, link and progress.
@@ -2764,7 +2771,11 @@ Where the computer's sentence says this computer, the phone's names the computer
 `PhoneSettings` holds the pages: Settings reads all five as it opens, a page the computer refuses stays off the list, and out of reach each keeps its last reading.
 The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects or runbooks settle (`ReadOnlySession.settingsRevision`); Intelligence also reads every ten seconds and Automation every thirty.
 On a phone the computer lets only read, every page shows with its switches and buttons off.
-A subscription is connected and changed from Intelligence ("Subscriptions from the phone"); the models are set from its **Models** row ("Models from the phone"); making, changing or deleting anything else stays on the computer, and each page's last line says where.
+A subscription is connected and changed from Intelligence ("Subscriptions from the phone");
+the models are set from its **Models** row ("Models from the phone");
+making,
+changing or deleting anything else stays on the computer,
+and each page's last line says where.
 
 It lists every account in the computer's order, each with its status dot, provider, plan and identity, the marks for the crew's preferred account and the first mate's, every allowance window as the computer's micro meter (what is left, the reset clock's tick, when it resets) and the row's one verdict.
 A window's name wraps in its column and is never cut, on Android too, since a model group's name follows the window's: session (Gemini) and session (Claude, GPT).

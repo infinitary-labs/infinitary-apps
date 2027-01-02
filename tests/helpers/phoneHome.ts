@@ -93,6 +93,7 @@ import {
   phoneLaunchWorld,
   prepareLaunchHome,
 } from "./phoneLaunchWorld";
+import { phoneLostReplies } from "./phoneLostReplies";
 import { raiseMoveCard, showMoveCardPast } from "./phoneMoveCard";
 import { phoneMoveReachControls } from "./phoneMoveReach";
 import { phoneNewCards } from "./phoneNewCards";
@@ -549,13 +550,7 @@ export async function startPhoneHome(
       return typeof value === "function" ? value.bind(target) : value;
     },
   });
-  // "after": the computer takes the message, then the connection drops before its answer; "before": the connection drops
-  // first, so it never takes it (INF-2553); a number: it takes it and holds the answer that many ms (INF-7418's stall).
-  // It is the next message's answer, or that of the next request on the channel a journey names.
-  let loseNextReply: "after" | "before" | number | undefined;
-  let losesOn = "inf:converse";
-  // How many times each models setting was asked for, so a journey sees a change was sent once.
-  const modelChanges: Record<string, number> = {};
+  const lostReplies = phoneLostReplies();
   const homeUpdate = phoneHomeUpdateStandIn();
   // The core's own id for the hero card (a first mate card's id is the core's, not the one asked for).
   let heroId = "";
@@ -575,11 +570,7 @@ export async function startPhoneHome(
           sceneObservationReads += 1;
           if (!sceneSupport) throw new Error("This older home has no scene observation reads");
         }
-        if (loseNextReply === "before" && channel === losesOn) {
-          loseNextReply = undefined;
-          await connection.close();
-          throw new Error("The connection dropped before the computer took the message");
-        }
+        await lostReplies.dropBefore(channel, () => connection.close());
         if (channel === "inf:cards:list") readings.cards += 1;
         if (channel === "inf:feed:recent") readings.feed += 1;
         if (channel === "inf:tasks:board") readings.boards += 1;
@@ -596,12 +587,7 @@ export async function startPhoneHome(
           ].includes(channel)
         )
           cardRequests.push({ channel, args });
-        if (
-          /^inf:(models:.*:(set|reset)|settings:(cost-limit|crew-actions|routing|firstmate-model):set)$/.test(
-            channel,
-          )
-        )
-          modelChanges[channel] = (modelChanges[channel] ?? 0) + 1;
+        lostReplies.heard(channel);
         newCards.refuse(channel, args);
         signIns?.heard(channel);
         taskBrowser.heard(channel);
@@ -646,10 +632,7 @@ export async function startPhoneHome(
         if (update) return update as Awaited<ReturnType<typeof core.dispatch<typeof channel>>>;
         moveReach.heard(channel, args, actor);
         const result = await core.dispatch(channel, args, actor, viewer);
-        const lost = channel === losesOn ? loseNextReply : undefined;
-        if (lost === "after" || typeof lost === "number") loseNextReply = undefined;
-        if (lost === "after") await connection.close();
-        if (typeof lost === "number") await new Promise((resolve) => setTimeout(resolve, lost));
+        await lostReplies.dropAfter(channel, () => connection.close());
         return result;
       },
       events: core.events,
@@ -1130,7 +1113,7 @@ export async function startPhoneHome(
         }
         // INF-3563: what the computer holds after the phone's Settings pages asked it to change something.
         case "GET settings-state":
-          result = { ...(await phoneSettingsState(core, settingsRules)), asked: modelChanges };
+          result = { ...(await phoneSettingsState(core, settingsRules)), asked: lostReplies.asked };
           break;
         case "POST settings-allowance":
           // Only a computer started on the stand-in readings reads them again.
@@ -2821,16 +2804,10 @@ export async function startPhoneHome(
         case "GET home-update-state":
           result = homeUpdate.state();
           break;
-        case "POST lose-reply": {
-          const said = await controlBody(request);
-          const ask: { before?: boolean; holdMs?: number; channel?: string } = JSON.parse(
-            said || "{}",
-          );
-          losesOn = ask.channel ?? "inf:converse";
-          loseNextReply = ask.holdMs ?? (ask.before ? "before" : "after");
+        case "POST lose-reply":
+          lostReplies.lose(await controlBody(request));
           result = { ok: true };
           break;
-        }
         case "POST character-fixture": {
           // INF-82: the actual first mate holds a turn; never emit a synthetic busy event.
           await until(() => !firstmateBusy);

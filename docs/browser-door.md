@@ -472,7 +472,10 @@ The desktop app's own window never takes it, whatever its Size does to the page'
 - **Settings is one sheet**, whose two sides are the first mate's computer and this phone.
   Its switches and choices are drawn at the press over the same saved views as the wide window's (`usePhonePages`; `primitives/predicted-changes.md`).
   This phone holds Notifications, the browser's own ("Notifications", below), by the same reading as Settings -> Devices (`useNotificationsHere`, `src/renderer/src/settings/notificationsHere.ts`).
-  Its pages read the same functions the phone apps' pages do (`src/renderer/src/settings/phonePages.ts`), and Models under Intelligence changes the computer's models by the same rows (`RowPage`; `docs/ios.md`, "Settings pages that change").
+  Its pages read the same functions the phone apps' pages do (`src/renderer/src/settings/phonePages.ts`),
+  and Models under Intelligence changes the computer's models by the same rows (`RowPage`;
+  `docs/ios.md`,
+  "Settings pages that change").
 - **The words** are the phone apps' own, from the same catalog (`docs/i18n.md`, "On the phone").
 
 A window command for a part no phone page has does nothing there, and one for a card or the message box shows Home first (`phoneCommand`,

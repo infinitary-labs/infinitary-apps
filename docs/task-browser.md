@@ -2526,11 +2526,14 @@ It holds no rule of where a task may go.
 - When the app goes, it closes every tab it opened but one the person has control of, which stays theirs.
 
 `scripts/build-chrome-extension.ts` builds it as a folder Chrome loads unpacked.
+The desktop release workflow also keeps a Chrome Web Store ZIP for the publisher.
+[The Store handoff](../packaging/chrome-web-store/README.md) explains how to confirm the real Store item ID, enable Add to Chrome, and submit each extension update for Google's review.
 Chrome updates the extension and the app updates on a click, so the two are often of different ages, and they go on together.
 When they join they compare one number,
 `WIRE_VERSION` (`src/shared/ownChrome/wire.ts`),
 which changes only when the commands between them do (the comment beside it says which changes count),
 and an end with another is turned away by name until both have it.
+Settings says the versions differ, and tasks use Infinitary's separate browser without the person's Chrome sign-ins while they do.
 So a changed page script reaches the person's Chrome when its extension updates, and a fix no page may go on without raises the number.
 
 **The relay.**

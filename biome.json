@@ -1198,6 +1198,7 @@
         "!tests/release-workflows-app-ticket.test.ts",
         "!tests/release-workflows-deleted-practice.test.ts",
         "!tests/release-workflows-fetch-back.test.ts",
+        "!tests/chrome-store-package.integration.test.ts",
         "!tests/release-workflows-handoff.test.ts",
         "!tests/release-workflows-installers.test.ts",
         "!tests/release-workflows-journey-requests.test.ts",

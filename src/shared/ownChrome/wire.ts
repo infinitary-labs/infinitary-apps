@@ -21,13 +21,13 @@ export const WIRE_VERSION = 2;
 /** The native messaging host's name, which the extension asks Chrome for and the app registers. */
 export const RELAY_NAME = "com.getinfinitary.own_chrome";
 
-/** The extension's id, which its manifest's `key` fixes: the one caller the relay's registration admits. */
+/** The id from the unpacked manifest's public key. Before the first activation, replace both with the Store draft's identity. */
 export const EXTENSION_ID = "npgekppfdahbpgdcnhmbijpoafkpfloi";
 
 /** The extension's page in the Chrome Web Store, which the person's own Chrome adds it from. */
 export const STORE_PAGE = `https://chromewebstore.google.com/detail/${EXTENSION_ID}`;
 
-/** Whether that page is published: until it is, only a build of this source with a stand-in for it can turn the setting on. */
+/** Set only after the Store listing for this id is public (packaging/chrome-web-store/README.md). */
 export const STORE_LISTED = false;
 
 /**

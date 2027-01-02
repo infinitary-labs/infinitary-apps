@@ -123,6 +123,32 @@ describe("Settings-approved token commands (accepted enterprise access plan)", (
     expect(command.calls()).toBe(1);
   });
 
+  // Outside issue #3987: oMLX's model status is optional as model info is, and
+  // oMLX refuses it without the API key even where its list takes none.
+  it("never renews the token when an oMLX server refuses its model status", async () => {
+    const command = helper();
+    const requests: { path?: string; token?: string }[] = [];
+    const base = await gateway((req, res) => {
+      requests.push({ path: req.url, token: req.headers.authorization });
+      if (req.url?.endsWith("/models/status")) {
+        res.writeHead(401);
+        res.end();
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        '{"object":"list","data":[{"id":"agentic","owned_by":"omlx","max_model_len":40960}]}',
+      );
+    });
+    const transport = connection(base, command.command, { anthropic: false });
+    expect(await listCustomApiModels(transport)).toEqual([{ id: "agentic", context: 40960 }]);
+    expect(requests).toEqual([
+      { path: "/v1/models", token: "Bearer disposable-gateway-token-1" },
+      { path: "/v1/models/status", token: "Bearer disposable-gateway-token-1" },
+    ]);
+    expect(command.calls()).toBe(1);
+  });
+
   it("shares renewal across simultaneous requests and refreshes before the first request after expiry", async () => {
     const command = helper();
     const requests: string[] = [];

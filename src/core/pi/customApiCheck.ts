@@ -751,14 +751,10 @@ export async function listCustomApiModels(
         : undefined;
     if (!Array.isArray(data)) throw new CustomApiError("malformed");
     if (data.length > 1000) throw new CustomApiError("oversized");
-    const models = new Map<string, CustomListedModel>();
+    let models = new Map<string, CustomListedModel>();
     for (const entry of data) {
       const id = entry && typeof entry === "object" ? (entry as { id?: unknown }).id : undefined;
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: Refuse control characters in untrusted model identifiers.
-      const controls = typeof id === "string" && /[\u0000-\u001f\u007f]/.test(id);
-      if (typeof id !== "string" || !id.trim() || id.length > 256 || controls) {
-        throw new CustomApiError("malformed");
-      }
+      if (!listableId(id)) throw new CustomApiError("malformed");
       if (models.has(id)) continue;
       const { context, output } = usableLimits(
         listedLimit(entry as Record<string, unknown>, LISTED_CONTEXT),
@@ -773,7 +769,9 @@ export async function listCustomApiModels(
         ...(reasoningLevels ? { reasoningLevels } : {}),
       });
     }
-    if (models.size && [...models.values()].every((model) => !model.context && !model.output))
+    if (data.length && data.every((entry) => objectOf(entry)?.owned_by === "omlx"))
+      models = await readOmlxStatus(transport, models, signal);
+    else if (models.size && [...models.values()].every((model) => !model.context && !model.output))
       await readModelInfoSizes(transport, models, signal);
     // Deliberately discard endpoints, executable settings, headers, prices and
     // other capabilities. Only IDs, stated limits, the not-a-chat-model mark and
@@ -784,6 +782,13 @@ export async function listCustomApiModels(
   } catch (error) {
     throw error instanceof CustomApiError ? error : new CustomApiError("malformed");
   }
+}
+
+/** A model ID a list may name: 1 to 256 characters, not blank, no control characters. */
+function listableId(id: unknown): id is string {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: Refuse control characters in untrusted model identifiers.
+  const controls = typeof id === "string" && /[\u0000-\u001f\u007f]/.test(id);
+  return typeof id === "string" && !!id.trim() && id.length <= 256 && !controls;
 }
 
 /** An output limit that leaves no room for input is not a usable limit. */
@@ -827,6 +832,83 @@ async function readModelInfoSizes(
     if (context !== undefined) model.context = context;
     if (output !== undefined) model.output = output;
   }
+}
+
+// oMLX's model types that take no chat turn (omlx/model_discovery.py).
+const OMLX_NOT_CHAT = new Set([
+  "embedding",
+  "reranker",
+  "audio_stt",
+  "audio_tts",
+  "audio_sts",
+  "decision",
+]);
+
+/**
+ * oMLX's model list names a model by its alias, when it has one, and by each
+ * additional alias, never by its real name, and states no output size. Its
+ * model status (`{base}/models/status`) lists every model by its real name
+ * (`id`) with `model_alias`, `additional_aliases`, `max_context_window`,
+ * `max_tokens`, `reasoning_levels` and `model_type`; only those are read, and
+ * paths, settings and every other field stay unread. Asked once, only for a
+ * list every entry of which oMLX owns. A listed name takes the sizes its list
+ * left out, the levels and the not-a-chat-model mark; an alias whose real name
+ * is not listed gets that name right after it, once, with the same facts. A
+ * model none of whose names is listed, as one oMLX hides, adds nothing. The
+ * answer is optional, so any failure leaves the list as it was.
+ */
+async function readOmlxStatus(
+  transport: CustomApiTransport,
+  models: Map<string, CustomListedModel>,
+  signal?: AbortSignal,
+): Promise<Map<string, CustomListedModel>> {
+  let data: unknown;
+  try {
+    const response = await transport.request("models/status", undefined, signal);
+    data = objectOf(await response.json())?.models;
+  } catch {
+    return models;
+  }
+  if (!Array.isArray(data) || data.length > 1000) return models;
+  const statusOf = new Map<string, Record<string, unknown>>();
+  for (const value of data) {
+    const status = objectOf(value);
+    if (!status) continue;
+    const additional = Array.isArray(status.additional_aliases) ? status.additional_aliases : [];
+    for (const name of [status.id, status.model_alias, ...additional])
+      if (typeof name === "string" && models.has(name) && !statusOf.has(name))
+        statusOf.set(name, status);
+  }
+  const read = new Map<string, CustomListedModel>();
+  for (const [id, listed] of models) {
+    const status = statusOf.get(id);
+    if (!status) {
+      read.set(id, listed);
+      continue;
+    }
+    const model = { ...listed };
+    const stated = usableLimits(
+      model.context ?? flatLimit(status, ["max_context_window"]),
+      model.output ?? flatLimit(status, ["max_tokens"]),
+    );
+    if (stated.context !== undefined) model.context = stated.context;
+    if (stated.output !== undefined) model.output = stated.output;
+    const levels =
+      model.reasoningLevels ?? listedReasoningLevels({ reasoning_levels: status.reasoning_levels });
+    if (levels) model.reasoningLevels = levels;
+    if (typeof status.model_type === "string" && OMLX_NOT_CHAT.has(status.model_type))
+      model.notChat = true;
+    read.set(id, model);
+    const real = status.id;
+    if (listableId(real) && !models.has(real) && !read.has(real))
+      read.set(real, { ...model, id: real });
+  }
+  try {
+    transport.assertSafeOutput([...read.keys()]);
+  } catch {
+    return models;
+  }
+  return read;
 }
 
 /** A 4xx refusal that is no key, access, address or rate-limit answer. */

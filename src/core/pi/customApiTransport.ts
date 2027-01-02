@@ -83,12 +83,22 @@ export const CUSTOM_API_TURN_LIMITS: CustomApiReplyLimits = {
 };
 
 /**
- * `model/info` is LiteLLM's model info, read only for the sizes its model list
- * leaves out (`listCustomApiModels`), and `key` is OpenRouter's account of a
- * key's limits (`openRouterTransport`); like the list, each is a bounded GET.
+ * `model/info` is LiteLLM's model info and `models/status` oMLX's model status,
+ * each read only for what its model list leaves out (`listCustomApiModels`),
+ * and `key` is OpenRouter's account of a key's limits (`openRouterTransport`);
+ * like the list, each is a bounded GET.
  */
-type Operation = "models" | "model/info" | "key" | "chat/completions" | "responses" | "messages";
-const LISTINGS: readonly Operation[] = ["models", "model/info", "key"];
+type Operation =
+  | "models"
+  | "model/info"
+  | "models/status"
+  | "key"
+  | "chat/completions"
+  | "responses"
+  | "messages";
+const LISTINGS: readonly Operation[] = ["models", "model/info", "models/status", "key"];
+/** The listings a model list may leave unanswered (`listCustomApiModels`). */
+const OPTIONAL_LISTINGS: readonly Operation[] = ["model/info", "models/status"];
 /** Anthropic's documented API version; the Messages request carries it, never the connection. */
 const ANTHROPIC_VERSION = "2023-06-01";
 export type CustomApiHeader = Readonly<{ name: string; value: string; secret: boolean }>;
@@ -235,9 +245,15 @@ export function createCustomApiTransport(
   ): Promise<Response> {
     if (closed) throw new CustomApiError("closed");
     if (
-      !["models", "model/info", "key", "chat/completions", "responses", "messages"].includes(
-        operation,
-      )
+      ![
+        "models",
+        "model/info",
+        "models/status",
+        "key",
+        "chat/completions",
+        "responses",
+        "messages",
+      ].includes(operation)
     ) {
       throw new CustomApiError("address");
     }
@@ -470,9 +486,10 @@ export function createCustomApiTransport(
     session?: string,
   ): Promise<Response> {
     if (!token) return requestOnce(operation, body, signal, context, pictureBytes, session);
-    // Model info is optional: its refusal neither renews the token nor marks
-    // the token command broken, since the model list just took the same token.
-    if (operation === "model/info")
+    // Model info and model status are optional: a refusal neither renews the
+    // token nor marks the token command broken, since the model list just took
+    // the same token.
+    if (OPTIONAL_LISTINGS.includes(operation))
       return requestOnce(
         operation,
         body,

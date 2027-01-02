@@ -185,8 +185,8 @@ test("a window elsewhere loses its link, then closes, and the command runs on", 
       env: { INFINITARY_DEVICE_NAME: "MacBook Pro" },
     });
     await inReach(again.page);
-    await showStep(again, row);
-    await showStep(two.home, row);
+    await showStep(again, row, "running");
+    await showStep(two.home, row, "running");
     // Both windows show each line once and in order, and neither shows what was refused.
     const lines = ["ready", `one${end}`, got("one"), `two${end}`, got("two")];
     for (const at of [two.home.page, again.page]) {

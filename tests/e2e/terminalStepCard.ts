@@ -58,19 +58,26 @@ export function seed(
   }
 }
 
+type StepState = "put-off" | "running";
+
 export async function showStep(
   launched: Awaited<ReturnType<typeof launchApp>>,
   row: ReturnType<typeof seed>,
+  state?: StepState,
 ) {
   const { app, page } = launched;
   await resizeWindow(app, page, { width: 1280, height: 900 });
-  return { launched, page, card: await openStep(page, row), row };
+  return { launched, page, card: await openStep(page, row, state), row };
 }
 
-/** Opens the step's card from the task list. */
-export async function openStep(page: Page, row: ReturnType<typeof seed>) {
+/** The seed puts the step off, but a command still awaiting input asks the captain even after a reconnect. */
+export async function openStep(
+  page: Page,
+  row: ReturnType<typeof seed>,
+  state: StepState = "put-off",
+) {
   await expandDock(page, "now");
-  await openGroup(page, "queued");
+  await openGroup(page, state === "running" ? "waiting" : "queued");
   await expect(nowRow(page, row.key)).toBeVisible();
   await pressRow(page, row.key);
   const card = shownCard(page, TITLE);

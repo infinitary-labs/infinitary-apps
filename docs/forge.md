@@ -4497,6 +4497,13 @@ with the fix's own difference from that version and pushes it to the batch's bra
 which run the batch's checks there (`startTrial`,
 `src/core/batches/trial.ts`).
 It is kept as the batch's early run (`repairSet.fixes[].trial`): the batch's version, its members and its hold stay as they were, the fix is no member, and nothing waiting in line joins.
+It is kept before its push, as a batch's own combine is ("A push that is cut"), since a push whose answer is lost can still have landed.
+A push that fails is read back:
+a branch at the run's commit keeps the run,
+one that is not puts back the record as it was before the start,
+and one that cannot be read keeps the run for the next pass,
+which reads the branch and drops a run that never landed (`followTrial`).
+So a run that reached the host is never read as the branch moved by someone else, which would end the hold and combine the held changes again without the fix.
 It starts whichever comes last, the confirmed story or the declaration.
 A confirmation starts it at once, and a declaration starts it with the story already confirmed (`Batches.revise`, `Batches.declareFix`).
 Each pass then starts the run a held batch still owes,

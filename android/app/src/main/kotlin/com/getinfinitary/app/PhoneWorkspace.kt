@@ -204,6 +204,12 @@ fun PhoneWorkspace(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (window?.isChangingConfigurations != true) session.call.left() }
     // Another computer's workspace takes this one's place while this computer's session lives on: no call stays behind unseen.
     DisposableEffect(session) { onDispose { if (window?.isChangingConfigurations != true) session.call.hangUp() } }
+    // A field that listens stops with the app out of sight and keeps what was heard.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.dictation.finish() }
+    DisposableEffect(session) {
+        session.dictation.owns = PhoneCaptures::dictates
+        onDispose { session.dictation.finish() }
+    }
     val bodies = remember { mutableStateMapOf<String, Int>() }
     // Home's card bodies wait here while another tab shows, so each card comes back with what it drew, as on the iPhone.
     val keeper = remember(session) { CardBodyKeeper() }
@@ -211,6 +217,10 @@ fun PhoneWorkspace(
     val typing = remember { CardTyping() }
     val draft = rememberMessageDraft()
     val fieldPhotos = remember(session, draft) { CardFieldPhotos { words, photos -> draft.takeBack(words, photos, session.homeTakesPictureSets.value) } }
+    // Words spoken into a field that is gone since, such as a card that ended, wait in the message box unsent.
+    LaunchedEffect(session, draft) {
+        session.dictation.shown.collect { if (it.loose.isNotEmpty()) draft.takeBack(session.dictation.takeLoose().trim(), emptyList(), session.homeTakesPictureSets.value) }
+    }
     LaunchedEffect(session) { session.cards.collect { cards -> fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) } }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
@@ -254,7 +264,9 @@ fun PhoneWorkspace(
     }
     // A phone left on the table during a call stays awake, as it does on a phone call with the loudspeaker on.
     val capturing = PhoneCaptures.running
-    DisposableEffect(call.on, capturing != null) { view.keepScreenOn = call.on || capturing != null; onDispose { view.keepScreenOn = false } }
+    val listening by session.dictation.shown.collectPart { it.listening != null }
+    val inUse = call.on || listening || capturing != null
+    DisposableEffect(inUse) { view.keepScreenOn = inUse; onDispose { view.keepScreenOn = false } }
     // Filter opened from the keys starts on its checked row, for the arrows to move from; opened by a tap it does not.
     var filterFromKeys by remember { mutableStateOf(false) }
     fun openFilter(fromKeys: Boolean) { filterFromKeys = fromKeys; sheet = PhoneSheet.Filter }
@@ -272,8 +284,9 @@ fun PhoneWorkspace(
     // The card the stage shows, which the message box names as its hint.
     var inView by remember { mutableStateOf<PhoneCard?>(null) }
     fun cardInFront() = PhoneMessageHint.fields(inView, recordTask)["visibleCardId"]
-    LaunchedEffect(session) { snapshotFlow { cardInFront() }.collect { session.call.show(it) } }
-    val dial = rememberPhoneCallDial(session, ::cardInFront)
+    LaunchedEffect(session) { snapshotFlow { cardInFront() }.collect { session.call.show(it); session.dictation.shows(it) } }
+    val sound = rememberPhoneSound()
+    val dial = rememberPhoneCallDial(session, sound, ::cardInFront)
     val offersCall = offersCall(session)
     val pagerKeys = remember { PagerKeys() }
     val swipe = appearance?.swipeToDecide?.collectAsState()?.value == true
@@ -441,6 +454,7 @@ fun PhoneWorkspace(
         findAsked = true
     }
 
+    CompositionLocalProvider(LocalPhoneSound provides sound) {
     BoxWithConstraints(
         Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.onPreviewKeyEvent { event ->
             // Back closes the record on top when the key is let go. The press is kept from the rest of Compose, which would
@@ -483,6 +497,9 @@ fun PhoneWorkspace(
                     homeUp && offersCall -> { dial(); true }
                     else -> false
                 }
+                // Listens for the field whose microphone shows, and puts the words in once it listens.
+                PhoneKeyCommand.Dictate -> event.nativeKeyEvent.repeatCount == 0 && sheet == PhoneSheet.None &&
+                    if (listening) { session.dictation.finish(); true } else PhoneDictateKeys.press(homeUp)
                 PhoneKeyCommand.MuteCall -> (event.nativeKeyEvent.repeatCount == 0 && call.on).also { if (it) session.call.toggleMute() }
                 // Ctrl+Shift+] and [ show the next and previous card on Home's stage, as the desktop's ⇧⌘] and ⇧⌘[ do; like
                 // theirs, a held chord turns one card. A sheet keeps them from the stage behind it, as on the iPhone.
@@ -519,6 +536,7 @@ fun PhoneWorkspace(
                 PhoneKeyCommand.HideKeyboard -> WindowInsetsCompat.toWindowInsetsCompat(view.rootWindowInsets ?: return@onPreviewKeyEvent false)
                     .isVisible(WindowInsetsCompat.Type.ime()).also { if (it) keyboardDown() }
                 else -> when {
+                    event.key == Key.Escape && listening -> { session.dictation.cancel(); true }
                     // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                     // so the app is never left by Escape.
                     event.key == Key.Escape && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
@@ -593,10 +611,11 @@ fun PhoneWorkspace(
         // A new card starts at its top, with the chrome shown.
         LaunchedEffect(inView?.id) { chrome.change { cardChanged() } }
         // A call's row in the box and its chip under the bar say the call is on, so a call holds them, one on another
-        // device too (docs/live-voice.md).
-        LaunchedEffect(call.onAnywhere) {
-            chrome.change { pin(PhoneChrome.Pin.Call, call.onAnywhere) }
-            chrome.panels { pin(PhoneChrome.Pin.Call, call.onAnywhere) }
+        // device too (docs/live-voice.md). A field that listens holds them the same way, its row above them.
+        val voiced = call.onAnywhere || listening
+        LaunchedEffect(voiced) {
+            chrome.change { pin(PhoneChrome.Pin.Call, voiced) }
+            chrome.panels { pin(PhoneChrome.Pin.Call, voiced) }
         }
         LaunchedEffect(assistive) {
             chrome.change { pin(PhoneChrome.Pin.Assistive, assistive) }
@@ -874,6 +893,7 @@ fun PhoneWorkspace(
         overScene?.let { id ->
             RecordPane(session, id, focus, onClose = { sceneRecord = null }, shows = { recordTask = it }, Modifier.fillMaxSize().background(palette.background).safeDrawingPadding())
         }
+    }
     }
 
     browser?.let { opening -> PhoneBrowserScreen(opening, session) { browser = null } }

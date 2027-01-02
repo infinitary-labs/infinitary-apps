@@ -74,7 +74,9 @@ class PhoneBesideRowScreensTest : PhoneScreenFixture() {
         compose.onNode(hasTestTag("call-start"), useUnmergedTree = true).requestFocus()
         compose.waitForIdle()
         assertTrue("Focus on Call keeps the pill beside the box", showing("card-pager-pill"))
-        compose.onNodeWithText(PhoneMessages.`phoneComposerAskPlaceholder`()).assertIsDisplayed()
+        // Call leaves too little room for "Ask first mate", so the box reads the shorter hint whole.
+        compose.onNodeWithText(PhoneMessages.`shellPromptMessageShortest`()).assertIsDisplayed()
+        assertFalse("The box reads its hint whole", wordsCut(PhoneMessages.`shellPromptMessageShortest`()))
     }
 
     /** The bug the journey's Tab showed: focus moving from the field to Call beside it hid the box's open row. */

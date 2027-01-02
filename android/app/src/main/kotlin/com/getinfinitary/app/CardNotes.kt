@@ -7,11 +7,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -61,7 +63,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneCardDrafts
 import com.getinfinitary.kit.PhoneCardNotes
+import com.getinfinitary.kit.PhoneDictation
 import com.getinfinitary.kit.PhoneLimits
+import com.getinfinitary.kit.PhoneSpokenField
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.text
 import kotlinx.coroutines.delay
@@ -74,7 +78,11 @@ import kotlinx.serialization.json.JsonElement
  * INF-3296's phone piece on Android, the iPhone's `PhoneNotePick`: a part of a card's body, or words selected in it,
  * picked to note. `box` is where the part or the words sit in the body view, in dp.
  */
-internal data class CardNotePick(val note: JsonElement, val box: CardBody.NoteBox, val comment: String) {
+internal data class CardNotePick(
+    val note: JsonElement, val box: CardBody.NoteBox, val comment: String,
+    /** The comment holds spoken words, which leaving the card keeps. */
+    val spoken: Boolean = false,
+) {
     val written: JsonElement get() = PhoneCardNotes.written(note, comment)
 
     companion object {
@@ -88,7 +96,7 @@ internal data class CardNotePick(val note: JsonElement, val box: CardBody.NoteBo
  * every target and never a comment; the reply that sends the queued notes is the card's field's.
  */
 @Stable
-internal class CardNotes(private val cardId: String, private val drafts: PhoneCardDrafts, private val body: () -> CardBody?) {
+internal class CardNotes(private val cardId: String, private val drafts: PhoneCardDrafts, private val dictation: PhoneDictation, private val body: () -> CardBody?) {
     var pick by mutableStateOf<CardNotePick?>(null)
     var pointAt by mutableStateOf(false)
     /** The open editor's comment holds the focus, which counts as the card's own field holding the keyboard. */
@@ -138,10 +146,18 @@ internal class CardNotes(private val cardId: String, private val drafts: PhoneCa
         if (changing) return
         val queue = PhoneCardNotes.queuing(picked.written, queued)
         drafts.note(cardId, queue)
+        // Words of the comment still on their way go into the queued note.
+        dictation.leaves(PhoneSpokenField.Note(cardId, picked.note))
         failures = failures - PhoneCardNotes.id(picked.note)
         pick = null
         joined += 1
         if (picked.note["span"] != null) body()?.annotate(pointAt && shown, queue, null, clear = true)
+    }
+
+    /** A card that leaves the front closes its note editor; a comment spoken there is queued, its last words too. */
+    fun keepSpoken() {
+        val picked = pick ?: return
+        if (picked.spoken || dictation.shown.value.waits(PhoneSpokenField.Note(cardId, picked.note))) queue()
     }
 
     /**
@@ -150,12 +166,14 @@ internal class CardNotes(private val cardId: String, private val drafts: PhoneCa
      */
     fun cancel() {
         val picked = pick ?: return
+        dictation.forget(PhoneSpokenField.Note(cardId, picked.note))
         pick = null
         if (picked.note["span"] != null) body()?.annotate(pointAt && shown, queued, null, clear = true)
     }
 
     fun remove(note: JsonElement) {
         drafts.note(cardId, PhoneCardNotes.removing(note, queued))
+        dictation.forget(PhoneSpokenField.Note(cardId, note))
         if (pick?.let { PhoneCardNotes.same(it.note, note) } == true) pick = null
     }
 
@@ -206,7 +224,7 @@ internal fun PointAtButton(on: Boolean, enabled: Boolean, onToggle: () -> Unit) 
  * While the comment holds the keyboard, the card keeps the editor in view as it keeps any box that types, told where the
  * comment with its buttons sits (`onActing`) for a card with no room for the whole editor.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun NoteEditor(
     pick: CardNotePick,
@@ -218,6 +236,7 @@ internal fun NoteEditor(
     modifier: Modifier = Modifier,
     onFocus: (Boolean) -> Unit = {},
     onActing: (LayoutCoordinates) -> Unit = {},
+    speech: PhoneFieldSpeech? = null,
 ) {
     val palette = LocalPalette.current
     var hint by remember(pick.note) { mutableStateOf(false) }
@@ -226,7 +245,8 @@ internal fun NoteEditor(
     // As on the iPhone, the editor opens without the keyboard: a tap on the comment, or Tab, brings it.
     LaunchedEffect(pick.note) { whole.bringIntoView() }
     val shape = RoundedCornerShape(PhoneTheme.cardRadius)
-    val field: @Composable (Modifier) -> Unit = { fieldModifier ->
+    val microphone = speech?.microphone?.takeIf { !(focused && WindowInsets.isImeVisible) }
+    val field: @Composable (Modifier) -> Unit = { fieldModifier -> if (speech?.listens == true) Box(fieldModifier) { speech.blank() } else Box(fieldModifier) {
         PhoneField(
             pick.comment,
             onValue = { words ->
@@ -236,9 +256,11 @@ internal fun NoteEditor(
             },
             PhoneCardWords.notePlaceholder, tag = "note-comment", enabled = enabled, label = PhoneCardWords.noteCommentLabel,
             singleLine = compact, keyboard = KeyboardOptions(imeAction = ImeAction.Done), onDone = { onQueue(false) },
-            modifier = fieldModifier.onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) },
+            trailing = if (microphone != null) 44.dp else 0.dp, caret = speech?.caret,
+            modifier = Modifier.onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) },
         )
-    }
+        microphone?.invoke(Modifier.align(Alignment.BottomEnd))
+    } }
     val excerpt: @Composable (Modifier) -> Unit = { excerptModifier ->
         Text(
             pick.note["excerpt"].text.orEmpty(), style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary,
@@ -275,6 +297,7 @@ internal fun NoteEditor(
                 field(Modifier.weight(1f))
                 buttons()
             }
+            speech?.lines?.invoke()
             hinted()
         } else {
             Text("${PhoneCardWords.annotate} ${pick.note["kind"].text.orEmpty()}", style = PhoneFonts.headline, color = palette.text,
@@ -282,6 +305,7 @@ internal fun NoteEditor(
             excerpt(Modifier)
             Column(Modifier.onPlaced(onActing), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 field(Modifier)
+                speech?.lines?.invoke()
                 hinted()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) { buttons() }
             }

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.kit.JoinedMac
@@ -105,7 +106,10 @@ abstract class PhoneScreenFixture {
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val layout = layouts.single()
-        return (0 until layout.lineCount).any { layout.isLineEllipsized(it) || layout.getLineRight(it) > layout.size.width }
+        // Right-to-left words are laid out from the far side of the widest room the box may have, past their own box.
+        fun end(line: Int) = layout.getLineRight(line) -
+            if (layout.getParagraphDirection(layout.getLineStart(line)) == ResolvedTextDirection.Rtl) layout.getLineLeft(line) else 0f
+        return (0 until layout.lineCount).any { layout.isLineEllipsized(it) || end(it) > layout.size.width }
     }
 
     /**

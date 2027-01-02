@@ -3,9 +3,13 @@ package com.getinfinitary.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 
 import android.os.Build
@@ -211,6 +215,8 @@ fun PhoneField(
     minLines: Int = 1,
     /** The words the field opens with start selected, so typing replaces them, as a browser's address does. */
     selected: Boolean = false,
+    /** Keeps where the cursor stood, for the microphone beside the field. */
+    caret: PhoneSpokenCaret? = null,
 ) {
     val palette = LocalPalette.current
     val decoration: @Composable (@Composable () -> Unit) -> Unit = { inner ->
@@ -231,23 +237,34 @@ fun PhoneField(
         .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
     if ((onPastePictures != null || selected) && !secret) {
         val state = rememberFieldState(value, selected, onValue)
+        val watched = (caret?.watch { state.text.toString() to state.selection.max } ?: Modifier).then(fieldModifier)
         BasicTextField(
             state, enabled = enabled, keyboardOptions = keyboard,
             onKeyboardAction = onDone?.let { done -> KeyboardActionHandler { done() } },
             lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = minLines),
             textStyle = PhoneFonts.callout.copy(color = palette.text).ownDirectionFromLeading(), cursorBrush = SolidColor(palette.accent),
-            modifier = if (onPastePictures == null) fieldModifier else Modifier.contentReceiver { if (pastes) takePictures(it, onPastePictures) else it }.then(fieldModifier),
+            modifier = if (onPastePictures == null) watched else Modifier.contentReceiver { if (pastes) takePictures(it, onPastePictures) else it }.then(watched),
             decorator = { inner -> decoration(inner) },
         )
         return
     }
+    // The field keeps its own cursor beside words held elsewhere.
+    var typed by remember { mutableStateOf(TextFieldValue(value)) }
+    val now = typed.copy(text = value)
+    SideEffect { if (typed.selection != now.selection || typed.composition != now.composition) typed = now }
+    var told by remember(value) { mutableStateOf(value) }
     BasicTextField(
-        value = value, onValueChange = onValue, enabled = enabled, singleLine = singleLine, minLines = if (singleLine) 1 else minLines,
+        value = now,
+        onValueChange = { new ->
+            typed = new
+            if (told != new.text) { told = new.text; onValue(new.text) }
+        },
+        enabled = enabled, singleLine = singleLine, minLines = if (singleLine) 1 else minLines,
         keyboardOptions = if (secret) keyboard.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false) else keyboard,
         keyboardActions = if (onDone != null) KeyboardActions(onAny = { onDone() }) else actions,
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         textStyle = PhoneFonts.callout.copy(color = palette.text).let { if (secret) it else it.ownDirectionFromLeading() }, cursorBrush = SolidColor(palette.accent),
-        modifier = fieldModifier,
+        modifier = (caret?.watch { typed.text to typed.selection.max } ?: Modifier).then(fieldModifier),
         decorationBox = { inner -> decoration(inner) },
     )
 }

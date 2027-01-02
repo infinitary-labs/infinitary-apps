@@ -104,7 +104,7 @@ class CardCapture(private val card: String, private val body: CardBody) {
     fun pageLoaded() {
         PhoneCaptures.joined(this)
         tell("awake", "awake" to JsonPrimitive(PhoneCaptures.awake))
-        tell("call", "on" to JsonPrimitive(PhoneCaptures.calling))
+        tell("call", "on" to JsonPrimitive(PhoneCaptures.taken))
         tell("front", "front" to JsonPrimitive(front))
     }
 
@@ -320,6 +320,11 @@ object PhoneCaptures {
         private set
     var calling = false
         private set
+    /** A field's microphone takes the sound as a call does. */
+    var dictating by mutableStateOf(false)
+        private set
+    /** A call or a field has the microphone. */
+    internal val taken: Boolean get() = calling || dictating
     internal val used = mutableSetOf<String>()
     private val bodies = mutableSetOf<CardCapture>()
     // A call outlives the window that dialed it, as when a new language makes the window again.
@@ -342,7 +347,7 @@ object PhoneCaptures {
 
     /** One owner at a time: a card's microphone is off before the call's opens, and offered again once the call ends. */
     fun dial(call: PhoneCall, start: () -> Unit) {
-        if (calling) return
+        if (taken) return
         calling = true
         scope.launch {
             try {
@@ -351,9 +356,15 @@ object PhoneCaptures {
                 call.shown.first { !it.on }
             } finally {
                 calling = false
-                bodies.toList().forEach { it.call(false) }
+                bodies.toList().forEach { it.call(taken) }
             }
         }
+    }
+
+    /** The same for a field that listens; returns once every card's microphone is off. */
+    suspend fun dictates(on: Boolean) {
+        dictating = on
+        bodies.toList().forEach { it.call(taken) }
     }
 }
 

@@ -769,7 +769,8 @@ private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: ()
     var problem by remember { mutableStateOf<String?>(null) }
     var direction by remember(card.id) { mutableStateOf<PhoneCardDirection?>(null) }
     val words = typed[card.id].orEmpty()
-    val ready = !sending && changesOff == null && words.isNotBlank() && words.trim().length <= PhoneLimits.reply
+    val speaking by session.dictation.shown.collectPart(card.id) { it.waits(card.id) }
+    val ready = !sending && !speaking && changesOff == null && words.isNotBlank() && words.trim().length <= PhoneLimits.reply
 
     LaunchedEffect(session, card.id) { session.follow { runCatching { session.readThread(card.id) } } }
     DisposableEffect(card.id) { onDispose { drafts.typing(card.id, false) } }

@@ -42,6 +42,7 @@ enum class PhoneKeyCommand(
     BrowseCrew(Key.C, NativeKeyEvent.KEYCODE_C, shift = true, label = { PhoneMessages.`commandCrewBrowse`() }),
     Call(Key.C, NativeKeyEvent.KEYCODE_C, alt = true, label = { PhoneMessages.`phoneCallStart`() }),
     MuteCall(Key.U, NativeKeyEvent.KEYCODE_U, alt = true, label = { PhoneMessages.`phoneCallMute`() }),
+    Dictate(Key.D, NativeKeyEvent.KEYCODE_D, alt = true, label = { PhoneMessages.`phoneDictationStart`() }),
     PreviousCard(Key.LeftBracket, NativeKeyEvent.KEYCODE_LEFT_BRACKET, shift = true, label = { PhoneMessages.`uiCardStackPrevious`() }),
     NextCard(Key.RightBracket, NativeKeyEvent.KEYCODE_RIGHT_BRACKET, shift = true, label = { PhoneMessages.`uiCardStackNext`() }),
     NextNewCard(Key.RightBracket, NativeKeyEvent.KEYCODE_RIGHT_BRACKET, shift = true, alt = true, label = { PhoneMessages.`uiCardStackShowNew`() }),

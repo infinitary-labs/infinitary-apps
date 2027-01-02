@@ -81,8 +81,9 @@ private val CardCapture.On.words: String
         !kinds.microphone -> PhoneMessages.`captureOnCamera`()
         else -> when (microphone) {
             CardCapture.Microphone.On -> if (kinds.camera) PhoneMessages.`captureOnBoth`() else PhoneMessages.`captureOnMicrophone`()
-            CardCapture.Microphone.Call -> if (kinds.camera) PhoneMessages.`captureCallBoth`() else PhoneMessages.`captureCallMicrophone`()
-            CardCapture.Microphone.Dictation -> if (kinds.camera) PhoneMessages.`captureDictationBoth`() else PhoneMessages.`captureDictationMicrophone`()
+            CardCapture.Microphone.Call, CardCapture.Microphone.Dictation -> if (!PhoneCaptures.dictating && microphone == CardCapture.Microphone.Call) {
+                if (kinds.camera) PhoneMessages.`captureCallBoth`() else PhoneMessages.`captureCallMicrophone`()
+            } else if (kinds.camera) PhoneMessages.`captureDictationBoth`() else PhoneMessages.`captureDictationMicrophone`()
             CardCapture.Microphone.Offered -> if (kinds.camera) PhoneMessages.`captureFreeBoth`() else PhoneMessages.`captureFreeMicrophone`()
         }
     }

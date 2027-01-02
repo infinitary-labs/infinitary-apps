@@ -3,6 +3,7 @@ package com.getinfinitary.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.getinfinitary.kit.PhoneLimits
+import com.getinfinitary.kit.PhoneSpokenField
 import java.lang.ref.Reference
 import android.net.Uri
 import android.content.Context
@@ -376,7 +377,15 @@ internal fun CardPage(
     val privateSites by session.privateSites.collectAsState()
     val density = LocalDensity.current.density
     // INF-3296's phone piece: Point at, Annotate and the note editor, with the notes the card's draft queues for the reply.
-    val notes = remember(card.id) { CardNotes(card.id, drafts) { drawnBody.get() } }
+    val notes = remember(card.id) { CardNotes(card.id, drafts, session.dictation) { drawnBody.get() } }
+    DisposableEffect(notes) { onDispose { if (session.cards.value.any { it.id == newest.id && !it.isPast }) notes.keepSpoken() } }
+    val dictation = session.dictation
+    val speech by dictation.shown.collectAsState()
+    val spokenTops = remember { PhoneSpokenTops() }
+    val faceCaret = remember { PhoneSpokenCaret() }
+    val backCaret = remember { PhoneSpokenCaret() }
+    val noteCaret = remember(notes.pick?.note) { PhoneSpokenCaret() }
+    val offersMicrophone = offersMicrophone(session)
     val fieldInView = remember { BringIntoViewRequester() }
     var bodyWidth by remember { mutableStateOf(0f) }
     // The body and the frost must grow together: no frame may put an oversized body under the frost.
@@ -666,6 +675,7 @@ internal fun CardPage(
     SideEffect { notes.takes = takesNotes; notes.shown = shown; notes.changing = busy }
     LaunchedEffect(takesNotes, shown) {
         if (!takesNotes) notes.pick = null
+        if (!shown) notes.keepSpoken()
         if (!takesNotes || !shown) notes.pointAt = false
     }
     // INF-4353: a body kept loaded beside the shown card hears how the notes stand once it shows, and on every change since.
@@ -688,6 +698,13 @@ internal fun CardPage(
     fun unread(): Boolean {
         if (drawNow != PhoneCardDraw.Stopped || reading != null) return false
         session.say(PhoneMessages.`phoneCardWebNotReady`(), card.id)
+        return true
+    }
+
+    /** A press that would send while the card listens only ends the listening; one while words are on their way waits. */
+    fun endsSpeechInstead(): Boolean {
+        if (card.isPast || !dictation.shown.value.waits(card.id)) return false
+        dictation.finish()
         return true
     }
 
@@ -805,7 +822,7 @@ internal fun CardPage(
 
     /** Reads a footer action's press now, or null while the button could not go, saying why where its tap would. */
     fun readChoice(action: JsonElement): Choice? {
-        if (!drawNow.ready || !takesPress()) return null
+        if (!drawNow.ready || endsSpeechInstead() || !takesPress()) return null
         val id = action["id"].text ?: return null
         if (unread()) return null
         if (action["default"].flag && card.waitsOnAnswers(reading)) {
@@ -878,7 +895,7 @@ internal fun CardPage(
 
     /** A live note's one button, Done or Got it, built as [prepareChoice] builds a footer action's. */
     fun prepareNoteDone(): CardSend? {
-        if (!drawNow.ready || !takesPress()) return null
+        if (!drawNow.ready || endsSpeechInstead() || !takesPress()) return null
         val held = held() ?: return null
         val words = replyNow()
         val args = mutableListOf<JsonElement>(JsonPrimitive(card.id), submission())
@@ -932,7 +949,7 @@ internal fun CardPage(
     // INF-16705: Review carefully on someone else's pull request whose author's record covers this version asks first.
     var careful by remember(PhoneSwipeCardVersion.of(card), shown, showsBack) { mutableStateOf<JsonElement?>(null) }
     fun choose(action: JsonElement) {
-        if (!drawNow.ready) return
+        if (!drawNow.ready || endsSpeechInstead()) return
         if (action["confirmDiscard"].flag) { discard = action; return }
         if (PhoneTheirs.carefulQuestion(card.value, action) != null) { careful = action; return }
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
@@ -953,6 +970,7 @@ internal fun CardPage(
      * still held for Undo goes first; a reply ends no wait.
      */
     fun send(answers: Boolean = false) {
+        if (endsSpeechInstead()) return
         val text = replyNow().trim()
         // A reply takes photos and notes on every computer that takes replies, so it is the way out of a held choice.
         val held = fieldNow()
@@ -1005,7 +1023,7 @@ internal fun CardPage(
      * choice, or answered with where to make it (`PhoneSecrets.press`).
      */
     fun decide(action: JsonElement) {
-        if (!drawNow.ready) return
+        if (!drawNow.ready || endsSpeechInstead()) return
         val secrets = secrets ?: return
         val answers = reading?.get("answers").list
         when (val press = secrets.press(action["id"].text, card.id, answers, computer)) {
@@ -1039,7 +1057,7 @@ internal fun CardPage(
             deck.drawn = drawnCard
             deck.state = {
                 PhoneSwipeCardState(
-                    canChange = canChange, changing = busy || discard != null, revealed = draw.ready, showsBack = showsBack,
+                    canChange = canChange, changing = busy || discard != null || !card.isPast && dictation.shown.value.waits(card.id), revealed = draw.ready, showsBack = showsBack,
                     requiredUnanswered = card.waitsOnAnswers(reading), carryHolds = carryOf(fieldNow()).holds,
                     isSecretsApproval = asksUse, unsentAnswers = ended && drafts.sendsAnswers(card.id),
                 )
@@ -1092,6 +1110,12 @@ internal fun CardPage(
     // send never decides the card. With a hardware keyboard and no software keyboard up they stay lit.
     val replyTyping = (replyFocused || backReplyFocused) && keyboardUp && (reply.isNotBlank() || photos.isNotEmpty())
 
+    // They draw as quiet while the reply is spoken, since a choice takes its words along.
+    val choicesRest = replyTyping || !card.isPast && speech.waits(card.id)
+
+    /** A choice's tap while the reply is typed or spoken: the keyboard goes down or the listening ends, and nothing is sent or chosen. */
+    fun endsWritingInstead(): Boolean = endsSpeechInstead() || replyTyping.also { if (it) keyboardDown() }
+
     /** The choices, on either side: Chat leads them on a secret ask's face, and the back leaves Save secret and Bring on the face. */
     @Composable
     fun Choices(back: Boolean) {
@@ -1118,10 +1142,10 @@ internal fun CardPage(
             if (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null) CarriedLine(carry)
             CardChoices(
                 drawnCard, reading, enabled = enabled && draw.ready && !carry.holds,
-                onChoose = { if (replyTyping) keyboardDown() else choose(it) }, onNoteDone = { if (replyTyping) keyboardDown() else noteDone() },
-                unsentPicks = unsentPicks.takeIf { sendsAnswers }, onSendAnswers = { if (replyTyping) keyboardDown() else send(answers = true) },
-                broughtOver = broughtOver.size, clearsBroughtOver = !busy && draw.ready && !carry.holds, onClearBroughtOver = { if (replyTyping) keyboardDown() else drafts.clearBroughtOver(card.id) },
-                quiet = replyTyping,
+                onChoose = { if (!endsWritingInstead()) choose(it) }, onNoteDone = { if (!endsWritingInstead()) noteDone() },
+                unsentPicks = unsentPicks.takeIf { sendsAnswers }, onSendAnswers = { if (!endsWritingInstead()) send(answers = true) },
+                broughtOver = broughtOver.size, clearsBroughtOver = !busy && draw.ready && !carry.holds, onClearBroughtOver = { if (!endsWritingInstead()) drafts.clearBroughtOver(card.id) },
+                quiet = choicesRest,
                 waiting = if (bring != null && ticks.isEmpty()) card.actions.filter(PhoneSecretBring::isBring).mapNotNull { it["id"].text }.toSet() else emptySet(),
                 // Chat turns an ask to its back with the caret in the back's field, as Chat opens the Mac's thread.
                 leading = if (!back && asksSecret) {
@@ -1151,6 +1175,15 @@ internal fun CardPage(
         }
     }
 
+    /** A card's field for the phone's microphone, on its face or its back. */
+    fun speechOf(place: PhoneSpokenField, caret: PhoneSpokenCaret, back: Boolean, text: () -> String) = PhoneFieldSpeech(
+        caret, listens = speech.listening == place, waits = speech.waits(card.id), blank = { spokenTops.Blank(back, ofNote = place is PhoneSpokenField.Note) },
+        microphone = if (!offersMicrophone || busy) null else {
+            { PhoneDictateButton(session, place, caret, text, it, height = 48.dp, keys = shown && back == showsBack) }
+        },
+        lines = { PhoneDictationLines(session, place) },
+    )
+
     /**
      * The field, on either side: its words, photos, queued notes and send; only the face's rests the card while it types,
      * and only the face's offers Point at, since the body it points at turns away with the face.
@@ -1158,7 +1191,7 @@ internal fun CardPage(
     @Composable
     fun Field(face: Boolean, focus: FocusRequester, onFocus: (Boolean) -> Unit, onPlaced: (LayoutCoordinates) -> Unit, room: Dp, modifier: Modifier = Modifier) = CardField(
         reply, refusal, photos,
-        canSend = PhoneCard.canSendReply(reply.trim(), !field.isEmpty) && !addingPhotos,
+        canSend = PhoneCard.canSendReply(reply.trim(), !field.isEmpty) && !addingPhotos && !speech.waits(card.id),
         onType = { drafts.type(card.id, it) }, onSend = ::send,
         onAddPhotos = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         addsPhotos = !addingPhotos && PhonePictureBudget.hasRoom(photos.map { it.data.size }, sets),
@@ -1170,6 +1203,7 @@ internal fun CardPage(
         onTakePhoto = takePhoto,
         onPastePictures = { pictures, grant -> addFieldPhotos(pictures, PhoneMessages.`phoneComposerPhotoFailed`(), grant) },
         focus = focus, onFocus = onFocus, onPlaced = onPlaced, room = room,
+        speech = speechOf(PhoneSpokenField.Reply(card.id), if (face) faceCaret else backCaret, back = !face, ::replyNow),
         above = if (queuedNotes.isEmpty()) null else {
             {
                 QueuedNotes(queuedNotes, if (face) notes.joined else 0, fieldInView.takeIf { face }, enabled = refusal == null && !busy,
@@ -1209,7 +1243,7 @@ internal fun CardPage(
         }
     }
 
-    Box(Modifier.fillMaxSize().cardDrawn(shown && draw.ready)) {
+    Box(Modifier.fillMaxSize().cardDrawn(shown && draw.ready).onPlaced { spokenTops.box = it }) {
         Column(
             Modifier.fillMaxSize().zIndex(if (faceUp) 1f else 0f)
                 .graphicsLayer { rotationY = angle; alpha = if (angle < 90f) 1f else 0f; cameraDistance = 12f * density }
@@ -1320,6 +1354,10 @@ internal fun CardPage(
                     }
                     // The note editor sits inside the card under the part it notes, as wide as the card's field (INF-3746).
                     notes.pick?.let { pick ->
+                        val place = PhoneSpokenField.Note(card.id, pick.note)
+                        TakesSpeech(dictation, place, { notes.pick?.comment.orEmpty() }, { words ->
+                            notes.pick?.let { notes.pick = it.copy(comment = words.take(PhoneLimits.reply), spoken = true) }
+                        })
                         NoteEditor(
                             pick, compact = onItsSide, enabled = refusal == null && !busy,
                             onComment = { words -> notes.pick?.let { notes.pick = it.copy(comment = words) } },
@@ -1329,6 +1367,7 @@ internal fun CardPage(
                                 .onPlaced { placed -> placedIn(placed)?.let { noteAt = it } },
                             onFocus = { notes.typing = it },
                             onActing = { placed -> placedIn(placed)?.let { noteActingAt = it } },
+                            speech = speechOf(place, noteCaret, back = false) { notes.pick?.comment.orEmpty() },
                         )
                     }
                 } }
@@ -1362,7 +1401,7 @@ internal fun CardPage(
                     }
                     if (card.isPast) PastCarried(session, card)
                     else PhoneNewVersion.list(card.value).takeIf { it.isNotEmpty() }?.let { offers ->
-                        NewVersionRows(offers, enabled = enabled && draw.ready, quiet = replyTyping) { if (replyTyping) keyboardDown() else shareNewVersion(it) }
+                        NewVersionRows(offers, enabled = enabled && draw.ready, quiet = choicesRest) { if (!endsWritingInstead()) shareNewVersion(it) }
                     }
                     Choices(back = false)
                     problem?.let {
@@ -1398,6 +1437,13 @@ internal fun CardPage(
             // The back leaves whole once the face has turned in, its own focus listener with it.
             DisposableEffect(Unit) { onDispose { focused.back.any = false; backReplyFocused = false } }
             Choices(back = true)
+        }
+        if (shown && !card.isPast && speech.listening?.card == card.id) {
+            val edge = if (snug) 0f else PhoneTheme.space2.value * density
+            Box(Modifier.zIndex(2f)) {
+                PhoneCardListening(dictation, spokenTops, showsBack, bar = edge + ((if (barStays) CARD_BAR else 0.dp) + PhoneTheme.space2).value * density,
+                    foot = edge + cardHeight - PhoneTheme.space3.value * density)
+            }
         }
     }
     presentation?.let { CardPresentation(it, session) { presentation = null } }

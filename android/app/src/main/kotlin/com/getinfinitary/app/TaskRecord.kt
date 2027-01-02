@@ -1,9 +1,12 @@
 package com.getinfinitary.app
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.content.contentReceiver
 import com.getinfinitary.kit.FACT_GAP
+import com.getinfinitary.kit.PhoneSpokenField
 import java.lang.ref.Reference
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -971,7 +974,7 @@ private fun CrewStatus(state: PhoneRecord.CrewState, live: PhoneCrewLive?, now: 
  * The Crewmate tab's box: words, and photos from the system Photo Picker, sent beside them as the Mac's box sends them.
  * Both stay across the activity being made again for a turn on its side, a new appearance or a new language.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun SteerBox(
     session: PhoneSession,
@@ -1012,10 +1015,17 @@ private fun SteerBox(
     ) { picked ->
         if (picked.isNotEmpty()) addSteerPhotos(picked)
     }
-    val sendable = (draft.isNotBlank() || photos.isNotEmpty()) && !busy && !loading && canChange
+    val place = PhoneSpokenField.Steer(task.id)
+    val speech by session.dictation.shown.collectAsState()
+    val caret = remember(task.id) { PhoneSpokenCaret() }
+    var holdsFocus by remember { mutableStateOf(false) }
+    val microphone = offersMicrophone(session) && !(holdsFocus && WindowInsets.isImeVisible)
+    // Read as it is pressed, since spoken words may have come just now.
+    fun goes() = (draft.isNotBlank() || photos.isNotEmpty()) && !busy && !loading && canChange && !session.dictation.shown.value.waits(place)
+    val sendable = goes()
 
     fun steer() {
-        if (!sendable) return
+        if (!goes()) return
         if (draft.length > PhoneLimits.steer) { problem = PhoneMessages.`phoneRecordSteerTooLong`(); return }
         val words = draft
         val pictures = photos.toList()
@@ -1032,7 +1042,11 @@ private fun SteerBox(
 
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         if (photos.isNotEmpty()) PhotoChips(photos, "steer-photo-chip") { photos.remove(it) }
-        Row(
+        TakesSpeech(session.dictation, place, { draft }, { draft = it }, ::steer)
+        if (speech.listening == place) PhoneListeningRow(
+            session.dictation, sends = true,
+            Modifier.background(palette.surface, CircleShape).border(1.dp, palette.accent.copy(alpha = 0.5f), CircleShape).padding(horizontal = PhoneTheme.space2),
+        ) else Row(
             Modifier.fillMaxWidth().background(palette.surface, CircleShape).border(1.dp, palette.line, CircleShape).padding(horizontal = PhoneTheme.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1045,23 +1059,27 @@ private fun SteerBox(
                 if (draft.isEmpty()) Text(if (working) PhoneRecordWords.crewPlaceholderWorking else PhoneRecordWords.crewPlaceholderIdle,
                     style = PhoneFonts.callout, color = palette.muted, maxLines = 1)
                 // A picture pasted into the steer joins its photos as the photo button's do, as the iPhone's steer takes one.
+                val words = rememberFieldState(draft) { draft = it; problem = null }
                 BasicTextField(
-                    rememberFieldState(draft) { draft = it; problem = null }, lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                    words, lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                     textStyle = PhoneFonts.callout.copy(color = palette.text).ownDirectionFromLeading(), cursorBrush = SolidColor(palette.accent),
                     modifier = Modifier.contentReceiver { content ->
                         if (!loading && !busy && canChange && PhonePictureBudget.hasRoom(photos.map { it.data.size }, sets)) takePictures(content, ::addSteerPhotos) else content
                     }.fillMaxWidth().testTag("steer-box").semantics { contentDescription = PhoneRecordWords.crewField }.tabLeavesField().stylusField(LocalStylus.current)
-                        .onFocusChanged { focused(it.isFocused) }
+                        .onFocusChanged { holdsFocus = it.isFocused; focused(it.isFocused) }
+                        .then(caret.watch { words.text.toString() to words.selection.max })
                         .onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown && PhoneKeyCommand.Send.matches(event)) { steer(); true } else false
                         },
                 )
             }
-            IconButton(
+            if (microphone) PhoneDictateButton(session, place, caret, { draft })
+            if (!microphone || draft.isNotBlank() || photos.isNotEmpty() || speech.waits(place)) IconButton(
                 onClick = ::steer, enabled = sendable,
                 modifier = Modifier.size(44.dp).testTag("steer-task").semantics { contentDescription = PhoneMessages.`phoneRecordSteer`() },
             ) { Icon(PhoneIcons.send, contentDescription = null, tint = if (sendable) palette.accent else palette.muted, modifier = Modifier.size(18.dp)) }
         }
+        PhoneDictationLines(session, place)
         val line = if (loading) PhoneMessages.`phoneComposerAddingPhotos`() else problem
         line?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = if (problem != null) palette.warning else palette.secondary) }
     }

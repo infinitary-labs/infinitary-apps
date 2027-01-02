@@ -109,6 +109,7 @@ import com.getinfinitary.kit.PhonePictureBudget
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneShownRound
+import com.getinfinitary.kit.PhoneSpokenField
 import com.getinfinitary.kit.PhoneTakeBack
 import com.getinfinitary.kit.PhoneTurnLine
 import com.getinfinitary.kit.PhoneTurnReadOut
@@ -129,11 +130,12 @@ import java.lang.ref.Reference
  * strength, the newest alone while [cardUp] says Home's stage shows a card, then the box with Photos and Send. Each
  * round's press opens the Conversation. The box clears at the tap and the message stands as the newest round marked
  * sending, drawn by the session's last turn; a refusal puts the words and photos back. Ctrl or Meta with Enter sends
- * from a keyboard; dictation is the keyboard's own. A copied picture pastes in as one more photo. For a minute after the computer names the newest
+ * from a keyboard. A copied picture pastes in as one more photo. For a minute after the computer names the newest
  * message, a revert icon beside it takes it back, and a long press on it (or the context-menu key) offers Revert and
  * Edit, whose send replaces it (docs/android.md, "The message box and the Conversation").
  * Call takes Send's place while there is nothing to send, and during a call the box grows by the call's row
- * (PhoneCallViews.kt).
+ * (PhoneCallViews.kt). The microphone stands just before Call or Send, or in dim Send's place, and its row in the whole
+ * field's place while it listens (PhoneDictationViews.kt).
  * While the box holds the software keyboard, the keyboard-down button sits just before send, on send's center line.
  *
  * `onItsSide` is a phone on its side, where the box draws no last rounds, as the iPhone's composer on its side, so the
@@ -194,9 +196,12 @@ fun MessageBox(
     var opened by remember { mutableStateOf(false) }
     val held = focused || (within && opened)
     SideEffect { if (opened != held) opened = held }
-    val besideRest = beside != null && !held
+    val speech by session.dictation.shown.collectAsState()
+    val listens = speech.listening == PhoneSpokenField.Message
+    val caret = remember { PhoneSpokenCaret() }
+    val besideRest = beside != null && !held && !listens
     if (beside != null) {
-        SideEffect { beside.composerFocused = held }
+        SideEffect { beside.composerFocused = held || listens }
         DisposableEffect(beside) { onDispose { beside.composerFocused = false } }
     }
     // Report on the first mate's reply opens its sheet over the box (docs/sharing.md, "A report of a model's words").
@@ -206,7 +211,16 @@ fun MessageBox(
     // With no subscription to answer with, the box takes nothing and says what comes first, as the computer's does.
     val connectFirst = connectHome(session)?.box
     // Call stands where Send does while there is nothing to send.
-    val callInSendsPlace = connectFirst == null && offersCall(session) && !onCall.onAnywhere && text.isBlank() && photos.isEmpty() && !loading
+    val callInSendsPlace = connectFirst == null && offersCall(session) && !onCall.onAnywhere && text.isBlank() && photos.isEmpty() && !loading &&
+        !speech.waits(PhoneSpokenField.Message)
+    // At rest beside the pill with nothing to send, Send and the field's own end gap would only take the short hint's
+    // room, which beside a pill reading "1 new" on a 412 dp phone then held only "Ask fir…"; the capsule's 8 dp still
+    // keeps the words off its edge.
+    val restsEmpty = besideRest && text.isBlank() && photos.isEmpty() && !loading
+    // The microphone stands by while the keyboard is down, before Call or Send, or in dim Send's place. The small box
+    // beside the pill holds one button, so there it stands only where neither Call nor words to send do.
+    val offersMicrophone = offersMicrophone(session) && canMessage && connectFirst == null && !hides && (!besideRest || restsEmpty && !callInSendsPlace)
+    val microphoneForSend = offersMicrophone && !speech.waits(PhoneSpokenField.Message) && text.isBlank() && photos.isEmpty() && !loading
 
     val rounds by session.stripRounds.collectAsState()
 
@@ -305,10 +319,14 @@ fun MessageBox(
 
     // A read-only computer that hears messages takes plain words alone, so photos held from before hold Send until they
     // are removed rather than being dropped unsent; one that does not hear messages takes nothing from this box.
-    val canSend = canMessage && connectFirst == null && (canChange || photos.isEmpty()) && (text.isNotBlank() || photos.isNotEmpty()) && !loading
+    // Read as it is pressed, since spoken words may have come just now.
+    fun sendable() = canMessage && connectFirst == null && (canChange || photos.isEmpty()) && (field.text.isNotBlank() || photos.isNotEmpty()) && adding == 0 &&
+        !session.dictation.shown.value.waits(PhoneSpokenField.Message)
+    val canSend = sendable()
 
     fun send() {
-        if (!canSend) return
+        if (!sendable()) return
+        val text = field.text.toString()
         if (text.length > PhoneLimits.text) { problem = PhoneMessages.`phoneComposerTooLong`(); return }
         val words = text
         val pictures = photos.toList()
@@ -345,6 +363,8 @@ fun MessageBox(
             }
         }
     }
+
+    TakesSpeech(session.dictation, PhoneSpokenField.Message, { field.text.toString() }, { field.takeSpoken(it) }, ::send)
 
     // Beside the pill the capsule starts 8 dp after it; the lines above and under the capsule keep the whole row.
     val pill = if (besideRest) beside?.pillWidth ?: 0f else 0f
@@ -385,7 +405,7 @@ fun MessageBox(
                     beside.boxHeight = capsule.size.height / dpPx
                 } else Modifier)
                 .fillMaxWidth().floating(haze, RoundedCornerShape(24.dp), palette, frosted, over)
-                .then(if (onCall.on) Modifier.border(1.dp, palette.accent.copy(alpha = 0.5f), RoundedCornerShape(24.dp)) else Modifier).padding(PhoneTheme.space2)
+                .then(if (onCall.on || listens) Modifier.border(1.dp, palette.accent.copy(alpha = 0.5f), RoundedCornerShape(24.dp)) else Modifier).padding(PhoneTheme.space2)
                 .testTag(if (aside) "message-box-aside" else "message-box"),
         ) {
             if (photos.isNotEmpty()) {
@@ -395,12 +415,8 @@ fun MessageBox(
             // At the top, four lines tall, the first line centers on Photos and Send, which stand beside it: each control's
             // middle and the first line's middle share one line, at any font size.
             val firstLine = with(LocalDensity.current) { PhoneFonts.body.lineHeight.roundToPx() }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (listens) PhoneListeningRow(session.dictation, sends = true) else Row(verticalAlignment = Alignment.CenterVertically) {
                 val middle = if (onTop) Modifier.alignBy { it.measuredHeight / 2 } else Modifier
-                // At rest beside the pill with nothing to send, Send and the field's own end gap would only take the short
-                // hint's room, which beside a pill reading "1 new" on a 412 dp phone then held only "Ask fir…"; the capsule's
-                // 8 dp still keeps the words off its edge.
-                val restsEmpty = besideRest && text.isBlank() && photos.isEmpty() && !loading
                 if (canChange && !besideRest) {
                     IconButton(
                         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -421,8 +437,8 @@ fun MessageBox(
                             besideRest -> PhoneMessages.`phoneComposerAskPlaceholder`()
                             else -> PhoneMessages.`phoneComposerPlaceholder`()
                         }
-                        // Interrupt takes the field's end, so beside it shorter words stand where those would not fit whole.
-                        FittingHint(if (interruptible == null || connectFirst != null) listOf(hint) else listOf(hint, PhoneMessages.`shellPromptMessageShortest`()))
+                        // Shorter words stand where the hint would not fit whole.
+                        FittingHint(if (connectFirst != null) listOf(hint) else listOf(hint, PhoneMessages.`shellPromptMessageShortest`()))
                     }
                     BasicTextField(
                         state = field, enabled = connectFirst == null,
@@ -437,6 +453,7 @@ fun MessageBox(
                             .then(if (connectFirst == null) Modifier else Modifier.semantics { hintText = connectFirst })
                             .tabLeavesField().stylusField(LocalStylus.current)
                             .onFocusChanged { focused = it.isFocused }
+                            .then(caret.watch { field.text.toString() to field.selection.max })
                             .onPreviewKeyEvent { event ->
                                 if (event.type != KeyEventType.KeyDown) false
                                 else if (PhoneKeyCommand.Send.matches(event)) { send(); true }
@@ -448,7 +465,8 @@ fun MessageBox(
                 // of room beside this circle leaves 8 dp between the two circles.
                 interruptible?.let { InterruptButton(session, it.stopping, after = if (hides) 4.dp else PhoneTheme.space3, modifier = middle) }
                 if (hides) Box(middle) { HideKeyboardButton(circle = 40.dp, width = 40.dp + PhoneTheme.space3 * 2, height = 40.dp) }
-                if (callInSendsPlace) Box(middle) { PhoneCallButton(call) } else if (!restsEmpty) IconButton(
+                if (offersMicrophone) PhoneDictateButton(session, PhoneSpokenField.Message, caret, { field.text.toString() }, middle)
+                if (callInSendsPlace) Box(middle) { PhoneCallButton(call) } else if (!restsEmpty && !microphoneForSend) IconButton(
                     onClick = ::send, enabled = canSend,
                     modifier = middle.size(40.dp).background(if (canSend) palette.accent else palette.raised, CircleShape)
                         .testTag("send-button").semantics { contentDescription = PhoneMessages.`phoneCommonSend`() },
@@ -458,6 +476,7 @@ fun MessageBox(
             }
             if (!onItsSide) CallRow(session, onCall)
         }
+        PhoneDictationLines(session, PhoneSpokenField.Message)
         onCall.problem?.let { PhoneCallNotice(it, session.mac.collectAsState().value.name, onCall.elsewhere?.device, call, session.call::dismissProblem) }
         val line = when {
             loading -> PhoneMessages.`phoneComposerAddingPhotos`()

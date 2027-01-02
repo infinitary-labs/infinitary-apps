@@ -175,6 +175,8 @@ internal fun CardField(
     onTakePhoto: (() -> Unit)? = null,
     /** A picture pasted into the field joins its photos as Add photos' do (`takePictures`). */
     onPastePictures: ((pictures: List<Uri>, grant: Any) -> Unit)? = null,
+    /** The field's microphone, before send once there is something to send and in its place until then. */
+    speech: PhoneFieldSpeech? = null,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalPalette.current
@@ -193,14 +195,17 @@ internal fun CardField(
         val pointsAt = leading != null && !focused
         // With a stylus's room of four lines, the controls stand beside the first line, where the words start.
         val roomy = LocalStylusRoom.current
-        Box(Modifier.alpha(if (open) 1f else 0.5f).onGloballyPositioned(onPlaced)) {
+        val microphone = speech?.microphone?.takeIf { !hides }
+        val sendStands = microphone == null || canSend || speech.waits || words.isNotBlank()
+        if (speech?.listens == true) speech.blank()
+        else Box(Modifier.alpha(if (open) 1f else 0.5f).onGloballyPositioned(onPlaced)) {
             // The words keep clear of the controls inside the capsule's ends.
             PhoneField(
                 words, onType, PhoneMessages.`cardReplyHint`(), tag = "card-reply", enabled = open, shape = RoundedCornerShape(22.dp),
-                leading = (if (pointsAt) 44.dp else 0.dp) + (if (onAddPhotos != null) 44.dp else 0.dp), trailing = if (hides) 92.dp else 48.dp,
+                leading = (if (pointsAt) 44.dp else 0.dp) + (if (onAddPhotos != null) 44.dp else 0.dp), trailing = if (hides || microphone != null && sendStands) 92.dp else 48.dp,
                 hintOnOneLine = true, minLines = if (roomy) 4 else 1,
                 // Nothing goes in while the card cannot change, and only while Add photos has room.
-                onPastePictures = onPastePictures, pastes = open && addsPhotos,
+                onPastePictures = onPastePictures, pastes = open && addsPhotos, caret = speech?.caret,
                 modifier = (if (focus != null) Modifier.focusRequester(focus) else Modifier).heightIn(max = room)
                     .onFocusChanged { focused = it.isFocused; onFocus(it.hasFocus) },
             )
@@ -228,7 +233,8 @@ internal fun CardField(
             val lit = open && canSend
             Row(Modifier.align(if (roomy) Alignment.TopEnd else Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
                 if (hides) HideKeyboardButton(circle = 32.dp, width = 44.dp, height = 48.dp)
-                IconButton(
+                microphone?.invoke(if (sendStands) Modifier else Modifier.width(48.dp))
+                if (sendStands) IconButton(
                     onClick = onSend, enabled = lit,
                     modifier = Modifier.size(48.dp).testTag("card-send")
                         .semantics { contentDescription = PhoneMessages.`phoneCardsSendReply`() },
@@ -240,6 +246,7 @@ internal fun CardField(
                 }
             }
         }
+        speech?.lines?.invoke()
         line?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = if (lineWarns) palette.warning else palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("reply-line")) }
         refusal?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("changes-off")) }
     }

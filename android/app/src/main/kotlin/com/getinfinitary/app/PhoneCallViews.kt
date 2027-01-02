@@ -76,20 +76,30 @@ import kotlin.math.sin
 /** The sound a call opens; a journey puts its own in, since an emulator's microphone hears nothing a test says. */
 internal var phoneCallSound: (Context, suspend () -> Boolean) -> PhoneCallAudio = ::PhoneCallSound
 
-/** Calls the first mate on the card in front, asking for the microphone the first time. */
+/** Makes the phone's sound for a call or a field that listens, which asks for the microphone the first time. */
 @Composable
-internal fun rememberPhoneCallDial(session: PhoneSession, card: () -> String?): () -> Unit {
+internal fun rememberPhoneSound(): () -> PhoneCallAudio {
     val context = LocalContext.current
-    val inFront by rememberUpdatedState(card)
     var asked by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> asked?.complete(granted) }
     // A window made again under the question would leave the call waiting on an answer that has nowhere to go.
     DisposableEffect(Unit) { onDispose { asked?.complete(microphoneOn(context)) } }
-    return {
-        if (!session.call.on) {
-            session.call.audio = phoneCallSound(context.applicationContext) {
+    return remember(context, microphone) {
+        {
+            phoneCallSound(context.applicationContext) {
                 microphoneOn(context) || CompletableDeferred<Boolean>().also { asked = it; microphone.launch(Manifest.permission.RECORD_AUDIO) }.await()
             }
+        }
+    }
+}
+
+/** Calls the first mate on the card in front. */
+@Composable
+internal fun rememberPhoneCallDial(session: PhoneSession, sound: () -> PhoneCallAudio, card: () -> String?): () -> Unit {
+    val inFront by rememberUpdatedState(card)
+    return {
+        if (!session.call.on && !PhoneCaptures.dictating) {
+            session.call.audio = sound()
             PhoneCaptures.dial(session.call) { session.call.start(inFront()) }
         }
     }
@@ -98,12 +108,13 @@ internal fun rememberPhoneCallDial(session: PhoneSession, card: () -> String?): 
 private fun microphoneOn(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-/** Whether the message box offers a call now. */
+/** Whether the message box offers a call now; while a field listens, Call stands by. */
 @Composable
 internal fun offersCall(session: PhoneSession): Boolean {
     val offered by session.homeOffersCalls.collectAsState()
     val off by session.changesOff.collectAsState()
-    return offered && off == null
+    val listens by session.dictation.shown.collectPart { it.listening != null }
+    return offered && off == null && !listens
 }
 
 @Composable
@@ -159,12 +170,19 @@ private fun PhoneCallTimer(call: PhoneCall, liveAt: Long?, modifier: Modifier = 
         modifier = modifier.testTag("call-time"))
 }
 
-/** The levels as drawn: up fast, down slowly, kept across frames. */
+/** A level as drawn: up fast, down slowly, kept across frames. */
+internal class PhoneDrawnLevel {
+    var level = 0.0; private set
+    fun step(now: Double) { level += (now - level) * (if (now > level) 0.35 else 0.1) }
+}
+
+/** Both sides of a call as drawn. */
 internal class PhoneCallLevels {
-    var captain = 0.0; private set
-    var mate = 0.0; private set
-    fun step(call: PhoneCall) { captain = ease(captain, call.captainLevel); mate = ease(mate, call.mateLevel) }
-    private fun ease(from: Double, to: Double) = from + (to - from) * (if (to > from) 0.35 else 0.1)
+    private val own = PhoneDrawnLevel()
+    private val others = PhoneDrawnLevel()
+    val captain: Double get() = own.level
+    val mate: Double get() = others.level
+    fun step(call: PhoneCall) { own.step(call.captainLevel); others.step(call.mateLevel) }
 }
 
 /** The clock each drawn frame reads, 0 and standing while the phone's animations are off. */
@@ -199,12 +217,13 @@ private fun PhoneCallWave(call: PhoneCall, working: Boolean, modifier: Modifier 
         when {
             call.speaking && !still -> voiceLine(palette.accent, now, levels.mate)
             working && (still || levels.captain < HEARD) -> workLine(palette.hot, now, still)
-            else -> captainBars(palette.accent, now, levels.captain)
+            else -> voiceBars(palette.accent, now, levels.captain)
         }
     }
 }
 
-private fun DrawScope.captainBars(color: Color, now: Double, level: Double) {
+/** The captain's voice as bars, on a call and while a field listens. */
+internal fun DrawScope.voiceBars(color: Color, now: Double, level: Double) {
     val count = (size.width / 5.dp.toPx()).toInt()
     val middle = count / 2.0
     val least = 2.dp.toPx()

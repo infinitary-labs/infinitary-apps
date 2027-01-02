@@ -6,6 +6,11 @@ export const mergeSourceSchema = z.strictObject({
   under: z.string().min(1),
   max: z.enum(["low", "medium"]),
   review: z.enum(["always", "medium", "none"]),
+  /**
+   * What each current direction's own words leave to the person, by its `d:` id: nothing, Careful
+   * work or this merge. Missing on an older answer, which then allows no merge beside a direction.
+   */
+  asks: z.record(z.string(), z.enum(["no", "careful", "yes"])).optional(),
 });
 
 export const authorMergeSchema = z.object({

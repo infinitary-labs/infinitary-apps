@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "direction-asks-before-merge",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A direction that asks first now outranks one that lets work merge",
+      "body": "When a crewmate offers a merge, it now answers for each of your directions. If one leaves the merge to you, such as always asking about Careful work, the merge waits for your click, even when another direction or your project's setting allows it and the work passed its review. The merge card names the direction that asks.",
+      "noPicture": "The merge card keeps the layout and the line it already had; only when it waits for you changed.",
+      "noDocsSite": "The Projects page already says that a merge waits for your click when your directions say to ask.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

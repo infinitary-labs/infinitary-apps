@@ -202324,6 +202324,20 @@
                           "medium",
                           "none"
                         ]
+                      },
+                      "asks": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "enum": [
+                            "no",
+                            "careful",
+                            "yes"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -209241,6 +209255,20 @@
                               "medium",
                               "none"
                             ]
+                          },
+                          "asks": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "string",
+                              "enum": [
+                                "no",
+                                "careful",
+                                "yes"
+                              ]
+                            }
                           }
                         },
                         "required": [

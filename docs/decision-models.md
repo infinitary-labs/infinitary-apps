@@ -384,8 +384,10 @@ The listed uses are:
   The author must consider every restriction, not combine partial permissions, and leave the merge to the person when unsure.
   A ban, a request to ask first or an exception wins even in a project that merges on its own.
   The author answers the same card call with `auto_merge` and, for a yes, `merge_source` citing the facts and one authorizing direction or the project setting.
+  Its `asks` says of each current direction whether its words leave this merge to the person, leave Careful work to them, or neither.
   These private fields are not story text or a merge effect.
-  The host checks the cited authority, the risk route and the version; it does not interpret the person's prose a second time.
+  The host checks those answers, the cited authority, the risk route and the version; it does not interpret the person's prose a second time.
+  A direction that asks wins over every permission, and one left out counts as an ask.
   See [delivery rigor](delivery-rigor.md) for the guards and [saved data](saved-data-compatibility.md#a-merge-answers-card-words-and-facts) for the ledger.
   `pnpm score:merge` and the [offline comparison](merge-model-study.md) exercise historical model questions, not the live card author.
 - `action-review`, Review crew actions: under Automatic review, each crewmate command, web request and edit outside its working copy is asked `allow` or a block, reading the call, the task's goal, the captain's own words, the crewmate's newest work and the organization's review rules; anything but `allow` within 20 seconds stops the call (`docs/action-gate.md`, "The reviewer").

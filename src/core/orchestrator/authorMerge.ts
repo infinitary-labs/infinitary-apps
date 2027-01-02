@@ -17,13 +17,23 @@ export function permitsMerges(d: MergeDirection): boolean {
   return Boolean(d.heard) && d.origin === "captain-turn";
 }
 
-/** The author judges the words. Only the host can match that judgment to an authority and version. */
+/**
+ * The author judges the words. Only the host can match that judgment to an authority and version.
+ * Every direction needs an answer, and one that leaves this merge to the person wins over any
+ * permission: a passed review never settles an ask about Careful work.
+ */
 export function authorChoice(
   { autoMerge, mergeSource: source }: AuthorMerge,
   facts: string,
   { directions, start, projectMerges, risk, carefulPass, care }: Authority,
 ): MergeChoice {
   if (autoMerge !== true || !source || source.facts !== facts || !risk) return "unsure";
+  const asks = (d: MergeDirection) => source.asks?.[`d:${d.id}`];
+  const asking = directions.find(
+    (d) => asks(d) === "yes" || (asks(d) === "careful" && care === "reviewed"),
+  );
+  if (asking) return `ask:d:${asking.id}`;
+  if (!directions.every(asks)) return "unsure";
   const levels = RISK_DIMENSIONS.map((dimension) => risk[dimension]?.level);
   if (levels.some((level) => level !== "low" && level !== "medium")) return "unsure";
   const medium = levels.includes("medium");

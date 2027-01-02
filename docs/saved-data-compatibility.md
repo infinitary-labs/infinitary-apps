@@ -1370,8 +1370,12 @@ No published view reads the column; undoing it drops the column and removes the 
 
 ## A merge answer's card words and facts
 
-The `merge` row in `decisions.facts_json` records the decision with version `author1`, the target head and the digests of the offer and its context (`mergeReceiptSchema`).
-On an accepted recommendation `source` keeps the citation and risk conditions, the optional `card` keeps the title, words and declared risk, and `digest` names which facts changed if an approval ends.
+The `merge` row in `decisions.facts_json` records the decision with version `author2`, the target head and the digests of the offer and its context (`mergeReceiptSchema`).
+On an accepted recommendation `source` keeps the citation,
+the risk conditions and what each direction asks,
+the optional `card` keeps the title,
+words and declared risk,
+and `digest` names which facts changed if an approval ends.
 `merge:d:<id>` names a direction and its revision, `none` leaves the project setting in charge, and `ask:author` holds even an automatic project.
 A start-set receipt keeps the original citation and any hold.
 An author recommendation is never a captain's click.

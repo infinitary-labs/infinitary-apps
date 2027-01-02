@@ -102,7 +102,11 @@ Directions are instructions to weigh with the work, not data to search: they nev
   which computer a task starts on,
   which model reviews a change,
   and whether a computer stays awake while it works.
-  At a merge offer the author recommends a merge under a confirmed direction or the project setting; the host checks the citation, ratings, review and version before acting.
+  At a merge offer the author recommends a merge under a confirmed direction or the project setting;
+  the host checks the citation,
+  what each direction leaves to the person,
+  ratings,
+  review and version before acting.
   The first mate applies the rest with its tools, and tells the captain when a direction asks for something neither can do.
 - A direction may name an open task whose finish retires it (`until`, docs/knowledge.md, "Kept until a task is done"), so it waits for whatever that task waits for: the host retires it when a change task's change ships (closed merged, landed or released, or a merge in it or its parts), or a task that ships nothing closes done after its own waits, such as a tag holding a build, and notes it on the task's timeline; it wakes the first mate once when the task closes any other way, leaving the direction standing (`DirectionsUntilTask`, `../src/core/orchestrator/directionsUntilTask.ts`).
   The named task is a typed fact the host holds, never a condition parsed from the wording.

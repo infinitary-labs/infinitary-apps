@@ -64,6 +64,7 @@ it("checks both project modes across answer, provenance, exact version, card ask
                         facts: same ? head : "previous",
                         max: "medium",
                         review: "none",
+                        asks: { "d:d-meter": "no" },
                       },
                     },
                     head,

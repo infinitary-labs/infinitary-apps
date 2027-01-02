@@ -1,3 +1,4 @@
+import { saidPart } from "@shared/i18n/said";
 import { expect, it } from "vitest";
 import { fakeCrewmate, METER_RISK, setup } from "../../../tests/helpers/crewHarness";
 import { forAuthor } from "../../../tests/helpers/mergeAuthor";
@@ -8,7 +9,7 @@ import type { MergeDirection } from "../decisions/mergeQuestion";
 import { DecisionStore } from "../storage/decisionStore";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
-import { MergeDirections } from "./mergeDirections";
+import { MergeDirections, mergeAnswerLine } from "./mergeDirections";
 import { mergeGate } from "./settleRefusals";
 
 const HEAD = "3379ba48f52c7bb148dec39110463c4d0b280d09";
@@ -163,6 +164,47 @@ it("allows a fresh recommendation only under its own authority, and never past a
         }
       }
   }
+  await h.supervisor.disposeAll();
+});
+
+it("leaves a merge to the person when any direction asks, even past a passed Careful review", async () => {
+  const { h, at, owner, task, merges } = harness();
+  const directions = owner();
+  const asking = { ...TESTS, id: "d-careful", text: "Always ask me before merging Careful work." };
+  at.directions = [TESTS, asking];
+  for (const setting of SETTINGS)
+    for (const rigor of ["quick", "standard", "reviewed"] as const)
+      for (const [says, holds] of [
+        ["no", false],
+        ["careful", rigor === "reviewed"],
+        ["yes", true],
+      ] as const)
+        for (const under of ["d:d-tests", "project"]) {
+          const record = task(setting);
+          h.tasks.updateFields(record().id, { policies: { rigor } }, "firstmate");
+          seedDelivery(h.tasks, record().id, {
+            headSha: HEAD,
+            reviewSha: HEAD,
+            reviewVerdict: "pass",
+          });
+          const { yes } = await forAuthor(directions, record(), CARD);
+          const receipt = await directions.offer(
+            record(),
+            undefined,
+            CARD,
+            METER_RISK,
+            yes(under, { "d:d-careful": says }),
+          );
+          const name = `${setting} ${rigor} ${under} ${says}`;
+          const granted = under === "d:d-tests" || setting === "merges by itself";
+          expect(merges(directions, record), name).toBe(granted && !holds);
+          if (!receipt) throw new Error(`No answer kept: ${name}`);
+          if (holds)
+            expect(mergeAnswerLine(receipt), name).toEqual({
+              words: saidPart("mergeDirectionAsk", { id: "d:d-careful" }),
+              revision: asking.revision,
+            });
+        }
   await h.supervisor.disposeAll();
 });
 

@@ -12,7 +12,8 @@ export const authorMergeParams = {
   ),
   merge_source: Type.Optional(
     zodParameter<NonNullable<AuthorMerge["mergeSource"]>>(mergeSourceSchema, {
-      description: "For auto_merge true, cite the returned facts, authority and risk conditions.",
+      description:
+        "For auto_merge true, cite the returned facts, authority and risk conditions, and what each direction asks.",
     }),
   ),
 };

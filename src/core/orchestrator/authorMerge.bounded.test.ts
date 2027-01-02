@@ -19,6 +19,7 @@ const source = {
   under: "d:repair",
   max: "medium",
   review: "medium",
+  asks: { "d:repair": "no" },
 } as const;
 const offer = {
   risk: Object.fromEntries(
@@ -102,4 +103,82 @@ it("only an explicit, fresh yes can use the cited permission, never a fallback p
                       : "unsure";
                 expect(choice).toBe(autoMerge && fresh ? authority : "unsure");
               }
+});
+
+/**
+ * Issue 4137: a low-risk direction merged a Careful change whose owner had also said to always ask
+ * about Careful work. A merge stands only once every direction is answered for, and an ask wins over
+ * any permission, the project's setting, a start setting and a passed review.
+ */
+it("never merges past a direction that leaves the merge to the person", () => {
+  const low: MergeDirection = { ...permission, id: "low", text: "Merge low-risk changes." };
+  const words: MergeDirection = { ...permission, id: "words", text: "Ask about Careful work." };
+  const readings = ["no", "careful", "yes", undefined] as const;
+  for (const care of ["quick", "standard", "reviewed"] as const)
+    for (const carefulPass of bool)
+      for (const review of ["always", "medium", "none"] as const)
+        for (const heard of bool)
+          for (const projectMerges of bool)
+            for (const start of [undefined, { id: low.id, revision: low.revision }])
+              for (const under of ["d:low", "d:words", "project"])
+                for (const own of readings)
+                  for (const other of readings)
+                    for (const order of bool) {
+                      const second = { ...words, heard: heard ? words.heard : undefined };
+                      const choice = authorChoice(
+                        {
+                          autoMerge: true,
+                          mergeSource: {
+                            ...source,
+                            under,
+                            review,
+                            asks: {
+                              ...(own ? { "d:low": own } : {}),
+                              ...(other ? { "d:words": other } : {}),
+                            },
+                          },
+                        },
+                        source.facts,
+                        {
+                          ...offer,
+                          directions: order ? [low, second] : [second, low],
+                          projectMerges,
+                          start,
+                          care,
+                          carefulPass,
+                        },
+                      );
+                      const name = JSON.stringify({
+                        care,
+                        carefulPass,
+                        review,
+                        heard,
+                        projectMerges,
+                        start,
+                        under,
+                        own,
+                        other,
+                      });
+                      const asking = [
+                        ...(own === "yes" || (own === "careful" && care === "reviewed")
+                          ? ["ask:d:low"]
+                          : []),
+                        ...(other === "yes" || (other === "careful" && care === "reviewed")
+                          ? ["ask:d:words"]
+                          : []),
+                      ];
+                      if (asking.length) {
+                        expect(asking, name).toContain(choice);
+                        continue;
+                      }
+                      const permitted =
+                        under === "project"
+                          ? projectMerges && !start
+                          : under === "d:low" || (heard && !start);
+                      const reviewed = review !== "always" || (carefulPass && care === "reviewed");
+                      const merge = under === "project" ? "none" : `merge:${under}`;
+                      expect(choice, name).toBe(
+                        own && other && permitted && reviewed ? merge : "unsure",
+                      );
+                    }
 });

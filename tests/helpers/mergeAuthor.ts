@@ -10,10 +10,20 @@ export function factsId(text: string): string {
   return id;
 }
 
-export function answerFor(text: string, under: string) {
+type Asks = NonNullable<NonNullable<AuthorMerge["mergeSource"]>["asks"]>;
+
+/** A yes that says no direction it was shown asks first, except as `asks` says. */
+export function answerFor(text: string, under: string, asks: Asks = {}) {
+  const shown = Object.keys(JSON.parse(text.match(/"asks":(\{[^}]*\})/)?.[1] ?? "{}"));
   return {
     autoMerge: true,
-    mergeSource: { facts: factsId(text), under, max: "medium", review: "none" },
+    mergeSource: {
+      facts: factsId(text),
+      under,
+      max: "medium",
+      review: "none",
+      asks: { ...Object.fromEntries(shown.map((id) => [id, "no" as const])), ...asks },
+    },
   } satisfies AuthorMerge;
 }
 
@@ -44,7 +54,7 @@ export async function forAuthor(
     if (!(error instanceof MergeFactsNeeded)) throw error;
     return {
       facts: JSON.parse(error.message.split("\n").at(-1) ?? ""),
-      yes: (under: string) => answerFor(error.message, under),
+      yes: (under: string, asks?: Asks) => answerFor(error.message, under, asks),
     };
   }
   throw new Error("No facts reached the author");

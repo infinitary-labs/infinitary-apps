@@ -281,7 +281,7 @@ describe("upgrading a rated merge", () => {
             expect(held().id).toBe(before);
             expect(held().reassess).toBeUndefined();
             expect(owner.current(record())).toMatchObject({
-              version: "author1",
+              version: "author2",
               choice: `merge:d:${KINDS.id}`,
             });
           } else {

@@ -172,6 +172,7 @@ function environments(): TaskEnvironments {
       name: () => "E2B",
       forgets: () => "E2B",
       refusal: () => undefined,
+      unable: () => standIn.refusal !== undefined,
       choose: () => {
         if (barred) throw new Error(barred);
         return first;
@@ -364,6 +365,20 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     expect(standIn.machines.size).toBe(0);
   });
 
+  // INF-25993's goal: "New tasks skip a marked account for the next one in the order".
+  it("starts in the next account once the first one's provider has refused the account", async () => {
+    const { task } = await project();
+    const app = environments();
+    standIn.refusal = { status: 402, message: "Add a card first." };
+    await expect(app.open(task)).rejects.toThrow("Add a card first.");
+    standIn.refusal = undefined;
+    first = "e2b-2";
+    asked = [];
+    await app.open(task);
+    expect(new Set(asked)).toEqual(new Set(["e2b-2"]));
+    expect(record().connection).toBe("e2b-2");
+  });
+
   // INF-23026's approved design, Remove: "brings their work home, deletes the sandboxes, then forgets
   // the key"; its tasks go on in the next account.
   it("has its work home when the person removes its account, and goes on in another", async () => {
@@ -373,7 +388,7 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     await run(enter, "git commit -q --allow-empty -m first", cwd);
     const [before] = standIn.machines.keys();
     first = "e2b-2";
-    await app.leave("e2b", [TASK], false);
+    await app.leave("e2b", [TASK], () => false);
     expect(await commits()).toBe("first");
     expect(standIn.machines.size).toBe(0);
 
@@ -390,7 +405,7 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     const { enter } = await app.open(task);
     await run(enter, "git commit -q --allow-empty -m first", cwd);
     key = "a key the provider refuses";
-    await expect(app.leave("e2b", [TASK], true)).rejects.toThrow(TasksStay);
+    await expect(app.leave("e2b", [TASK], () => true)).rejects.toThrow(TasksStay);
     expect(standIn.machines.size).toBe(1);
     key = KEY;
     await app.close(TASK);

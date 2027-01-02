@@ -4,6 +4,7 @@ import {
   Api,
   type Found,
   KEPT_SECONDS,
+  machineAnswer,
   type NewMachine,
   type Price,
   type Provider,
@@ -102,6 +103,7 @@ export class Agent37 implements Provider {
         idle_timeout_seconds: IDLE_SECONDS,
         auto_delete_seconds: KEPT_SECONDS,
       },
+      account: machineAnswer(),
     });
     return foundIn(body as Listed);
   }
@@ -148,6 +150,23 @@ export class Agent37 implements Provider {
     await this.#settled(`/v1/instances/${encodeURIComponent(handle)}/start`);
   }
 
+  /** Agent37 is paid ahead, and a balance that refills itself is never empty for long. */
+  async plan(): Promise<void> {
+    await this.#api.ask("/v1/billing", {
+      account: (_, body) => {
+        const { past_due, balance_usd, auto_top_up } = (body ?? {}) as {
+          past_due?: unknown;
+          balance_usd?: unknown;
+          auto_top_up?: { enabled?: unknown } | null;
+        };
+        const empty = typeof balance_usd === "number" && balance_usd <= 0;
+        return past_due === true || (empty && auto_top_up?.enabled !== true)
+          ? { unable: "" }
+          : undefined;
+      },
+    });
+  }
+
   /** The program inside keeps the time; Agent37 has nothing to renew. */
   async renew(): Promise<void> {}
 
@@ -162,7 +181,11 @@ export class Agent37 implements Provider {
   /** While a machine is falling asleep every other call to it is refused, for tens of seconds. */
   async #settled(path: string): Promise<void> {
     for (let attempt = 0; ; attempt++) {
-      const { status } = await this.#api.ask(path, { method: "POST", allow: [409] });
+      const { status } = await this.#api.ask(path, {
+        method: "POST",
+        allow: [409],
+        account: machineAnswer(),
+      });
       if (status !== 409) return;
       if (attempt === 60) throw providerFailed("the machine is still falling asleep", true);
       await new Promise((resolve) => setTimeout(resolve, 2000));

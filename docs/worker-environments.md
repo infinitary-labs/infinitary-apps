@@ -407,8 +407,14 @@ Runs on says only Cloud sandbox, and names no account.
 - **The code goes only where the person let it.**
   An account takes a project's task when it is connected and not paused, its Use on serves the project, and the person clicked Allow for that project and that account.
   `CloudMachines` asks again before every create, start and renewal; a pause alone lets a running machine go on.
-- **A new task takes the first account in the person's order that can take it** (`choose`): one known unable, by its pause, its refused key or its full limit, is passed over.
+- **A new task takes the first account in the person's order that can take it** (`choose`):
+  one known unable,
+  by its pause,
+  its refused key,
+  its provider's refusal of the account or its full limit,
+  is passed over.
   A provider that fails while it starts a machine is not, so the task says why and no second provider is tried.
+  Where it failed by refusing the account, that start leaves no record of a machine, so the task's next start takes the next account.
 - **A started task keeps its account**, in `environment.json` alone, and closing it uses that account's key.
   Where the account is removed, the task's work comes home first and its next command goes to another account by the same rules.
 - **The monthly limit** is one total for all the account's projects in one calendar month.
@@ -424,6 +430,7 @@ its Use on,
 the project's yes,
 a pause,
 a refused key,
+an account whose provider makes it no sandbox,
 room under the limit or a model that works there (`CloudHolds`,
 `src/core/orchestrator/cloudHold.ts`).
 A task Automatic sent there by a standing direction never waits: it starts on a computer ([When Automatic picks it](helper/runs-on-a-cloud-sandbox.md#when-automatic-picks-it)).

@@ -1,0 +1,36 @@
+name: tmp-kit-rounds
+on:
+  push:
+    branches: [tmp/kit-wsl-rounds]
+permissions:
+  contents: read
+jobs:
+  kit:
+    name: wsl round ${{ matrix.round }} with no kept copy
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [1, 2, 3, 4, 5, 6, 7, 8]
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WSL_UTF8: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 24 }
+      - name: Update WSL
+        run: |
+          wsl --update --web-download
+          wsl --version
+      - run: '"WORKENV_DRIVER_STATE=$env:RUNNER_TEMP\state" >> $env:GITHUB_ENV'
+      - uses: ./.github/actions/environment-images
+        with:
+          into: ${{ runner.temp }}\state\wsl\images
+      - name: Run the kit
+        run: node worker-environments/kit/run.ts --report "$env:RUNNER_TEMP/report.json" -- node "$pwd/worker-environments/drivers/windows/main.ts" --runtime wsl

@@ -4,14 +4,19 @@ import type { Forge } from "../forge";
 import type { CombineInput, MergedBase } from "./combine";
 import type { UnnamedBase } from "./unnamedBases";
 
-/** An open task's own branch, its newest pushed version, and the task, branch or both it was built on and goes into. */
+/**
+ * An open task's own branch and the task, branch or both it was built on and goes into. One not
+ * started yet has no branch, and still says what it goes into.
+ */
 export type OpenWork = {
-  branch: string;
-  head?: string;
+  branch?: string;
   onTask?: string;
   onBranch?: string;
   into?: string;
 };
+
+/** An open task's own branch and its newest recorded version, where one was pushed. */
+export type OpenVersion = { branch: string; head?: string };
 
 /** What a project's batches read of the tasks whose changes they carry: approvals, what each was built on, stories. */
 export type TaskReads = {
@@ -62,6 +67,11 @@ export type TaskReads = {
    * needs it (`LandedBranches`). Absent, none is known.
    */
   openWork?: (repo: RepoView) => OpenWork[];
+  /**
+   * Each open task's own branch of `repo` and its newest version, read once a look: any may hold
+   * a merged version with no record saying so. Absent, none is known.
+   */
+  openVersions?: (repo: RepoView) => OpenVersion[];
   /**
    * The approved version a task's work merged at, once it closed done. A
    * change built on its approved version then joins with no base left to

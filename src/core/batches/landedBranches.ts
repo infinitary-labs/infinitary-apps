@@ -1,14 +1,14 @@
 import type { BatchRecord } from "@shared/batches";
-import { forgeOf } from "@shared/forge";
 import type { Said } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { isSignInForgeFailure, isTransientForgeFailure } from "../forge";
 import { hostSaid } from "../workspace/fetchFailure";
 import { git, gitFailure, REMOTE_TIMEOUT_MS } from "../workspace/git";
+import { lacking, NO_LAZY_FETCH } from "../workspace/localFetch";
 import type { BatchesOptions } from "./batches";
 import { failedRead, whileAt } from "./failedRead";
 import { unanswered } from "./pushing";
-import type { OpenWork } from "./taskReads";
+import type { OpenVersion } from "./taskReads";
 import { outsideTurn } from "./turns";
 import { BATCH_WORDS } from "./words";
 
@@ -27,7 +27,7 @@ export const REFUSED_KEPT_MS = 7 * 24 * 60 * 60_000;
 
 export type LandedInput = {
   repoDir: string;
-  /** The address each of `entries` was merged at. */
+  /** Where the project lives, which each of `entries` was merged at. */
   remote: string;
   entries: readonly LandedBranch[];
   now: number;
@@ -38,7 +38,7 @@ export type LandedInput = {
   /** Whether the host has an open request from the branch or into it. */
   requested: (branch: string) => Promise<boolean>;
   /** The open tasks' versions, any of which may sit on a merged one with no record saying so. */
-  openWork: () => readonly OpenWork[];
+  openVersions: () => readonly OpenVersion[];
   /** A read or a delete that got no answer: the branch stays, and the next look tries again. */
   failed: (caught: unknown) => void;
   /** Bound on each command that reaches the host; a test shortens it. */
@@ -76,20 +76,27 @@ export async function removeLanded(input: LandedInput): Promise<LandedAnswer> {
     return new Map(
       listed.split("\n").flatMap((row) => {
         const [head, ref] = row.split("\t");
-        return head && ref ? [[ref, head] as const] : [];
+        return head && ref && refs.includes(ref) ? [[ref, head] as const] : [];
       }),
     );
   };
   const there = await heads(due.map(({ branch }) => branch));
-  for (const entry of due) {
+  const stands = ({ branch, head }: LandedBranch) => there.get(`refs/heads/${branch}`) === head;
+  answer.dropped.push(...due.filter((entry) => !stands(entry)));
+  const standing = due.filter(stands);
+  if (!standing.length) return answer;
+  let open: ReadonlySet<string>;
+  try {
+    open = await openCommits(input, heads, network);
+  } catch (caught) {
+    input.failed(caught);
+    return answer;
+  }
+  for (const entry of standing) {
     const { branch, head } = entry;
     const ref = `refs/heads/${branch}`;
-    if (there.get(ref) !== head) {
-      answer.dropped.push(entry);
-      continue;
-    }
+    if (open.has(head)) continue;
     try {
-      if (await carried(input, head, network)) continue;
       if (await input.requested(branch)) continue;
     } catch (caught) {
       input.failed(caught);
@@ -132,53 +139,52 @@ function refusal(caught: unknown): string {
 }
 
 /**
- * Whether an open task's version builds on `head`. One the branch work goes into already holds is
- * in every new branch, so nothing there tells of a change built on it.
+ * The commits an open task's version holds and the branches work goes into do not. What those
+ * branches hold is in every new branch, so it tells of no change built on it.
  */
-async function carried(
+async function openCommits(
   input: LandedInput,
-  head: string,
+  heads: (branches: readonly string[]) => Promise<Map<string, string>>,
   network: NonNullable<Parameters<typeof git>[2]>,
-): Promise<boolean> {
+): Promise<ReadonlySet<string>> {
   const { repoDir, remote } = input;
-  const holds = (version: string) =>
-    git(repoDir, ["merge-base", "--is-ancestor", head, version]).then(
-      () => true,
-      (caught: unknown) => {
-        if ((caught as { code?: unknown }).code === 1) return false;
-        throw caught;
-      },
+  const open = input.openVersions();
+  if (!open.length) return new Set();
+  const missing = new Set(
+    await lacking(
+      repoDir,
+      open.flatMap(({ head }) => head ?? []),
+    ),
+  );
+  const away = open.filter(({ head }) => head && missing.has(head)).map(({ branch }) => branch);
+  // A branch the host no longer has would fail the whole fetch.
+  const found = away.length ? await heads(away) : new Map<string, string>();
+  if (found.size)
+    // No ref is written: a combine beside this look reads the ones the batches share.
+    await git(
+      repoDir,
+      ["fetch", "--quiet", "--no-tags", "--no-write-fetch-head", remote, ...found.keys()],
+      network,
     );
-  const here = (version: string) =>
-    git(repoDir, ["rev-parse", "--quiet", "--verify", `${version}^{commit}`]).then(
-      (sha) => sha.trim(),
-      () => undefined,
-    );
-  const local = await here(head);
-  for (const branch of input.guarded) {
-    const tip = local && (await here(`refs/remotes/origin/${branch}`));
-    if (tip && (await holds(tip))) return false;
-  }
-  for (const { branch, head: pushed } of input.openWork()) {
-    if (pushed === head) return true;
-    if (pushed && !(await here(pushed)))
-      // No ref is written: a combine beside this look reads the ones the batches share.
-      await git(
-        repoDir,
-        ["fetch", "--quiet", "--no-tags", "--no-write-fetch-head", remote, `refs/heads/${branch}`],
-        network,
-      ).catch((caught: unknown) => {
-        // i18n-exempt: git's own words, matched and never shown
-        if (!gitFailure(caught).includes("couldn't find remote ref")) throw caught;
-      });
-    // A commit that is here comes with every commit it builds on.
-    if (!(local ?? (await here(head)))) continue;
-    for (const version of [pushed, `refs/heads/${branch}`]) {
-      const sha = version && (await here(version));
-      if (sha && (await holds(sha))) return true;
-    }
-  }
-  return false;
+  // A version is here with every commit it builds on, or not at all.
+  const here = async (names: readonly string[]) => {
+    const told = await git(repoDir, ["cat-file", "--batch-check=%(objectname)"], {
+      env: NO_LAZY_FETCH,
+      input: names.map((name) => `${name}\n`).join(""),
+    });
+    return told.split("\n").filter((line) => /^[0-9a-f]+$/.test(line));
+  };
+  const versions = await here([
+    ...open.flatMap(({ branch, head }) => [...(head ? [head] : []), `refs/heads/${branch}`]),
+    ...found.values(),
+  ]);
+  if (!versions.length) return new Set();
+  const held = await here([...input.guarded].map((branch) => `refs/remotes/origin/${branch}`));
+  const listed = await git(repoDir, ["rev-list", "--stdin"], {
+    env: NO_LAZY_FETCH,
+    input: [...versions, ...held.map((tip) => `^${tip}`)].map((line) => `${line}\n`).join(""),
+  });
+  return new Set(listed.split("\n"));
 }
 
 /** The list once an answer is on it; undefined when nothing is left to delete. */
@@ -204,18 +210,10 @@ export function afterLook(
   return left.length ? left : undefined;
 }
 
-/** One project's address, however git is told to reach it. */
-function addressOf(origin: string | null | undefined): string | undefined {
-  const { host, owner, name } = forgeOf(origin);
-  return host && owner && name
-    ? JSON.stringify([host, owner.toLowerCase(), name.toLowerCase()])
-    : (origin ?? undefined);
-}
-
 type LandedOwner = {
   options: Pick<
     BatchesOptions,
-    "repos" | "now" | "forgeFor" | "live" | "openWork" | "landedBranches" | "note"
+    "repos" | "now" | "forgeFor" | "live" | "openWork" | "openVersions" | "landedBranches" | "note"
   >;
   failed: (repoId: string, caught: unknown) => void;
   /** One short turn at a project's record. */
@@ -249,14 +247,17 @@ export class LandedBranches {
   private async run(repo: RepoView): Promise<void> {
     const { options } = this.owner;
     const { origin } = repo;
-    const entries = (this.owner.record(repo.id).landedBranches ?? []).filter(
-      (entry) => entry.origin === origin,
+    if (!origin) return;
+    const entries = (this.owner.record(repo.id).landedBranches ?? []).filter((entry) =>
+      options.repos.sameAddress(entry.origin, origin),
     );
-    if (!origin || !entries.length) return;
+    if (!entries.length) return;
     const forge = options.forgeFor(repo);
     // Another project of this home may live at the same address.
-    const address = addressOf(origin);
-    const here = () => options.repos.list().filter((other) => addressOf(other.origin) === address);
+    const here = () =>
+      options.repos
+        .list()
+        .filter((other) => other.origin && options.repos.sameAddress(other.origin, origin));
     const openWork = () => here().flatMap((other) => options.openWork?.(other) ?? []);
     const now = options.now();
     const answer = await (options.landedBranches ?? removeLanded)({
@@ -289,7 +290,7 @@ export class LandedBranches {
           throw new Error("this host cannot list the requests into a branch");
         return (await forge.changeFor(branch)) !== null || (await forge.hasChangeInto(branch));
       },
-      openWork,
+      openVersions: () => here().flatMap((other) => options.openVersions?.(other) ?? []),
       failed: (caught) => console.warn(`[batches] ${repo.id}: ${failedRead(caught)}`),
     });
     if (!answer.removed.length && !answer.dropped.length && !answer.refused.length) return;

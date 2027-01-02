@@ -11,9 +11,9 @@ it("keeps a merged change's branch by what the project's open tasks build on and
   let versions: string[] = [];
   const at = home((forge) => ({
     ...standInGit(forge),
-    landedBranches: async ({ entries, kept: keeps, openWork }) => {
+    landedBranches: async ({ entries, kept: keeps, openVersions }) => {
       kept.push(...entries.filter(keeps).map(({ branch }) => branch));
-      versions = openWork().flatMap(({ head }) => head ?? []);
+      versions = openVersions().flatMap(({ head }) => head ?? []);
       return { removed: [], dropped: [], refused: [] };
     },
   }));
@@ -46,6 +46,13 @@ it("keeps a merged change's branch by what the project's open tasks build on and
     branch: "fm/into0001",
     shape: { into: "epic/meter" },
   });
+  // Filed, not started: a task has a branch of its own only once it starts.
+  insertTask(at.tasks, {
+    id: "wait0001",
+    repoId: REPO,
+    branch: null,
+    shape: { into: " fm/queued " },
+  });
   insertTask(at.tasks, {
     id: "othr0001",
     repoId: "repo-other",
@@ -59,11 +66,12 @@ it("keeps a merged change's branch by what the project's open tasks build on and
       entry("open0001"),
       entry("base0001"),
       entry("gone0001", "epic/meter"),
+      entry("gone0002", "fm/queued"),
       entry("elsewhr1"),
     ],
   });
   await at.pass();
   await at.batches().fitted(REPO);
-  expect(kept).toEqual(["fm/open0001", "fm/base0001", "epic/meter"]);
+  expect(kept).toEqual(["fm/open0001", "fm/base0001", "epic/meter", "fm/queued"]);
   expect(versions).toContain(EXPORT.head);
 });

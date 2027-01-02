@@ -5329,6 +5329,7 @@ A reviewed pull request's branch is its author's and is never listed,
 whether it is in a fork or in the project itself (`BatchChange.fork`),
 and a branch a batch merged before this list existed is on no list,
 so neither is touched.
+An address that changed only in how git reaches the project, such as from https to ssh, is the same project (`RepoRegistry.sameAddress`), so its list still counts.
 A branch that merges again in a later batch is listed at that batch's version alone.
 
 Each hourly look for leftover batch branches also looks at this list (`LandedBranches`, `src/core/batches/landedBranches.ts`), beside the project's pass, so no approval waits for it.
@@ -5339,7 +5340,8 @@ A branch stays for now, and the next look asks again, while:
 
 - its task is open;
 - an open pull request starts from it or goes into it (`Forge.changeFor`, `Forge.hasChangeInto`);
-- an open task was built on it or goes into it, by its record, or has a pushed or local version with the merged version in its history;
+- an open task was built on it or goes into it, by its record, a task not started yet included;
+- an open task's pushed or local version has the merged version in its history, which one question to git answers for every open task and every branch of a look;
 - a change in line or in the open batch is built on it;
 - a read of any of these failed.
 
@@ -5361,6 +5363,7 @@ Evidence:
 `src/core/batches/landedBranches.test.ts`,
 on a real bare repository:
 every mix of the facts that keep a branch,
+the default branch and a fork's,
 a push between the look and the delete,
 a refusal through its 7 days,
 a connection dropped at each call,

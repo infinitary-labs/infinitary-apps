@@ -4,7 +4,7 @@
       "id": "merged-branches-deleted",
       "kind": "improvement",
       "title": "Finished branches go after a batch merges",
-      "body": "When a project merges in batches, the branch of each merged change is now deleted where the project lives once its task has closed. A branch stays if someone pushed to it after the merge, or while an open pull request or task still needs it. Branches merged before this update are left alone. A merged change now links to its commit.",
+      "body": "When a project merges in batches, the branch of each merged change is now deleted where the project lives once its task has closed. A branch stays if someone pushed to it after the merge, or while an open pull request or task still needs it. The branch of a pull request your crew only reviewed is its author's and always stays. Branches merged before this update are left alone. A merged change now links to its commit.",
       "area": "projects",
       "noPicture": "Branches are deleted where the project lives, and the merged change's link looks the same.",
       "docsSite": [

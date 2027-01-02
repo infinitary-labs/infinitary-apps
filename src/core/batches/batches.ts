@@ -143,7 +143,10 @@ export type { BatchHeld } from "./batchRepairs";
 export { BATCH_WORDS, type BatchPassedRefusal, batchTitle, NO_DECLARED_FIX_REFUSAL };
 
 export type BatchesOptions = TaskReads & {
-  repos: Pick<RepoRegistry, "get" | "list" | "recordBatch" | "recordBatchAsks" | "endNoChecks">;
+  repos: Pick<
+    RepoRegistry,
+    "get" | "list" | "recordBatch" | "recordBatchAsks" | "endNoChecks" | "sameAddress"
+  >;
   forgeFor: (repo: RepoView) => Forge;
   now: () => number;
   /**

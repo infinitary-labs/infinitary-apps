@@ -18,12 +18,15 @@ import {
 } from "../../../tests/helpers/combineHost";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { type Forge, type ForgeChange, ForgeError } from "../forge";
+import { gitStarts } from "../workspace/gitStarts";
+import { sameProject } from "../workspace/repoFolders";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { Batches } from "./batches";
 import { type LandedBranch, LandedBranches, REFUSED_KEPT_MS } from "./landedBranches";
 import { LEFTOVER_LOOK_MS } from "./leftovers";
-import type { OpenWork } from "./taskReads";
+import { merged } from "./line";
+import type { OpenVersion, OpenWork } from "./taskReads";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -43,6 +46,8 @@ vi.setConfig({ testTimeout: 60_000 });
 // tried daily and dropped after 7 days."
 
 const REPO = "repo-meter";
+/** Where the project says it lives, since only a known host takes batches; git reaches `Host.bare`. */
+const ORIGIN = "https://github.com/mae/meter.git";
 const HOUR = 60 * 60_000;
 const DAY = 24 * HOUR;
 
@@ -57,6 +62,7 @@ function looking(
     workingBranch?: string;
     live?: (taskId: string) => boolean;
     openWork?: OpenWork[];
+    openVersions?: OpenVersion[];
     line?: Partial<BatchChange>[];
     from?: (branch: string) => Promise<boolean>;
     into?: (branch: string) => Promise<boolean>;
@@ -91,11 +97,16 @@ function looking(
   } as unknown as Forge;
   const branches = new LandedBranches({
     options: {
-      repos: { get: repo, list: () => [repo()] } as unknown as RepoRegistry,
+      repos: {
+        get: repo,
+        list: () => [repo()],
+        sameAddress: (a: string, b: string) => sameProject(a, b, []),
+      } as unknown as RepoRegistry,
       now: () => clock.now,
       forgeFor: () => forge,
       live: says.live ?? (() => false),
       openWork: () => says.openWork ?? [],
+      openVersions: () => says.openVersions ?? [],
       note: (said: Said) => void notes.push(englishOf(said)),
     },
     failed: (_repoId, caught) => void failed.push(caught),
@@ -222,10 +233,12 @@ describe("the branch of a change its batch merged", () => {
           ...(has("an open task's record builds on it")
             ? [{ branch: "fm/recorded", onTask: branch }]
             : []),
+          ...(has("open work goes into it") ? [{ into: branch }] : []),
+        ],
+        openVersions: [
           ...(has("an open task's commits build on it")
             ? [{ branch: "fm/builds", head: builds }]
             : []),
-          ...(has("open work goes into it") ? [{ branch: "fm/goes-into", into: branch }] : []),
           { branch: "fm/beside", head: main },
         ],
         from: async () => {
@@ -255,6 +268,89 @@ describe("the branch of a change its batch merged", () => {
         })
         .map(({ branch }) => branch),
     );
+  });
+
+  it("stays when it is the default branch", async () => {
+    const at = host();
+    const head = run(at.bare, "rev-parse", "main");
+    const look = looking(at, [entry({ taskId: "task-main", branch: "main", head }, at)]);
+    await look.look();
+    expect(heads(at)).toContain("main");
+    expect(look.notes).toEqual([]);
+    expect(look.left()).toEqual([]);
+  });
+
+  it("stays when it is a fork's, though the project has a branch of that name and version", async () => {
+    const at = host();
+    const own = small(at, "own");
+    const forked = { ...small(at, "forked"), fork: "ada/meter" };
+    const record = merged(
+      {
+        line: [],
+        receipts: [],
+        leftOut: [],
+        open: { number: 14, origin: at.bare, members: [own, forked] },
+      } as unknown as BatchRecord,
+      new Map(),
+      AT,
+    );
+    const look = looking(at, record.landedBranches ?? []);
+    await look.look();
+    expect(heads(at)).toContain(forked.branch);
+    expect(heads(at)).not.toContain(own.branch);
+  });
+
+  it("goes when the branch work goes into holds its commits, which every new branch then does", async () => {
+    const at = host();
+    const one = small(at, "whole");
+    run(at.bare, "update-ref", "refs/heads/main", one.head);
+    run(at.home, "fetch", "--quiet", "origin");
+    const next = small(at, "next", one.head);
+    const look = looking(at, [entry(one, at)], { openVersions: [next] });
+    await look.look();
+    expect(look.failed).toEqual([]);
+    expect(heads(at)).not.toContain(one.branch);
+  });
+
+  it("stays while a version only the host has builds on it, asked once for any number of open tasks", async () => {
+    const counts: number[] = [];
+    for (const others of [0, 40]) {
+      const at = host();
+      const [one, two] = [small(at, "first"), small(at, "second")];
+      const next = small(at, "next", one.head);
+      const starts = vi.spyOn(gitStarts, "start");
+      const look = looking(at, [entry(one, at), entry(two, at)], {
+        openVersions: [
+          next,
+          { branch: "fm/gone", head: "a".repeat(40) },
+          ...Array.from({ length: others }, (_, n) => ({
+            branch: `fm/other-${n}`,
+            head: run(at.home, "rev-parse", "origin/main"),
+          })),
+        ],
+      });
+      await look.look();
+      counts.push(starts.mock.calls.length);
+      starts.mockRestore();
+      expect(look.failed).toEqual([]);
+      expect(heads(at)).toContain(one.branch);
+      expect(heads(at)).not.toContain(two.branch);
+      expect(look.left()).toEqual([entry(one, at)]);
+    }
+    expect(counts[0]).toBeGreaterThan(0);
+    expect(counts[1]).toBe(counts[0]);
+  });
+
+  it("goes when the project's address changed only in how git reaches it", async () => {
+    const at = host();
+    const one = small(at, "readdressed");
+    const ssh = "git@github.com:mae/meter.git";
+    for (const from of [dirname(ORIGIN), dirname(ssh)])
+      run(at.home, "config", "--add", `url.${dirname(at.bare)}/.insteadOf`, `${from}/`);
+    const look = looking(at, [{ ...entry(one, at), origin: ORIGIN }], { origin: ssh });
+    await look.look();
+    expect(heads(at)).not.toContain(one.branch);
+    expect(look.left()).toEqual([]);
   });
 
   it("stays when the host does not answer which version it is at", async () => {
@@ -359,9 +455,6 @@ describe("the branch of a change its batch merged", () => {
     expect(warned).not.toHaveBeenCalled();
   });
 });
-
-/** Where the project says it lives, since only a known host takes batches; git reaches `Host.bare`. */
-const ORIGIN = "https://github.com/mae/meter.git";
 
 /** GitHub with real git, where the batch's merge puts its version on the default branch. */
 class MergingHost extends GitBatchHost {

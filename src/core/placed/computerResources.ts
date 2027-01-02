@@ -19,6 +19,7 @@ import {
   resourceObservationSchema,
   validResourceMemory,
 } from "@shared/resources";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { heldMs, limitOnFreeTime } from "../heldTime";
 import { memoryUsedBytes } from "./memoryUsed";
@@ -161,57 +162,61 @@ export class ComputerResources {
     };
     // Keep a timed-out ask single-flight until it ends or the connection changes,
     // so a silent peer cannot accumulate outstanding requests on every refresh.
-    void Promise.resolve()
-      .then(() => {
-        if (expired || this.pending.get(deviceId) !== pending) return undefined;
-        const receipt = this.diskReceipt(deviceId);
-        watched = this.options.fseventsd?.() ?? true;
-        if (deviceId === null)
-          return this.options.local.read(receipt, watched ? undefined : { fseventsd: false });
-        return this.options.work.ask(
-          deviceId,
-          RESOURCE_ORDER,
-          !watched && listsChange(this.options.work.version(deviceId)?.changes, UNWATCHED_FSEVENTSD)
-            ? [receipt ?? null, { fseventsd: false }]
-            : receipt
-              ? [receipt]
-              : [],
-        );
-      })
-      .then((raw) => {
-        if (expired || this.pending.get(deviceId) !== pending) return;
-        const elapsed = this.age(began);
-        // The event loop may deliver an answer before an overdue timer callback.
-        if (elapsed < 0 || elapsed > RESOURCE_READ_TIMEOUT_MS) {
-          finish(this.failed(deviceId, "timeout", began));
-          return;
-        }
-        const parsed = resourceObservationSchema.safeParse(raw);
-        const previous = this.last.get(deviceId);
-        if (
-          !parsed.success ||
-          (parsed.data.status === "sampled" && !validResourceMemory(parsed.data.memory)) ||
-          (previous &&
-            (previous.epoch !== parsed.data.epoch || previous.sequence >= parsed.data.sequence))
-        ) {
-          finish(this.failed(deviceId, "invalid", began));
-          return;
-        }
-        this.last.set(deviceId, { epoch: parsed.data.epoch, sequence: parsed.data.sequence });
-        this.failures.delete(deviceId);
-        // A computer built before the skip still reads it; the home drops it.
-        const observation = watched ? parsed.data : withoutFseventsd(parsed.data);
-        this.held.set(deviceId, { ...began, observation });
-        finish(this.read(deviceId));
-      })
-      .catch(() => {
-        if (expired || this.pending.get(deviceId) !== pending) return;
-        finish(this.failed(deviceId, "unavailable", began));
-      })
-      .finally(() => {
-        lift();
-        if (this.pending.get(deviceId) === pending) this.pending.delete(deviceId);
-      });
+    background.start(
+      "read-computer-resources",
+      Promise.resolve()
+        .then(() => {
+          if (expired || this.pending.get(deviceId) !== pending) return undefined;
+          const receipt = this.diskReceipt(deviceId);
+          watched = this.options.fseventsd?.() ?? true;
+          if (deviceId === null)
+            return this.options.local.read(receipt, watched ? undefined : { fseventsd: false });
+          return this.options.work.ask(
+            deviceId,
+            RESOURCE_ORDER,
+            !watched &&
+              listsChange(this.options.work.version(deviceId)?.changes, UNWATCHED_FSEVENTSD)
+              ? [receipt ?? null, { fseventsd: false }]
+              : receipt
+                ? [receipt]
+                : [],
+          );
+        })
+        .then((raw) => {
+          if (expired || this.pending.get(deviceId) !== pending) return;
+          const elapsed = this.age(began);
+          // The event loop may deliver an answer before an overdue timer callback.
+          if (elapsed < 0 || elapsed > RESOURCE_READ_TIMEOUT_MS) {
+            finish(this.failed(deviceId, "timeout", began));
+            return;
+          }
+          const parsed = resourceObservationSchema.safeParse(raw);
+          const previous = this.last.get(deviceId);
+          if (
+            !parsed.success ||
+            (parsed.data.status === "sampled" && !validResourceMemory(parsed.data.memory)) ||
+            (previous &&
+              (previous.epoch !== parsed.data.epoch || previous.sequence >= parsed.data.sequence))
+          ) {
+            finish(this.failed(deviceId, "invalid", began));
+            return;
+          }
+          this.last.set(deviceId, { epoch: parsed.data.epoch, sequence: parsed.data.sequence });
+          this.failures.delete(deviceId);
+          // A computer built before the skip still reads it; the home drops it.
+          const observation = watched ? parsed.data : withoutFseventsd(parsed.data);
+          this.held.set(deviceId, { ...began, observation });
+          finish(this.read(deviceId));
+        })
+        .catch(() => {
+          if (expired || this.pending.get(deviceId) !== pending) return;
+          finish(this.failed(deviceId, "unavailable", began));
+        })
+        .finally(() => {
+          lift();
+          if (this.pending.get(deviceId) === pending) this.pending.delete(deviceId);
+        }),
+    );
     return result;
   }
 
@@ -233,31 +238,34 @@ export class ComputerResources {
       expired = true;
       if (this.idle.get(deviceId) === request) accept();
     });
-    void Promise.resolve()
-      .then(() =>
-        deviceId === null
-          ? this.options.local.readDisk?.(receipt)
-          : this.options.work.ask(deviceId, DISK_ORDER, receipt ? [receipt] : []),
-      )
-      .then(
-        (raw) => {
-          if (expired || this.idle.get(deviceId) !== request) return;
-          const elapsed = this.age(began);
-          const parsed = diskObservationSchema.safeParse(raw);
-          accept(
-            elapsed >= 0 && elapsed <= RESOURCE_READ_TIMEOUT_MS && parsed.success
-              ? parsed.data
-              : undefined,
-          );
-        },
-        () => {
-          if (!expired && this.idle.get(deviceId) === request) accept();
-        },
-      )
-      .finally(() => {
-        lift();
-        if (this.idle.get(deviceId) === request) this.idle.delete(deviceId);
-      });
+    background.start(
+      "poll-disk",
+      Promise.resolve()
+        .then(() =>
+          deviceId === null
+            ? this.options.local.readDisk?.(receipt)
+            : this.options.work.ask(deviceId, DISK_ORDER, receipt ? [receipt] : []),
+        )
+        .then(
+          (raw) => {
+            if (expired || this.idle.get(deviceId) !== request) return;
+            const elapsed = this.age(began);
+            const parsed = diskObservationSchema.safeParse(raw);
+            accept(
+              elapsed >= 0 && elapsed <= RESOURCE_READ_TIMEOUT_MS && parsed.success
+                ? parsed.data
+                : undefined,
+            );
+          },
+          () => {
+            if (!expired && this.idle.get(deviceId) === request) accept();
+          },
+        )
+        .finally(() => {
+          lift();
+          if (this.idle.get(deviceId) === request) this.idle.delete(deviceId);
+        }),
+    );
   }
 
   /**

@@ -23,6 +23,7 @@ import {
   type VoiceMove,
 } from "@shared/voiceMoves";
 import { asTheVoice } from "../askedFromTheCommand";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import {
   CALL_SETUP,
@@ -493,7 +494,7 @@ export class Calls {
     for (const { timer } of call.moves.values()) clearTimeout(timer);
     call.moves.clear();
     call.opened?.session.close();
-    void call.trace.end(reason, detail);
+    background.start("end-trace", call.trace.end(reason, detail));
     call.listener.hear({
       kind: "state",
       callId: call.id,
@@ -663,18 +664,21 @@ export class Calls {
         { at, kind: "request", id: request.id, text, ...(replaces ? { replaces } : {}) },
       ]);
       const callTurn = call.turns.turnOf(request.id);
-      void this.options.firstMate
-        .converse({
-          text,
-          ...(call.cardId ? { visibleCardId: call.cardId } : {}),
-          spoken: true,
-          ...(replaces ? { replaces } : {}),
-          ...(callTurn ? { callTurn } : {}),
-          onAsk: (id) => {
-            askId = id;
-          },
-        })
-        .catch(() => this.failed(call, call.bridge.unsent(request.id)));
+      background.start(
+        "converse-in-call",
+        this.options.firstMate
+          .converse({
+            text,
+            ...(call.cardId ? { visibleCardId: call.cardId } : {}),
+            spoken: true,
+            ...(replaces ? { replaces } : {}),
+            ...(callTurn ? { callTurn } : {}),
+            onAsk: (id) => {
+              askId = id;
+            },
+          })
+          .catch(() => this.failed(call, call.bridge.unsent(request.id))),
+      );
       this.turn(call, [
         askId
           ? { at, kind: "asked", id: request.id, ask: askId }

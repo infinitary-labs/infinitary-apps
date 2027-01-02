@@ -25,6 +25,7 @@ import { customCheckRetry, customChecksAtOnce, runCustomChecks } from "@shared/c
 import { integrationsMcpKeyUnreadable } from "@shared/i18n/messages.generated";
 import type { WebSocket } from "ws";
 import type { AccountRef } from "../accounts/accountBackend";
+import { background } from "../background";
 import {
   approvedCustomApiCertificates,
   reviewCustomApiCertificateChoice,
@@ -204,7 +205,10 @@ export class CustomApiAccountOwner {
    * each one's live catalog is asked for; the form asks again on a change.
    */
   profiles() {
-    void this.catalogSource.want(["anthropic-messages", "openai-completions", "openai-responses"]);
+    background.start(
+      "want",
+      this.catalogSource.want(["anthropic-messages", "openai-completions", "openai-responses"]),
+    );
     return customCapabilityProfiles(this.catalog());
   }
 

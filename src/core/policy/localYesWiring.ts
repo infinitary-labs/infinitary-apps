@@ -1,4 +1,5 @@
 import { COMPUTER } from "@shared/deviceNames";
+import { background } from "../background";
 import { ownComputerName } from "../devices/computerName";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
@@ -24,11 +25,14 @@ export function startLocalYes(options: {
 }): { localYes: LocalYes; stop: () => void } {
   const { host, policy, emit } = options;
   let ownName: string = COMPUTER.One;
-  void ownComputerName({ packaged: host.app.packaged, env: process.env })
-    .then((named) => {
-      ownName = named;
-    })
-    .catch(() => undefined);
+  background.start(
+    "own-computer-name",
+    ownComputerName({ packaged: host.app.packaged, env: process.env })
+      .then((named) => {
+        ownName = named;
+      })
+      .catch(() => undefined),
+  );
   const required = () => policy.current().effective.requireLocalApproval === true;
   const localYes = createLocalYes({
     folder: options.paths.userData,
@@ -48,15 +52,18 @@ export function startLocalYes(options: {
         crewShell: (group) => options.shellGroups.of(group),
       });
       door = next;
-      void next.open().then(
-        () => {
-          if (door !== next) next.close();
-        },
-        (error) => {
-          next.close();
-          if (door === next) door = undefined;
-          console.warn("[local-yes] terminal unavailable", error);
-        },
+      background.start(
+        "open-next",
+        next.open().then(
+          () => {
+            if (door !== next) next.close();
+          },
+          (error) => {
+            next.close();
+            if (door === next) door = undefined;
+            console.warn("[local-yes] terminal unavailable", error);
+          },
+        ),
       );
     }
   };

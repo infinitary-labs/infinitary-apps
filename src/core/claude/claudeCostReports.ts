@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { background } from "../background";
 import type { ClaudeCallCost } from "./claudeCallUsage";
 import type { ForwardAnswer, ReportingSignal } from "./claudeReporting";
 
@@ -116,7 +117,9 @@ export class ClaudeCostReports {
   private listen(): Promise<Server> {
     if (this.server) return Promise.resolve(this.server);
     if (this.opening) return this.opening;
-    const server = createServer((req, res) => void this.receive(req, res));
+    const server = createServer((req, res) =>
+      background.start("receive-cost-report", this.receive(req, res)),
+    );
     // Claude's client reuses its connection and never resends a batch after a reset. With an
     // idle limit, a main-thread stall past it closes the connection before Node reads a batch
     // already waiting on it. The last attachment's close ends every connection.

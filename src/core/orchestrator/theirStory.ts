@@ -16,6 +16,7 @@ import type { MergeReview } from "@shared/mergeReview";
 import { FRAME_TEMPLATE_MAX_BYTES } from "@shared/plugins/frameDocument";
 import { splitSettleFacts } from "@shared/settleFacts";
 import { z } from "zod";
+import { background } from "../background";
 import {
   type AuthorStoryHost,
   type AuthorStoryMedia,
@@ -154,10 +155,13 @@ export class TheirStories {
     if (!kept) {
       if (!this.kept.has(at) && !this.loading.has(at)) {
         this.loading.add(at);
-        void this.read(card.taskId, theirs.file).then((read) => {
-          this.loading.delete(at);
-          if (read) loaded();
-        });
+        background.start(
+          "read-their-story",
+          this.read(card.taskId, theirs.file).then((read) => {
+            this.loading.delete(at);
+            if (read) loaded();
+          }),
+        );
       }
       return card;
     }

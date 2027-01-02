@@ -5,6 +5,7 @@ import {
 } from "@aws-sdk/client-bedrock-runtime";
 import { fromIni } from "@aws-sdk/credential-provider-ini";
 import { NOVA_VOICE_REGIONS } from "@shared/liveVoice";
+import { background } from "../background";
 import { computerRoots } from "../trustedRoots";
 import { bedrockEndpoint, savedBedrockAddress } from "./bedrock";
 import { bedrockProfileFailure } from "./bedrockProfile";
@@ -162,7 +163,10 @@ export function connectNova(
         },
       );
     // A call that ends before it reads the stream leaves this refusal unread.
-    answer.catch(() => {});
+    background.start(
+      "mark-nova-answer-handled",
+      answer.catch(() => {}),
+    );
     const timer = setTimeout(accepted, ANSWER_MS);
     try {
       await Promise.race([answer, open]);

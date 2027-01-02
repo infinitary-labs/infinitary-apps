@@ -7,6 +7,7 @@ import {
   SdkHttpError,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+import { background } from "../../../background";
 import { IntegrationOutcomeUnknown, PlaceError } from "../../binding";
 import type { GoogleKeptCalls, KeptCall } from "./keptCalls";
 
@@ -499,9 +500,12 @@ export function googleMcp(options: GoogleMcpOptions): {
       current = client;
       return client;
     })();
-    connecting.catch(() => {
-      connecting = undefined;
-    });
+    background.start(
+      "forget-failed-connect",
+      connecting.catch(() => {
+        connecting = undefined;
+      }),
+    );
     return connecting;
   };
 

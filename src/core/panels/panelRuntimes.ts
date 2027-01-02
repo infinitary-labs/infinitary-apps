@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import type { PanelKeptFile, SqlAnswer, SqlParam, StoreValue } from "@shared/personal/contracts";
 import { MIN_BACKGROUND_INTERVAL_MS } from "@shared/personal/manifest";
+import { background } from "../background";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import type { StoreSlice } from "../personal/personalStore";
 import {
@@ -348,7 +349,7 @@ class Runtime implements PanelRuntime {
     if (this.state === "disposed" || this.state === "stopped") return;
     this.state = "disposed";
     this.end(new Error(`"${this.identity.id}"'s background work was stopped by the app`));
-    void this.kill();
+    background.start("kill-panel-runtimes", this.kill());
     this.settings.onGone();
   }
 
@@ -404,7 +405,10 @@ class Runtime implements PanelRuntime {
         return;
       }
       case "ask":
-        void this.answer(message.ask, message.op, message.input);
+        background.start(
+          "answer-panel-runtimes",
+          this.answer(message.ask, message.op, message.input),
+        );
         return;
     }
   }
@@ -518,9 +522,12 @@ class Runtime implements PanelRuntime {
     loading?.reject(new PanelStoppedError(recorded));
     this.settings.onStop(recorded);
     if (!this.exited) {
-      void this.kill().then((termination) => {
-        this.settings.stops.terminated(this.identity, incidentId, termination);
-      });
+      background.start(
+        "kill-panel-runtimes",
+        this.kill().then((termination) => {
+          this.settings.stops.terminated(this.identity, incidentId, termination);
+        }),
+      );
     }
   }
 

@@ -12,6 +12,7 @@ import { cutText } from "@shared/textCut";
 import { zodRefusal } from "@shared/zodRefusal";
 import { z } from "zod";
 import { asTheCommand } from "../askedFromTheCommand";
+import { background } from "../background";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { EventJournal, type JournalEntry, type JournalLimits } from "../connection/journal";
 import { draftFor, draftsFor } from "../connection/reviewModelDraftCompatibility";
@@ -298,24 +299,27 @@ export class CommandDoor {
    * started asked, else as the captain while the switch is on.
    */
   readonly serve = (request: IncomingMessage, response: ServerResponse): void => {
-    void callerRefusalOf(request, this.options).then((refusal) => {
-      const { inbox } = this.options;
-      return this.options.channel.person(
-        request,
-        response,
-        refusal ??
-          (inbox.on
-            ? { captain: this.tool, inbox: inbox.door }
-            : {
-                refused: `${INFINITARY_COMMAND} is off in Settings → Integrations.`,
-                // Notes stay only while they are kept: never before the first
-                // turn-on, nor after Delete in Data (the captain's answer on F17).
-                help: inbox.kept
-                  ? "Turn it on in Settings → Integrations; your saved notes stay"
-                  : "Turn it on in Settings → Integrations",
-              }),
-      );
-    });
+    background.start(
+      "answer-command-door",
+      callerRefusalOf(request, this.options).then((refusal) => {
+        const { inbox } = this.options;
+        return this.options.channel.person(
+          request,
+          response,
+          refusal ??
+            (inbox.on
+              ? { captain: this.tool, inbox: inbox.door }
+              : {
+                  refused: `${INFINITARY_COMMAND} is off in Settings → Integrations.`,
+                  // Notes stay only while they are kept: never before the first
+                  // turn-on, nor after Delete in Data (the captain's answer on F17).
+                  help: inbox.kept
+                    ? "Turn it on in Settings → Integrations; your saved notes stay"
+                    : "Turn it on in Settings → Integrations",
+                }),
+        );
+      }),
+    );
   };
 
   /** The app quits: nothing more is kept, and a waiting watch answers now. */

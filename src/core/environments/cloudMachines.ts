@@ -8,6 +8,7 @@ import {
   refused,
 } from "../../../worker-environments/lib/protocol.ts";
 import type { Handlers } from "../../../worker-environments/lib/serve.ts";
+import { background, runsWithTheApp } from "../background.ts";
 import { KeyedTurns } from "../keyedTurns";
 import type { CloudSpendingStore } from "../storage/cloudSpendingStore";
 
@@ -144,10 +145,13 @@ export class CloudMachines {
       if (machine.until - this.#now() <= machine.leaseMs / 2)
         await this.#inTurn(id, () => this.#extend(id, machine));
       const command = await this.#of.driver.exec(id, words, values);
-      command.ended.then(over, () => {
-        over();
-        machine.doubted = true;
-      });
+      runsWithTheApp(
+        "note-cloud-command-ended",
+        command.ended.then(over, () => {
+          over();
+          machine.doubted = true;
+        }),
+      );
       return command;
     } catch (error) {
       over();
@@ -171,7 +175,7 @@ export class CloudMachines {
     try {
       const command = await this.#of.driver.exec(id, words);
       // git's relay runs as long as its machine, so it is the first to tell of one its provider stopped early.
-      command.ended.catch(doubt);
+      runsWithTheApp("doubt-ended-cloud-machine", command.ended.catch(doubt));
       return command;
     } catch (error) {
       doubt();
@@ -286,8 +290,11 @@ export class CloudMachines {
     const home = Math.min(HOME_MS, machine.leaseMs / 4);
     machine.stopClock = this.#later(Math.max(0, half > 0 ? half : left - home), () => {
       // i18n-exempt: a log line
-      this.#look(id, machine, half <= 0).catch((error) =>
-        this.#of.log?.(`${id}: ${String(error)}`),
+      background.start(
+        "look",
+        this.#look(id, machine, half <= 0).catch((error) =>
+          this.#of.log?.(`${id}: ${String(error)}`),
+        ),
       );
     });
   }

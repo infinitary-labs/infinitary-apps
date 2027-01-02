@@ -3,6 +3,7 @@ import { FILE_BYTES } from "@shared/ownChrome/wire";
 import { TASK_BROWSER_PAGES_MAX } from "@shared/taskBrowser";
 import { cutText } from "@shared/textCut";
 import { renderAppToolMentions } from "../axi/appToolWords";
+import { background } from "../background";
 import type { HostBrowserRefusal } from "../host";
 import { type AddressKind, neverReachable } from "./addresses";
 import { quoted, siteOf } from "./browserRecord";
@@ -358,7 +359,10 @@ export class PageNotices {
   /** A download being read for keys: the next answer waits a moment for it (`settled`), so it says where the file is. */
   reading(download: Promise<unknown>): void {
     this.read.add(download);
-    void download.finally(() => this.read.delete(download));
+    background.start(
+      "forget-read-download",
+      download.finally(() => this.read.delete(download)),
+    );
   }
 
   /**

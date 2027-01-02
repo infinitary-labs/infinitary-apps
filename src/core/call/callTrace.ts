@@ -3,6 +3,7 @@ import { mkdir, readdir, stat, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import type { CallOutput } from "@shared/liveVoice";
 import { isAlphaVersion } from "@shared/semver";
+import { background } from "../background";
 import { redactObserveText } from "../observe/redact";
 import { VOICE_INPUT_RATE, type VoiceClosedDetail } from "./voiceSession";
 
@@ -208,7 +209,10 @@ export function callTraces(dir: string, clock: () => number = Date.now): CallTra
           return file;
         });
         const text = `${JSON.stringify({ ms: at - from, event, ...fields })}\n`;
-        void stream.then((file) => file.write(text));
+        background.start(
+          "write-call-trace",
+          stream.then((file) => file.write(text)),
+        );
       };
       const write = (event: string, fields: Record<string, unknown> = {}, at = clock()) => {
         if (!ended && at - from < TRACE_MS) line(event, fields, at);

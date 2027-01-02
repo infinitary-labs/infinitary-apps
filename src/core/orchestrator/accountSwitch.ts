@@ -2,6 +2,7 @@ import { type Said, said, saidLine } from "@shared/i18n/said";
 import { failureSaid } from "@shared/i18n/saidError";
 import { offeringKey, type Slot } from "@shared/modelSlots";
 import { isOneActiveProvider } from "@shared/providers";
+import { background } from "../background";
 import { accountKeyOn, parseAccountKey } from "../placed/placedAccounts";
 import type { ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -248,7 +249,7 @@ export async function switchTaskAccount(
     moving.delete(taskId);
     host.broadcastCrewCounts();
     if (crossProviderMove) {
-      void deps.moveToProvider(taskId, crossProviderMove);
+      background.start("move-to-provider", deps.moveToProvider(taskId, crossProviderMove));
     }
   }
 }
@@ -298,27 +299,30 @@ export function runQueuedTaskAccountSwitch(
   const move: SwitchMove = queued.disconnect
     ? [taskId, target, { disconnect: true }]
     : [taskId, target];
-  void switchAccount(...move)
-    .then((answer) => {
-      if (!answer.ok) {
+  background.start(
+    "switch-account",
+    switchAccount(...move)
+      .then((answer) => {
+        if (!answer.ok) {
+          options.broadcastEvent({
+            type: "firstmate_note",
+            ...saidLine(answer.said),
+            taskId,
+          });
+          onFallback();
+        }
+      })
+      .catch((error) => {
+        const label = record ? `${record.key || record.id} "${record.title}"` : taskId;
         options.broadcastEvent({
           type: "firstmate_note",
-          ...saidLine(answer.said),
+          ...saidLine(
+            said("crewmateAccountSwitchFailed", { task: label, detail: failureSaid(error) }),
+          ),
           taskId,
         });
         onFallback();
-      }
-    })
-    .catch((error) => {
-      const label = record ? `${record.key || record.id} "${record.title}"` : taskId;
-      options.broadcastEvent({
-        type: "firstmate_note",
-        ...saidLine(
-          said("crewmateAccountSwitchFailed", { task: label, detail: failureSaid(error) }),
-        ),
-        taskId,
-      });
-      onFallback();
-    });
+      }),
+  );
   return true;
 }

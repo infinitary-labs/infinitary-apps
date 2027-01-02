@@ -32,6 +32,7 @@ import { isSlackAddress } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { isXAddress, X_DATA_FENCE, X_NAME } from "@shared/x";
 import { seatTool } from "../../../axi/appToolWords";
+import { background, runsWithTheApp } from "../../../background";
 import { type ProgramStarted, programSecretBroker } from "../../../secrets/programBroker";
 import type { KeyUnavailable, UseState } from "../../../secrets/requests";
 import { ANSWER_CHANGED, lookAtAction } from "../../answerWatch";
@@ -684,7 +685,7 @@ export function mcpIntegration(
     clearTimeout(link.idle);
     const owner = links.get(id);
     link.idle = setTimeout(() => {
-      if (links.get(id) === owner) void stop(id);
+      if (links.get(id) === owner) background.start("stop-mcp-integration", stop(id));
     }, idleMs);
     link.idle.unref?.();
     return link;
@@ -721,13 +722,16 @@ export function mcpIntegration(
     if (link.client.getProtocolEra() === "modern") {
       const subscription = await link.client.listen({ resourceSubscriptions: uris });
       link.subscription = subscription;
-      void subscription.closed.then((how) => {
-        if (how === "local" || link.subscription !== subscription) return;
-        // The stream dropped: changes since are not known, so a look starts again.
-        link.subscription = undefined;
-        link.listening = false;
-        link.generation = randomUUID().slice(0, 8);
-      });
+      runsWithTheApp(
+        "notice-dropped-subscription",
+        subscription.closed.then((how) => {
+          if (how === "local" || link.subscription !== subscription) return;
+          // The stream dropped: changes since are not known, so a look starts again.
+          link.subscription = undefined;
+          link.listening = false;
+          link.generation = randomUUID().slice(0, 8);
+        }),
+      );
     } else {
       for (const uri of uris) await link.client.subscribeResource({ uri });
     }
@@ -1070,7 +1074,7 @@ export function mcpIntegration(
         for (let running = renewed(); running; running = renewed())
           await running.catch(() => undefined);
         commit(() => {
-          void stop(id);
+          background.start("stop-mcp-integration", stop(id));
           // The lists first: a row left with them and the earlier sign-in lists again at its next use.
           update(id, { ...takeLists(link, lists, serverOf(id)), health: "ok" });
           replaced = takePlace(trying, made);
@@ -1101,7 +1105,7 @@ export function mcpIntegration(
       credits.forget(id);
       challenges.delete(id);
       const removed = servers.find((entry) => entry.id === id);
-      void stop(id);
+      background.start("stop-mcp-integration", stop(id));
       save(servers.filter((entry) => entry.id !== id));
       // Its sign-in goes with it: the server forgets it where it offers that, and Secrets either way.
       const { name = id, network = "public" } = removed ?? {};

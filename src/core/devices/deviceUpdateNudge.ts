@@ -36,6 +36,7 @@ import {
   type RemoteLoginPasswordQuestion,
   remoteLoginLineFacts,
 } from "@shared/remoteLogin";
+import { background } from "../background";
 import { RemoteLoginRefusedError } from "./remoteLogin";
 
 /**
@@ -360,14 +361,17 @@ export class DeviceUpdateNudge {
         this.refusals.set(deviceId, refusal.map(remoteLoginLineFacts));
       this.refresh(deviceId, refusal !== undefined);
     };
-    this.options.update(deviceId).then(
-      () => settled(),
-      (error: unknown) =>
-        settled(
-          error instanceof RemoteLoginRefusedError
-            ? error.said
-            : [error instanceof Error ? error.message : String(error)],
-        ),
+    background.start(
+      "update-device-update-nudge",
+      this.options.update(deviceId).then(
+        () => settled(),
+        (error: unknown) =>
+          settled(
+            error instanceof RemoteLoginRefusedError
+              ? error.said
+              : [error instanceof Error ? error.message : String(error)],
+          ),
+      ),
     );
   }
 

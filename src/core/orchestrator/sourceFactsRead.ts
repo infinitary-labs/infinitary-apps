@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { SelfSourceFacts } from "../selfSource/resolve";
 
 /**
@@ -48,7 +49,7 @@ export class SourceFactsRead {
   turnEnded(): void {
     if (!this.due || !this.read) return;
     this.due = false;
-    void this.start(this.read);
+    background.start("start-source-facts-read", this.start(this.read));
   }
 
   private start(read: () => Promise<SelfSourceFacts>): Promise<SelfSourceFacts> {

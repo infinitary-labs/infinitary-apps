@@ -6,6 +6,7 @@ import {
 } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel, UpdateStatus } from "@shared/update";
+import { background } from "../background";
 import type { UpdateChecker } from "./updateChecker";
 
 /**
@@ -29,21 +30,24 @@ export class AskedInstall {
     this.running = true;
     this.problem = null;
     this.from = from;
-    void this.updates
-      .install()
-      .then(
-        (result) => {
-          // Update later is no failure: the update waits, and the work carries on.
-          if (!result.ok && !result.later) this.problem = result.problem;
-        },
-        (error: unknown) => {
-          this.problem = error instanceof Error ? error.message : String(error);
-        },
-      )
-      .finally(() => {
-        this.running = false;
-        this.from = undefined;
-      });
+    background.start(
+      "install",
+      this.updates
+        .install()
+        .then(
+          (result) => {
+            // Update later is no failure: the update waits, and the work carries on.
+            if (!result.ok && !result.later) this.problem = result.problem;
+          },
+          (error: unknown) => {
+            this.problem = error instanceof Error ? error.message : String(error);
+          },
+        )
+        .finally(() => {
+          this.running = false;
+          this.from = undefined;
+        }),
+    );
   }
 
   /** Whether an update this started is still under way. */
@@ -213,20 +217,23 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
     }
     if (starting !== null) return before;
     starting = from ?? "";
-    void windowHere(window)
-      .then(async (here) => {
-        if (!here) {
-          problem = m.viewHomeUpdateNoWindow();
-          return;
-        }
-        await window.ask("install", from);
-      })
-      .catch((error: unknown) => {
-        problem = error instanceof Error ? error.message : String(error);
-      })
-      .finally(() => {
-        starting = null;
-      });
+    background.start(
+      "window-here",
+      windowHere(window)
+        .then(async (here) => {
+          if (!here) {
+            problem = m.viewHomeUpdateNoWindow();
+            return;
+          }
+          await window.ask("install", from);
+        })
+        .catch((error: unknown) => {
+          problem = error instanceof Error ? error.message : String(error);
+        })
+        .finally(() => {
+          starting = null;
+        }),
+    );
     return status();
   };
 

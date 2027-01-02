@@ -7,6 +7,7 @@ import {
   signInServingProject,
 } from "@shared/forgeAccounts";
 import * as m from "@shared/i18n/messages.generated";
+import { background } from "../background";
 import type { ForgeSignInFacts } from "./signInStore";
 import type { ForgeSignInsOptions } from "./signIns";
 
@@ -122,7 +123,7 @@ export function beforeSignOut(
   if (!record?.user && reach.options.recordsNoAccount?.(on)) {
     const name = reach.nameOf(key) ?? on;
     if (!record) throw new Error(m.settingsForgeAccountSignInAgain({ host: name }));
-    void reach.checkHost(key);
+    background.start("check-host", reach.checkHost(key));
     throw new Error(m.settingsForgeAccountUnconfirmed({ host: name }));
   }
   if (record?.user) reach.options.onAccountRemoved?.(on, record.user);

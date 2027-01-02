@@ -17,6 +17,7 @@ import {
   PHONE_LINK_NONE,
   PHONE_LINK_VERSION,
 } from "../../shared/phoneLink";
+import { background } from "../background";
 
 /**
  * The phone's door (docs/devices.md, "A phone that joins by its address"):
@@ -100,7 +101,7 @@ export class PhoneDoor {
     let door: PhoneDoor | undefined;
     const server = createServer((request, response) => {
       if (!door || signal?.aborted) response.destroy();
-      else void door.handle(request, response);
+      else background.start("handle", door.handle(request, response));
     });
     try {
       await new Promise<void>((resolve, reject) => {

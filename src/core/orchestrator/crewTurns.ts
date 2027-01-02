@@ -12,6 +12,7 @@ import {
   type TypedFailure,
   turnRefusalWords,
 } from "@shared/plainProblem";
+import { background } from "../background";
 import { computerBehind } from "../connection/contractChanges";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
@@ -718,13 +719,16 @@ export class CrewTurns {
       return;
     }
     const asked = this.core.options.machines?.confirm?.(task.id) ?? Promise.resolve(false);
-    void asked
-      .catch((caught: unknown) => {
-        const error = caught instanceof Error ? caught.message : String(caught);
-        console.warn(`[crew] could not ask whether ${task.id}'s turn still works: ${error}`);
-        return false;
-      })
-      .then((ended) => answered?.(ended));
+    background.start(
+      "confirm-turn-alive",
+      asked
+        .catch((caught: unknown) => {
+          const error = caught instanceof Error ? caught.message : String(caught);
+          console.warn(`[crew] could not ask whether ${task.id}'s turn still works: ${error}`);
+          return false;
+        })
+        .then((ended) => answered?.(ended)),
+    );
   }
 
   /**
@@ -1200,7 +1204,7 @@ export class CrewTurns {
       const { unsaved } = this.core;
       if (!report || options.interrupted) tellUntold();
       this.turnOver(task.id);
-      if (crashHeld) void this.renewals.tellCrashHeld(task.id);
+      if (crashHeld) background.start("tell-crash-held", this.renewals.tellCrashHeld(task.id));
       // A lost connection is told once per computer (docs/inbox.md, "A
       // computer that cannot reach the provider"), and so is its end: the
       // first turn there that goes through.
@@ -1301,7 +1305,10 @@ export class CrewTurns {
       // finished. A commit that fails keeps the task open and tells the
       // Firstmate instead (`commitFailed`), so it never reads as finished.
       if (!turnError && !options.interrupted && !quiet && ongoing) {
-        void commitLiveTurn(this.core, task, report || "ongoing work turn", ongoing);
+        background.start(
+          "commit-live-turn",
+          commitLiveTurn(this.core, task, report || "ongoing work turn", ongoing),
+        );
         return;
       }
       // Closing words are written now, after every steer the turn read; the rows it left unread are
@@ -1325,8 +1332,11 @@ export class CrewTurns {
           ? commitLiveTurn(this.core, task, report, personal)
           : undefined;
       const sort = (sorted: string) =>
-        void unsaved.attemptLater(task.id, "report-sort", () =>
-          this.sorting.sortReport(task, sorted, acts, declared),
+        background.start(
+          "attempt-later",
+          unsaved.attemptLater(task.id, "report-sort", () =>
+            this.sorting.sortReport(task, sorted, acts, declared),
+          ),
         );
       // Refused, the word of the end is told again whole; what it reads is settled above.
       const tellEnd = () => {
@@ -1388,7 +1398,7 @@ export class CrewTurns {
             // restart renumbers.
             // Its default moves the task to the app's pick when another
             // provider serves (INF-849); Open settings stays beside it.
-            void this.serving.presentSignInCard(task);
+            background.start("present-sign-in-card", this.serving.presentSignInCard(task));
           } else if (recoverContext) {
             // The fresh conversation carries the task on: a feed line, no wake.
             this.core.options.broadcastEvent({
@@ -1403,12 +1413,15 @@ export class CrewTurns {
           } else if (stuck && !accountTells && !stuckToldElsewhere) {
             // Stuck at its provider: the first mate is told once, with the ways
             // that can work, instead of the outage's own wakes.
-            void this.renewals.tellStuck(
-              task,
-              error,
-              retry?.since ?? this.core.now(),
-              released?.refusals ?? 0,
-              { serverReason, replyRefused },
+            background.start(
+              "tell-stuck",
+              this.renewals.tellStuck(
+                task,
+                error,
+                retry?.since ?? this.core.now(),
+                released?.refusals ?? 0,
+                { serverReason, replyRefused },
+              ),
             );
           } else if (
             (computerOutage ? computerOutage.first : firstFailure) &&
@@ -1451,11 +1464,14 @@ export class CrewTurns {
         ) {
           // Its own owner acts on it, with no sort.
         } else if (report && saved) {
-          void saved.then((committed) => {
-            const record = this.core.options.tasks.get(task.id);
-            if (committed && record && !TaskService.isClosed(record)) sort(report);
-            else tellUntold();
-          });
+          background.start(
+            "tell-turn-end",
+            saved.then((committed) => {
+              const record = this.core.options.tasks.get(task.id);
+              if (committed && record && !TaskService.isClosed(record)) sort(report);
+              else tellUntold();
+            }),
+          );
         } else if (report) {
           sort(report);
         }
@@ -1489,12 +1505,12 @@ export class CrewTurns {
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {
-      void this.renewals.recoverContext(task);
+      background.start("recover-context", this.renewals.recoverContext(task));
     } else if (this.core.options.tasks.get(task.id)?.shape?.model_switch) {
       // A switch to another model asked for mid-turn waits on the record and
       // runs at this boundary, ahead of a move to another computer, and
       // delivers what waits once the task reopens on its new model (INF-849).
-      void this.core.moves.runWaitingSwitch(task.id);
+      background.start("run-waiting-switch", this.core.moves.runWaitingSwitch(task.id));
     } else if (this.core.moves.runQueuedAccountSwitch(task, deliver)) {
       // Queued mid-turn account switch owns this idle boundary.
     } else if (this.core.options.tasks.get(task.id)?.shape?.computer_move?.phase === "waiting") {
@@ -1504,28 +1520,34 @@ export class CrewTurns {
       // is answering, leaves the next turn to start here (INF-7437).
       // Delivery waits for the look's answer, so a look that awaits
       // anything before it claims the pause never loses that race.
-      void this.core.moves.runComputerMove(task.id, deliver);
+      background.start("run-computer-move", this.core.moves.runComputerMove(task.id, deliver));
     } else if (this.core.options.tasks.get(task.id)?.shape?.effort_switch) {
       // A change of effort asked mid-turn reopens the same conversation at
       // the new effort here, after any reopen above that would carry it,
       // and delivers what waits once reopened (docs/task-record.md).
-      void this.core.moves.efforts.run(task.id, deliver);
+      background.start("run-efforts", this.core.moves.efforts.run(task.id, deliver));
     } else {
       deliver();
     }
     // What a move continues from if that computer goes out of reach later
     // (docs/helper.md, "Moving a task off a computer that is out of reach").
     if (this.core.facts.machineOf(task.id) !== LOCAL_MACHINE_ID)
-      void Promise.resolve()
-        .then(() => this.core.options.machines?.bringBranchHome(task.id))
-        .catch(() => undefined);
+      background.start(
+        "bring-branch-home",
+        Promise.resolve()
+          .then(() => this.core.options.machines?.bringBranchHome(task.id))
+          .catch(() => undefined),
+      );
     // Every idle boundary runs the one reconciler the tick runs.
     this.core.ladder.reconcileIdleTask(task.id, this.core.now());
     // The captain's kept merge approval runs once the crewmate's turn is
     // over; a no-op when none stands (FI3-304).
-    void this.core.settling.kept.runMergeAuthorization(task.id).catch((caught: unknown) => {
-      console.warn("[crew] kept merge could not run:", caught);
-    });
+    background.start(
+      "run-merge-authorization",
+      this.core.settling.kept.runMergeAuthorization(task.id).catch((caught: unknown) => {
+        console.warn("[crew] kept merge could not run:", caught);
+      }),
+    );
   }
 
   /** The crash holds the boot found, each told to the first mate once (`CrewRenewals.tellCrashHolds`). */

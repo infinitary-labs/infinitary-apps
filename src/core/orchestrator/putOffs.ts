@@ -10,6 +10,7 @@ import {
 } from "@shared/putOff";
 import { SAVED_PLAN_ACTIVITY } from "@shared/taskQueue";
 import { cutText } from "@shared/textCut";
+import { background } from "../background";
 import { appEventSource } from "../integrations/appEvents";
 import type { CardStore } from "../storage/cardStore";
 import type { InboxRow } from "../storage/inboxStore";
@@ -165,10 +166,13 @@ export class PutOffs {
     // the network; a rule that cannot take its place in its event would never
     // run, so its card comes back now rather than waiting on nothing.
     if (rule && spec?.kind === "event")
-      void this.rules?.placed(rule.id).then((placed) => {
-        if (!placed && this.host.cardStore.putOffOf(card.id)?.rule === rule.id)
-          this.raiseCard(card.id);
-      });
+      background.start(
+        "placed",
+        this.rules?.placed(rule.id).then((placed) => {
+          if (!placed && this.host.cardStore.putOffOf(card.id)?.rule === rule.id)
+            this.raiseCard(card.id);
+        }),
+      );
   }
 
   /**
@@ -442,7 +446,7 @@ export function waitThroughAutomation(
   putOffs.bindRules({
     create: (spec, prompt, card) =>
       scheduler.create(spec, prompt, true, undefined, undefined, { card }),
-    cancel: (id) => void scheduler.cancel(id),
+    cancel: (id) => background.start("cancel-scheduler", scheduler.cancel(id)),
     // The click's rule has no project, so a connection Use on limits is refused at the card's emit, not the click.
     checkEvent: (spec) => scheduler.checkEvent(spec, null),
     placed: (id) => scheduler.placed(id),

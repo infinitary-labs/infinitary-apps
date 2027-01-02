@@ -3,6 +3,7 @@ import {
   type TaskBrowserWatch,
   taskBrowserFrameSchema,
 } from "@shared/taskBrowser";
+import { background } from "../background";
 import type { HostBrowserFrame, HostBrowserPage } from "../host";
 
 /**
@@ -71,7 +72,7 @@ export class PicturePace<T> {
   push(value: T): void {
     if (this.ended) return;
     this.next = { value };
-    if (!this.busy) void this.run();
+    if (!this.busy) background.start("run-page-pictures", this.run());
   }
 
   /** The interval changed: a wait already begun ends by the new one, still counted from the last sent. */
@@ -108,7 +109,7 @@ export class PicturePace<T> {
     this.cancel = this.timer(left, () => {
       this.cancel = undefined;
       this.busy = false;
-      void this.run();
+      background.start("run-page-pictures", this.run());
     });
   }
 }
@@ -181,7 +182,9 @@ export class PageFeed {
 
   private stillAtRest(): void {
     this.cancelRest?.();
-    this.cancelRest = this.timer(PAGE_REST_MS, () => void this.takeStill());
+    this.cancelRest = this.timer(PAGE_REST_MS, () =>
+      background.start("take-still", this.takeStill()),
+    );
   }
 
   private async takeStill(): Promise<void> {

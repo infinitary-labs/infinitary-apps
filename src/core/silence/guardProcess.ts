@@ -1,4 +1,5 @@
 import { appendFile } from "node:fs/promises";
+import { background } from "../background";
 import { SilenceGuard } from "./guard";
 import { macMemory } from "./macMemory";
 import { MemoryGuard } from "./memoryGuard";
@@ -25,10 +26,13 @@ const send = connect((message) => {
   if (message.type === "guard") {
     if (guards || early) return;
     early = [];
-    void begin(message).then((begun) => {
-      guards = begun;
-      for (const waiting of early?.splice(0) ?? []) pass(waiting);
-    });
+    background.start(
+      "begin-server-guard",
+      begin(message).then((begun) => {
+        guards = begun;
+        for (const waiting of early?.splice(0) ?? []) pass(waiting);
+      }),
+    );
   } else if (guards) pass(message);
   else early?.push(message);
 });
@@ -65,7 +69,10 @@ async function guardServer(
 ): Promise<SilenceGuard | undefined> {
   const server = await serverProcess(order.pid);
   if (!server) {
-    void log("the system would not say which process the server is, so nothing guards it");
+    background.start(
+      "log",
+      log("the system would not say which process the server is, so nothing guards it"),
+    );
     return undefined;
   }
   return new SilenceGuard(
@@ -78,7 +85,11 @@ async function guardServer(
           ? startsByTask(order.pid, order.startsAgain.schtasks, order.startsAgain.label)
           : order.startsAgain && STARTS_ITSELF,
       tell: (events) => send({ type: "untold", events: [...events] }),
-      done: () => void logged().then(() => process.exit(0)),
+      done: () =>
+        background.start(
+          "exit-server-guard",
+          logged().then(() => process.exit(0)),
+        ),
       clock: () => performance.now(),
       now: Date.now,
       log,
@@ -115,7 +126,10 @@ async function guardMemory(
     });
   } catch (error) {
     // i18n-exempt: a line of the guard's own notes, never shown to a person
-    void log(`the memory limit cannot run: ${error instanceof Error ? error.message : error}`);
+    background.start(
+      "log",
+      log(`the memory limit cannot run: ${error instanceof Error ? error.message : error}`),
+    );
     return undefined;
   }
 }

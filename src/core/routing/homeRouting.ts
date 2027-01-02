@@ -4,6 +4,7 @@ import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import type { RunsIn } from "@shared/runsIn";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
+import { background } from "../background";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
 import { AccountSelectors, SelectionMarks, withheldModelsOf } from "../computers/accountChoice";
 import { ownAccountFacts } from "../computers/accountFacts";
@@ -200,7 +201,7 @@ export function startHomeRouting(options: {
   // The served starter list moves the starting levels with no release
   // (docs/model-lists.md, "The served starter list"): asked at start, then
   // once a day.
-  void servedStarters.refresh();
+  background.start("refresh-served-starters", servedStarters.refresh());
   ticker.register("served-starters", 60 * 60 * 1000, () => servedStarters.refresh());
   /**
    * The routing boundary: the sign-in gate, then the slot record, with the

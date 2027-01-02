@@ -3,6 +3,7 @@ import type { Card } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import type { Listing } from "@shared/listings";
+import { background } from "../background";
 import { savedWords, withdrawnBody, withdrawnWords } from "./consentWords";
 import { afterRead, turnedOn } from "./listingState";
 import type { PluginRecords } from "./pluginRecords";
@@ -66,8 +67,11 @@ export class AddedListings {
     if (changed) this.options.changed();
     for (const { id } of records.installed()) await this.tell(id);
     // Not waited for: whoever reads the list needs no word of another server's.
-    void this.readNotes(byId).catch((error: unknown) =>
-      console.warn("[infinitary] what an update brings was not kept:", error),
+    background.start(
+      "read-notes",
+      this.readNotes(byId).catch((error: unknown) =>
+        console.warn("[infinitary] what an update brings was not kept:", error),
+      ),
     );
   }
 

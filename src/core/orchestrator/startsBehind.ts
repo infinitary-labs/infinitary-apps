@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import type { CrewCore } from "./crewCore";
 import { namedModelDiffers, namedModelFor } from "./namedModel";
@@ -119,10 +120,13 @@ export class StartsBehind {
   private runBehind(taskId: string, start: () => Promise<void>): Promise<void> {
     const running = start();
     this.behind.set(taskId, running);
-    void running.finally(() => {
-      if (this.behind.get(taskId) === running) this.behind.delete(taskId);
-      this.startRan(taskId);
-    });
+    background.start(
+      "forget-behind-start",
+      running.finally(() => {
+        if (this.behind.get(taskId) === running) this.behind.delete(taskId);
+        this.startRan(taskId);
+      }),
+    );
     return running;
   }
 

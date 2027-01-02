@@ -1,6 +1,7 @@
 import { basename } from "node:path";
 import { CAPTURE_DEVICES, type CaptureDevice, captureDeviceOf } from "@shared/captureDevices";
 import type { CaptureStop } from "@shared/load";
+import { background } from "../background";
 import { inCrewShell } from "../placed/loopbackCaller";
 import { ProcessAttribution, type ProcessReading, readProcesses } from "../placed/processResources";
 import { type ProcessGroupOwner, processRoots } from "../placed/processRoots";
@@ -107,7 +108,7 @@ export class CaptureWatch {
 
   heard(text: string): void {
     const line = readPrivacyLogLine(text);
-    if (line) void this.read(line);
+    if (line) background.start("read-capture-watch", this.read(line));
   }
 
   /** Ends every program still paused, which nothing would ever let go once the app is gone. */

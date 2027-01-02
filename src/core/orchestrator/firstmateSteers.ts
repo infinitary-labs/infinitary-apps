@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { background, runsWithTheApp } from "../background";
 import type { ModelSession } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { DecisionCapture, ServedInput } from "./decisionCapture";
@@ -146,7 +147,10 @@ export class FirstmateSteers {
       this.heldSteers.push(held);
       // A read the agent heard already took it out of `held`. One nobody
       // heard, since the session was let go meanwhile, is as good as none.
-      void taken.then(() => this.giveBack(held));
+      runsWithTheApp(
+        "give-back-held-steer",
+        taken.then(() => this.giveBack(held)),
+      );
     }
   }
 
@@ -263,9 +267,12 @@ export class FirstmateSteers {
     this.host.expectRead(input.framed.text, []);
     const text = input.framed.text;
     const steer = first && session.steerFirst ? session.steerFirst(text) : session.steer(text);
-    steer.then(
-      () => this.host.decisions.noteSteer(input),
-      () => {},
+    background.start(
+      "note-delivered-steer",
+      steer.then(
+        () => this.host.decisions.noteSteer(input),
+        () => {},
+      ),
     );
   }
 }

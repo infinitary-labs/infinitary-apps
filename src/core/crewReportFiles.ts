@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
+import { background } from "./background";
 import { hostEnv } from "./hostEnv";
 import { ClaudeFiles, sessionIdsIn } from "./integrations/outsideDataFiles";
 import { TICK_PERIOD_MS, type Ticker } from "./orchestrator/ticker";
@@ -311,15 +312,18 @@ export function startHomeCrewReportFiles({
   });
   const unregister = ticker.register("crew-report-files", PASS_AFTER_MS, () => {
     unregister();
-    void files.sweep().then(
-      (done) => {
-        if (done && done.removed + done.refused > 0)
-          console.info(
-            `[infinitary] removed ${done.removed} crew status report files nothing names (${done.bytes} bytes), kept ${done.kept}, could not remove ${done.refused}`,
-          );
-      },
-      // i18n-exempt: a line in the app's own log, read in English like its others
-      (error) => console.warn("[infinitary] crew status report files were left alone:", error),
+    background.start(
+      "sweep-crew-report-files",
+      files.sweep().then(
+        (done) => {
+          if (done && done.removed + done.refused > 0)
+            console.info(
+              `[infinitary] removed ${done.removed} crew status report files nothing names (${done.bytes} bytes), kept ${done.kept}, could not remove ${done.refused}`,
+            );
+        },
+        // i18n-exempt: a line in the app's own log, read in English like its others
+        (error) => console.warn("[infinitary] crew status report files were left alone:", error),
+      ),
     );
   });
 }

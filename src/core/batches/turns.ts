@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { formatDurationShort } from "@shared/durationWords";
+import { background } from "../background";
 import { BATCH_TURN_WORDS, type TurnBehind } from "./words";
 
 /**
@@ -526,10 +527,13 @@ export class BatchTurns {
       over: false,
     };
     line.running = run;
-    void turn.start(run).then(() => {
-      line.running = undefined;
-      line.next();
-    });
+    background.start(
+      "run-next-turn",
+      turn.start(run).then(() => {
+        line.running = undefined;
+        line.next();
+      }),
+    );
   }
 
   /** What a write waits behind, as its step and a dropped write's answer name it. */

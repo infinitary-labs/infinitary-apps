@@ -16,6 +16,7 @@ import {
 } from "@shared/quota";
 import type { LimitRefusal } from "@shared/signIns";
 import { AntigravityHome } from "../antigravity/antigravityHome";
+import { background } from "../background";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import {
@@ -643,7 +644,8 @@ export function ownAllowance(
           vault.noteAccepted(accountId, "reading");
           // A plan other than the last reading's can change what the account
           // is offered: its list is read now.
-          if (plans.changed(accountId, plan)) void store.readAccount(accountId);
+          if (plans.changed(accountId, plan))
+            background.start("read-account", store.readAccount(accountId));
           // More left than when the allowance was refused: credits were
           // added, so the hold ends now.
           const room = sensed(accountId, windows);
@@ -659,7 +661,7 @@ export function ownAllowance(
         await spendingLimits(reason === "demand" || reason === "account-changed");
         return await refresh(reason);
       } finally {
-        void served.retryDeferred();
+        background.start("retry-deferred", served.retryDeferred());
       }
     },
     sensedLeft: (accountId) => sensedLeft.get(accountId),

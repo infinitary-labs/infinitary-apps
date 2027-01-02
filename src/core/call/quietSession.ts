@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { Reopened } from "./callTrace";
 import { OneStream } from "./novaVoice";
 import type { SpeechDetector } from "./speechDetector";
@@ -332,21 +333,24 @@ export async function openQuietVoice(input: {
       ...(list !== undefined ? { cards: list } : {}),
       ...(stillResumes ? { resume } : {}),
     };
-    void opening(carry).then(
-      (next) => {
-        if (done) {
-          next.close();
-          return;
-        }
-        session = next;
-        phase = "open";
-        openedAt = active = Date.now();
-        line.release(next);
-      },
-      (error: unknown) =>
-        finish(input.limited?.(error) ? "provider-limited" : "failed", {
-          error: failureOf(error),
-        }),
+    background.start(
+      "open-quiet-session",
+      opening(carry).then(
+        (next) => {
+          if (done) {
+            next.close();
+            return;
+          }
+          session = next;
+          phase = "open";
+          openedAt = active = Date.now();
+          line.release(next);
+        },
+        (error: unknown) =>
+          finish(input.limited?.(error) ? "provider-limited" : "failed", {
+            error: failureOf(error),
+          }),
+      ),
     );
   };
 
@@ -429,10 +433,13 @@ export async function openQuietVoice(input: {
           events.speaking?.(speech);
         }
       };
-      void detector.hears(pcm, events.scored).then(
-        read,
-        // A detector that fails hears speech, so nothing said is left waiting.
-        () => read(true),
+      background.start(
+        "hear-pcm",
+        detector.hears(pcm, events.scored).then(
+          read,
+          // A detector that fails hears speech, so nothing said is left waiting.
+          () => read(true),
+        ),
       );
     },
     setCard(next, cards) {

@@ -13,6 +13,7 @@ import { HOME } from "@shared/deviceNames";
 import { type InvokeRequest, invokeContract, type WorkInvokeChannel } from "@shared/ipc";
 import { requestRepeatsSafely } from "@shared/work";
 import { z } from "zod";
+import { background } from "../background";
 import { CHANGE_RECOVERY, changeRecoveryCheck } from "../session/workRecovery";
 import { AppendLog, type LineSpot, lineAt } from "../storage/appendLog";
 import { AwayFile } from "../storage/awayFile";
@@ -292,8 +293,14 @@ export class PlacedLedger {
     this.placeFile = placeIn(this.dir, this.onDisk);
     // A rewrite of the earlier answers under way may still look at this place,
     // and a quit asks only the files written now (`written`).
-    void this.callLog.inTurn(() => callLog.written());
-    void this.placeFile.inTurn(() => placeFile.written());
+    background.start(
+      "in-turn",
+      this.callLog.inTurn(() => callLog.written()),
+    );
+    background.start(
+      "in-turn",
+      this.placeFile.inTurn(() => placeFile.written()),
+    );
   }
 
   /**

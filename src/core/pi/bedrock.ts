@@ -11,6 +11,7 @@ import {
 } from "@earendil-works/pi-ai";
 import * as m from "@shared/i18n/messages.generated";
 import { BEDROCK_PROVIDER_ID, BEDROCK_SIGN_IN } from "@shared/providers";
+import { background } from "../background";
 import type { BedrockClaudeSetup } from "../claude/claudeAccess";
 import {
   type BedrockAddress,
@@ -45,36 +46,39 @@ export function bedrockExpired(code: string | undefined): boolean {
 /** Only re-resolve a named profile after a rejection before any output, never replay a stream. */
 function refreshOnce(open: () => AssistantMessageEventStream, signal?: AbortSignal) {
   const result = createAssistantMessageEventStream();
-  void (async () => {
-    let renewalRefusal: Extract<Parameters<typeof result.push>[0], { type: "error" }> | undefined;
-    for (const attempt of [0, 1]) {
-      let started = false;
-      for await (const event of open()) {
-        if (event.type !== "error") started = true;
-        if (
-          event.type === "error" &&
-          !started &&
-          attempt === 0 &&
-          !signal?.aborted &&
-          bedrockExpired(bedrockCode(event.error))
-        ) {
-          if (bedrockCode(event.error) === "BedrockProfileRenewalRejectedException")
-            renewalRefusal = event;
-          break;
-        }
-        result.push(
-          event.type === "error" &&
+  background.start(
+    "retry-bedrock-stream",
+    (async () => {
+      let renewalRefusal: Extract<Parameters<typeof result.push>[0], { type: "error" }> | undefined;
+      for (const attempt of [0, 1]) {
+        let started = false;
+        for await (const event of open()) {
+          if (event.type !== "error") started = true;
+          if (
+            event.type === "error" &&
             !started &&
-            renewalRefusal &&
-            bedrockCode(event.error) === "BedrockProfileUnavailableException"
-            ? renewalRefusal
-            : event,
-        );
-        if (event.type === "error" || event.type === "done") return;
+            attempt === 0 &&
+            !signal?.aborted &&
+            bedrockExpired(bedrockCode(event.error))
+          ) {
+            if (bedrockCode(event.error) === "BedrockProfileRenewalRejectedException")
+              renewalRefusal = event;
+            break;
+          }
+          result.push(
+            event.type === "error" &&
+              !started &&
+              renewalRefusal &&
+              bedrockCode(event.error) === "BedrockProfileUnavailableException"
+              ? renewalRefusal
+              : event,
+          );
+          if (event.type === "error" || event.type === "done") return;
+        }
       }
-    }
-    result.end();
-  })();
+      result.end();
+    })(),
+  );
   return result;
 }
 

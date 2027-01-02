@@ -3,6 +3,7 @@ import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import { isAlphaVersion } from "@shared/semver";
+import { background } from "../background";
 import type { DevicePairing } from "../devices/pairing";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
@@ -127,7 +128,7 @@ export function startHomeCardLinks(options: {
     cardsGone: () => input.forgetGoneCards(),
   });
   options.supervisor.cards.setAnsweredListener((answered, said) => {
-    void links.answered(answered.id, said);
+    background.start("answer-card-link", links.answered(answered.id, said));
     if (directionCards.owns(answered.id)) queueMicrotask(() => directionCards.sync());
   });
   options.policy.subscribe(() => options.emit("inf:card-links", links.view()));

@@ -1,3 +1,4 @@
+import { background } from "../background";
 import { PrefixDigest, type PrefixFingerprint } from "../claude/prefixDigest";
 import { stripFailedThinking } from "./failedTurns";
 
@@ -30,7 +31,10 @@ export class ServedPrefix {
     const chain = live.at(-1) === prompt ? live.slice(0, -1) : live.slice();
     // A message JSON cannot write fails the owner's read the same way;
     // the read-ahead only takes work off that read.
-    void this.digest.prime(chain).catch(() => {});
+    background.start(
+      "prime",
+      this.digest.prime(chain).catch(() => {}),
+    );
     return chain;
   }
 

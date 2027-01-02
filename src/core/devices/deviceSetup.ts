@@ -27,6 +27,7 @@ import type { RepoView } from "@shared/repos";
 import { CLOUD } from "@shared/runsIn";
 import { type ComputerSignIns, signInPlace } from "@shared/signIns";
 import { workSetupWordsInEnglish } from "@shared/workSetupWords";
+import { background } from "../background";
 import type { WorkDeviceContact } from "../connection/connection";
 
 /**
@@ -155,13 +156,16 @@ export class DeviceSetup {
     const deviceId = repo.runsOn;
     if (!deviceId || deviceId === AUTOMATIC_COMPUTER || deviceId === CLOUD) return;
     if (!repo.host?.name || !changeRequestKind(repo.host.kind)) return;
-    void this.options.signIns.signInsOf(deviceId).then((signIns) => {
-      // Only a sign-in that computer offers from here is asked for.
-      const host = computerForgeHost(signIns?.forges, repo.host);
-      if (!host || !signIns?.forges) return;
-      if (signIns.forges.signIns.some((entry) => entry.host === host)) return;
-      this.options.forgeNeeded?.(deviceId, host, { id: repo.id, name: repo.name });
-    });
+    background.start(
+      "read-device-sign-ins",
+      this.options.signIns.signInsOf(deviceId).then((signIns) => {
+        // Only a sign-in that computer offers from here is asked for.
+        const host = computerForgeHost(signIns?.forges, repo.host);
+        if (!host || !signIns?.forges) return;
+        if (signIns.forges.signIns.some((entry) => entry.host === host)) return;
+        this.options.forgeNeeded?.(deviceId, host, { id: repo.id, name: repo.name });
+      }),
+    );
   }
 
   /**
@@ -173,7 +177,7 @@ export class DeviceSetup {
     if (contact.contact !== "in-reach") return;
     const deviceId = contact.deviceId;
     if (!this.asking(deviceId) || this.options.signIns.lastSaid(deviceId)) return;
-    void this.options.signIns.signInsOf(deviceId);
+    background.start("sign-ins-of", this.options.signIns.signInsOf(deviceId));
   }
 
   /**

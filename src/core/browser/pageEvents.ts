@@ -1,5 +1,6 @@
 import { said } from "@shared/i18n/said";
 import { TASK_BROWSER_PAGES_MAX } from "@shared/taskBrowser";
+import { background } from "../background";
 import type { HostBrowserPage, HostFileChooser, HostPageEvents, HostPopup } from "../host";
 import {
   addressOf,
@@ -107,7 +108,7 @@ export class PageEvents {
         // A sign-in page the captain passes through in the kept profile is the task's to open too.
         if (browser.kept && browser.control === "captain") {
           this.core.grants.passedThrough(browser, url);
-          void this.core.grants.readKeepAs(taskId, browser);
+          background.start("read-keep-as", this.core.grants.readKeepAs(taskId, browser));
         }
         if (live()) this.core.options.onChange?.(taskId);
       },
@@ -126,7 +127,7 @@ export class PageEvents {
       onFileChooser: (chooser) => {
         if (!live()) return;
         if (browser.control === "captain" || browser.control === "taking") {
-          void this.captainFiles(taskId, browser, entry, chooser);
+          background.start("captain-files", this.captainFiles(taskId, browser, entry, chooser));
           return;
         }
         // The crewmate's next answer says so, until it attaches a file or the page moves.
@@ -228,7 +229,10 @@ export class PageEvents {
         if (browser.control === "captain" && !browser.returning) page.allowCopies();
         // A resize while it opened went to the pages it found; this one follows.
         if (!sameSize(viewport, browser.size)) {
-          void page.resize({ ...browser.size }).catch(() => undefined);
+          background.start(
+            "resize-page",
+            page.resize({ ...browser.size }).catch(() => undefined),
+          );
         }
         const place = browser.pages.length;
         const site = url && url !== "about:blank" ? ` at ${siteOf(url)}` : "";

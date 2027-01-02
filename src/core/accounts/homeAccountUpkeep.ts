@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import { background } from "../background";
 import type { computerPortOf } from "../computers/computers";
 import { computerReported } from "../devices/computerReported";
 import type { DeviceSetup } from "../devices/deviceSetup";
@@ -124,38 +125,44 @@ export function startHomeAccountUpkeep({
         // This Mac's new reading, or a switch turned, may begin or end what holds its crew work.
         supervisor.reconcileCutOffs();
         // A start that found no room here, or that this Mac's spent allowance stopped, may route again.
-        void supervisor.starts.allowanceRead(LOCAL_MACHINE_ID);
+        background.start("allowance-read", supervisor.starts.allowanceRead(LOCAL_MACHINE_ID));
         // A refresh may clear a quota-reset gate (R1).
-        void supervisor.watch.sweepGates(ticker.now());
-        void reconcileActivation();
+        background.start("sweep-gates", supervisor.watch.sweepGates(ticker.now()));
+        background.start("reconcile-activation", reconcileActivation());
       };
-      void reconcileActivation();
+      background.start("reconcile-activation", reconcileActivation());
       // A settled read moved what an account serves: the catalog routing walks
       // is rebuilt over the last snapshot (no fetch), then the lists and news.
       const onCatalogSettled = () => {
         quota.recatalog();
-        void reconcileActivation();
+        background.start("reconcile-activation", reconcileActivation());
         reconcileFirstRun();
       };
       // The runtime catalog reads (docs/model-lists.md): started, never awaited,
       // and only once the sweep has refreshed which accounts are connected.
       // Claude's catalog read takes the store slot; a rejected allowance read
       // during it defers until the next reading rather than queueing a refresh.
-      void sweepAccountLiveness().then(() => {
-        void reconcileActivation();
-        reconcileFirstRun();
-        void served.refreshAll();
-        // Antigravity's offers are the program's answer, asked with no conversation.
-        void antigravity.checkOffers();
-      });
+      background.start(
+        "sweep-account-liveness",
+        sweepAccountLiveness().then(() => {
+          background.start("reconcile-activation", reconcileActivation());
+          reconcileFirstRun();
+          background.start("refresh-all", served.refreshAll());
+          // Antigravity's offers are the program's answer, asked with no conversation.
+          background.start("check-offers", antigravity.checkOffers());
+        }),
+      );
       const startIntervals = () => {
         const livenessInterval = setInterval(
           () => {
-            void step("account-liveness", () =>
-              sweepAccountLiveness().then(() => {
-                reconcileFirstRun();
-                return served.refreshAll();
-              }),
+            background.start(
+              "step-home-account-upkeep",
+              step("account-liveness", () =>
+                sweepAccountLiveness().then(() => {
+                  reconcileFirstRun();
+                  return served.refreshAll();
+                }),
+              ),
             );
           },
           24 * 60 * 60 * 1000,
@@ -163,11 +170,14 @@ export function startHomeAccountUpkeep({
         // A model a connected account's provider publishes reaches its lists while
         // the app stays open (docs/model-lists.md, "Where "served" comes from").
         const catalogInterval = setInterval(() => {
-          void step("catalog-refresh", () => {
-            const refreshed = refreshCatalogs();
-            void antigravity.checkOffers();
-            return refreshed;
-          });
+          background.start(
+            "step-home-account-upkeep",
+            step("catalog-refresh", () => {
+              const refreshed = refreshCatalogs();
+              background.start("check-offers", antigravity.checkOffers());
+              return refreshed;
+            }),
+          );
         }, CATALOG_REFRESH_EVERY_MS);
         return () => {
           clearInterval(livenessInterval);

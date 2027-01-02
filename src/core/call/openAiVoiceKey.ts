@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { WebSocket } from "ws";
+import { runsWithTheApp } from "../background";
 import type { IntegrationKeys } from "../integrations/secrets";
 import type { CustomApiResolver } from "../pi/customApiTransport";
 import { OPENAI_API_URL, type OpenAiVoice, openOpenAiVoiceSocket } from "../pi/openAiVoiceSocket";
@@ -112,10 +113,13 @@ export function openAiVoiceKey(deps: OpenAiVoiceKeyDeps): OpenAiVoiceKey {
     async socket(voice) {
       const ref = slot.kept();
       const socket = await new Promise<WebSocket>((opened, failed) => {
-        run({ operation: "call", voice, opened }).then(
-          // i18n-exempt: never shown; the call reads any other end as a voice it could not reach
-          () => failed(new Error("the key could not be read")),
-          failed,
+        runsWithTheApp(
+          "run-openai-voice-call",
+          run({ operation: "call", voice, opened }).then(
+            // i18n-exempt: never shown; the call reads any other end as a voice it could not reach
+            () => failed(new Error("the key could not be read")),
+            failed,
+          ),
         );
       });
       open.add(socket);

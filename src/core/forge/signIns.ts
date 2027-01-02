@@ -27,6 +27,7 @@ import {
   type ForgesView,
   isForgeHostName,
 } from "@shared/forges";
+import { background } from "../background";
 import type { HostCommitNames } from "../workspace/commitName";
 import { forgeGitHosts, forgeKnownHosts } from "./forgeHostsOnFile";
 import { GITHUB_CLI_KEPT_MS, type GitHubCli, type GitHubCliToken } from "./githubCli";
@@ -697,7 +698,7 @@ export class ForgeSignIns {
     const flight: Flight = { flow, abort, onEnd: options.onEnd, wanted };
     this.flight = flight;
     this.pushView();
-    void this.finish(provider, wait, code, flight);
+    background.start("finish", this.finish(provider, wait, code, flight));
     return flow;
   }
 
@@ -760,11 +761,14 @@ export class ForgeSignIns {
   /** The kept secrets these sign-ins name now hold new values: each is read and asked about again. */
   valuesReplaced(refs: readonly string[]): void {
     for (const key of this.keysHolding(refs))
-      void this.custody.reread(key).then(async () => {
-        // A check already running sent the earlier value and records nothing.
-        await this.checking.get(key);
-        await this.checkHost(key);
-      });
+      background.start(
+        "reread",
+        this.custody.reread(key).then(async () => {
+          // A check already running sent the earlier value and records nothing.
+          await this.checking.get(key);
+          await this.checkHost(key);
+        }),
+      );
   }
 
   /** The sign-ins whose value is one of these Secrets entries, by key. */
@@ -994,7 +998,7 @@ export class ForgeSignIns {
    */
   rejected(host: string): void {
     this.cliTokens.delete(host);
-    void this.checkHost(host);
+    background.start("check-host", this.checkHost(host));
   }
 
   private checkHost(host: string): Promise<void> {

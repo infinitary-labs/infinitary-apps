@@ -21,6 +21,7 @@ import {
 } from "@shared/work";
 import type { CheckedOut, OwnEarlierAt, Unpushed } from "@shared/workCopies";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
+import { background } from "../background";
 import type { WorkDeviceContact } from "../connection/connection";
 import {
   type ContractChangeName,
@@ -314,7 +315,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     this.ahead = new HandedAhead({
       tasks: options.tasks,
       retire: (deviceId, task) =>
-        void this.copies.retireLeftover(deviceId, task, this.folders(deviceId, task)?.work),
+        background.start(
+          "retire-leftover",
+          this.copies.retireLeftover(deviceId, task, this.folders(deviceId, task)?.work),
+        ),
     });
     this.closes = new PlacedCloses({
       tasks: options.tasks,
@@ -391,7 +395,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
           ...(options.policyReported ? { policyReported: options.policyReported } : {}),
         })
       : undefined;
-    options.personal?.onChange(() => void this.bringPersonal());
+    options.personal?.onChange(() => background.start("bring-personal", this.bringPersonal()));
     this.callbackReach = {
       paths: options.paths,
       host: () => this.host,
@@ -1063,7 +1067,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   policyHeard(deviceId: string): void {
     const device = this.devices.get(deviceId);
     if (!device?.roster || !this.options.devices.inReach(deviceId)) return;
-    void this.personal?.bring(deviceId);
+    background.start("bring", this.personal?.bring(deviceId));
   }
 
   private contact(contact: WorkDeviceContact): void {
@@ -1091,7 +1095,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       this.log(`could not read what ${contact.deviceId} holds: ${errorText(caught)}`),
     );
     this.reaching.add(reaching);
-    void reaching.then(() => this.reaching.delete(reaching));
+    background.start(
+      "forget-reached-computer",
+      reaching.then(() => this.reaching.delete(reaching)),
+    );
   }
 
   /**
@@ -1132,10 +1139,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       if (record?.deviceId !== device.id) {
         // No task of this Mac's there: its working copy and folder go once
         // any work in them is here.
-        void this.copies.retireLeftover(
-          device.id,
-          entry.task,
-          this.folders(device.id, entry.task)?.work,
+        background.start(
+          "retire-leftover",
+          this.copies.retireLeftover(
+            device.id,
+            entry.task,
+            this.folders(device.id, entry.task)?.work,
+          ),
         );
         continue;
       }
@@ -1183,22 +1193,28 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       if (placed.deviceId !== device.id || !session) continue;
       // What waited for it goes now; the record's copy may have missed a turn's end the drop cut off.
       session.reached();
-      void placed.record
-        .copy()
-        .finally(() => {
-          if (placed.record.growing()) placed.record.duringTurn();
-        })
-        .catch(() => undefined);
+      background.start(
+        "copy-record",
+        placed.record
+          .copy()
+          .finally(() => {
+            if (placed.record.growing()) placed.record.duringTurn();
+          })
+          .catch(() => undefined),
+      );
     }
     // Copies kept there are named once, as this Mac's own are at boot.
-    void Promise.all(retiring)
-      .then((results) => {
-        const tasksOf = (outcome: "kept" | "in-use") =>
-          results.filter((result) => result.outcome === outcome).map((result) => result.task);
-        this.copies.listKept(device.id, tasksOf("kept"));
-        this.copies.listInUse(device.id, tasksOf("in-use"));
-      })
-      .catch(() => undefined);
+    background.start(
+      "retire-placed-leftovers",
+      Promise.all(retiring)
+        .then((results) => {
+          const tasksOf = (outcome: "kept" | "in-use") =>
+            results.filter((result) => result.outcome === outcome).map((result) => result.task);
+          this.copies.listKept(device.id, tasksOf("kept"));
+          this.copies.listInUse(device.id, tasksOf("in-use"));
+        })
+        .catch(() => undefined),
+    );
     // A closed task whose working copy it no longer holds has nothing left there to bring home.
     if (roster.worktreesDir)
       for (const taskId of this.options.tasks.closedPresentOn(device.id))
@@ -1298,8 +1314,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    */
   private heard(placed: Placed, entry: PlacedRosterTask, asked?: number): void {
     placed.said = saidOf(entry, asked);
-    void this.settleSaid(placed).catch((caught: unknown) =>
-      this.log(`could not end ${placed.task}'s turn here: ${errorText(caught)}`),
+    background.start(
+      "settle-said",
+      this.settleSaid(placed).catch((caught: unknown) =>
+        this.log(`could not end ${placed.task}'s turn here: ${errorText(caught)}`),
+      ),
     );
   }
 
@@ -1411,9 +1430,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       placed.replays = [];
     }
     // A save that fails leaves the older place, which the next start here moves on again.
-    placed.ledger.keepPlace(placed.kept, placed.ended).catch((caught: unknown) =>
-      // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
-      this.log(`could not keep ${placed.task}'s place: ${errorText(caught)}`),
+    background.start(
+      "keep-place",
+      placed.ledger.keepPlace(placed.kept, placed.ended).catch((caught: unknown) =>
+        // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
+        this.log(`could not keep ${placed.task}'s place: ${errorText(caught)}`),
+      ),
     );
   }
 
@@ -1450,7 +1472,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const session = heldSession(placed);
     if (!placed.reopenOwed || !session || session.isStreaming()) return;
     placed.reopenOwed = false;
-    void this.opens.reopen(placed, session, placed.deviceId, { owed: true });
+    background.start("reopen", this.opens.reopen(placed, session, placed.deviceId, { owed: true }));
   }
 
   /**
@@ -1462,21 +1484,27 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private sweepLeftovers(): void {
     for (const device of this.devices.values()) {
       if (!device.roster || !this.options.devices.inReach(device.id)) continue;
-      void this.readRoster(device.id)
-        .then((roster) => {
-          if (this.stoppingCopies) return;
-          const records = recordedOn(this.options.tasks, roster.tasks);
-          for (const entry of roster.tasks)
-            if (records.get(entry.task)?.deviceId !== device.id)
-              void this.copies.retireLeftover(
-                device.id,
-                entry.task,
-                this.folders(device.id, entry.task)?.work,
-              );
-        })
-        .catch((caught: unknown) =>
-          this.log(`could not read what ${device.id} holds: ${errorText(caught)}`),
-        );
+      background.start(
+        "read-roster",
+        this.readRoster(device.id)
+          .then((roster) => {
+            if (this.stoppingCopies) return;
+            const records = recordedOn(this.options.tasks, roster.tasks);
+            for (const entry of roster.tasks)
+              if (records.get(entry.task)?.deviceId !== device.id)
+                background.start(
+                  "retire-leftover",
+                  this.copies.retireLeftover(
+                    device.id,
+                    entry.task,
+                    this.folders(device.id, entry.task)?.work,
+                  ),
+                );
+          })
+          .catch((caught: unknown) =>
+            this.log(`could not read what ${device.id} holds: ${errorText(caught)}`),
+          ),
+      );
     }
   }
 
@@ -1564,7 +1592,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     for (const from of new Set(copies.map((entry) => entry.from))) {
       const left = copies.findLast((entry) => entry.from === from);
       if (left?.kept?.removed !== undefined || !this.options.devices.inReach(from)) continue;
-      void this.copies.retireLeftover(from, taskId, this.folders(from, taskId)?.work);
+      background.start(
+        "retire-leftover",
+        this.copies.retireLeftover(from, taskId, this.folders(from, taskId)?.work),
+      );
     }
   }
 
@@ -1650,7 +1681,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         this.log(`could not close ${taskId} there yet: ${errorText(caught)}`);
       });
     this.closing.add(closing);
-    void closing.then(() => this.closing.delete(closing));
+    background.start(
+      "forget-placed-close",
+      closing.then(() => this.closing.delete(closing)),
+    );
   }
 
   /** What the computer holds now, read whole. */

@@ -18,6 +18,7 @@ import {
   RESOURCE_READ_TIMEOUT_MS,
   RESOURCE_REFRESH_MS,
 } from "@shared/resources";
+import { background } from "../background";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { BoundJob } from "../orchestrator/jobWakes";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -295,7 +296,7 @@ export class ComputerLoads {
     if (computerId === RUNS_ON_THIS_MAC) return;
     const held = this.held.get(computerId);
     if (held?.known && this.now() - held.at < RESOURCE_REFRESH_MS) return;
-    void this.refresh(computerId);
+    background.start("refresh-computer-loads", this.refresh(computerId));
   }
 
   supports(computerId: string): boolean {
@@ -350,13 +351,16 @@ export class ComputerLoads {
         },
       ]);
       this.asking.set(computerId, request);
-      void request.then(
-        () => {
-          if (this.asking.get(computerId) === request) this.asking.delete(computerId);
-        },
-        () => {
-          if (this.asking.get(computerId) === request) this.asking.delete(computerId);
-        },
+      background.start(
+        "forget-load-request",
+        request.then(
+          () => {
+            if (this.asking.get(computerId) === request) this.asking.delete(computerId);
+          },
+          () => {
+            if (this.asking.get(computerId) === request) this.asking.delete(computerId);
+          },
+        ),
       );
       const raw = await Promise.race([
         request,
@@ -545,13 +549,13 @@ export class ComputerLoads {
       if ((this.localRanks.get(taskId) ?? NORMAL_PRIORITY) !== rank) reconsider = true;
       this.localRanks.set(taskId, rank);
     }
-    if (reconsider) void this.refresh(null);
+    if (reconsider) background.start("refresh-computer-loads", this.refresh(null));
     for (const [computerId, sent] of this.sentLevels) {
       const now = levelsKey(
         this.prioritiesFor(computerId),
         this.options.rebuilds?.(computerId) ?? [],
       );
-      if (now !== sent) void this.resend(computerId);
+      if (now !== sent) background.start("resend", this.resend(computerId));
     }
   }
 
@@ -582,7 +586,7 @@ export class ComputerLoads {
    */
   confirm(computerId: string | null): { confirmed: Promise<boolean>; applied: Promise<void> } {
     if (computerId === null) {
-      void this.refresh(null);
+      background.start("refresh-computer-loads", this.refresh(null));
       return { confirmed: Promise.resolve(true), applied: Promise.resolve() };
     }
     let resolve = () => {};

@@ -1,5 +1,6 @@
 import { checkMissingLogin } from "../accounts/loginMissing";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
+import { background } from "../background";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudePersonEnv";
@@ -81,8 +82,11 @@ export function startHomeSessionFactories({
         onLimitRefused: homeQuota.limitRefused,
         onServed: (accountId) => vault.noteAccepted(accountId),
         onLoginMissing: (accountId) => {
-          void checkMissingLogin(vault, accountId, homeQuota.noteCutOff).catch((error: unknown) =>
-            console.warn(`[claude-session] a missing login was not checked: ${String(error)}`),
+          background.start(
+            "check-missing-login",
+            checkMissingLogin(vault, accountId, homeQuota.noteCutOff).catch((error: unknown) =>
+              console.warn(`[claude-session] a missing login was not checked: ${String(error)}`),
+            ),
           );
         },
         onBypassWithheld: addBypassCard,

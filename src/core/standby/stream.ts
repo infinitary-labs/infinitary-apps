@@ -31,6 +31,7 @@ import {
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
 import type Database from "better-sqlite3";
 import { z } from "zod";
+import { background, runsWithTheApp } from "../background";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { writePrivate } from "../devices/identity";
@@ -358,7 +359,8 @@ export class StandbyStream {
       const follower = this.followers.get(deviceId);
       if (follower) follower.reachChanged = true;
       follower?.wake?.();
-      if (this.read().dropping.includes(deviceId)) void this.dropThere(deviceId);
+      if (this.read().dropping.includes(deviceId))
+        background.start("drop-there", this.dropThere(deviceId));
     });
     const standbys = this.read();
     const times = this.readTimes();
@@ -371,7 +373,8 @@ export class StandbyStream {
     }
     // With a copy to follow, `activate` cleared it.
     if (!this.active) this.changeFiles.clear();
-    for (const deviceId of standbys.dropping) void this.dropThere(deviceId);
+    for (const deviceId of standbys.dropping)
+      background.start("drop-there", this.dropThere(deviceId));
     this.emit();
   }
 
@@ -392,7 +395,7 @@ export class StandbyStream {
       const left = this.followers.get(deviceId);
       this.unfollow(deviceId);
       if (left) this.leaving.set(deviceId, left);
-      void this.dropThere(deviceId);
+      background.start("drop-there", this.dropThere(deviceId));
     }
     this.emit();
   }
@@ -627,7 +630,7 @@ export class StandbyStream {
   private tellEveryHome(): void {
     for (const follower of this.followers.values())
       if (follower.phase === "idle" && this.host.inReach(follower.deviceId))
-        void this.tellHome(follower);
+        background.start("tell-home", this.tellHome(follower));
   }
 
   views(): StandbyView[] {
@@ -724,9 +727,12 @@ export class StandbyStream {
     if (!this.active || this.disposed) return;
     const timer = setTimeout(() => {
       if (!this.watchThread && this.apartPlaces.length) this.watchApart();
-      void (this.host.step ?? unstepped)("standby-rescan", () => this.rescan()).finally(() => {
-        if (this.rescanTimer === timer) this.lookLater();
-      });
+      background.start(
+        "rescan-standby",
+        (this.host.step ?? unstepped)("standby-rescan", () => this.rescan()).finally(() => {
+          if (this.rescanTimer === timer) this.lookLater();
+        }),
+      );
     }, RESCAN_MS);
     timer.unref?.();
     this.rescanTimer = timer;
@@ -914,7 +920,7 @@ export class StandbyStream {
       touched: (paths) => {
         for (const abs of paths) this.touched(abs);
       },
-      lost: () => void this.rescan(),
+      lost: () => background.start("rescan", this.rescan()),
       failed: (dir, why) =>
         this.host.log(`could not watch ${dir}; the record is looked over instead: ${why}`),
     };
@@ -932,7 +938,7 @@ export class StandbyStream {
         this.watchThread = null;
         // i18n-exempt: a developer log line.
         this.host.log(`${why}; the record is looked over until it is watched again`);
-        void this.rescan();
+        background.start("rescan", this.rescan());
       },
     );
     this.watchThread = thread;
@@ -1131,7 +1137,7 @@ export class StandbyStream {
       onItsWay: new Set(),
     };
     this.followers.set(deviceId, follower);
-    void this.run(follower);
+    runsWithTheApp("run-stream", this.run(follower));
   }
 
   /**
@@ -1148,7 +1154,10 @@ export class StandbyStream {
       answer = resolve;
     });
     follower.onItsWay.add(answered);
-    void answered.then(() => follower.onItsWay.delete(answered));
+    background.start(
+      "forget-answered-order",
+      answered.then(() => follower.onItsWay.delete(answered)),
+    );
     let asked: Promise<unknown>;
     try {
       asked = this.host.ask(follower.deviceId, channel, args);
@@ -1157,7 +1166,7 @@ export class StandbyStream {
       answer();
       throw error;
     }
-    asked.then(answer, answer);
+    background.start("answer-standby-ask", asked.then(answer, answer));
     return asked;
   }
 

@@ -12,6 +12,7 @@ import { overridePasses } from "@shared/holds";
 import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
 import { taskShortTitle } from "@shared/taskTitle";
+import { background } from "../background";
 import type { CostHold, CostLimitStore } from "../storage/costLimitStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -274,7 +275,7 @@ export class CostLimits {
       });
       if (!moved.ok) console.warn("[crew] a task at its cost limit stayed:", moved.text);
     }
-    void this.host.sweepGates(now);
+    background.start("sweep-gates", this.host.sweepGates(now));
   }
 
   /**
@@ -339,8 +340,9 @@ export class CostLimits {
     this.options.costLimits?.store.clearHold(taskId);
     this.host.takeDown(costCardId(taskId), "answered");
     const now = this.host.now();
-    for (const member of this.family(taskId)) void this.host.sweepTaskLane(member.id, now);
-    void this.host.sweepGates(now);
+    for (const member of this.family(taskId))
+      background.start("sweep-task-lane", this.host.sweepTaskLane(member.id, now));
+    background.start("sweep-gates", this.host.sweepGates(now));
   }
 
   private stopFamily(rootId: string): void {

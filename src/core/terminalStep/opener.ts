@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { outputTail, type TerminalStepResult, type TerminalStepRun } from "@shared/terminalStep";
+import { background } from "../background";
 import { getWorkDisplay, type WorkDisplay } from "../helper/workDisplay";
 import { personEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
@@ -283,9 +284,12 @@ async function waitForWrapper(
 ): Promise<"opened" | "none" | "aborted"> {
   const poll = Math.max(options.pollMs ?? OPEN_POLL_MS, 1);
   let failed = false;
-  void launched.then((value) => {
-    failed = !value;
-  });
+  background.start(
+    "note-launch-result",
+    launched.then((value) => {
+      failed = !value;
+    }),
+  );
   while (!options.signal?.aborted) {
     const over = failed || Date.now() >= deadline;
     const [pid, status] = await Promise.all([hasFile(dir, "pid"), hasFile(dir, "status")]);

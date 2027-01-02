@@ -3,9 +3,9 @@ import { InMemoryCredentialStore, type ThinkingLevelMap } from "@earendil-works/
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { isOpenRouterModel } from "@earendil-works/pi-ai/utils/openrouter-cost";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
-
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
+import { background } from "../background";
 import type { BedrockClaudeSetup } from "../claude/claudeAccess";
 import { bedrockAccountProvider } from "./bedrock";
 import type { BedrockResolver } from "./bedrockConnection";
@@ -257,7 +257,10 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       : undefined;
   };
   if (!options.connectionProvider && !options.bedrockAccount)
-    void refreshCatalogInBackground(runtime, options.onCatalogRefreshed);
+    background.start(
+      "refresh-catalog-in-background",
+      refreshCatalogInBackground(runtime, options.onCatalogRefreshed),
+    );
   return runtime;
 }
 
@@ -432,7 +435,7 @@ const refreshing = new Set<Promise<unknown>>();
 function tracked<T>(work: Promise<T>): Promise<T> {
   refreshing.add(work);
   const settle = () => refreshing.delete(work);
-  work.then(settle, settle);
+  background.start("settle-tracked-runtime", work.then(settle, settle));
   return work;
 }
 

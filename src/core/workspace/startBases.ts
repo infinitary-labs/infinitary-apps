@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { contributionOriginMatches } from "@shared/contributions";
 import { forgeOf } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
+import { background } from "../background";
 import { defaultBranchName, isAncestor, resolveCommit } from "./changeReading";
 import { forgeAuthRequired } from "./forgeAuth";
 import { git, gitFailure, REMOTE_TIMEOUT_MS } from "./git";
@@ -134,7 +135,10 @@ export class StartBases {
       (listing) => listing.split("\0").filter(Boolean),
     );
     this.fileNames.set(repoDir, { sha, names });
-    names.catch(() => this.fileNames.delete(repoDir));
+    background.start(
+      "forget-failed-file-names",
+      names.catch(() => this.fileNames.delete(repoDir)),
+    );
     return names;
   }
 

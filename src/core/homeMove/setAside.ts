@@ -13,6 +13,7 @@ import {
   setAsideOrders,
 } from "@shared/setAside";
 import { cutText } from "@shared/textCut";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { lstat, mkdir, pathExists, readdir, rename } from "../plainFs";
 import { hostPlatform } from "../platform";
@@ -273,17 +274,27 @@ export function setAsideOnWork(options: {
     homeKey: () => options.homeKey,
   });
   // The work run sweeps its trash only once it loads a conversation, which a computer with none never does.
-  void names(trashDir).then((left) => {
-    for (const name of left)
-      if (name.startsWith(TRASH_PREFIX)) void options.deleteInBackground(join(trashDir, name));
-  });
+  background.start(
+    "names",
+    names(trashDir).then((left) => {
+      for (const name of left)
+        if (name.startsWith(TRASH_PREFIX))
+          background.start(
+            "delete-in-background",
+            options.deleteInBackground(join(trashDir, name)),
+          );
+    }),
+  );
   const tells = () => basename(options.dataDir) === WORK_DIR && !firstMateLivesIn(homeData);
   // A first mate that left before its own look at the clones leaves nobody else to take it, and
   // its folder would stay needed for good. One arriving here looks at its own start.
   if (cleansSetAside(options.dataDir))
-    void repairHandedOver(homeData, options.log).catch((error: unknown) =>
-      // i18n-exempt: a line of the work log, never shown
-      options.log(`the clones a move set aside here were not looked at: ${String(error)}`),
+    background.start(
+      "repair-handed-over",
+      repairHandedOver(homeData, options.log).catch((error: unknown) =>
+        // i18n-exempt: a line of the work log, never shown
+        options.log(`the clones a move set aside here were not looked at: ${String(error)}`),
+      ),
     );
   return async (args) => {
     const [{ remove }] = setAsideOrders[SET_ASIDE_ORDER].request.parse(args);

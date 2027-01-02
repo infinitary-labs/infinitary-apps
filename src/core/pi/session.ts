@@ -1,5 +1,6 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
+import { runsWithTheApp } from "../background";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { ShellCalls } from "../session/shellCalls";
 import { clampThinkingLevel } from "./reasoning";
@@ -630,7 +631,8 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
             searchTools,
             persistent,
           );
-          if (staging) void session.closed().then(staging.release, staging.release);
+          if (staging)
+            runsWithTheApp("closed", session.closed().then(staging.release, staging.release));
           return session;
         } catch (caught) {
           staging?.release();

@@ -1,5 +1,6 @@
 import { realpath, stat } from "node:fs/promises";
 import { relative, sep } from "node:path";
+import { background } from "../background";
 import type { Repeat } from "../restClock";
 import { DISK_BRAKE_SCAN_MS, DiskBrakeWindow } from "./diskBrakeWindow";
 import type { DiskProcessSource } from "./diskDiagnosis";
@@ -148,15 +149,18 @@ export class DiskBrake {
       // fresh two-minute window.
       if (this.reading || !this.watching()) return;
       this.reading = true;
-      void Promise.resolve()
-        .then(space)
-        .catch((): VolumeRead => ({ volumes: [], incomplete: true }))
-        .then((reading) => {
-          if (generation === this.generation) return this.sample(at, reading, source);
-        })
-        .finally(() => {
-          this.reading = false;
-        });
+      background.start(
+        "read-disk-space",
+        Promise.resolve()
+          .then(space)
+          .catch((): VolumeRead => ({ volumes: [], incomplete: true }))
+          .then((reading) => {
+            if (generation === this.generation) return this.sample(at, reading, source);
+          })
+          .finally(() => {
+            this.reading = false;
+          }),
+      );
     });
   }
 

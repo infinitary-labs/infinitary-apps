@@ -1,3 +1,4 @@
+import { background } from "../background";
 /**
  * One reading shared by every caller that asks while it waits to begin
  * (docs/helper.md, "Running tasks’ resource use").
@@ -52,7 +53,7 @@ export class SharedPass<T> {
       this.waiting = undefined;
       if (next) next.settle(this.begin());
     };
-    started.then(ended, ended);
+    background.start("end-shared-pass", started.then(ended, ended));
     return started;
   }
 }

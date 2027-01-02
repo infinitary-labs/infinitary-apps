@@ -1,5 +1,6 @@
 import { type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
 import { workOrders } from "@shared/work";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { PersonalFile, PersonalVersion } from "../session/personalSet";
 import type { WorkDevices } from "./workDevices";
@@ -101,9 +102,12 @@ export class PersonalSync {
       ),
     );
     this.sending.set(deviceId, settled);
-    void settled.finally(() => {
-      if (this.sending.get(deviceId) === settled) this.sending.delete(deviceId);
-    });
+    background.start(
+      "forget-personal-send",
+      settled.finally(() => {
+        if (this.sending.get(deviceId) === settled) this.sending.delete(deviceId);
+      }),
+    );
     return settled;
   }
 

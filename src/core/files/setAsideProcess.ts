@@ -1,3 +1,4 @@
+import { background } from "../background";
 import {
   FileRefusal,
   reasonOf,
@@ -57,13 +58,16 @@ const port = parentPort();
 
 port.listen((message) => {
   if (message.type !== "set-aside") return;
-  setAsideFile(message.order).then(
-    ({ database }) => port.send({ type: "set", database }),
-    (error: unknown) =>
-      port.send(
-        error instanceof FileRefusal
-          ? { type: "refused", words: error.message }
-          : { type: "failed", message: reasonOf(error) },
-      ),
+  background.start(
+    "set-aside-file",
+    setAsideFile(message.order).then(
+      ({ database }) => port.send({ type: "set", database }),
+      (error: unknown) =>
+        port.send(
+          error instanceof FileRefusal
+            ? { type: "refused", words: error.message }
+            : { type: "failed", message: reasonOf(error) },
+        ),
+    ),
   );
 });

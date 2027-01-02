@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { setTimeout } from "node:timers";
+import { background } from "../background";
 import { TurnStarts } from "../turnStarts";
 import { SharedAnswers } from "../workspace/gitAnswers";
 
@@ -49,7 +50,7 @@ export class LineReadings {
     private readonly read: (taskId: string, sharing: Sharing) => Promise<LinesAsked | undefined>,
     /** Runs what it is given once a pass had time to ask for every card's lines. */
     private readonly afterPass: (run: () => void) => void = (run) =>
-      void setTimeout(run, GATHER_MS).unref(),
+      background.start("unref", setTimeout(run, GATHER_MS).unref()),
   ) {}
 
   /** Asks for the task's lines, unless they are being read now. */
@@ -90,7 +91,10 @@ export class LineReadings {
       if (!taskId || !asked) return;
       this.waiting.delete(taskId);
       this.running.set(taskId, asked);
-      void this.outside(() => this.run(taskId, asked));
+      background.start(
+        "outside",
+        this.outside(() => this.run(taskId, asked)),
+      );
     }
   }
 

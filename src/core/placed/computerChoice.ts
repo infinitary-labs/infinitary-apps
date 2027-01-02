@@ -9,6 +9,7 @@ import type { DecisionUseId } from "@shared/decisionUses";
 import { type ComputerDirected, directionQuote } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
 import type { Deliverable, WorkShape } from "@shared/routingPolicy";
+import { background } from "../background";
 import type { StandingDirections } from "../knowledge/directions";
 import { deliverableFor } from "../orchestrator/intentBrief";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -1068,9 +1069,12 @@ export async function askByRules(
     const asked = decide(state, questions);
     readings.set(key, asked);
     const drop = () => readings.delete(key);
-    asked.then((answers) => {
-      if (Object.values(answers).some((answer) => answer.outcome === "failed")) drop();
-    }, drop);
+    background.start(
+      "drop-failed-computer-choice",
+      asked.then((answers) => {
+        if (Object.values(answers).some((answer) => answer.outcome === "failed")) drop();
+      }, drop),
+    );
     return asked;
   };
   const [facts, ...read] = await Promise.all([

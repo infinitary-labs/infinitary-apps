@@ -1,4 +1,5 @@
 import type { UsageReporting } from "@shared/usage";
+import { background } from "../background";
 import {
   type ResolveClaudeSettings,
   resolvePlacedClaudePolicyFixture,
@@ -130,7 +131,8 @@ export function companyDestination(deps: CompanyDestinationDeps): {
 
   return {
     destinations() {
-      if (Date.now() - readAt >= SETUP_REREAD_MS) void refresh();
+      if (Date.now() - readAt >= SETUP_REREAD_MS)
+        background.start("refresh-company-destination", refresh());
       return held;
     },
     refresh,
@@ -156,7 +158,8 @@ export function companyDestination(deps: CompanyDestinationDeps): {
       return { ...line, ...managedLine, ...(refusal ? { refusal } : {}) };
     },
     managed: () => {
-      if (Date.now() - readAt >= SETUP_REREAD_MS) void refresh();
+      if (Date.now() - readAt >= SETUP_REREAD_MS)
+        background.start("refresh-company-destination", refresh());
       return managedHeld;
     },
   };

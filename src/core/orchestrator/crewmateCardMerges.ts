@@ -2,6 +2,7 @@ import { type Card, type MergeEffect, mergeEffectOf } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { type SaidPart, saidPart } from "@shared/i18n/said";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
+import { background } from "../background";
 import { currentChange } from "../storage/changeProjection";
 import type { MergeReceipt } from "../storage/decisionStore";
 import type { CompletionOffer, MergeAuthorization } from "../storage/taskRecords";
@@ -89,12 +90,15 @@ export class CrewmateCardMerges {
   mergeOnceHeard(taskId: string, merge: MergeEffect): void {
     const record = this.options.tasks.get(taskId);
     if (!record) return;
-    this.host.mergeDirections
-      ?.heard(record, merge.review)
-      ?.then(() => this.mergeOpenCards(taskId))
-      .catch((caught: unknown) => {
-        console.warn("[crew] a merge card held for a direction could not go on:", caught);
-      });
+    background.start(
+      "merge-once-heard",
+      this.host.mergeDirections
+        ?.heard(record, merge.review)
+        ?.then(() => this.mergeOpenCards(taskId))
+        .catch((caught: unknown) => {
+          console.warn("[crew] a merge card held for a direction could not go on:", caught);
+        }),
+    );
   }
 
   /**
@@ -127,9 +131,12 @@ export class CrewmateCardMerges {
     }
     // The crewmate may already be idle, so no turn's end runs the approval.
     if (took)
-      void this.host.settling.kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
-        console.warn("[crew] kept merge could not run:", caught);
-      });
+      background.start(
+        "run-merge-authorization",
+        this.host.settling.kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
+          console.warn("[crew] kept merge could not run:", caught);
+        }),
+      );
   }
 
   showMerging(taskId: string, card: Card, direction?: MergeReceipt["direction"]): void {
@@ -160,20 +167,23 @@ export class CrewmateCardMerges {
     // A merge the app sends now gives the card back its buttons when it is
     // refused, so the merge is never left with no one (INF-2746).
     const mergeNow = (mode: "land" | "merge-pr") => {
-      void this.host.settling.settle
-        .reportCardSettle(
-          taskId,
-          mode,
-          undefined,
-          merge.proceedWithOpen,
-          merge.after,
-          "app",
-          direction,
-          questionHead,
-        )
-        .then((result) => {
-          if (!result.ok && !result.localConflict) this.restoreButtons(taskId, shown);
-        });
+      background.start(
+        "report-card-settle",
+        this.host.settling.settle
+          .reportCardSettle(
+            taskId,
+            mode,
+            undefined,
+            merge.proceedWithOpen,
+            merge.after,
+            "app",
+            direction,
+            questionHead,
+          )
+          .then((result) => {
+            if (!result.ok && !result.localConflict) this.restoreButtons(taskId, shown);
+          }),
+      );
       return true;
     };
     if (!merge.review && this.host.mergeModeFor(taskId) === "land") return mergeNow("land");

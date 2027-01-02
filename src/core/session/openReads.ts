@@ -1,4 +1,5 @@
 import { workRequests } from "@shared/work";
+import { background } from "../background";
 import { APP_TOOL_REQUESTS } from "./toolCrossing";
 import type { BoundTool, ToolOutput } from "./tools";
 
@@ -85,10 +86,13 @@ export class OpenReads {
         },
       };
       this.open.add(open);
-      tool
-        .run(params, linked)
-        .then(resolve, reject)
-        .finally(() => this.open.delete(open));
+      background.start(
+        "run-read-tool",
+        tool
+          .run(params, linked)
+          .then(resolve, reject)
+          .finally(() => this.open.delete(open)),
+      );
     });
   }
 }

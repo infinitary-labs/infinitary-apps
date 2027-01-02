@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { FmEvent } from "@shared/events";
 import { isProgressTool } from "@shared/events";
 import type { UsageReportingRefusalReason, UsageWorkKind } from "@shared/usage";
+import { background } from "../background";
 import type { CertificateFiles, ReportingProtocol } from "../claude/claudeReporting";
 import type { UsageRow } from "../storage/usageStore";
 import { CollectorConnections, hostOf } from "./collectorConnections";
@@ -198,7 +199,7 @@ export class UsageReporter {
   /** A batch goes a while after its first row or span; nothing waits while nothing is queued. */
   private schedule(): void {
     if (this.timer) return;
-    this.timer = setTimeout(() => void this.flush(), BATCH_MS);
+    this.timer = setTimeout(() => background.start("flush-usage-reporter", this.flush()), BATCH_MS);
     this.timer.unref?.();
   }
 

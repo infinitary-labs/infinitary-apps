@@ -1,4 +1,5 @@
 import { isForkReview } from "@shared/mergeReview";
+import { background } from "../background";
 import {
   allowanceResetOf,
   BATCH_CHECK,
@@ -810,12 +811,17 @@ export class CheckWatcher {
       this.forwardedObservation(taskId, id);
       return;
     }
-    void this.steer(taskId, wake)
-      .then(() => {
-        if (wake.once && this.host.inbox.woken(taskId, wake.once))
-          this.forwardedObservation(taskId, id);
-      })
-      .catch((caught: unknown) => console.warn("[crew] check observation not forwarded:", caught));
+    background.start(
+      "steer",
+      this.steer(taskId, wake)
+        .then(() => {
+          if (wake.once && this.host.inbox.woken(taskId, wake.once))
+            this.forwardedObservation(taskId, id);
+        })
+        .catch((caught: unknown) =>
+          console.warn("[crew] check observation not forwarded:", caught),
+        ),
+    );
   }
 
   private runKept(taskId: string): void {

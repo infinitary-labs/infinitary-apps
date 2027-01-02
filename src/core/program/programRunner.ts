@@ -5,6 +5,7 @@ import { type IntelligenceBucket, intelligenceBucketSchema } from "@shared/model
 import type { WorkShape, WorkShapeAsk } from "@shared/routingPolicy";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
+import { background } from "../background";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import type { CrewSupervisorOptions, FirstmateHooks } from "../orchestrator/crewSupervisorOptions";
 import type { TaskIntake } from "../orchestrator/intake";
@@ -213,7 +214,10 @@ class RunningProgram {
     this.child.onMessage((message) => this.onMessage(message as ProgramChildMessage));
     this.child.onExit(() => {
       if (!this.ended)
-        void this.end({ error: "the program's process ended before its script did" });
+        background.start(
+          "end-program-runner",
+          this.end({ error: "the program's process ended before its script did" }),
+        );
     });
     this.send({
       type: "run",
@@ -243,11 +247,11 @@ class RunningProgram {
   private onMessage(message: ProgramChildMessage): void {
     if (this.ended) return;
     if (message.type === "done") {
-      void this.end({ value: message.value });
+      background.start("end-program-runner", this.end({ value: message.value }));
       return;
     }
     if (message.type === "failed") {
-      void this.end({ error: message.message });
+      background.start("end-program-runner", this.end({ error: message.message }));
       return;
     }
     const call = { id: message.id, input: message.input };
@@ -256,7 +260,7 @@ class RunningProgram {
         this.task(call);
         return;
       case "ask":
-        void this.ask(call);
+        background.start("ask-program-runner", this.ask(call));
         return;
       case "log":
       case "phase":
@@ -421,11 +425,14 @@ class RunningProgram {
     }
     this.waiters.set(part.id, [...(this.waiters.get(part.id) ?? []), call]);
     if (part.status !== "active") return;
-    void this.host
-      .replayPart(part.id)
-      .catch((caught: unknown) =>
-        console.warn("[program] a part's last report could not be sorted:", caught),
-      );
+    background.start(
+      "replay-part",
+      this.host
+        .replayPart(part.id)
+        .catch((caught: unknown) =>
+          console.warn("[program] a part's last report could not be sorted:", caught),
+        ),
+    );
   }
 
   private settledValue(part: TaskRecord): { value: unknown } | undefined {
@@ -836,7 +843,7 @@ export class CrewPrograms {
       text: `The program "${program.title}" (${program.key}) filed part ${record.key}: "${title}".`,
     });
     this.host.broadcastCrewCounts();
-    void this.host.sweepGates(this.host.now());
+    background.start("sweep-gates", this.host.sweepGates(this.host.now()));
     return record;
   }
 
@@ -851,15 +858,18 @@ export class CrewPrograms {
       setTimeout(() => {
         const part = this.options.tasks.get(partId);
         if (!part || TaskService.isClosed(part)) return resolve();
-        void this.host.settling.closing
-          .closeTask(partId, {
-            status: "done",
-            reason: "answered",
-            actor: "host",
-            said: said("recordClosedProgramRead"),
-          })
-          .catch((caught: unknown) => console.warn("[program] a part did not close:", caught))
-          .finally(resolve);
+        background.start(
+          "close-task",
+          this.host.settling.closing
+            .closeTask(partId, {
+              status: "done",
+              reason: "answered",
+              actor: "host",
+              said: said("recordClosedProgramRead"),
+            })
+            .catch((caught: unknown) => console.warn("[program] a part did not close:", caught))
+            .finally(resolve),
+        );
       }, 0);
     });
   }
@@ -933,12 +943,15 @@ export class CrewPrograms {
       toFirstmate();
       return;
     }
-    this.host
-      .steer(starter.id, { facts: { ...facts, to: "crewmate" } })
-      .catch((caught: unknown) => {
-        console.warn("[program] its starter did not hear the bound:", caught);
-        toFirstmate();
-      });
+    background.start(
+      "steer",
+      this.host
+        .steer(starter.id, { facts: { ...facts, to: "crewmate" } })
+        .catch((caught: unknown) => {
+          console.warn("[program] its starter did not hear the bound:", caught);
+          toFirstmate();
+        }),
+    );
   }
 
   /**
@@ -1043,7 +1056,7 @@ export class CrewPrograms {
         .some((link) => link.type === "blocks" && link.toId === starter.id)
     ) {
       // The sweep ends that wait now, not at the next minute pass.
-      void this.host.sweepGates(this.host.now());
+      background.start("sweep-gates", this.host.sweepGates(this.host.now()));
       // That wait's end names no question, so the first mate still hears of a lost one.
       if (questions.length === 0) return;
     }

@@ -38,6 +38,7 @@ import {
 import type { CrewStop } from "@shared/tasks";
 import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
@@ -346,13 +347,13 @@ export class HostOps {
   runHostOp(effect: HostEffect, answers?: readonly CardAnswer[]): { effect?: ShellEffect } {
     switch (effect.op) {
       case FSEVENTSD_RESTART_OP:
-        void this.fseventsd?.start(effect.arg);
+        background.start("start-fseventsd", this.fseventsd?.start(effect.arg));
         return {};
       case FSEVENTSD_AUTO_RESTART_OP:
-        void this.fseventsd?.start(effect.arg, true);
+        background.start("start-fseventsd", this.fseventsd?.start(effect.arg, true));
         return {};
       case FSEVENTSD_AUTO_OFF_OP:
-        void this.fseventsdOff?.start(effect.arg);
+        background.start("start-fseventsd-off", this.fseventsdOff?.start(effect.arg));
         return {};
       case ALLOW_CLOUD_OP:
         this.core.starts.cloud.allow(effect.arg ?? "");
@@ -364,14 +365,18 @@ export class HostOps {
       case KEEP_SANDBOX_OP: {
         const { arg = "" } = effect;
         const { sandbox } = this.core;
-        void (effect.op === LEAVE_SANDBOX_OP ? sandbox.move(arg) : sandbox.keep(arg)).catch(
-          (caught: unknown) => this.reportCardEffectFailure(arg, caught),
+        background.start(
+          "after-run-host-op",
+          (effect.op === LEAVE_SANDBOX_OP ? sandbox.move(arg) : sandbox.keep(arg)).catch(
+            (caught: unknown) => this.reportCardEffectFailure(arg, caught),
+          ),
         );
         return {};
       }
       case "secrets-decision":
         // A use card's rows are read off the click's answers (docs/secrets.md, "Uses that wait together").
-        if (effect.arg) void this.secretsDecision?.(effect.arg, answers);
+        if (effect.arg)
+          background.start("secrets-decision", this.secretsDecision?.(effect.arg, answers));
         return {};
       case "secrets-bring":
       case "secrets-keep":
@@ -381,8 +386,12 @@ export class HostOps {
         this.eventScreen?.(effect.arg);
         return {};
       case CHANGE_SETTING_OP:
-        if (isDirectionPress(effect.arg)) void this.directionCards?.start(effect.arg, answers);
-        else void this.settingPress?.start(effect.arg);
+        if (isDirectionPress(effect.arg))
+          background.start(
+            "start-direction-cards",
+            this.directionCards?.start(effect.arg, answers),
+          );
+        else background.start("start-setting-press", this.settingPress?.start(effect.arg));
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.
@@ -391,14 +400,14 @@ export class HostOps {
         const [id] = (effect.arg ?? "").split(":");
         if (id && this.core.options.tasks.get(id)?.status === "open")
           this.core.cards.presentRequiredAction(id);
-        void this.core.watch.sweepGates(this.core.now());
+        background.start("sweep-gates", this.core.watch.sweepGates(this.core.now()));
         return {};
       }
       case "defer-required-action":
         if (effect.arg) this.core.options.tasks.delivery.deferCaptainAction(effect.arg);
         return {};
       case TERMINAL_STEP_OP:
-        void this.terminalSteps?.start(effect.arg);
+        background.start("start-terminal-steps", this.terminalSteps?.start(effect.arg));
         return {};
       // Run here opens in the window that pressed it and never comes as a choice (`CardActions`).
       case TERMINAL_HERE_OP:
@@ -423,7 +432,8 @@ export class HostOps {
         // A crew hold's Resume ends the refusal it records; the seat's own
         // refusal and spent allowance keep the seat's way back.
         const held = crewRefusedOf(effect.arg);
-        if (held !== undefined) void this.core.turns.resumeRefused(held);
+        if (held !== undefined)
+          background.start("resume-refused", this.core.turns.resumeRefused(held));
         else this.core.hooks().tryAgain?.(effect.arg);
         return {};
       }
@@ -486,7 +496,10 @@ export class HostOps {
           if (!answer.ok)
             this.core.options.broadcastEvent({ type: "firstmate_note", text: answer.text, taskId });
         };
-        void moved.then(answered).catch((error) => this.couldNotMove(taskId, error));
+        background.start(
+          "after-run-host-op",
+          moved.then(answered).catch((error) => this.couldNotMove(taskId, error)),
+        );
         return {};
       }
       case "switch-claude-account": {
@@ -510,31 +523,37 @@ export class HostOps {
             if (!listed.has(record.id)) continue;
             if (this.core.ladder.accountOf(record.id) !== from) continue;
             if (this.core.options.accounts?.allowsTask?.(to, record.id) === false) continue;
-            void this.core.moves
-              .switchAccount(record.id, to)
-              .then((answer) => {
-                if (!answer.ok)
-                  this.core.options.broadcastEvent({
-                    type: "firstmate_note",
-                    ...saidLine(answer.said),
-                    taskId: record.id,
-                  });
-              })
-              .catch((error) => this.couldNotMove(record.id, error));
+            background.start(
+              "switch-account",
+              this.core.moves
+                .switchAccount(record.id, to)
+                .then((answer) => {
+                  if (!answer.ok)
+                    this.core.options.broadcastEvent({
+                      type: "firstmate_note",
+                      ...saidLine(answer.said),
+                      taskId: record.id,
+                    });
+                })
+                .catch((error) => this.couldNotMove(record.id, error)),
+            );
           }
         };
         const activate = this.core.options.accounts?.activateOneActive;
         if (activate) {
-          void activate(to, from)
-            .then((handled) => {
-              if (!handled) moveClaudeTasks();
-            })
-            .catch((error) => {
-              this.core.options.broadcastEvent({
-                type: "firstmate_note",
-                text: error instanceof Error ? error.message : String(error),
-              });
-            });
+          background.start(
+            "activate",
+            activate(to, from)
+              .then((handled) => {
+                if (!handled) moveClaudeTasks();
+              })
+              .catch((error) => {
+                this.core.options.broadcastEvent({
+                  type: "firstmate_note",
+                  text: error instanceof Error ? error.message : String(error),
+                });
+              }),
+          );
         } else {
           moveClaudeTasks();
         }
@@ -665,20 +684,23 @@ export class HostOps {
         if (!this.core.options.tasks.get(taskId)) return "This task could not be found.";
         const result = this.core.starts.startAgain(taskId, "captain", panel);
         if (!result.ok) return result.text;
-        void result.started
-          .then((text) => {
-            if (
-              text &&
-              this.core.options.tasks.get(result.task.id)?.status !== "active" &&
-              !this.pendingStarts.has(result.task.id)
-            )
-              this.core.options.broadcastEvent({
-                type: "firstmate_note",
-                text,
-                taskId: result.task.id,
-              });
-          })
-          .catch((caught: unknown) => this.reportCardEffectFailure(result.task.id, caught));
+        background.start(
+          "after-run-task-op",
+          result.started
+            .then((text) => {
+              if (
+                text &&
+                this.core.options.tasks.get(result.task.id)?.status !== "active" &&
+                !this.pendingStarts.has(result.task.id)
+              )
+                this.core.options.broadcastEvent({
+                  type: "firstmate_note",
+                  text,
+                  taskId: result.task.id,
+                });
+            })
+            .catch((caught: unknown) => this.reportCardEffectFailure(result.task.id, caught)),
+        );
         return undefined;
       }
       case "start-task":
@@ -730,23 +752,26 @@ export class HostOps {
     };
     const refused = this.core.settling.drops.refusal(taskId, input);
     if (refused) return refused.text;
-    void this.core.settling.drops
-      .drop(taskId, input)
-      .then((result) => {
-        if (!result.ok) this.reportCardEffectFailure(taskId, new Error(result.text));
-        else this.forgetPendingStart(taskId);
-      })
-      .catch((caught: unknown) => {
-        // Dropping a closed task again would remove the copy it kept, so only an open one is tried again.
-        const record = this.core.options.tasks.get(taskId);
-        if (!refusedWrite(caught) || !record || TaskService.isClosed(record))
-          return this.reportCardEffectFailure(taskId, caught);
-        const write = () => {
-          const now = this.core.options.tasks.get(taskId);
-          if (now && !TaskService.isClosed(now)) this.dropStarted(taskId, via, panel);
-        };
-        this.core.unsaved.hold(taskId, { what: "close", write });
-      });
+    background.start(
+      "drop-drops",
+      this.core.settling.drops
+        .drop(taskId, input)
+        .then((result) => {
+          if (!result.ok) this.reportCardEffectFailure(taskId, new Error(result.text));
+          else this.forgetPendingStart(taskId);
+        })
+        .catch((caught: unknown) => {
+          // Dropping a closed task again would remove the copy it kept, so only an open one is tried again.
+          const record = this.core.options.tasks.get(taskId);
+          if (!refusedWrite(caught) || !record || TaskService.isClosed(record))
+            return this.reportCardEffectFailure(taskId, caught);
+          const write = () => {
+            const now = this.core.options.tasks.get(taskId);
+            if (now && !TaskService.isClosed(now)) this.dropStarted(taskId, via, panel);
+          };
+          this.core.unsaved.hold(taskId, { what: "close", write });
+        }),
+    );
     return undefined;
   }
 
@@ -779,9 +804,12 @@ export class HostOps {
     const refused = this.core.settling.drops.refusal(taskId, input);
     if (refused) return refused.text;
     // Never-started work closes in this call, before the drop first yields.
-    void this.core.settling.drops
-      .drop(taskId, input)
-      .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
+    background.start(
+      "drop-drops",
+      this.core.settling.drops
+        .drop(taskId, input)
+        .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught)),
+    );
     this.core.intake.graphChanged();
     return undefined;
   }
@@ -868,11 +896,14 @@ export class HostOps {
     if (!result.ok) return result;
     if (!result.changed) return { ok: true, text: `${handle} already waits in the backlog.` };
     this.core.ladder.withdrawStallCard(taskId);
-    void this.core.sessions
-      .interruptCrewmate(taskId, "interrupt", { ...source, backlog: true })
-      .catch((caught: unknown) => {
-        console.warn("[crew] the backlog move could not stop the turn:", caught);
-      });
+    background.start(
+      "interrupt-crewmate",
+      this.core.sessions
+        .interruptCrewmate(taskId, "interrupt", { ...source, backlog: true })
+        .catch((caught: unknown) => {
+          console.warn("[crew] the backlog move could not stop the turn:", caught);
+        }),
+    );
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
     return {
@@ -891,9 +922,12 @@ export class HostOps {
     this.core.facts.revokeSends(taskId);
     this.core.ladder.withdrawStallCard(taskId);
     if (stops)
-      void this.core.sessions.interruptCrewmate(taskId, "interrupt", stops).catch((caught) => {
-        console.warn("[crew] saving the plan could not stop the turn:", caught);
-      });
+      background.start(
+        "interrupt-crewmate",
+        this.core.sessions.interruptCrewmate(taskId, "interrupt", stops).catch((caught) => {
+          console.warn("[crew] saving the plan could not stop the turn:", caught);
+        }),
+      );
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
   }
@@ -927,16 +961,19 @@ export class HostOps {
     this.core.facts.revokeSends(record.id);
     this.core.ladder.withdrawStallCard(taskId);
     if (stop.by === "review")
-      void this.core.sessions
-        .interruptCrewmate(taskId, "interrupt", {
-          actor: "crewmate",
-          via: "tool",
-          decision: null,
-          backlog: true,
-        })
-        .catch((caught: unknown) => {
-          console.warn("[crew] the crew's stop could not stop the turn:", caught);
-        });
+      background.start(
+        "interrupt-crewmate",
+        this.core.sessions
+          .interruptCrewmate(taskId, "interrupt", {
+            actor: "crewmate",
+            via: "tool",
+            decision: null,
+            backlog: true,
+          })
+          .catch((caught: unknown) => {
+            console.warn("[crew] the crew's stop could not stop the turn:", caught);
+          }),
+      );
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
     return {
@@ -1013,12 +1050,15 @@ export class HostOps {
     } else {
       const now = this.core.options.tasks.get(record.id);
       if (now && TaskService.canOpen(now) && !this.core.facts.laneHeld(record.id))
-        void this.core.sessions
-          .resumeTask(record.id, "lane-resume")
-          .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
-          .catch(() => {
-            // The row is durable; the tick sweep retries the resume.
-          });
+        background.start(
+          "resume-task",
+          this.core.sessions
+            .resumeTask(record.id, "lane-resume")
+            .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
+            .catch(() => {
+              // The row is durable; the tick sweep retries the resume.
+            }),
+        );
     }
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
@@ -1297,9 +1337,12 @@ export class HostOps {
     const plan = this.unfiledPlanOf(record);
     if (pending.ready && !plan) {
       this.sayStartedAsIs(taskId, why);
-      void this.core.starts.dispatchQueuedTask(taskId).catch((caught: unknown) => {
-        console.warn("[crew] a queued start without its go failed:", caught);
-      });
+      background.start(
+        "dispatch-queued-task",
+        this.core.starts.dispatchQueuedTask(taskId).catch((caught: unknown) => {
+          console.warn("[crew] a queued start without its go failed:", caught);
+        }),
+      );
       return;
     }
     if (plan) {
@@ -1326,19 +1369,22 @@ export class HostOps {
     }
     this.sayStartedAsIs(taskId, why);
     this.starting.add(taskId);
-    void this.core.starts
-      .startQueuedNow(taskId, {
-        audience: "captain",
-        ...(pending.from ? { from: pending.from } : {}),
-        ...(pending.panel ? { panel: pending.panel } : {}),
-        direct: true,
-      })
-      .finally(() => this.starting.delete(taskId))
-      .then((result) => {
-        if (!result || this.core.options.tasks.get(taskId)?.status === "active") return;
-        this.core.options.broadcastEvent({ type: "firstmate_note", text: result, taskId });
-      })
-      .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
+    background.start(
+      "start-queued-now",
+      this.core.starts
+        .startQueuedNow(taskId, {
+          audience: "captain",
+          ...(pending.from ? { from: pending.from } : {}),
+          ...(pending.panel ? { panel: pending.panel } : {}),
+          direct: true,
+        })
+        .finally(() => this.starting.delete(taskId))
+        .then((result) => {
+          if (!result || this.core.options.tasks.get(taskId)?.status === "active") return;
+          this.core.options.broadcastEvent({ type: "firstmate_note", text: result, taskId });
+        })
+        .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught)),
+    );
   }
 
   /**
@@ -1500,20 +1546,23 @@ export class HostOps {
   /** Runs an accepted start, marked starting before its first await; one that began no crewmate says why in the feed. */
   private runStart(taskId: string, start: () => Promise<string>): void {
     this.starting.add(taskId);
-    void start()
-      .finally(() => {
-        this.starting.delete(taskId);
-      })
-      .then((result) => {
-        if (
-          !result ||
-          this.core.options.tasks.get(taskId)?.status === "active" ||
-          this.pendingStarts.has(taskId)
-        )
-          return;
-        this.core.options.broadcastEvent({ type: "firstmate_note", text: result, taskId });
-      })
-      .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
+    background.start(
+      "start-host-ops",
+      start()
+        .finally(() => {
+          this.starting.delete(taskId);
+        })
+        .then((result) => {
+          if (
+            !result ||
+            this.core.options.tasks.get(taskId)?.status === "active" ||
+            this.pendingStarts.has(taskId)
+          )
+            return;
+          this.core.options.broadcastEvent({ type: "firstmate_note", text: result, taskId });
+        })
+        .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught)),
+    );
   }
 
   /**
@@ -1531,16 +1580,19 @@ export class HostOps {
   ): string | undefined {
     if (this.core.options.inbox.holds.stuck(taskId)?.crashes !== undefined)
       return m.taskMoveCrashHeld();
-    void this.core.steer
-      .steerCrewmate(
-        taskId,
-        this.core.ladder.rungs.nudgeFor(taskId),
-        "captain",
-        from === "card"
-          ? { via: "card", cardId: stallCardId(taskId) }
-          : { via: from, ...(panel ? { panel } : {}) },
-      )
-      .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
+    background.start(
+      "steer-crewmate",
+      this.core.steer
+        .steerCrewmate(
+          taskId,
+          this.core.ladder.rungs.nudgeFor(taskId),
+          "captain",
+          from === "card"
+            ? { via: "card", cardId: stallCardId(taskId) }
+            : { via: from, ...(panel ? { panel } : {}) },
+        )
+        .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught)),
+    );
     return undefined;
   }
 

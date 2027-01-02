@@ -13,6 +13,7 @@ import {
   terminalStepPressSchema,
 } from "@shared/terminalStep";
 import type { TerminalStart, TerminalStepStart, TerminalStepStarted } from "@shared/terminals";
+import { runsWithTheApp } from "../background";
 import type { TypedWake } from "../orchestrator/wakes";
 
 /** Why a press opens nothing: not the step its card shows now, or words naming what to do instead. */
@@ -223,7 +224,7 @@ export class TerminalSteps {
       start = { status: "started" };
     }
     if (start.status === "started") {
-      void this.follow(ask.task, action, receipt);
+      runsWithTheApp("follow-terminal-steps", this.follow(ask.task, action, receipt));
       return { started: true, run: run.runId };
     }
     this.running.delete(ask.task);
@@ -345,7 +346,7 @@ export class TerminalSteps {
     const action = this.host.task(taskId)?.action;
     if (!action?.opened) return;
     if ((action.opened.here || action.opened.held) && action.opened.computer !== TERMINAL_HOME_ID) {
-      void this.follow(taskId, action, action.opened);
+      runsWithTheApp("follow-terminal-steps", this.follow(taskId, action, action.opened));
       return;
     }
     this.heard(taskId, action, action.generation, action.opened, { status: "unknown" });

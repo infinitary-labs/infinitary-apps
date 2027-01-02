@@ -6,6 +6,7 @@ import {
   type TaskBrowserDialogKind,
   type TaskBrowserInputResult,
 } from "@shared/taskBrowser";
+import { runsWithTheApp } from "../background";
 import type { HostDialogAnswer, HostPageDialog } from "../host";
 import {
   type Browser,
@@ -94,7 +95,10 @@ export class PageDialogs {
         }
         resolve(answer);
       };
-      void dialog.ended.then(() => waiting.answer?.(CANCEL));
+      runsWithTheApp(
+        "answer-closed-dialog",
+        dialog.ended.then(() => waiting.answer?.(CANCEL)),
+      );
     });
   }
 

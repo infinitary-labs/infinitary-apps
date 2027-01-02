@@ -3,6 +3,7 @@ import { Agent as HttpAgent } from "node:http";
 import { Agent as HttpsAgent } from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import * as m from "@shared/i18n/messages.generated";
+import { background } from "../background";
 import { collectorFailureOf, computerRoots } from "../trustedRoots";
 import {
   assertCustomApiAddresses,
@@ -92,34 +93,38 @@ export async function readBedrockAddress(
  */
 function heldLookup(mode: CustomNetworkMode, resolve: BedrockResolver): LookupFunction {
   return (hostname, options, callback) => {
-    resolve(hostname).then(
-      (answers) => {
-        try {
-          assertCustomApiAddresses(answers, mode);
-        } catch {
-          const refused = Object.assign(new Error(`${hostname} left its approved network`), {
-            code: BEDROCK_DESTINATION_REFUSED,
-          });
-          callback(refused, "", 0);
-          return;
-        }
-        const wanted = options.family === 4 || options.family === 6 ? options.family : undefined;
-        const usable = answers
-          .map((address) => ({ address, family: isIP(address) }))
-          .filter((answer) => !wanted || answer.family === wanted);
-        const first = usable[0];
-        if (!first) {
-          callback(
-            Object.assign(new Error(`${hostname} has no usable address`), { code: "ENOTFOUND" }),
-            "",
-            0,
-          );
-          return;
-        }
-        if (options.all) (callback as (error: null, answers: typeof usable) => void)(null, usable);
-        else callback(null, first.address, first.family);
-      },
-      (error: unknown) => callback(error as NodeJS.ErrnoException, "", 0),
+    background.start(
+      "resolve-bedrock-endpoint",
+      resolve(hostname).then(
+        (answers) => {
+          try {
+            assertCustomApiAddresses(answers, mode);
+          } catch {
+            const refused = Object.assign(new Error(`${hostname} left its approved network`), {
+              code: BEDROCK_DESTINATION_REFUSED,
+            });
+            callback(refused, "", 0);
+            return;
+          }
+          const wanted = options.family === 4 || options.family === 6 ? options.family : undefined;
+          const usable = answers
+            .map((address) => ({ address, family: isIP(address) }))
+            .filter((answer) => !wanted || answer.family === wanted);
+          const first = usable[0];
+          if (!first) {
+            callback(
+              Object.assign(new Error(`${hostname} has no usable address`), { code: "ENOTFOUND" }),
+              "",
+              0,
+            );
+            return;
+          }
+          if (options.all)
+            (callback as (error: null, answers: typeof usable) => void)(null, usable);
+          else callback(null, first.address, first.family);
+        },
+        (error: unknown) => callback(error as NodeJS.ErrnoException, "", 0),
+      ),
     );
   };
 }

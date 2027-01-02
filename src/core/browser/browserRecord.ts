@@ -11,6 +11,7 @@ import type {
   TaskBrowserStop,
   TaskBrowserTold,
 } from "@shared/taskBrowser";
+import { background } from "../background";
 import type {
   HostBrowserPage,
   HostBrowserViewport,
@@ -401,9 +402,12 @@ export class Queues<K> {
       () => undefined,
     );
     this.tails.set(key, settled);
-    void settled.then(() => {
-      if (this.tails.get(key) === settled) this.tails.delete(key);
-    });
+    background.start(
+      "forget-browser-record-tail",
+      settled.then(() => {
+        if (this.tails.get(key) === settled) this.tails.delete(key);
+      }),
+    );
     return next;
   }
 }

@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
@@ -145,9 +146,12 @@ export class TimedWaits {
     this.host.tasks.turns.endIdle(record.id);
     const command = capWithOverflow(job.command, "check-back-command");
     const ask = checkBackAsk({ ...job, command }, now, JOB_BOUND_MS);
-    void this.host.steer(record.id, ask).catch((caught: unknown) => {
-      console.warn("[crew] the check-back ask was not delivered:", caught);
-    });
+    background.start(
+      "steer",
+      this.host.steer(record.id, ask).catch((caught: unknown) => {
+        console.warn("[crew] the check-back ask was not delivered:", caught);
+      }),
+    );
     return true;
   }
 
@@ -174,10 +178,13 @@ export class TimedWaits {
       ? (this.host.crewJob?.(taskId, now) ?? this.host.oldestRunningJob?.(taskId))
       : undefined;
     const wake = timedWaitOver(gate, job, now, over.event, over.captainCard);
-    void this.host.steer(taskId, once ? { ...wake, once } : wake).catch((caught: unknown) => {
-      // No conversation to resume. With no card up the ladder reads the task
-      // on its own clock; under one, the captain's answer moves it.
-      console.warn("[crew] timed wait's steer not delivered:", caught);
-    });
+    background.start(
+      "steer",
+      this.host.steer(taskId, once ? { ...wake, once } : wake).catch((caught: unknown) => {
+        // No conversation to resume. With no card up the ladder reads the task
+        // on its own clock; under one, the captain's answer moves it.
+        console.warn("[crew] timed wait's steer not delivered:", caught);
+      }),
+    );
   }
 }

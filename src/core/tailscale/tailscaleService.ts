@@ -14,6 +14,7 @@ import {
   tailscaleHostname,
   tailscaleTargetsOf,
 } from "@shared/tailscale";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { tagTailscaleCaller } from "./callerTag";
 
@@ -355,7 +356,10 @@ export async function listenTailscaleProxy(
 ): Promise<TailscaleListen> {
   signal?.throwIfAborted();
   const forward = createServer((socket) => {
-    void acceptForwarded(socket, token, () => accept);
+    background.start(
+      "accept-forwarded",
+      acceptForwarded(socket, token, () => accept),
+    );
   });
   const forwardAddr = await new Promise<string>((resolve, reject) => {
     forward.once("error", reject);
@@ -771,7 +775,7 @@ export class TailscaleService {
         }
         this.forwarded.add(socket);
         socket.once("close", () => this.forwarded.delete(socket));
-        void this.handleForwardedSocket(socket, token);
+        background.start("handle-forwarded-socket", this.handleForwardedSocket(socket, token));
       });
       try {
         forwardAddr = await new Promise<string>((resolve, reject) => {
@@ -879,7 +883,7 @@ export class TailscaleService {
     this.restartTimer = setTimeout(() => {
       this.restartTimer = null;
       this.restarts += 1;
-      void this.ensureStarted();
+      background.start("ensure-started", this.ensureStarted());
     }, wait);
     this.restartTimer.unref?.();
   }
@@ -1063,11 +1067,14 @@ export class TailscaleService {
           available: this.options.binaryPath !== null,
           state: "off",
         });
-        void this.stopHelper().then(() => {
-          if (!this.closing) {
-            this.startWorkYieldWatch();
-          }
-        });
+        background.start(
+          "stop-helper",
+          this.stopHelper().then(() => {
+            if (!this.closing) {
+              this.startWorkYieldWatch();
+            }
+          }),
+        );
         return;
       }
       const owner = readLiveTailscaleOwner(this.options.userDataDir);
@@ -1078,11 +1085,14 @@ export class TailscaleService {
           available: this.options.binaryPath !== null,
           state: "off",
         });
-        void this.stopHelper().then(() => {
-          if (!this.closing) {
-            this.startWorkYieldWatch();
-          }
-        });
+        background.start(
+          "stop-helper",
+          this.stopHelper().then(() => {
+            if (!this.closing) {
+              this.startWorkYieldWatch();
+            }
+          }),
+        );
       }
     }, 250);
     this.ownerWatch.unref?.();
@@ -1115,7 +1125,7 @@ export class TailscaleService {
           clearInterval(this.ownerWatch);
           this.ownerWatch = null;
         }
-        void this.start();
+        background.start("start-tailscale-service", this.start());
       }
     }, 250);
     this.ownerWatch.unref?.();

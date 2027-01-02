@@ -9,6 +9,7 @@ import {
   type PolicyRules,
 } from "@shared/managedPolicy";
 import { z } from "zod";
+import { background } from "../background";
 import { computerRoots } from "../trustedRoots";
 import { type PolicyAddressConfig, sourceOf } from "./readPolicy";
 
@@ -278,7 +279,7 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
    * good copy and gave no answer, a read is tried each minute instead.
    */
   start(): void {
-    void this.read();
+    background.start("read-policy-address", this.read());
   }
 
   stop(): void {
@@ -375,7 +376,7 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
       !this.answered && !this.holdsGoodCopy()
         ? POLICY_ADDRESS_RETRY_MS
         : this.config.refreshMinutes * 60_000;
-    this.timer = setTimeout(() => void this.read(), ms);
+    this.timer = setTimeout(() => background.start("read-policy-address", this.read()), ms);
     this.timer.unref();
   }
 

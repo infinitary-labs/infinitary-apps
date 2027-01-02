@@ -14,6 +14,7 @@ import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
+import { background } from "../background";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { removePastRefusals } from "../removePastRefusals";
@@ -236,7 +237,7 @@ export class FirstmateSeat {
       return;
     }
     this.detach();
-    void this.host.drain();
+    background.start("drain-firstmate-seat", this.host.drain());
   }
 
   /**
@@ -813,7 +814,7 @@ export class FirstmateSeat {
     if (!flagship.isEligible(persisted)) return;
     this.refusals.leave();
     if (!this.session) {
-      void this.host.drain();
+      background.start("drain-firstmate-seat", this.host.drain());
       return;
     }
     // The same ledger row admission writes when the change waits for idle.
@@ -821,7 +822,7 @@ export class FirstmateSeat {
       `the setting names ${flagship.labelOf(persisted) ?? persisted}`,
     ]);
     await this.rebind(persisted);
-    void this.host.drain();
+    background.start("drain-firstmate-seat", this.host.drain());
   }
 
   /**
@@ -870,7 +871,7 @@ export class FirstmateSeat {
       return;
     }
     if (!this.session) {
-      void this.host.drain();
+      background.start("drain-firstmate-seat", this.host.drain());
       return;
     }
     if (this.host.running() || this.session.isStreaming()) {
@@ -879,7 +880,7 @@ export class FirstmateSeat {
     }
     this.detach();
     await this.ensureSession();
-    void this.host.drain();
+    background.start("drain-firstmate-seat", this.host.drain());
   }
 
   /**
@@ -964,7 +965,7 @@ export class FirstmateSeat {
     if (this.runawayRefused) return undefined;
     let session = initial;
     // The client starts again on the same conversation at the coming prompt.
-    if (this.summaryPoint.moved()) void session.detach();
+    if (this.summaryPoint.moved()) background.start("detach", session.detach());
     // The dev-only local seat (roadmap 1.7) changed while a turn ran: this
     // idle boundary is where the rolling session moves onto it, or off it.
     while (this.seatChanged) {
@@ -1100,7 +1101,7 @@ export class FirstmateSeat {
         ...(pause.budget ? { budget: pause.budget } : {}),
       };
     }
-    void this.session?.detach();
+    background.start("detach", this.session?.detach());
     // The pause card speaks for a lost sign-in: the generic sign-in card a
     // failed turn raised before the proof came is not a second card for it,
     // unless a reply under it still waits for the first mate's answer.
@@ -1422,7 +1423,7 @@ export class FirstmateSeat {
     const pause = flagship.pause(accountId);
     if (pause?.class === "no_headroom") {
       if (attempt === undefined || pause.budget) {
-        void this.recheckAllowance({ fromCard: true });
+        background.start("recheck-allowance", this.recheckAllowance({ fromCard: true }));
         return;
       }
       this.attemptOffered = undefined;
@@ -1431,7 +1432,7 @@ export class FirstmateSeat {
     if (this.paused?.accountId === accountId) this.paused = undefined;
     this.options.supervisor.cards.hostCards.withdrawFirstmatePauseCards("trying again");
     this.options.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
-    void this.host.drain();
+    background.start("drain-firstmate-seat", this.host.drain());
   }
 
   /**
@@ -1445,7 +1446,7 @@ export class FirstmateSeat {
       "the captain chose to keep going on credits",
     ]);
     this.checkSeat();
-    void this.host.drain();
+    background.start("drain-firstmate-seat", this.host.drain());
   }
 
   /**
@@ -1498,7 +1499,7 @@ export class FirstmateSeat {
         this.attemptOffered = paused.accountId;
       this.showSpentAllowanceCard();
       this.recheckRaises = false;
-      void this.host.drain();
+      background.start("drain-firstmate-seat", this.host.drain());
     }
   }
 
@@ -1534,7 +1535,7 @@ export class FirstmateSeat {
       const left = (this.storeHolds.get(accountId) ?? 1) - 1;
       if (left > 0) this.storeHolds.set(accountId, left);
       else this.storeHolds.delete(accountId);
-      void this.host.drain();
+      background.start("drain-firstmate-seat", this.host.drain());
     };
   }
 
@@ -1619,7 +1620,7 @@ export class FirstmateSeat {
     }
     this.detach();
     const session = await this.ensureSession();
-    if (session) void this.host.drain();
+    if (session) background.start("drain-firstmate-seat", this.host.drain());
   }
 
   /** Local preflight's chosen model, or its normal initial Auto choice; never opens a session. */

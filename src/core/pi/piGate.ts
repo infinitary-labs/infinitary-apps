@@ -1,4 +1,5 @@
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
+import { runsWithTheApp } from "../background";
 import {
   afterCall,
   afterWords,
@@ -81,12 +82,15 @@ export function gatePiCalls(
     const words = afterWords(ran, said);
     if (!words) return earlier;
     if (ran.fail)
-      void spec
-        .actionGate?.({
-          ...gateAction("pi", name, context.args, piPass(spec.cwd, name, context.args, appTools)),
-          hook: hookAction("fail-result", ran.fail),
-        })
-        .catch(() => {});
+      runsWithTheApp(
+        "action-gate",
+        spec
+          .actionGate?.({
+            ...gateAction("pi", name, context.args, piPass(spec.cwd, name, context.args, appTools)),
+            hook: hookAction("fail-result", ran.fail),
+          })
+          .catch(() => {}),
+      );
     const content = earlier?.content ?? context.result.content;
     return {
       ...earlier,

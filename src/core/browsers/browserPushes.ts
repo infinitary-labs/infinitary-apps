@@ -1,5 +1,6 @@
 import { type BrowserPushCard, pushServiceOf } from "@shared/browserPush";
 import { cutText } from "@shared/textCut";
+import { background } from "../background";
 import type { CardNotice } from "../notifications";
 import type { BrowserPushRecords, BrowserPushTarget } from "./browserPushRecords";
 import {
@@ -105,7 +106,10 @@ export class BrowserPushes {
       this.options.onProblem(`a push failed: ${(error as Error).name}`),
     );
     this.inFlight.add(post);
-    void post.finally(() => this.inFlight.delete(post));
+    background.start(
+      "forget-browser-push",
+      post.finally(() => this.inFlight.delete(post)),
+    );
   }
 
   private async post(

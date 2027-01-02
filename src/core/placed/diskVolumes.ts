@@ -1,6 +1,7 @@
 import { clearTimeout, setTimeout } from "node:timers";
 import { Worker } from "node:worker_threads";
 import type { DiskLocation, DiskResources } from "@shared/diskResources";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { READ_VOLUME, READ_VOLUMES } from "./diskVolumeProbe";
 import type { OwnSpaceStart } from "./taskSpace";
@@ -163,7 +164,7 @@ function startDiscoveryThread(): DiscoveryThread {
     batch.message(message);
     if (batch.left > 0) return;
     // Two batches at once ran on two threads; one is enough to keep.
-    if (idleDiscovery) void worker.terminate();
+    if (idleDiscovery) background.start("terminate-worker", worker.terminate());
     else idleDiscovery = thread;
     finish();
   });
@@ -195,7 +196,7 @@ export function threadDiscovery(): DiskDiscovery {
       if (thread.batch !== batch || batch.left === 0) return;
       // Answers already on their way must not make a thread being ended the idle one.
       batch.left = Number.POSITIVE_INFINITY;
-      void thread.worker.terminate();
+      background.start("terminate-worker", thread.worker.terminate());
     };
   }).discover;
 }
@@ -253,7 +254,7 @@ class VolumeThread {
         clearTimeout(held.budget);
         held.resolve(reading);
       }
-      if (this.slot !== slot) void slot.thread.terminate();
+      if (this.slot !== slot) background.start("terminate-thread", slot.thread.terminate());
       this.next();
     };
     slot.thread.on("message", answer);

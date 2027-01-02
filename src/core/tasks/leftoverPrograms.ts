@@ -14,6 +14,7 @@ import {
   type StopOutcome,
   type TaskStop,
 } from "@shared/leftoverPrograms";
+import { background } from "../background";
 import { gitCleanupKey, hostEnv, takeGitCreated } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
@@ -766,9 +767,12 @@ export class LeftoverPrograms {
         ),
       );
     this.deciding.set(taskId, next);
-    void next.finally(() => {
-      if (this.deciding.get(taskId) === next) this.deciding.delete(taskId);
-    });
+    background.start(
+      "forget-decided-kept",
+      next.finally(() => {
+        if (this.deciding.get(taskId) === next) this.deciding.delete(taskId);
+      }),
+    );
     return next;
   }
 

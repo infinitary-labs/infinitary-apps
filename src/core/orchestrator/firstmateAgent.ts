@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAgentOptions";
 
 export type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAgentOptions";
@@ -301,7 +302,7 @@ export class FirstmateAgent {
     asksOf: (params) => this.asks.credited(this.turn.read, callSource(params)),
     buildTools: (over, model) => buildFirstmateTools(this.toolHost(over), model),
     asksMoved: () => this.checkAnswersSoon(),
-    drain: () => void this.drainInbox(),
+    drain: () => background.start("drain-inbox", this.drainInbox()),
   });
   private readonly commandWaits = this.saves.waits;
 
@@ -390,7 +391,7 @@ export class FirstmateAgent {
       steer: (input) => this.steers.appSteer(input),
       forget: (id) => this.steers.unreadAsks.delete(id),
       answerEnded: (id) => this.delivery.takenBack(id),
-      drain: () => void this.drainInbox(),
+      drain: () => background.start("drain-inbox", this.drainInbox()),
     });
     this.steers = new FirstmateSteers({
       options,
@@ -419,7 +420,7 @@ export class FirstmateAgent {
       turnThrew: (error) => this.turnThrew(error),
       endTurn: (session, threw) => this.endTurn(session, threw, undefined),
       turnMoved: () => this.stop.offer.look(),
-      drain: () => void this.drainInbox(),
+      drain: () => background.start("drain-inbox", this.drainInbox()),
       replay: (event) => this.sessionEvent(event),
     });
     this.lane = new FirstmateLane({
@@ -486,7 +487,7 @@ export class FirstmateAgent {
         this.events.turnInterrupted();
         this.sourceRead.turnEnded();
       },
-      drain: () => void this.drainInbox(),
+      drain: () => background.start("drain-inbox", this.drainInbox()),
     });
     options.supervisor.setFirstmateHooks({
       commandOpen: (askId) => this.saves.openFor(askId),
@@ -503,7 +504,7 @@ export class FirstmateAgent {
         this.seat.reopenForRetry();
         // The failed turn's words wait on the lane: Retry makes them due now.
         this.seat.refusals.retry();
-        void this.drainInbox();
+        background.start("drain-inbox", this.drainInbox());
       },
       converseAboutCard: (
         cardId,
@@ -516,23 +517,26 @@ export class FirstmateAgent {
         kept,
         captainPlace,
       ) => {
-        void this.converse(
-          {
-            text,
-            receipt,
-            images,
-            ...(messageFiles?.length ? { messageFiles } : {}),
-            visibleCardId: cardId,
-            aboutCardId: cardId,
-            ...(line !== undefined ? { aboutLine: line } : {}),
-            projectFilter,
-            ...(captainPlace ? { captainPlace } : {}),
-          },
-          kept,
+        background.start(
+          "converse",
+          this.converse(
+            {
+              text,
+              receipt,
+              images,
+              ...(messageFiles?.length ? { messageFiles } : {}),
+              visibleCardId: cardId,
+              aboutCardId: cardId,
+              ...(line !== undefined ? { aboutLine: line } : {}),
+              projectFilter,
+              ...(captainPlace ? { captainPlace } : {}),
+            },
+            kept,
+          ),
         );
       },
       moveFlagship: (target) => {
-        void this.seat.moveFlagship(target);
+        background.start("move-flagship", this.seat.moveFlagship(target));
       },
       declineMoveBack: () => this.seat.declineMoveBack(),
       tryAgain: (arg) => this.seat.tryAgain(arg),
@@ -540,7 +544,7 @@ export class FirstmateAgent {
       redeemSavedReset: (accountKey) => this.options.redeemSavedReset?.(accountKey) ?? "sign-in",
       turnOnSavedResets: (accountKey) => this.options.turnOnSavedResets?.(accountKey) ?? "sign-in",
       checkQuiet: (now) => this.checkQuiet(now),
-      interruptTurn: (turnId) => void this.stop.interrupt(turnId),
+      interruptTurn: (turnId) => background.start("interrupt", this.stop.interrupt(turnId)),
       pokeInbox: () => this.pokeInbox(),
     });
     // After the hooks: `commandOpen` says which messages a lost command's wake still answers.
@@ -785,7 +789,7 @@ export class FirstmateAgent {
     }
     if (images && this.pictures.holds(admitted, () => this.steers.park(accepted))) {
       // The operational rows waiting with it are served without it.
-      void this.drainInbox();
+      background.start("drain-inbox", this.drainInbox());
       return;
     }
     this.seat.serveInstructionsAt(admitted);
@@ -820,14 +824,17 @@ export class FirstmateAgent {
     this.turn.aboutCardId = aboutCardId;
     // The live words ride no row: a cut-off turn parks them (runTurn).
     this.turn.liveCaptain = accepted;
-    void this.runTurn(
-      admitted,
-      input,
-      this.captainThinking,
-      turnImages.length > 0 ? turnImages : undefined,
-      pending.length > 0
-        ? pending.map((row) => ({ id: row.id, attempts: row.attempts }))
-        : undefined,
+    background.start(
+      "run-turn",
+      this.runTurn(
+        admitted,
+        input,
+        this.captainThinking,
+        turnImages.length > 0 ? turnImages : undefined,
+        pending.length > 0
+          ? pending.map((row) => ({ id: row.id, attempts: row.attempts }))
+          : undefined,
+      ),
     );
   }
 
@@ -885,7 +892,7 @@ export class FirstmateAgent {
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): number | null {
     const id = this.options.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref);
     if (id === null) return null;
-    void this.drainInbox();
+    background.start("drain-inbox", this.drainInbox());
     return id;
   }
 
@@ -902,20 +909,20 @@ export class FirstmateAgent {
 
   private notifyCaptainChoice(wake: TypedWake, ref?: string): void {
     this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, wake, ref, "captain");
-    void this.drainInbox();
+    background.start("drain-inbox", this.drainInbox());
   }
 
   startDeliveryAtBoot(): void {
     this.saves.resume();
     this.pokeInbox();
     // Warm the source facts so the captain's first message does not wait for the walk.
-    void this.sourceRead.fresh();
+    background.start("fresh", this.sourceRead.fresh());
   }
 
   /** A delivery-attempt poke (boot, the supervisor's shared tick). */
   pokeInbox(): void {
     this.seat.checkSeat();
-    void this.drainInbox();
+    background.start("drain-inbox", this.drainInbox());
   }
 
   /**
@@ -951,7 +958,7 @@ export class FirstmateAgent {
       this.cancelAnswerCheck = undefined;
       if (this.running) return;
       (this.options.step ?? unstepped)("answer-check", () => this.delivery.sweep());
-      void this.drainInbox();
+      background.start("drain-inbox", this.drainInbox());
     };
     const { ownTurn } = this.options;
     const timer = setTimeout(() => {
@@ -1047,7 +1054,7 @@ export class FirstmateAgent {
   /** A quota refresh may un-pause the orchestrator: read the way back, then drain. */
   onQuotaRefreshed(): void {
     this.seat.checkSeat();
-    void this.drainInbox();
+    background.start("drain-inbox", this.drainInbox());
   }
 
   /**
@@ -1058,7 +1065,7 @@ export class FirstmateAgent {
    */
   onCutOffChanged(): void {
     this.seat.checkSeat();
-    void this.drainInbox();
+    background.start("drain-inbox", this.drainInbox());
   }
 
   /**
@@ -1706,8 +1713,8 @@ export class FirstmateAgent {
     this.turn.read.clear();
     this.sourceRead.turnEnded();
     // A cut-off pauses the seat now, not when the next row falls due.
-    if (pausing) void this.admitAfterCutOff();
-    else void this.drainInbox();
+    if (pausing) background.start("admit-after-cut-off", this.admitAfterCutOff());
+    else background.start("drain-inbox", this.drainInbox());
   }
 
   /**
@@ -1776,7 +1783,7 @@ export class FirstmateAgent {
     const session = await this.seat.ensureSession();
     if (!session || this.running || session.isStreaming()) return;
     const admitted = await this.seat.admitTurn(session);
-    if (admitted) void this.drainInbox();
+    if (admitted) background.start("drain-inbox", this.drainInbox());
   }
 
   checkQuiet(now: number): void {

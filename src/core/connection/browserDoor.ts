@@ -34,6 +34,7 @@ import {
   tailscaleOrigin,
 } from "@shared/browsers";
 import { CONNECTION_PATH, PAIR_BODY_MAX_BYTES } from "@shared/connection";
+import { background } from "../background";
 import type { BrowserPairing } from "../browsers/browserPairing";
 import type { TailnetDoor } from "../browsers/builtInTailscale";
 import type { DoorCertificate } from "../browsers/tailscaleApp";
@@ -331,9 +332,12 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     const reading = { copy: files.copy, read };
     built = reading;
     // A build that could not be read is asked for again.
-    read.catch(() => {
-      if (built === reading) built = null;
-    });
+    background.start(
+      "forget-failed-build-read",
+      read.catch(() => {
+        if (built === reading) built = null;
+      }),
+    );
     return read;
   };
 
@@ -415,54 +419,61 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     if (asked.method !== "GET" && asked.method !== "HEAD") return send(response, 405, "");
     if (!options.frames) return send(response, 404, "");
     const details = { method: asked.method, range: asked.headers.range ?? null };
-    options
-      .frames(path, origin, details)
-      .then(async (answer) => {
-        if (!answer) return send(response, 404, "");
-        const headers: Record<string, string> = {};
-        answer.headers.forEach((value, name) => {
-          headers[name] = value;
-        });
-        headers["cache-control"] =
-          answer.status === 200 && browserKeepsFrameFile(path) ? KEPT : "no-store";
-        let packed: Buffer | undefined;
-        if (answer.status === 200 && answer.body && headers["content-type"]?.startsWith("text/")) {
-          headers.vary = "Accept-Encoding";
-          if (takesBrotli(asked.headers["accept-encoding"])) {
-            packed = await pack(Buffer.from(await answer.arrayBuffer()));
-            // i18n-exempt: HTTP header values and status lines, which no person reads
-            headers["content-encoding"] = "br";
-            headers["content-length"] = String(packed.length);
+    background.start(
+      "answer-browser-frames",
+      options
+        .frames(path, origin, details)
+        .then(async (answer) => {
+          if (!answer) return send(response, 404, "");
+          const headers: Record<string, string> = {};
+          answer.headers.forEach((value, name) => {
+            headers[name] = value;
+          });
+          headers["cache-control"] =
+            answer.status === 200 && browserKeepsFrameFile(path) ? KEPT : "no-store";
+          let packed: Buffer | undefined;
+          if (
+            answer.status === 200 &&
+            answer.body &&
+            headers["content-type"]?.startsWith("text/")
+          ) {
+            headers.vary = "Accept-Encoding";
+            if (takesBrotli(asked.headers["accept-encoding"])) {
+              packed = await pack(Buffer.from(await answer.arrayBuffer()));
+              // i18n-exempt: HTTP header values and status lines, which no person reads
+              headers["content-encoding"] = "br";
+              headers["content-length"] = String(packed.length);
+            }
           }
-        }
-        // Every frame answer is read by the frames' opaque origin, never framed by another page.
-        // Not `begin`: a paused sound or video takes nothing for minutes, and only a paired
-        // browser's key gets a frame.
-        response.writeHead(answer.status, {
-          ...ALWAYS,
-          "Cross-Origin-Resource-Policy": "cross-origin",
-          ...headers,
-        });
-        if (packed) {
-          if (asked.method === "HEAD" || response.destroyed) response.end();
-          else await pipeline(Readable.from(pieces(packed)), response);
-          return;
-        }
-        if (asked.method === "HEAD" || !answer.body || response.destroyed) {
-          response.end();
-          // An unread body holds its file open until it is cancelled.
-          return void (await answer.body?.cancel());
-        }
-        await pipeline(Readable.fromWeb(answer.body as ReadableStream), response);
-      })
-      .catch((error: NodeJS.ErrnoException) => {
-        // The caller went away, which is no fault of the frame's.
-        if (error.code === "ERR_STREAM_PREMATURE_CLOSE") return;
-        // i18n-exempt: the home's log line, which only a developer reads
-        onProblem(`a frame could not be answered: ${error.message}`);
-        if (!response.headersSent) send(response, 500, "");
-        else response.destroy();
-      });
+          // Every frame answer is read by the frames' opaque origin, never framed by another page.
+          // Not `begin`: a paused sound or video takes nothing for minutes, and only a paired
+          // browser's key gets a frame.
+          response.writeHead(answer.status, {
+            ...ALWAYS,
+            "Cross-Origin-Resource-Policy": "cross-origin",
+            ...headers,
+          });
+          if (packed) {
+            if (asked.method === "HEAD" || response.destroyed) response.end();
+            else await pipeline(Readable.from(pieces(packed)), response);
+            return;
+          }
+          if (asked.method === "HEAD" || !answer.body || response.destroyed) {
+            response.end();
+            // An unread body holds its file open until it is cancelled.
+            return void (await answer.body?.cancel());
+          }
+          await pipeline(Readable.fromWeb(answer.body as ReadableStream), response);
+        })
+        .catch((error: NodeJS.ErrnoException) => {
+          // The caller went away, which is no fault of the frame's.
+          if (error.code === "ERR_STREAM_PREMATURE_CLOSE") return;
+          // i18n-exempt: the home's log line, which only a developer reads
+          onProblem(`a frame could not be answered: ${error.message}`);
+          if (!response.headersSent) send(response, 500, "");
+          else response.destroy();
+        }),
+    );
   };
 
   const unanswered = new WeakMap<Socket, number>();
@@ -470,7 +481,10 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
   const request = (asked: IncomingMessage, response: ServerResponse) => {
     const { socket } = asked;
     const waiting = (unanswered.get(socket) ?? 0) + 1;
-    if (waiting > UNANSWERED_MAX) return void socket.destroy();
+    if (waiting > UNANSWERED_MAX) {
+      socket.destroy();
+      return;
+    }
     unanswered.set(socket, waiting);
     response.once("close", () => unanswered.set(socket, (unanswered.get(socket) ?? 1) - 1));
     // Node gives an answer its socket at its turn.
@@ -512,23 +526,26 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       }
       if (!String(asked.headers["content-type"] ?? "").startsWith("application/json"))
         return send(response, 415, "");
-      void readJson(asked).then(
-        (body) => {
-          const parsed = browserPairRequestSchema.safeParse(body);
-          if (!parsed.success) return json(response, 400, { refused: "malformed" });
-          const claim = options.browsers.claim(parsed.data);
-          if (claim.ok) return json(response, 201, { browserId: claim.browserId });
-          const status =
-            claim.refused === "malformed"
-              ? 400
-              : claim.refused === "paired"
-                ? 409
-                : claim.refused === "unknown"
-                  ? 401
-                  : 410;
-          return json(response, status, { refused: claim.refused });
-        },
-        () => json(response, 400, { refused: "malformed" }),
+      background.start(
+        "read-json",
+        readJson(asked).then(
+          (body) => {
+            const parsed = browserPairRequestSchema.safeParse(body);
+            if (!parsed.success) return json(response, 400, { refused: "malformed" });
+            const claim = options.browsers.claim(parsed.data);
+            if (claim.ok) return json(response, 201, { browserId: claim.browserId });
+            const status =
+              claim.refused === "malformed"
+                ? 400
+                : claim.refused === "paired"
+                  ? 409
+                  : claim.refused === "unknown"
+                    ? 401
+                    : 410;
+            return json(response, status, { refused: claim.refused });
+          },
+          () => json(response, 400, { refused: "malformed" }),
+        ),
       );
       return;
     }
@@ -538,24 +555,30 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       if (asked.method !== "POST") return send(response, 405, "");
       if (!String(asked.headers["content-type"] ?? "").startsWith("application/json"))
         return send(response, 415, "");
-      void readJson(asked).then(
-        (body) => {
-          const said = browserPushShownSchema.safeParse(body);
-          if (!said.success) return send(response, 400, "");
-          return send(response, options.shown?.(said.data) ? 204 : 404, "");
-        },
-        () => send(response, 400, ""),
+      background.start(
+        "read-json",
+        readJson(asked).then(
+          (body) => {
+            const said = browserPushShownSchema.safeParse(body);
+            if (!said.success) return send(response, 400, "");
+            return send(response, options.shown?.(said.data) ? 204 : 404, "");
+          },
+          () => send(response, 400, ""),
+        ),
       );
       return;
     }
     if (path === CONNECTION_PATH) return send(response, 426, "");
     if (asked.method !== "GET" && asked.method !== "HEAD") return send(response, 405, "");
     if (path === "/" || path === "/index.html" || path === BROWSER_LINK_PATH)
-      return void page(response, own).catch((error: unknown) => {
-        // i18n-exempt: the home's log line, which only a developer reads
-        onProblem(`the window's page could not be answered: ${(error as Error).message}`);
-        if (!response.headersSent) send(response, 500, "");
-      });
+      return background.start(
+        "page",
+        page(response, own).catch((error: unknown) => {
+          // i18n-exempt: the home's log line, which only a developer reads
+          onProblem(`the window's page could not be answered: ${(error as Error).message}`);
+          if (!response.headersSent) send(response, 500, "");
+        }),
+      );
     const files = options.files();
     const answerWith = (file: DoorFile | null, headers: Record<string, string> = {}) =>
       file ? sendFile(response, path, file, headers) : send(response, 404, "");
@@ -576,12 +599,15 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       const asset = path.slice(BROWSER_COPY_PATH.length).match(/^[^/]+\/assets\/(.+)$/)?.[1];
       return answerWith(asset ? await build.open(join(files.renderer, "assets"), asset) : null);
     };
-    void reading().catch((error: unknown) => {
-      // i18n-exempt: the home's log line, which only a developer reads
-      onProblem(`a file of the page could not be answered: ${(error as Error).message}`);
-      if (!response.headersSent) send(response, 500, "");
-      else response.destroy();
-    });
+    background.start(
+      "reading",
+      reading().catch((error: unknown) => {
+        // i18n-exempt: the home's log line, which only a developer reads
+        onProblem(`a file of the page could not be answered: ${(error as Error).message}`);
+        if (!response.headersSent) send(response, 500, "");
+        else response.destroy();
+      }),
+    );
   };
 
   const upgrade = (asked: IncomingMessage, socket: Duplex, head: Buffer) => {
@@ -655,7 +681,7 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
 
   const tailnet = new TailnetListener({
     serverFor,
-    again: () => void reconcile(),
+    again: () => background.start("reconcile-browser-door", reconcile()),
     onProblem,
     // i18n-exempt: the home's log line, which only a developer reads
     way: "at the built-in Tailscale device",
@@ -663,7 +689,7 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
   });
   const anyDevice = new TailnetListener({
     serverFor,
-    again: () => void followAnyDevice(),
+    again: () => background.start("follow-any-device", followAnyDevice()),
     onProblem,
     // i18n-exempt: the home's log line, which only a developer reads
     way: "for any device",
@@ -742,15 +768,17 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
   };
 
   const reconcile = () => {
-    void followAnyDevice();
+    background.start("follow-any-device", followAnyDevice());
     tail = tail
       .then(follow)
       // i18n-exempt: the home's log line, which only a developer reads
       .catch((error) => onProblem(`stopped following: ${(error as Error).message}`));
     return tail;
   };
-  const unsubscribe = options.browsers.subscribe(() => void reconcile());
-  void reconcile();
+  const unsubscribe = options.browsers.subscribe(() =>
+    background.start("reconcile-browser-door", reconcile()),
+  );
+  background.start("reconcile-browser-door", reconcile());
 
   return {
     origins,

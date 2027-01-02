@@ -3,6 +3,7 @@ import { said } from "@shared/i18n/said";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { assignedToFirstmate, startsAgainInFolder } from "@shared/routingPolicy";
 import type { BacklogStart } from "@shared/taskQueue";
+import { background } from "../background";
 import type { TaskRecord } from "../storage/taskRecords";
 import { liveGate } from "../tasks/taskHolds";
 import { isBuildRowShape } from "./buildRows";
@@ -137,14 +138,17 @@ export class RequestedStarts {
       // Starting, and then its wait or its crewmate, on its tile; a wait the
       // tile does not name reaches the first mate as an [fm-op] (INF-3060).
       if (audience === "tool" && !record.shape?.program) {
-        void this.starts.startBehind(record.id, {
-          ignoreAsk: true,
-          requested: {
-            by: asCaptain ? "captain" : "firstmate",
-            ...(from ? { from } : {}),
-            ...(panel ? { panel } : {}),
-          },
-        });
+        background.start(
+          "start-behind",
+          this.starts.startBehind(record.id, {
+            ignoreAsk: true,
+            requested: {
+              by: asCaptain ? "captain" : "firstmate",
+              ...(from ? { from } : {}),
+              ...(panel ? { panel } : {}),
+            },
+          }),
+        );
         return `${handle} is starting. Its tile shows any wait, such as for room on its computer; you hear an [fm-op] if it cannot start or waits for something its tile does not name.`;
       }
       await this.starts.dispatchQueuedTask(record.id, {

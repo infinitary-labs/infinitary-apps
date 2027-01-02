@@ -5,6 +5,7 @@ import { FETCH_APP_PATH } from "@shared/connection";
 import type { DeviceGrant } from "@shared/devices";
 import { REMOTE_LOGIN_TIME_LIMIT_MS } from "@shared/remoteLogin";
 import type { SystemPackageKind, WorkPackageAnswer } from "@shared/workUpdate";
+import { background, runsWithTheApp } from "../background";
 import { fetchFromHome } from "../devices/dial";
 import {
   STAGE_DEB_LINE,
@@ -138,10 +139,13 @@ export async function installPackageHere(
       // root's step with none never has it on root's input.
       if (!typed && err.includes(SUDO_PROMPT)) {
         typed = true;
-        void writeSecret(password, child.stdin)
-          // A step that ended before reading it says why by its exit.
-          .catch(() => {})
-          .finally(() => password.fill(0));
+        background.start(
+          "write-secret",
+          writeSecret(password, child.stdin)
+            // A step that ended before reading it says why by its exit.
+            .catch(() => {})
+            .finally(() => password.fill(0)),
+        );
       }
     });
     // A broken input is the step's own end, which its exit says.
@@ -150,10 +154,13 @@ export async function installPackageHere(
       child.once("error", () => resolve(null));
       child.once("close", (code) => resolve(code));
     });
-    void exited.then(() => {
-      ready.hear(false);
-      received.hear(false);
-    });
+    runsWithTheApp(
+      "note-package-install-exited",
+      exited.then(() => {
+        ready.hear(false);
+        received.hear(false);
+      }),
+    );
     let fetched = true;
     let installing = false;
     try {

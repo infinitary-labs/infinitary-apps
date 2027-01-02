@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { runsWithTheApp } from "../background";
 import { powerShellWord } from "../devices/joinCommand";
 import { hostEnv } from "../hostEnv";
 import { encodedCommand, windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
@@ -130,9 +131,12 @@ export async function waitBesideHeldStart(
     return holder !== null && holder !== process.pid;
   };
   let stopped = false;
-  void stop.then(() => {
-    stopped = true;
-  });
+  runsWithTheApp(
+    "note-held-start-stop",
+    stop.then(() => {
+      stopped = true;
+    }),
+  );
   while (!stopped && another()) await sleep(BESIDE_LOOK_MS);
 }
 

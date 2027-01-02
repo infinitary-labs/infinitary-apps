@@ -122,7 +122,9 @@ export async function listenThroughApp(
   before = ended;
   // The holder ends the command as its input closes. The port here closes only once it
   // has, since another program could take a port the funnel still names.
-  const close = () => void child.stdin.end();
+  const close = () => {
+    child.stdin.end();
+  };
   try {
     const until = performance.now() + OPEN_TIMEOUT_MS;
     while (!(await isOpen(command, name, forward))) {

@@ -32,6 +32,7 @@ import {
 } from "@shared/devices";
 import { isTailscaleDialTarget } from "@shared/tailscale";
 import { WebSocket } from "ws";
+import { background } from "../background";
 import { MESSAGE_COMPRESSION } from "../connection/messageCompression";
 import { createKeyIdentity, peerPin } from "./identity";
 import { relayedStream, relayFor } from "./relay";
@@ -166,16 +167,19 @@ function untilStopped<T>(
     const stopped = () => reject(dialStopReason(signal));
     if (signal.aborted) stopped();
     else signal.addEventListener("abort", stopped, { once: true });
-    work.then(
-      (value) => {
-        signal.removeEventListener("abort", stopped);
-        if (signal.aborted) drop?.(value);
-        else resolve(value);
-      },
-      (error: unknown) => {
-        signal.removeEventListener("abort", stopped);
-        reject(error);
-      },
+    background.start(
+      "drop-or-take-dialed",
+      work.then(
+        (value) => {
+          signal.removeEventListener("abort", stopped);
+          if (signal.aborted) drop?.(value);
+          else resolve(value);
+        },
+        (error: unknown) => {
+          signal.removeEventListener("abort", stopped);
+          reject(error);
+        },
+      ),
     );
   });
 }
@@ -439,21 +443,24 @@ export function pinnedAny(
     let last: unknown;
     let mismatch: HomeKeyMismatchError | null = null;
     for (const at of addresses) {
-      pinnedSocket({ address: at }, homeKey, device, options).then(
-        (socket) => {
-          if (won) {
-            socket.destroy();
-            return;
-          }
-          won = true;
-          resolve({ at, socket });
-        },
-        (error: unknown) => {
-          if (error instanceof HomeKeyMismatchError) mismatch = error;
-          else last = error;
-          left -= 1;
-          if (left === 0 && !won) reject(mismatch ?? last);
-        },
+      background.start(
+        "dial-pinned-socket",
+        pinnedSocket({ address: at }, homeKey, device, options).then(
+          (socket) => {
+            if (won) {
+              socket.destroy();
+              return;
+            }
+            won = true;
+            resolve({ at, socket });
+          },
+          (error: unknown) => {
+            if (error instanceof HomeKeyMismatchError) mismatch = error;
+            else last = error;
+            left -= 1;
+            if (left === 0 && !won) reject(mismatch ?? last);
+          },
+        ),
       );
     }
   });

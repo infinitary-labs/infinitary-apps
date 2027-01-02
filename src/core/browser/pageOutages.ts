@@ -1,3 +1,4 @@
+import { background } from "../background";
 import {
   type Browser,
   type BrowsersCore,
@@ -99,36 +100,39 @@ export class PageOutages {
     const starts = this.core.options.starts as NonNullable<TaskBrowsersOptions["starts"]>;
     const fresh = !starts.starting(taskId);
     const address = pageAddress(browser);
-    void starts.run(taskId, start, target).then(async (outcome) => {
-      if (this.core.browsers.get(taskId) !== browser || outcome.kind === "stopped") return;
-      if (outcome.kind === "answered") {
-        // Only the press that started it loads the page again, and only one still on its origin.
-        if (!fresh) return;
-        await this.core.serial(taskId, async () => {
-          const now = pageAddress(browser);
-          if (this.core.browsers.get(taskId) !== browser) return;
-          if (answerTarget(now)?.origin !== outage.origin) return;
-          const entry = browser.current;
-          const loaded = await loadWithinBound(this.core.timer, entry, entry.page.load(now));
-          if (!loaded.ok) entry.moved = undefined;
-        });
-        await this.checkAnswers(taskId, browser, { wake: false });
+    background.start(
+      "run-page-start",
+      starts.run(taskId, start, target).then(async (outcome) => {
+        if (this.core.browsers.get(taskId) !== browser || outcome.kind === "stopped") return;
+        if (outcome.kind === "answered") {
+          // Only the press that started it loads the page again, and only one still on its origin.
+          if (!fresh) return;
+          await this.core.serial(taskId, async () => {
+            const now = pageAddress(browser);
+            if (this.core.browsers.get(taskId) !== browser) return;
+            if (answerTarget(now)?.origin !== outage.origin) return;
+            const entry = browser.current;
+            const loaded = await loadWithinBound(this.core.timer, entry, entry.page.load(now));
+            if (!loaded.ok) entry.moved = undefined;
+          });
+          await this.checkAnswers(taskId, browser, { wake: false });
+          this.core.options.onChange?.(taskId);
+          return;
+        }
+        outage.failed = true;
         this.core.options.onChange?.(taskId);
-        return;
-      }
-      outage.failed = true;
-      this.core.options.onChange?.(taskId);
-      this.core.options.onUnanswered?.(taskId, {
-        site: siteOf(address),
-        url: shown(browser, bareAddress(address)),
-        once: outage.once,
-        start: {
-          command: start.command,
-          ...(outcome.ranOut ? { ranOut: true as const } : { exit: outcome.exit ?? null }),
-          log: outcome.log,
-        },
-      });
-    });
+        this.core.options.onUnanswered?.(taskId, {
+          site: siteOf(address),
+          url: shown(browser, bareAddress(address)),
+          once: outage.once,
+          start: {
+            command: start.command,
+            ...(outcome.ranOut ? { ranOut: true as const } : { exit: outcome.exit ?? null }),
+            log: outcome.log,
+          },
+        });
+      }),
+    );
     if (fresh) this.core.options.onChange?.(taskId);
   }
 
@@ -142,6 +146,6 @@ export class PageOutages {
   answeredAgain(taskId: string): void {
     const browser = this.core.browsers.get(taskId);
     if (!browser || !this.outages.has(taskId)) return;
-    void this.checkAnswers(taskId, browser, { wake: false });
+    background.start("check-answers", this.checkAnswers(taskId, browser, { wake: false }));
   }
 }

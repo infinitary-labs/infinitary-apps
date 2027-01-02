@@ -7,6 +7,7 @@ import {
   type TaskBrowserCommandResult,
   type TaskBrowserHandle,
 } from "@shared/taskBrowser";
+import { background } from "../background";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import type { WakeChoice } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
@@ -111,13 +112,16 @@ export class CardBrowserClicks {
     const handle = { session: attachment.session, generation: attachment.generation };
     const taken: Promise<TaskBrowserCommandResult | undefined> =
       this.core.options.browsers?.takeControl(taskId, handle) ?? Promise.resolve(undefined);
-    void taken
-      .catch(() => undefined)
-      .then((result) => {
-        if (result?.ok || !told) return;
-        const gone = this.cardBrowserGone(taskId, handle);
-        if (gone) this.cardBrowserWasGone(card, taskId, told, gone);
-      });
+    background.start(
+      "tell-unopened-card-browser",
+      taken
+        .catch(() => undefined)
+        .then((result) => {
+          if (result?.ok || !told) return;
+          const gone = this.cardBrowserGone(taskId, handle);
+          if (gone) this.cardBrowserWasGone(card, taskId, told, gone);
+        }),
+    );
     return {
       effect: {
         kind: "open",
@@ -143,15 +147,18 @@ export class CardBrowserClicks {
     const handle = { session: attachment.session, generation: attachment.generation };
     const taken: Promise<TaskBrowserCommandResult | undefined> =
       this.core.options.browsers?.takeControl(taskId, handle) ?? Promise.resolve(undefined);
-    void taken
-      .catch(() => undefined)
-      .then((result) => {
-        if (result?.ok) return;
-        const gone = this.cardBrowserGone(taskId, handle);
-        if (!gone || !this.core.cards.get(card.id)) return;
-        this.core.cards.takeDown(card.id, "browser-gone");
-        this.cardBrowserWasGone(card, taskId, told, gone);
-      });
+    background.start(
+      "tell-unopened-card-browser",
+      taken
+        .catch(() => undefined)
+        .then((result) => {
+          if (result?.ok) return;
+          const gone = this.cardBrowserGone(taskId, handle);
+          if (!gone || !this.core.cards.get(card.id)) return;
+          this.core.cards.takeDown(card.id, "browser-gone");
+          this.cardBrowserWasGone(card, taskId, told, gone);
+        }),
+    );
     return {
       effect: {
         kind: "open",
@@ -237,11 +244,14 @@ export class CardBrowserClicks {
     const asked = grant(taskId, handle);
     if (typeof asked === "string") refused(asked);
     else {
-      void asked
-        .then((result) => {
-          if (!result.ok) refused(result.text);
-        })
-        .catch(() => refused(`${HERE.this} could not use it right now.`));
+      background.start(
+        "tell-refused-card-grant",
+        asked
+          .then((result) => {
+            if (!result.ok) refused(result.text);
+          })
+          .catch(() => refused(`${HERE.this} could not use it right now.`)),
+      );
     }
     return {
       effect: {
@@ -277,10 +287,13 @@ export class CardBrowserClicks {
       },
       once: returned.once,
     };
-    void this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
-      // No conversation to resume: the ladder reads the task on its own clock.
-      console.warn("[crew] browser return's steer not delivered:", caught);
-    });
+    background.start(
+      "steer-internal",
+      this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+        // No conversation to resume: the ladder reads the task on its own clock.
+        console.warn("[crew] browser return's steer not delivered:", caught);
+      }),
+    );
   }
 
   /** A legacy worker can lose its page fact before home can read it; the saved request still names the handle. */
@@ -322,10 +335,13 @@ export class CardBrowserClicks {
       },
       once: unanswered.once,
     };
-    void this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
-      // No conversation to resume: the ladder reads the task on its own clock.
-      console.warn("[crew] page-unanswered steer not delivered:", caught);
-    });
+    background.start(
+      "steer-internal",
+      this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+        // No conversation to resume: the ladder reads the task on its own clock.
+        console.warn("[crew] page-unanswered steer not delivered:", caught);
+      }),
+    );
   }
 
   /**
@@ -340,10 +356,13 @@ export class CardBrowserClicks {
     if (this.core.options.inbox.woken(taskId, free.once)) return;
     tasks.turns.endIdle(taskId);
     const wake: TypedWake = { facts: { kind: "browser-slot-free" }, once: free.once };
-    void this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
-      // No conversation to resume: the ladder reads the task on its own clock.
-      console.warn("[crew] browser-slot-free steer not delivered:", caught);
-    });
+    background.start(
+      "steer-internal",
+      this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+        // No conversation to resume: the ladder reads the task on its own clock.
+        console.warn("[crew] browser-slot-free steer not delivered:", caught);
+      }),
+    );
   }
 
   /**

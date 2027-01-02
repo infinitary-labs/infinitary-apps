@@ -7,6 +7,7 @@ import {
   CUT_OFF_REFUSED,
   CUT_OFF_SIGNED_OUT,
 } from "../accounts/credentialHealth";
+import { background } from "../background";
 import {
   type AccountCutOff,
   type AccountRecord,
@@ -99,7 +100,10 @@ export class AccountVaultCutOffs {
     this.rows.save();
     this.host.reproject(accountId);
     this.cutOffChanged(accountId);
-    void this.host.health(accountId, { refresh: true }).catch(() => undefined);
+    background.start(
+      "health",
+      this.host.health(accountId, { refresh: true }).catch(() => undefined),
+    );
   }
 
   /**

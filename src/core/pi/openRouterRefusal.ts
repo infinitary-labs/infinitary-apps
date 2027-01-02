@@ -15,6 +15,7 @@ import {
 } from "@shared/authFailure";
 import { englishOf } from "@shared/i18n/said";
 import { openRouterRefusalSaid } from "@shared/plainProblem";
+import { background } from "../background";
 import { CustomApiError } from "./customApiPolicy";
 import { type CustomApiTransport, customRetryAfterMs, excerpt } from "./customApiTransport";
 
@@ -266,18 +267,21 @@ export function openRouterRefusalsNamed(stock: Provider): Provider {
         fetch: watched(options?.fetch ?? fetch, seen),
       });
       const out = createAssistantMessageEventStream();
-      void (async () => {
-        for await (const event of source)
-          out.push(
-            event.type === "error" && event.reason === "error" && seen.refusal
-              ? {
-                  ...event,
-                  error: { ...event.error, ...openRouterFailure(seen.refusal, seen.reason) },
-                }
-              : event,
-          );
-        out.end();
-      })();
+      background.start(
+        "forward-open-router-stream",
+        (async () => {
+          for await (const event of source)
+            out.push(
+              event.type === "error" && event.reason === "error" && seen.refusal
+                ? {
+                    ...event,
+                    error: { ...event.error, ...openRouterFailure(seen.refusal, seen.reason) },
+                  }
+                : event,
+            );
+          out.end();
+        })(),
+      );
       return out;
     };
   return {

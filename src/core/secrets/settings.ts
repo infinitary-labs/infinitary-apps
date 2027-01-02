@@ -47,6 +47,7 @@ import type {
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
 import { askingView, askingViewLists } from "../askedFromAView";
+import { background } from "../background";
 import type { HostSecretsRecovery } from "../host";
 import { checkedFacts, secretAllowsWhere } from "./approvalCard";
 import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approvals";
@@ -314,7 +315,8 @@ export class SecretsSettings {
     this.gives = new SecretGives({
       options: {
         ...this.options,
-        notGiven: (secret, connection, place) => void this.notGiven(secret, connection, place),
+        notGiven: (secret, connection, place) =>
+          background.start("not-given", this.notGiven(secret, connection, place)),
       },
       ready: () => this.ready(),
       offerUse: (owner, request) => this.useOffers.offerUse(owner, request),
@@ -458,7 +460,7 @@ export class SecretsSettings {
         opened.protected.registerBroker(broker);
       this.owner = opened;
       // An ask's card that waited on the store stands by its new reading.
-      if (still) void this.asks.storeChanged();
+      if (still) background.start("store-changed", this.asks.storeChanged());
       // Only Linux supplies the password probe, even when its store answers no.
       if (this.lockedStart === undefined) {
         this.lockedStart =
@@ -754,7 +756,10 @@ export class SecretsSettings {
     );
     if (result === "copied") {
       this.forgetCopy();
-      const timer = setTimeout(() => void this.clearCopy(), SECRET_COPY_SECONDS * 1000);
+      const timer = setTimeout(
+        () => background.start("clear-copy", this.clearCopy()),
+        SECRET_COPY_SECONDS * 1000,
+      );
       // A pending clear never keeps a quitting process alive; the host clears on quit.
       timer.unref?.();
       this.copied = { ref: action.ref, clears: this.now() + SECRET_COPY_SECONDS * 1000, timer };
@@ -1001,7 +1006,7 @@ export class SecretsSettings {
             { remote, there },
             () => this.onlyThere(),
           );
-        void this.asks.storeChanged();
+        background.start("store-changed", this.asks.storeChanged());
         break;
       }
       case "review-use":

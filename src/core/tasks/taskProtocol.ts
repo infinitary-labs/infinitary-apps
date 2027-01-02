@@ -25,6 +25,7 @@ import {
   type TaskView,
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
+import { background } from "../background";
 import type { HiddenText } from "../observe/hiddenText";
 import type { TaskEvent } from "../storage/taskEventStore";
 import { oldestFirst, type TaskRecord } from "../storage/taskRecords";
@@ -1005,7 +1006,8 @@ export class TaskProtocol {
     const begin = () => {
       if (this.warming === warming) warming.cancel = this.nextTurn(step);
     };
-    if (this.options.readAhead) void this.options.readAhead.then(begin);
+    if (this.options.readAhead)
+      background.start("warm-read-ahead", this.options.readAhead.then(begin));
     else begin();
     return warming;
   }

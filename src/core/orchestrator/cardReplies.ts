@@ -21,6 +21,7 @@ import { isFeedbackRequest } from "@shared/feedback";
 import { isTurnReferencedFile, type TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import { keepFiles, keepImages } from "../attachments";
+import { background } from "../background";
 import { type MessageFile, withKeptFiles, withPastedFiles } from "../overflow";
 import { TaskService } from "../tasks/taskService";
 import { chromeValue, type NotePress, placedNotes } from "./cardSubmissionValue";
@@ -231,25 +232,28 @@ export class CardReplies {
         },
       });
       const failed = (message: string) => this.replyNotDelivered(taskId, card.title, message);
-      void this.core.steer
-        .steerReplyWithFiles(
-          taskId,
-          reply,
-          attached,
-          messageFiles,
-          {
-            via: "thread",
-            cardId: id,
-            images: hasImages ? images : undefined,
-            attachments: kept,
-            // The Crewmate tab draws each file as a row beside their words, never its preview.
-            ...(messageFiles.length ? { files: messageFiles } : {}),
-          },
-          failed,
-        )
-        .catch((caught: unknown) =>
-          failed(caught instanceof Error ? caught.message : String(caught)),
-        );
+      background.start(
+        "steer-reply-with-files",
+        this.core.steer
+          .steerReplyWithFiles(
+            taskId,
+            reply,
+            attached,
+            messageFiles,
+            {
+              via: "thread",
+              cardId: id,
+              images: hasImages ? images : undefined,
+              attachments: kept,
+              // The Crewmate tab draws each file as a row beside their words, never its preview.
+              ...(messageFiles.length ? { files: messageFiles } : {}),
+            },
+            failed,
+          )
+          .catch((caught: unknown) =>
+            failed(caught instanceof Error ? caught.message : String(caught)),
+          ),
+      );
     }
     return this.core.cards.thread(id);
   }

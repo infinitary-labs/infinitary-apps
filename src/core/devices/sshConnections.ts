@@ -11,6 +11,7 @@ import {
   sshMessageLine,
 } from "@shared/sshConnection";
 import type { BuildFlavor } from "@shared/userDataFolders";
+import { background, runsWithTheApp } from "../background";
 import type { WorkDeviceContact } from "../connection/connection";
 import { CONNECT, farFolderArgs } from "./farSystems";
 import { readHostKey } from "./hostKey";
@@ -317,7 +318,7 @@ export class SshConnections {
       this.startConnecting(line, false, true);
       line.phase = "waiting";
       tried += 1;
-      this.attempt(line);
+      background.start("attempt-ssh-connections", this.attempt(line));
     }
     if (deviceId && tried === 0 && !this.lines.has(deviceId))
       throw new Error(`${HERE.This} does not reach that computer over SSH.`);
@@ -377,7 +378,7 @@ export class SshConnections {
         after.failures = 0;
         after.reason = undefined;
         this.startConnecting(after, true, true);
-        this.attempt(after);
+        background.start("attempt-ssh-connections", this.attempt(after));
       }
       release();
       if (this.holds.get(deviceId) === chained) this.holds.delete(deviceId);
@@ -401,7 +402,7 @@ export class SshConnections {
           line.heldBySetup = false;
           if (line.phase === "held") {
             line.phase = "waiting";
-            this.attempt(line);
+            background.start("attempt-ssh-connections", this.attempt(line));
           }
         }
     }
@@ -434,7 +435,7 @@ export class SshConnections {
       }
       if (line.phase !== "waiting" && line.phase !== "connecting" && line.phase !== "up") continue;
       line.failures = 0;
-      void this.restart(line);
+      background.start("restart", this.restart(line));
     }
     for (const cleanup of this.options.pairing.sshCleanups()) this.cleanUp(cleanup, true);
   }
@@ -468,7 +469,7 @@ export class SshConnections {
           made.phase = "held";
           made.heldBySetup = true;
         } else if (this.holds.has(deviceId)) made.phase = "held";
-        else this.attempt(made);
+        else background.start("attempt-ssh-connections", this.attempt(made));
         continue;
       }
       // Its address changed: the next attempt reaches it there.
@@ -507,9 +508,12 @@ export class SshConnections {
       await this.close(line);
     })();
     this.retiring.set(line.deviceId, done);
-    void done.finally(() => {
-      if (this.retiring.get(line.deviceId) === done) this.retiring.delete(line.deviceId);
-    });
+    background.start(
+      "forget-retired-ssh-line",
+      done.finally(() => {
+        if (this.retiring.get(line.deviceId) === done) this.retiring.delete(line.deviceId);
+      }),
+    );
   }
 
   /** Ends a line's connection within its bound, with nothing tried after. */
@@ -525,7 +529,7 @@ export class SshConnections {
     line.phase = "waiting";
     if (master) await master.stop();
     // At once, not after the first wait.
-    this.attempt(line);
+    background.start("attempt-ssh-connections", this.attempt(line));
   }
 
   private clearTimer(line: DeviceLine): void {
@@ -571,7 +575,7 @@ export class SshConnections {
           // Still connected, SSH there would not carry it: only a person mends that.
           if (master.alive()) {
             stopFor = "forwarding-refused";
-            void master.stop();
+            background.start("stop-master", master.stop());
           }
           return;
         }
@@ -634,7 +638,7 @@ export class SshConnections {
           this.options.pairing.identity().pin,
           line.deviceId,
         ],
-        onLine: (text) => void said(text),
+        onLine: (text) => background.start("hear-ssh-line", said(text)),
         ...(this.options.controlBase ? { controlBase: this.options.controlBase } : {}),
       });
     } catch {
@@ -644,34 +648,37 @@ export class SshConnections {
       return;
     }
     line.master = master;
-    void master.exited.then((ended) => {
-      if (line.master === master) line.master = null;
-      if (line.beat) clearInterval(line.beat);
-      line.beat = null;
-      if (line.phase === "closed" || line.phase === "held") return;
-      if (ended.code === SSH_FAILED && !routed && !stopFor)
-        stopFor = stopForSsh(sshRefusal(ended.stderr));
-      if (stopFor) {
-        this.stopped(line, stopFor);
-        return;
-      }
-      // Up long enough to call stable: the waits start over.
-      if (line.upAt !== null && this.now() - line.upAt >= (this.options.stableMs ?? STABLE_MS))
-        line.failures = 0;
-      line.upAt = null;
-      // Its work's folder moved: made again by design, so connecting, not a drop.
-      // Its tries keep backing off: a far end that keeps ending this way is not coming up.
-      if (movedAway) this.startConnecting(line, true);
-      else line.fresh = false;
-      line.agent = "unknown";
-      line.toldNotStarted = false;
-      // Past what stopped it: dropped like any other, so tried again as one.
-      line.quiet = false;
-      line.reason = undefined;
-      line.phase = "waiting";
-      this.options.changed();
-      this.retryLater(line);
-    });
+    runsWithTheApp(
+      "retry-ended-ssh-master",
+      master.exited.then((ended) => {
+        if (line.master === master) line.master = null;
+        if (line.beat) clearInterval(line.beat);
+        line.beat = null;
+        if (line.phase === "closed" || line.phase === "held") return;
+        if (ended.code === SSH_FAILED && !routed && !stopFor)
+          stopFor = stopForSsh(sshRefusal(ended.stderr));
+        if (stopFor) {
+          this.stopped(line, stopFor);
+          return;
+        }
+        // Up long enough to call stable: the waits start over.
+        if (line.upAt !== null && this.now() - line.upAt >= (this.options.stableMs ?? STABLE_MS))
+          line.failures = 0;
+        line.upAt = null;
+        // Its work's folder moved: made again by design, so connecting, not a drop.
+        // Its tries keep backing off: a far end that keeps ending this way is not coming up.
+        if (movedAway) this.startConnecting(line, true);
+        else line.fresh = false;
+        line.agent = "unknown";
+        line.toldNotStarted = false;
+        // Past what stopped it: dropped like any other, so tried again as one.
+        line.quiet = false;
+        line.reason = undefined;
+        line.phase = "waiting";
+        this.options.changed();
+        this.retryLater(line);
+      }),
+    );
   }
 
   /** Waits, then tries again: 1, 2, 4, 8, 15, then every 30 seconds, each a little early or late. */
@@ -684,7 +691,7 @@ export class SshConnections {
     line.timer = setTimeout(
       () => {
         line.timer = null;
-        this.attempt(line);
+        background.start("attempt-ssh-connections", this.attempt(line));
       },
       Math.round(wait * jitter),
     );
@@ -735,7 +742,7 @@ export class SshConnections {
     line.failures = 0;
     line.quiet = true;
     line.phase = "waiting";
-    this.attempt(line);
+    background.start("attempt-ssh-connections", this.attempt(line));
   }
 
   /** What the controller said of the work there; that it cannot start is said once a connection. */
@@ -792,45 +799,50 @@ export class SshConnections {
     this.cleanups.set(cleanup.deviceId, entry);
     if (this.paused) return;
     entry.busy = true;
-    void (async () => {
-      await this.retiring.get(cleanup.deviceId);
-      if (!this.running) return;
-      const outcome = await this.options.cleanUpThere(cleanup).catch((): CleanUpThere => "failed");
-      entry.busy = false;
-      if (!this.running) return;
-      if (outcome === "done") {
-        this.cleanups.delete(cleanup.deviceId);
-        this.options.pairing.cleanedUp(cleanup.deviceId);
-        return;
-      }
-      if (this.now() - cleanup.at >= CLEANUP_HORIZON_MS) {
-        this.cleanups.delete(cleanup.deviceId);
-        this.options.pairing.cleanedUp(cleanup.deviceId);
-        const [what, todo] = sshConnectionWords.gaveUp(cleanup);
-        for (const text of [what, todo])
-          this.options.emit({
-            type: "device_connection",
-            deviceId: cleanup.deviceId,
-            name: cleanup.name,
-            state: "gave-up",
-            text,
-            tone: "warn",
-          });
-        return;
-      }
-      const waits = this.options.cleanupRetryMs ?? CLEANUP_RETRY_MS;
-      const wait = waits[Math.min(entry.tries, waits.length - 1)] ?? 30 * 60_000;
-      entry.tries += 1;
-      if (this.paused) return;
-      entry.timer = setTimeout(() => {
-        entry.timer = null;
-        const still = this.options.pairing
-          .sshCleanups()
-          .find((each) => each.deviceId === cleanup.deviceId);
-        if (still) this.cleanUp(still, true);
-      }, wait);
-      entry.timer.unref?.();
-    })();
+    background.start(
+      "clean-up-ssh-line",
+      (async () => {
+        await this.retiring.get(cleanup.deviceId);
+        if (!this.running) return;
+        const outcome = await this.options
+          .cleanUpThere(cleanup)
+          .catch((): CleanUpThere => "failed");
+        entry.busy = false;
+        if (!this.running) return;
+        if (outcome === "done") {
+          this.cleanups.delete(cleanup.deviceId);
+          this.options.pairing.cleanedUp(cleanup.deviceId);
+          return;
+        }
+        if (this.now() - cleanup.at >= CLEANUP_HORIZON_MS) {
+          this.cleanups.delete(cleanup.deviceId);
+          this.options.pairing.cleanedUp(cleanup.deviceId);
+          const [what, todo] = sshConnectionWords.gaveUp(cleanup);
+          for (const text of [what, todo])
+            this.options.emit({
+              type: "device_connection",
+              deviceId: cleanup.deviceId,
+              name: cleanup.name,
+              state: "gave-up",
+              text,
+              tone: "warn",
+            });
+          return;
+        }
+        const waits = this.options.cleanupRetryMs ?? CLEANUP_RETRY_MS;
+        const wait = waits[Math.min(entry.tries, waits.length - 1)] ?? 30 * 60_000;
+        entry.tries += 1;
+        if (this.paused) return;
+        entry.timer = setTimeout(() => {
+          entry.timer = null;
+          const still = this.options.pairing
+            .sshCleanups()
+            .find((each) => each.deviceId === cleanup.deviceId);
+          if (still) this.cleanUp(still, true);
+        }, wait);
+        entry.timer.unref?.();
+      })(),
+    );
   }
 
   private say(

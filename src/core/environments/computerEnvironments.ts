@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
+import { background } from "../background.ts";
 import type { LoadLine } from "../placed/loadLine";
 import { configureInsideCopies } from "../workspace/insideCopy";
 import { containerOwner, ENVIRONMENTS_DIR, foldersIn } from "./environmentFolders";
@@ -100,7 +101,10 @@ function profileEnvironments(options: ProfileEnvironments): TaskEnvironments {
           reading: () => {
             // i18n-exempt: a log line
             if (load.unread)
-              sample().catch((error: unknown) => log(`no resource reading: ${String(error)}`));
+              background.start(
+                "sample-computer-resources",
+                sample().catch((error: unknown) => log(`no resource reading: ${String(error)}`)),
+              );
           },
         }
       : {}),

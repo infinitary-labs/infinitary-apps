@@ -1,6 +1,7 @@
 import { COMPUTER_COMMAND, type ComputerOp } from "@shared/computerUse";
 import { FEEDBACK_COMMAND } from "@shared/feedback";
 import { SHARE_COMMAND } from "@shared/listingShare";
+import { background } from "../background";
 import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords";
 import { type AppToolOp, appToolAxi } from "./appToolCommands";
 import { isAppToolCommand } from "./appToolRegistry";
@@ -137,6 +138,9 @@ export function runCommands(port: Port): void {
         waiting.set(calls, resolve);
         port.send({ type: "call", run, id: calls, command, op, input });
       });
-    void answer(message, call).then((outcome) => port.send({ type: "done", run, ...outcome }));
+    background.start(
+      "answer-run-command",
+      answer(message, call).then((outcome) => port.send({ type: "done", run, ...outcome })),
+    );
   });
 }

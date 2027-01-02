@@ -1,5 +1,6 @@
 import { isProgressTool } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
+import { background, runsWithTheApp } from "../background";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type {
@@ -205,7 +206,7 @@ class Watch {
 
   private cutWith(failure: string): void {
     this.cut = true;
-    void this.session.abort(failure);
+    background.start("abort-session", this.session.abort(failure));
   }
 }
 
@@ -243,7 +244,7 @@ class WatchedSession implements ModelSession {
     try {
       return await new Promise<T | undefined>((resolve, reject) => {
         this.settlePrompt = () => resolve(undefined);
-        prompt().then(resolve, reject);
+        background.start("prompt-within-bounds", prompt().then(resolve, reject));
       });
     } finally {
       this.settlePrompt = undefined;
@@ -266,7 +267,10 @@ class WatchedSession implements ModelSession {
     });
     const ended = new Promise<"ended">((resolve) => this.watch.whenIdle(() => resolve("ended")));
     // The turn ends whatever the stop answers, a throw of its own included.
-    void (async () => this.inner.abort())().catch(() => {});
+    background.start(
+      "abort-inner-session",
+      (async () => this.inner.abort())().catch(() => {}),
+    );
     const outcome = await Promise.race([ended, late]);
     clearTimeout(timer);
     if (outcome === "ended") return;
@@ -443,7 +447,7 @@ export class BoundsWatcher {
       }
     };
     const closed = () => watch.sessionClosed(drop);
-    void session.closed().then(closed, closed);
+    runsWithTheApp("note-session-closed", session.closed().then(closed, closed));
     return new WatchedSession(session, watch);
   }
 }

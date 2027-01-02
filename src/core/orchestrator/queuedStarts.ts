@@ -7,6 +7,7 @@ import {
   type WorkShape,
 } from "@shared/routingPolicy";
 import { CLOUD } from "@shared/runsIn";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { KIND_SOURCE, kindEstablished } from "../routing/kindClassifier";
 import { legacyShapeFromDifficulty, tierFor } from "../routing/policy";
@@ -242,7 +243,10 @@ export class QueuedStarts {
     }
     // The ready sweep's start, or any other, on a task assigned to the first mate.
     if (assignedToFirstmate(record))
-      return void handToFirstmate(this.core, record, options.requested ?? { by: "host" });
+      return background.start(
+        "hand-to-firstmate",
+        handToFirstmate(this.core, record, options.requested ?? { by: "host" }),
+      );
     if (heldForGo(this.core, record, options.requested)) return;
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of

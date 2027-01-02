@@ -4,6 +4,7 @@ import {
   isContextOverflow,
 } from "@earendil-works/pi-ai";
 import { isMessageTooBig } from "@shared/plainProblem";
+import { background } from "../background";
 import type { ObservedRequest } from "./piEvents";
 import type { ModelRuntime } from "./types";
 
@@ -133,15 +134,18 @@ export function guardSummaries(
       ...(own > asked ? { maxTokens: own } : {}),
     });
     // Registered before Pi awaits the result, so a retry Pi schedules after it is refused.
-    void source.result().then(
-      (message) => {
-        if (
-          failedTooLarge(message) ||
-          failedOutOfTime(message, Date.now() - sentAt, sent.timeoutMs)
-        )
-          stop();
-      },
-      () => {},
+    background.start(
+      "check-summary-size",
+      source.result().then(
+        (message) => {
+          if (
+            failedTooLarge(message) ||
+            failedOutOfTime(message, Date.now() - sentAt, sent.timeoutMs)
+          )
+            stop();
+        },
+        () => {},
+      ),
     );
     return source;
   };

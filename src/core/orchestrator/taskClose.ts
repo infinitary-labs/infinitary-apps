@@ -590,7 +590,7 @@ export class TaskClosing {
     // work finds the retire to wait for (`workspaceRetired`) from the moment
     // the record reads closed.
     if (record && recordsCopy(record) && record.workspaceState !== "removed" && !close.removeKept)
-      void this.putAway(taskId, { after: stopping });
+      background.start("put-away", this.putAway(taskId, { after: stopping }));
     // External observation closes at the synchronous idle boundary, before
     // stopping can yield: new guidance must see a closed record, not be purged
     // later after it was accepted on a task that still appeared open.
@@ -644,7 +644,10 @@ export class TaskClosing {
     // board update this close set off is often due by now, and in one turn
     // with the sweep it holds the main thread for both.
     if (this.host.ownTurn) await this.host.ownTurn();
-    void step("close-gates", () => this.host.sweepGates(this.host.now()));
+    background.start(
+      "step-task-close",
+      step("close-gates", () => this.host.sweepGates(this.host.now())),
+    );
   }
 
   /**
@@ -799,16 +802,19 @@ export class TaskClosing {
     // task's stay closes once the move landed or stayed, where the task is then.
     const stays = this.host.tasks.stays;
     if (stays.door(taskId, "close").kind === "wait") {
-      void stays
-        .enter(taskId, "close")
-        .then(async () => {
-          // The move opened its conversation again meanwhile.
-          await this.host.stopRuntime(taskId);
-          this.attempt(taskId, "close", () =>
-            this.closeRecord(taskId, status, error, actor, typed, closed),
-          );
-        })
-        .catch((caught: unknown) => console.warn(`[close] ${taskId}: ${String(caught)}`));
+      background.start(
+        "enter",
+        stays
+          .enter(taskId, "close")
+          .then(async () => {
+            // The move opened its conversation again meanwhile.
+            await this.host.stopRuntime(taskId);
+            this.attempt(taskId, "close", () =>
+              this.closeRecord(taskId, status, error, actor, typed, closed),
+            );
+          })
+          .catch((caught: unknown) => console.warn(`[close] ${taskId}: ${String(caught)}`)),
+      );
       return;
     }
     const merged = status === "failed" && record ? mergedClose(record) : undefined;
@@ -858,7 +864,8 @@ export class TaskClosing {
       if (sentence !== undefined) this.closingSentences.set(taskId, sentence);
       throw caught;
     }
-    if (status === "cancelled") void this.closeOpenPullRequest(taskId);
+    if (status === "cancelled")
+      background.start("close-open-pull-request", this.closeOpenPullRequest(taskId));
     // Closed from here on: a step after it that the disk refuses never opens it again.
     this.attempt(taskId, "cards-end", () => {
       if (actor === "firstmate") writeCancelledLines(this.host.cards, clicked, sentence);
@@ -871,8 +878,11 @@ export class TaskClosing {
       if (record && status === "cancelled") this.placeOutcome(record, "cancelled", actor, sentence);
     });
     this.host.asksMoved?.();
-    void this.retireDeliveryChildren(taskId, this.host.tasks.get(taskId)?.title);
-    void this.retireWorkspace(taskId);
+    background.start(
+      "retire-delivery-children",
+      this.retireDeliveryChildren(taskId, this.host.tasks.get(taskId)?.title),
+    );
+    background.start("retire-workspace", this.retireWorkspace(taskId));
     if (closed) this.attempt(taskId, "close-wake", closed);
   }
 

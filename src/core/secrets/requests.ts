@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { SecretUseFailure } from "@shared/secretUseFailure";
+import { background } from "../background";
 import type { SecretAskAnswer, SecretAskInput, SecretAskStatus } from "./asks";
 import { type BrokeredUse, brokerInputDigest, validBrokeredUse } from "./brokers";
 import { CustodyWait } from "./custodyWait";
@@ -310,9 +311,12 @@ export class SecretRequests {
 
   private track<T>(work: Promise<T>): Promise<T> {
     this.active.add(work);
-    void work.then(
-      () => this.active.delete(work),
-      () => this.active.delete(work),
+    background.start(
+      "forget-tracked-secret-work",
+      work.then(
+        () => this.active.delete(work),
+        () => this.active.delete(work),
+      ),
     );
     return work;
   }
@@ -542,7 +546,7 @@ export class SecretRequests {
       else kept.prepared = prepared;
       if (kept.prepared) {
         kept.receipt.state = kept.prepared.rule === "never" ? "denied" : "waiting";
-        if (kept.prepared.rule === "allow") void this.start(kept);
+        if (kept.prepared.rule === "allow") background.start("start-requests", this.start(kept));
         else if (kept.prepared.rule === "never") await this.dispose(kept);
       }
       this.notify(kept);
@@ -606,7 +610,10 @@ export class SecretRequests {
   private view(kept: Kept): UseReceipt {
     if (!this.paused && kept.receipt.state === "waiting" && this.over(kept)) {
       kept.receipt.state = "expired";
-      void this.dispose(kept).then(() => this.notify(kept));
+      background.start(
+        "dispose-requests",
+        this.dispose(kept).then(() => this.notify(kept)),
+      );
     }
     return { ...kept.receipt };
   }

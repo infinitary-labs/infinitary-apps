@@ -1,4 +1,5 @@
 import { SECRET_USE_CARD, type SecretConsumer } from "@shared/secrets";
+import { background } from "../background";
 import type { KeyHandOver } from "../integrations/keyHandOver";
 import { secretAllowsWhere } from "./approvalCard";
 import type { AppServicesHost, HiddenEntryInput } from "./appServices";
@@ -263,7 +264,11 @@ export class SecretGives {
       give: (_value, keep) =>
         connections.give(target, { variable, keep: (label) => keep({ label, forProgram: true }) }),
       holds: (copy) => connections.holding([copy]).length > 0,
-      replaced: (copy) => void connections.restart([copy]).catch(() => undefined),
+      replaced: (copy) =>
+        background.start(
+          "restart",
+          connections.restart([copy]).catch(() => undefined),
+        ),
     };
   }
 
@@ -351,7 +356,10 @@ export class SecretGives {
 
   /** A Replace wrote these copies: each holder takes the new value. */
   copiesReplaced(refs: readonly string[]): void {
-    void this.connections?.restart(refs).catch(() => undefined);
+    background.start(
+      "restart",
+      this.connections?.restart(refs).catch(() => undefined),
+    );
     this.places.replaced(refs);
   }
 

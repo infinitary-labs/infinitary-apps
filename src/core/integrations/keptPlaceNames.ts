@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { IntegrationYeses } from "../yeses/integrationYeses";
 import type { IntegrationBinding } from "./binding";
 
@@ -18,8 +19,11 @@ export class KeptPlaceNames {
   ) {}
 
   look(rows: readonly NamedRow[]): void {
-    this.read(rows).catch((error: unknown) =>
-      console.warn("[integrations] could not name the kept places", error),
+    background.start(
+      "read-kept-place-names",
+      this.read(rows).catch((error: unknown) =>
+        console.warn("[integrations] could not name the kept places", error),
+      ),
     );
   }
 

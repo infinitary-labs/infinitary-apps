@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createServer, request, type Server } from "node:http";
 import { type Duplex, duplexPair } from "node:stream";
+import { background } from "../background";
 import { GIT_KEY_USER } from "../forge/gitEndpoint/keys";
 
 /**
@@ -18,27 +19,30 @@ export function gitCarrier(route: { port: number; keyFile: string }): {
       if (outgoing.headersSent) outgoing.destroy();
       else outgoing.writeHead(502).end();
     };
-    void readFile(route.keyFile, "utf8").then((key) => {
-      const basic = Buffer.from(`${GIT_KEY_USER}:${key.trim()}`).toString("base64");
-      const onward = request(
-        {
-          host: "127.0.0.1",
-          port: route.port,
-          method: incoming.method,
-          path: incoming.url,
-          // i18n-exempt: an HTTP header
-          headers: { ...incoming.headers, authorization: `Basic ${basic}` },
-        },
-        (answer) => {
-          outgoing.writeHead(answer.statusCode ?? 502, answer.headers);
-          answer.pipe(outgoing);
-          answer.once("error", failed);
-        },
-      );
-      onward.once("error", failed);
-      outgoing.once("close", () => onward.destroy());
-      incoming.pipe(onward);
-    }, failed);
+    background.start(
+      "carry-git-over-https",
+      readFile(route.keyFile, "utf8").then((key) => {
+        const basic = Buffer.from(`${GIT_KEY_USER}:${key.trim()}`).toString("base64");
+        const onward = request(
+          {
+            host: "127.0.0.1",
+            port: route.port,
+            method: incoming.method,
+            path: incoming.url,
+            // i18n-exempt: an HTTP header
+            headers: { ...incoming.headers, authorization: `Basic ${basic}` },
+          },
+          (answer) => {
+            outgoing.writeHead(answer.statusCode ?? 502, answer.headers);
+            answer.pipe(outgoing);
+            answer.once("error", failed);
+          },
+        );
+        onward.once("error", failed);
+        outgoing.once("close", () => onward.destroy());
+        incoming.pipe(onward);
+      }, failed),
+    );
   });
   // A push of a large pack or a slow fetch outlasts Node's own limits.
   server.requestTimeout = 0;

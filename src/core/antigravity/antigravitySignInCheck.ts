@@ -1,5 +1,6 @@
 import { mkdirSync, rmSync } from "node:fs";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
+import { background } from "../background";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, isRecord } from "./acpConnection";
 import {
   isOfferedAntigravityModel,
@@ -109,7 +110,7 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     },
   );
   let timedOut = false;
-  const stop = () => void acp.close(500);
+  const stop = () => background.start("close-acp", acp.close(500));
   const timer = setTimeout(() => {
     timedOut = true;
     stop();

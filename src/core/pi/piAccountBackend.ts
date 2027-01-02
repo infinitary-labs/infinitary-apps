@@ -14,6 +14,7 @@ import {
   statusFromHealth,
 } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/credentialHealth";
+import { background, runsWithTheApp } from "../background";
 import type { BedrockClaudeSetup } from "../claude/claudeAccess";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import { BEDROCK_ADDRESS_ENV, BEDROCK_NETWORK_ENV, bedrockSentThrough } from "./bedrock";
@@ -314,19 +315,26 @@ export class PiAccountBackend implements AccountBackend {
       }
       // The runtime was created, and ran its one pi.dev refresh, before this
       // credential existed, so that refresh skipped the provider.
-      if (!bedrock) void refreshCatalogInBackground(runtime, this.onCatalogRefreshed);
+      if (!bedrock)
+        background.start(
+          "refresh-catalog-in-background",
+          refreshCatalogInBackground(runtime, this.onCatalogRefreshed),
+        );
     })();
     const swallowed = work.then(
       () => undefined,
       () => undefined,
     );
     this.pendingLogins.set(request.accountId, swallowed);
-    void swallowed.then(() => {
-      if (bedrock) this.activeBedrockLogin = false;
-      if (this.pendingLogins.get(request.accountId) === swallowed) {
-        this.pendingLogins.delete(request.accountId);
-      }
-    });
+    runsWithTheApp(
+      "note-sign-in-prompts-swallowed",
+      swallowed.then(() => {
+        if (bedrock) this.activeBedrockLogin = false;
+        if (this.pendingLogins.get(request.accountId) === swallowed) {
+          this.pendingLogins.delete(request.accountId);
+        }
+      }),
+    );
     try {
       await raceAbort(abort.signal, work);
     } finally {
@@ -359,7 +367,6 @@ export class PiAccountBackend implements AccountBackend {
    * not expire - `unsupported` is the honest ceiling.
    */
   async renew(account: AccountRef, _reason: RenewReason): Promise<RenewalOutcome> {
-    void _reason;
     if (isCustomApiProvider(account.providerId)) return { outcome: "unsupported" };
     try {
       const runtime = await this.runtimeFor(account);
@@ -446,9 +453,12 @@ export class PiAccountBackend implements AccountBackend {
         },
       );
       this.runtimes.set(account.accountId, pending);
-      pending.then(
-        (runtime) => this.ready.set(account.accountId, runtime),
-        () => this.runtimes.delete(account.accountId),
+      background.start(
+        "keep-ready-runtime",
+        pending.then(
+          (runtime) => this.ready.set(account.accountId, runtime),
+          () => this.runtimes.delete(account.accountId),
+        ),
       );
     }
     return pending;
@@ -586,15 +596,18 @@ function raceAbort<T>(signal: AbortSignal, work: Promise<T>): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(abortError(signal));
     signal.addEventListener("abort", onAbort, { once: true });
-    work.then(
-      (value) => {
-        signal.removeEventListener("abort", onAbort);
-        resolve(value);
-      },
-      (error) => {
-        signal.removeEventListener("abort", onAbort);
-        reject(error);
-      },
+    background.start(
+      "await-unless-aborted",
+      work.then(
+        (value) => {
+          signal.removeEventListener("abort", onAbort);
+          resolve(value);
+        },
+        (error) => {
+          signal.removeEventListener("abort", onAbort);
+          reject(error);
+        },
+      ),
     );
   });
 }

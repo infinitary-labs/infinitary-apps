@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { MemoryStopped } from "@shared/memoryStopped";
+import { background } from "../background";
 import type { MacMemory } from "./macMemory";
 import {
   type CrewEntry,
@@ -99,7 +100,7 @@ export class MemoryGuard {
     const what = `${stop.programs.length} programs of ${stop.owner} holding ${stop.heldBytes} bytes, most of it in ${most.count} ${most.name}`;
     if (signalled === 0) {
       // i18n-exempt: a line of the guard's own notes, never shown to a person
-      void log(`the memory limit could not stop ${what}`);
+      background.start("log", log(`the memory limit could not stop ${what}`));
       return;
     }
     stops.add({
@@ -112,7 +113,7 @@ export class MemoryGuard {
     });
     tell(stops.untold);
     // i18n-exempt: a line of the guard's own notes, never shown to a person
-    void log(`the memory limit stopped ${what}`);
+    background.start("log", log(`the memory limit stopped ${what}`));
   }
 
   private same({ pid, birth }: ProgramKey, group?: number): boolean {

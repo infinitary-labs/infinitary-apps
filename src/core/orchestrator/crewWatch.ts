@@ -5,6 +5,7 @@ import { reportSummary } from "@shared/feed";
 import { englishOf, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { failureSaid } from "@shared/i18n/saidError";
 import { cutText } from "@shared/textCut";
+import { background } from "../background";
 import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { FolderHoldsMount } from "../folderMounts";
@@ -177,9 +178,12 @@ export class CrewWatch {
           },
           steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
           runKept: (taskId) => {
-            void this.core.settling.kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
-              console.warn("[crew] kept merge after passed checks failed:", caught);
-            });
+            background.start(
+              "run-merge-authorization",
+              this.core.settling.kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
+                console.warn("[crew] kept merge after passed checks failed:", caught);
+              }),
+            );
           },
           readsBranch: (record) => readsOwnBranch(record, this.core),
           versionAwaited: (record) => this.core.cards.awaitsVersion(record.id),
@@ -251,7 +255,7 @@ export class CrewWatch {
       this.core.turns.deliverPendingToTask(task);
       return;
     }
-    void this.sweepTaskLane(taskId, this.core.now());
+    background.start("sweep-task-lane", this.sweepTaskLane(taskId, this.core.now()));
   }
 
   /**
@@ -464,12 +468,15 @@ export class CrewWatch {
       // The move under way opens the conversation and delivers its lane.
       if (this.core.moves.isMoving(taskId)) return "kept";
       this.afterMoveLooks(taskId, () => {
-        void this.core.sessions
-          .resumeTask(taskId, "lane-resume")
-          .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
-          .catch(() => {
-            // The row is durable; the tick sweep retries the resume.
-          });
+        background.start(
+          "resume-task",
+          this.core.sessions
+            .resumeTask(taskId, "lane-resume")
+            .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
+            .catch(() => {
+              // The row is durable; the tick sweep retries the resume.
+            }),
+        );
       });
       return "kept";
     }
@@ -515,7 +522,7 @@ export class CrewWatch {
       return;
     }
     if (this.core.options.tasks.get(taskId)?.shape?.computer_move?.phase === "waiting")
-      void this.core.moves.runComputerMove(taskId, deliver);
+      background.start("run-computer-move", this.core.moves.runComputerMove(taskId, deliver));
     else deliver();
   }
 
@@ -815,9 +822,12 @@ export class CrewWatch {
     try {
       const resumed = await this.core.sessions.resumeTask(taskId, "lane-resume");
       const served = this.core.sessions.withStandingNow(taskId, due);
-      void this.core.turns.runTurn(resumed, laneTurnText(served), ids, pictures.images, {
-        rows: served,
-      });
+      background.start(
+        "run-turn",
+        this.core.turns.runTurn(resumed, laneTurnText(served), ids, pictures.images, {
+          rows: served,
+        }),
+      );
     } catch (caught) {
       // Waiting for a model is no refused delivery: the rows go back
       // unspent, and the lane holds until a model can take it.
@@ -1000,12 +1010,15 @@ export class CrewWatch {
               task.quietAsk = undefined;
               return;
             }
-            void this.answerReadsThere(task.id).then((answered) => {
-              if (!task.quietAsk || task.confirmedAt !== now) return;
-              task.quietAsk = undefined;
-              this.nameWait(task, now, answered);
-              this.quietAlerts(task, now);
-            });
+            background.start(
+              "answer-reads-there",
+              this.answerReadsThere(task.id).then((answered) => {
+                if (!task.quietAsk || task.confirmedAt !== now) return;
+                task.quietAsk = undefined;
+                this.nameWait(task, now, answered);
+                this.quietAlerts(task, now);
+              }),
+            );
           });
         } else {
           this.core.turns.confirmTurn(task);
@@ -1344,7 +1357,7 @@ export class CrewWatch {
   private async sweepReady(now: number): Promise<void> {
     this.core.cards.fileMissingHostCardTasks();
     // A fix whose return to its reviewer lost its computer goes once it is back.
-    void this.core.reviews.resumeLostReturns();
+    background.start("resume-lost-returns", this.core.reviews.resumeLostReturns());
     // Only a sweep with a move to drive yields here, so one with none keeps its order.
     if (this.core.options.tasks.listWithComputerMove().length > 0) {
       await this.core.moves.driveComputerMoves();
@@ -1356,7 +1369,7 @@ export class CrewWatch {
 
   private async sweepOpenAndGates(now: number): Promise<void> {
     // Its own single flight: a slow answer holds no other sweep's work.
-    void this.core.hoursEnd?.sweep();
+    background.start("sweep-hours-end", this.core.hoursEnd?.sweep());
     this.core.starts.cloud.refresh();
     this.core.watchDeclaredSteps();
     for (const record of this.core.options.tasks.listOpen()) {
@@ -1447,17 +1460,20 @@ export class CrewWatch {
   readAfterTurn(taskId: string): void {
     const watch = this.checkWatch;
     if (!watch) return;
-    void watch
-      .readAfterTurn(taskId, this.core.now())
-      .then((read) => {
-        if (!read) return;
-        this.core.cards.refreshSettleFacts([taskId]);
-        this.core.cards.recheckHeld();
-      })
-      .catch((caught: unknown) => {
-        // The tick rechecks every held card, so a failed recheck here holds nothing.
-        console.warn("[crew] could not recheck a held merge card after its read:", caught);
-      });
+    background.start(
+      "read-after-turn",
+      watch
+        .readAfterTurn(taskId, this.core.now())
+        .then((read) => {
+          if (!read) return;
+          this.core.cards.refreshSettleFacts([taskId]);
+          this.core.cards.recheckHeld();
+        })
+        .catch((caught: unknown) => {
+          // The tick rechecks every held card, so a failed recheck here holds nothing.
+          console.warn("[crew] could not recheck a held merge card after its read:", caught);
+        }),
+    );
   }
 }
 

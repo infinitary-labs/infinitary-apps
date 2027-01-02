@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { background } from "../background";
 import type { ConnectNova, NovaEvent } from "../pi/bedrockVoice";
 import {
   cardInstructions,
@@ -410,13 +411,13 @@ export async function openNovaVoice(input: {
       const received = await start(next);
       if (closed) {
         next.end();
-        void hear(next, received);
+        background.start("hear-nova-voice", hear(next, received));
         return;
       }
       openedAt = Date.now();
       line.release(next);
       old.end();
-      void hear(next, received);
+      background.start("hear-nova-voice", hear(next, received));
     } catch {
       next.end();
       retryAt = Date.now() + RETRY_MS;
@@ -433,13 +434,16 @@ export async function openNovaVoice(input: {
     const quiet = now - Math.max(lastSpeech, voiceUntil) >= QUIET_MS;
     if (!quiet && age < times.moveByMs) return;
     moving = true;
-    void move().finally(() => {
-      moving = false;
-    });
+    background.start(
+      "move-nova-voice",
+      move().finally(() => {
+        moving = false;
+      }),
+    );
   }, SILENCE_MS);
 
   try {
-    void hear(first, await start(first));
+    background.start("hear-nova-voice", hear(first, await start(first)));
   } catch (error) {
     closed = true;
     clearInterval(beat);

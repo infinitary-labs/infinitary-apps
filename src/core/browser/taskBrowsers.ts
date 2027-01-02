@@ -18,6 +18,7 @@ import type {
   TaskBrowserSize,
   TaskBrowserStop,
 } from "@shared/taskBrowser";
+import { background } from "../background";
 import {
   type HostBrowserOpen,
   type HostBrowserPage,
@@ -387,14 +388,17 @@ export class TaskBrowsers {
     this.siteAnswers.changed();
     this.takeSites(privateSitesOnBoth(this.sites, sites));
     const [task = this.siteAnswers.askedFor] = this.browsers.keys();
-    if (task !== undefined) void this.readSites(task);
+    if (task !== undefined) background.start("read-sites", this.readSites(task));
   }
 
   /** Checks every name against `sites` from now on, and ends each connection to one no longer listed. */
   private takeSites(sites: readonly string[]): void {
     this.sites = [...sites];
     for (const browser of this.browsers.values()) browser.guard?.recheck?.();
-    void this.keptGuard?.then((guard) => guard?.recheck?.());
+    background.start(
+      "recheck-connection-guard",
+      this.keptGuard?.then((guard) => guard?.recheck?.()),
+    );
   }
 
   /** The person changed what their own Chrome may be used for (`ownChrome.ts`). */
@@ -434,7 +438,10 @@ export class TaskBrowsers {
       this.options.starts?.stopAll();
       const guard = this.keptGuard;
       this.keptGuard = undefined;
-      void guard?.then((handle) => handle?.close());
+      background.start(
+        "close-connection-guard",
+        guard?.then((handle) => handle?.close()),
+      );
     }
     for (const [taskId, browser] of [...this.browsers]) {
       if (disabled) {
@@ -768,7 +775,11 @@ export class TaskBrowsers {
     if (browser.insecure.size === 0) return;
     browser.insecure.clear();
     browser.guard?.recheck?.();
-    if (browser.kept) void this.keptGuard?.then((guard) => guard?.recheck?.());
+    if (browser.kept)
+      background.start(
+        "recheck-connection-guard",
+        this.keptGuard?.then((guard) => guard?.recheck?.()),
+      );
   }
 
   /** The keys a task's own signed-in page hides, for a bring's card and press alone (docs/secrets.md, "Bringing a key a website shows"). */
@@ -827,7 +838,10 @@ export class TaskBrowsers {
     this.options.starts?.stopAll();
     const guard = this.keptGuard;
     this.keptGuard = undefined;
-    void guard?.then((handle) => handle?.close());
+    background.start(
+      "close-connection-guard",
+      guard?.then((handle) => handle?.close()),
+    );
   }
 
   /**
@@ -1197,7 +1211,10 @@ export class TaskBrowsers {
     browser.current = entry;
     // A resize while it opened went to the pages it replaces; this one follows.
     if (!sameSize(viewport, browser.size)) {
-      void page.resize({ ...browser.size }).catch(() => undefined);
+      background.start(
+        "resize",
+        page.resize({ ...browser.size }).catch(() => undefined),
+      );
     }
     browser.firstUrl = url;
     if (place === "kept") browser.kept = true;

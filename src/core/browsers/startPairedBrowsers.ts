@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { remoteAllowed } from "@shared/remoteAccess";
+import { background } from "../background";
 import type { CoreEventSink } from "../events";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { StandIns } from "../standIns";
@@ -47,7 +48,9 @@ export function startPairedBrowsers(
     ...(standIns.browserPushService ? { standIn: standIns.browserPushService } : {}),
     onProblem: (text) => console.warn(`[browser push] ${text}`),
   });
-  const stopPolicy = policy.subscribe(() => void pairedBrowsers.read());
+  const stopPolicy = policy.subscribe(() =>
+    background.start("read-paired-browsers", pairedBrowsers.read()),
+  );
   return {
     pairedBrowsers,
     browserPushes,

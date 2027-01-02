@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { SilenceEvent, SilenceRecordFile } from "./record";
 import {
   nextSilence,
@@ -76,13 +77,14 @@ export class SilenceGuard {
           : 0;
     this.tick = tick;
     this.beats += 1;
-    if (!this.proven) void this.prove();
+    if (!this.proven) background.start("prove", this.prove());
     this.lastBeatAt = this.ports.clock();
     const silence = this.silence;
     this.silence = null;
     if (silence?.wakes) {
-      void this.ports.log(
-        `the server answers again after ${Math.round(silence.silentMs / 1_000)} s`,
+      background.start(
+        "log",
+        this.ports.log(`the server answers again after ${Math.round(silence.silentMs / 1_000)} s`),
       );
       if (this.ports.record.woken(silence.silentMs)) this.ports.tell(this.ports.record.untold);
     }
@@ -107,7 +109,8 @@ export class SilenceGuard {
 
   private lookIn(ms: number): void {
     clearTimeout(this.timer);
-    if (!this.stopped) this.timer = setTimeout(() => void this.look(), ms);
+    if (!this.stopped)
+      this.timer = setTimeout(() => background.start("look-guard", this.look()), ms);
   }
 
   private async look(): Promise<void> {
@@ -142,7 +145,10 @@ export class SilenceGuard {
     const next = nextSilence(silence, check, this.times);
     this.silence = next.state;
     if (next.act === "wake") {
-      void log(`the server used no processor time and is woken (${next.state.wakes})`);
+      background.start(
+        "log",
+        log(`the server used no processor time and is woken (${next.state.wakes})`),
+      );
       await server.wake();
     }
     if (next.act === "end" && startsAgain) {
@@ -166,7 +172,7 @@ export class SilenceGuard {
     const leave = async (why: string) => {
       await startsAgain.withdraw();
       record.notRestarted(id, restartedAt);
-      void log(`the server is left as it is: ${why}`);
+      background.start("log", log(`the server is left as it is: ${why}`));
       return false;
     };
     if (!(await startsAgain.ready())) return leave("nothing would start it again");

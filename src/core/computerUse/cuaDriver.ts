@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
+import { background, runsWithTheApp } from "../background";
 import { hostEnv } from "../hostEnv";
 import { removeAll } from "../removeWhole";
 import {
@@ -211,7 +212,9 @@ export class CuaDriver implements ComputerUseAdapter {
       }
     });
     // A driver told to end drops what it was asked, so a start given up ends at once.
-    signal.addEventListener("abort", () => void session.stop(), { once: true });
+    signal.addEventListener("abort", () => background.start("stop-session", session.stop()), {
+      once: true,
+    });
     try {
       await this.answers(files.socket, ended, signal);
       return session;
@@ -224,9 +227,12 @@ export class CuaDriver implements ComputerUseAdapter {
   /** Waits until the daemon answers and macOS lets it read and use windows. */
   private async answers(socket: string, ended: Promise<void>, signal: AbortSignal): Promise<void> {
     let over = false;
-    void ended.then(() => {
-      over = true;
-    });
+    runsWithTheApp(
+      "note-cua-daemon-ended",
+      ended.then(() => {
+        over = true;
+      }),
+    );
     for (let waited = 0; waited < START_MS; waited += 100) {
       signal.throwIfAborted();
       // i18n-exempt: read by a crewmate's command, in English

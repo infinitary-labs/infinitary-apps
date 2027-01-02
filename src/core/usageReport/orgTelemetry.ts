@@ -13,6 +13,7 @@ import type { FmEvent } from "@shared/events";
 import { MANAGED_POLICY_KEYS, type ManagedPolicy, POLICY_KEY_RULES } from "@shared/managedPolicy";
 import { cutText } from "@shared/textCut";
 import type { UsageReporting, UsageReportingRefusalReason, UsageWorkKind } from "@shared/usage";
+import { background, runsWithTheApp } from "../background";
 import { REFUSAL_LASTS_MS, truthy } from "../claude/claudeReporting";
 import type { ProcessGone } from "../host";
 import { redactObserveText } from "../observe/redact";
@@ -160,10 +161,13 @@ export class OrgTelemetry {
       });
     this.beat();
     this.heartbeat = setInterval(() => {
-      void this.options
-        .refreshManaged()
-        .catch(() => undefined)
-        .then(() => this.beat());
+      background.start(
+        "beat-telemetry",
+        this.options
+          .refreshManaged()
+          .catch(() => undefined)
+          .then(() => this.beat()),
+      );
     }, HEARTBEAT_MS);
     this.heartbeat.unref?.();
     this.send();
@@ -366,7 +370,7 @@ export class OrgTelemetry {
         message: event.error,
       });
     });
-    void session.closed().then(unsubscribe, unsubscribe);
+    runsWithTheApp("closed", session.closed().then(unsubscribe, unsubscribe));
   }
 
   /**
@@ -485,40 +489,43 @@ export class OrgTelemetry {
     }
     if (this.retry) return;
     this.sending = true;
-    void this.spool
-      .drain((signal, body) => this.post(signal, body))
-      .then((last) => {
-        if (last === "accepted") {
-          this.retries = 0;
-          const dropped = this.spool.takeDropped();
-          if (dropped > 0) {
-            this.addError({ source: "report", kind: "report_dropped", droppedCount: dropped });
-            this.flushErrors();
-            this.again = true;
+    background.start(
+      "drain-spool",
+      this.spool
+        .drain((signal, body) => this.post(signal, body))
+        .then((last) => {
+          if (last === "accepted") {
+            this.retries = 0;
+            const dropped = this.spool.takeDropped();
+            if (dropped > 0) {
+              this.addError({ source: "report", kind: "report_dropped", droppedCount: dropped });
+              this.flushErrors();
+              this.again = true;
+            }
+          } else if (last !== "empty") {
+            this.retry = setTimeout(
+              () => {
+                this.retry = undefined;
+                this.send();
+              },
+              RETRY_DELAYS_MS[Math.min(this.retries, RETRY_DELAYS_MS.length - 1)],
+            );
+            this.retry.unref?.();
+            this.retries += 1;
           }
-        } else if (last !== "empty") {
-          this.retry = setTimeout(
-            () => {
-              this.retry = undefined;
-              this.send();
-            },
-            RETRY_DELAYS_MS[Math.min(this.retries, RETRY_DELAYS_MS.length - 1)],
-          );
-          this.retry.unref?.();
-          this.retries += 1;
-        }
-      })
-      .catch((caught: unknown) =>
-        // i18n-exempt: a log line, never shown to a person
-        this.log(`a send pass failed (${caught instanceof Error ? caught.name : "error"})`),
-      )
-      .finally(() => {
-        this.sending = false;
-        if (this.again && !this.retry) {
-          this.again = false;
-          this.send();
-        }
-      });
+        })
+        .catch((caught: unknown) =>
+          // i18n-exempt: a log line, never shown to a person
+          this.log(`a send pass failed (${caught instanceof Error ? caught.name : "error"})`),
+        )
+        .finally(() => {
+          this.sending = false;
+          if (this.again && !this.retry) {
+            this.again = false;
+            this.send();
+          }
+        }),
+    );
   }
 
   /**

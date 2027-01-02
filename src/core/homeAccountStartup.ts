@@ -1,4 +1,5 @@
 import { createOwnAccounts, type OwnAccountsOptions } from "./accounts/ownAccounts";
+import { background } from "./background";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
@@ -42,7 +43,10 @@ export function startHomeAccounts({
   // Learn where the machine's Claude Code is before anything asks (F14),
   // on the person's own search path once it is known, so the Claude chip
   // and the first health read never wait on it.
-  void loginPath.then(() => primeClaudeExecutable());
+  background.start(
+    "find-claude-executable",
+    loginPath.then(() => primeClaudeExecutable()),
+  );
   const renewalRecord = paths.claudeRenewalRecordPath;
   const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain, renewalRecord });
   // The store and the runtime catalog reads (docs/model-lists.md), built as

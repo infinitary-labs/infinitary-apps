@@ -1,5 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { setImmediate } from "node:timers";
+import { background } from "./background";
 
 export type TurnStartsOptions = {
   /** How long one turn may spend starting work; 0 starts one piece of work a turn. */
@@ -51,7 +52,7 @@ export class TurnStarts {
       const run = () => {
         // A start that throws must not keep the ones behind it waiting.
         try {
-          start().then(resolve, reject);
+          background.start("run-queued-start", start().then(resolve, reject));
         } catch (caught) {
           reject(caught);
         }

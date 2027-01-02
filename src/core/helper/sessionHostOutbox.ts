@@ -1,5 +1,6 @@
 import { type PlacedEvent, type PlacedEventRecord, placedEventsAnswerSchema } from "@shared/work";
 import { eventsForHome } from "../antigravity/placedContract";
+import { background } from "../background";
 import { HomeLinkStoppedError } from "../devices/homeLink";
 import type { SessionEvent } from "../session/session";
 import type { PlacedTaskState, ReplacedHere, ScrubDated } from "./placedTasks";
@@ -144,53 +145,56 @@ export class SessionHostOutbox {
     }
     held.sending = batch;
     const stay = held.state.stay;
-    this.options
-      .ask("inf:work:events", [{ task: held.task, ...(stay ? { stay } : {}), events: batch }])
-      .then(
-        (raw) => {
-          // Stopping first: the run that starts next from this folder may
-          // already have gone on, so this answer writes nothing over it; that
-          // run sends again what the home had not kept, and the home skips
-          // what it has (INF-151). An answer about a stay that ended while
-          // it was asked counts nothing of the stay begun since.
-          if (held.removed || this.host.stopped() || held.state.stay !== stay) return;
-          const answer = placedEventsAnswerSchema.parse(raw);
-          // The home's place is of an earlier conversation: it heals once it
-          // reads this count (`PlacedSessions.takeCount`), and the line says so here.
-          if (answer.through > held.state.seq && !held.homePast) {
-            held.homePast = true;
-            this.host.log(
-              // i18n-exempt: a line of this computer's log, read by developers, never shown in the window
-              `the home says it has ${held.task}'s events through ${answer.through}, past the ${held.state.seq} counted here`,
-            );
-          }
-          held.through = Math.min(answer.through, held.state.seq);
-          const kept = Math.min(answer.kept, held.state.seq);
-          if (kept > held.state.kept) {
-            held.state = { ...held.state, kept };
-            held.outbox = held.outbox.filter((record) => record.seq > kept);
-            // Each event the state numbers is asked of the writer before it.
-            this.writeEvents(held);
-            try {
-              this.options.tasks.trim(held.task, kept);
-              this.options.tasks.saveState(held.task, held.state);
-            } catch (error) {
-              this.host.log(`could not forget ${held.task}'s kept events: ${messageOf(error)}`);
+    background.start(
+      "ask-session-host-outbox",
+      this.options
+        .ask("inf:work:events", [{ task: held.task, ...(stay ? { stay } : {}), events: batch }])
+        .then(
+          (raw) => {
+            // Stopping first: the run that starts next from this folder may
+            // already have gone on, so this answer writes nothing over it; that
+            // run sends again what the home had not kept, and the home skips
+            // what it has (INF-151). An answer about a stay that ended while
+            // it was asked counts nothing of the stay begun since.
+            if (held.removed || this.host.stopped() || held.state.stay !== stay) return;
+            const answer = placedEventsAnswerSchema.parse(raw);
+            // The home's place is of an earlier conversation: it heals once it
+            // reads this count (`PlacedSessions.takeCount`), and the line says so here.
+            if (answer.through > held.state.seq && !held.homePast) {
+              held.homePast = true;
+              this.host.log(
+                // i18n-exempt: a line of this computer's log, read by developers, never shown in the window
+                `the home says it has ${held.task}'s events through ${answer.through}, past the ${held.state.seq} counted here`,
+              );
             }
-          }
-        },
-        (error: unknown) => {
-          if (this.host.stopped() || held.state.stay !== stay) return;
-          held.refused = true;
-          this.host.log(`the home refused ${held.task}'s events: ${messageOf(error)}`);
-          if (held.state.closed) this.letGoOfEvents(held);
-        },
-      )
-      .finally(() => {
-        held.sending = null;
-        this.settleFlushes(held);
-        this.pump(held);
-      });
+            held.through = Math.min(answer.through, held.state.seq);
+            const kept = Math.min(answer.kept, held.state.seq);
+            if (kept > held.state.kept) {
+              held.state = { ...held.state, kept };
+              held.outbox = held.outbox.filter((record) => record.seq > kept);
+              // Each event the state numbers is asked of the writer before it.
+              this.writeEvents(held);
+              try {
+                this.options.tasks.trim(held.task, kept);
+                this.options.tasks.saveState(held.task, held.state);
+              } catch (error) {
+                this.host.log(`could not forget ${held.task}'s kept events: ${messageOf(error)}`);
+              }
+            }
+          },
+          (error: unknown) => {
+            if (this.host.stopped() || held.state.stay !== stay) return;
+            held.refused = true;
+            this.host.log(`the home refused ${held.task}'s events: ${messageOf(error)}`);
+            if (held.state.closed) this.letGoOfEvents(held);
+          },
+        )
+        .finally(() => {
+          held.sending = null;
+          this.settleFlushes(held);
+          this.pump(held);
+        }),
+    );
   }
 
   /**

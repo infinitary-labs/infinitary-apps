@@ -1,6 +1,7 @@
 import { isRepairAssessment } from "@shared/checkRepair";
 import { isPlanCritique } from "@shared/planCritique";
 import { isReviewAdvice } from "@shared/reviewAdvice";
+import { background } from "../background";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { PlanCritiques } from "./planCritiques";
@@ -31,18 +32,27 @@ export function takeAppReport(
   const wake = () => sorting.wakeUnsorted(task, report, turn);
   if (isPlanCritique(shape)) {
     // A plan critique's one typed verdict goes to its planner once (#426).
-    void new PlanCritiques(core).settle(task, turn.result).then(wake);
+    background.start(
+      "settle-app-taken-reports",
+      new PlanCritiques(core).settle(task, turn.result).then(wake),
+    );
     return true;
   }
   if (isReviewAdvice(shape)) {
     // The advice's one typed verdict goes to its reviewer once, or onto the card.
-    void new ReviewAdvices(core).settle(task, turn.result).then(wake);
+    background.start(
+      "settle-app-taken-reports",
+      new ReviewAdvices(core).settle(task, turn.result).then(wake),
+    );
     return true;
   }
   if (isRepairAssessment(shape)) {
     // An independent repair assessment's one report decides the kept
     // merge's undecided repair (FI3-663).
-    void core.reviews.settleRepairAssessment(task, report).then(wake);
+    background.start(
+      "settle-repair-assessment",
+      core.reviews.settleRepairAssessment(task, report).then(wake),
+    );
     return true;
   }
   if (shape?.kind !== "review") return false;
@@ -55,11 +65,12 @@ export function takeAppReport(
   // A reviewer's report settles its review (INF-1875): the typed review
   // record the turn reported is the verdict, recorded on the builder,
   // and a pass closes the review.
-  void core.reviews
-    .settleReview(task, report, turn.review, filedOnWake(turn.filed))
-    .then((told) => {
+  background.start(
+    "settle-review",
+    core.reviews.settleReview(task, report, turn.review, filedOnWake(turn.filed)).then((told) => {
       // The wake that told of the review lists its filings, never a card it closed.
       sorting.wakeUnsorted(task, report, told ? { ...turn, filed: [] } : turn);
-    });
+    }),
+  );
   return true;
 }

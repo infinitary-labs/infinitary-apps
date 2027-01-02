@@ -11,6 +11,7 @@ import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
 import type { CrewStop } from "@shared/tasks";
 import { keepFiles, keepImages } from "../attachments";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { KeptUntilBack, NotOpenThere } from "../placed/crewMachines";
@@ -148,13 +149,16 @@ export class CrewSteer {
     if (this.core.options.inbox.woken(taskId, once)) return;
     if (consent) this.keepCheckConsent(taskId, consent);
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(
-      taskId,
-      { facts: { kind: "secrets-use-started", request }, once },
-      { actor: "supervisor", via: "supervision", decision: null, cardId: null },
-    ).catch(() => {
-      console.warn("[crew] Secrets start's steer not delivered.");
-    });
+    background.start(
+      "steer-internal",
+      this.steerInternal(
+        taskId,
+        { facts: { kind: "secrets-use-started", request }, once },
+        { actor: "supervisor", via: "supervision", decision: null, cardId: null },
+      ).catch(() => {
+        console.warn("[crew] Secrets start's steer not delivered.");
+      }),
+    );
   }
 
   /**
@@ -184,14 +188,20 @@ export class CrewSteer {
     const once = `secrets-use-ended:${receipt.request}`;
     if (this.core.options.inbox.woken(taskId, once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(
-      taskId,
-      { facts: { kind: "secrets-use-ended", receipt, ...(restarted ? { restarted } : {}) }, once },
-      SUPERVISION,
-    ).catch(() => {
-      // The durable receipt remains readable; the existing ladder handles an absent conversation.
-      console.warn("[crew] Secrets result's steer not delivered.");
-    });
+    background.start(
+      "steer-internal",
+      this.steerInternal(
+        taskId,
+        {
+          facts: { kind: "secrets-use-ended", receipt, ...(restarted ? { restarted } : {}) },
+          once,
+        },
+        SUPERVISION,
+      ).catch(() => {
+        // The durable receipt remains readable; the existing ladder handles an absent conversation.
+        console.warn("[crew] Secrets result's steer not delivered.");
+      }),
+    );
   }
 
   /**
@@ -211,9 +221,12 @@ export class CrewSteer {
     }
     if (this.core.options.inbox.woken(taskId, once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, { facts, once }, SUPERVISION).catch(() => {
-      console.warn("[crew] Secrets answer's steer not delivered.");
-    });
+    background.start(
+      "steer-internal",
+      this.steerInternal(taskId, { facts, once }, SUPERVISION).catch(() => {
+        console.warn("[crew] Secrets answer's steer not delivered.");
+      }),
+    );
   }
 
   /**
@@ -223,7 +236,7 @@ export class CrewSteer {
    */
   heavyRunQuiet(taskId: string, wake: TypedWake): void {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
-    void this.steerRun(taskId, wake);
+    background.start("steer-run", this.steerRun(taskId, wake));
   }
 
   /**
@@ -260,14 +273,17 @@ export class CrewSteer {
     const record = this.core.options.tasks.get(to.taskId);
     if (record?.status === "active" && record.backlogSince == null)
       this.core.options.tasks.turns.endIdle(to.taskId);
-    void this.steerInternal(to.taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] A named task's change was not delivered to its card's author.");
-    });
+    background.start(
+      "steer-internal",
+      this.steerInternal(to.taskId, wake, {
+        actor: "supervisor",
+        via: "supervision",
+        decision: null,
+        cardId: null,
+      }).catch(() => {
+        console.warn("[crew] A named task's change was not delivered to its card's author.");
+      }),
+    );
   }
 
   /**
@@ -280,9 +296,12 @@ export class CrewSteer {
    */
   programEvent(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
-      console.warn("[crew] A program event's steer not delivered.");
-    });
+    background.start(
+      "steer-internal",
+      this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
+        console.warn("[crew] A program event's steer not delivered.");
+      }),
+    );
   }
 
   /**
@@ -400,12 +419,15 @@ export class CrewSteer {
       if (!row.facts) continue;
       const crossing = crossingOf(row.facts);
       if (crossing && !this.crossingRows.has(row.id))
-        void this.crossOver(
-          taskId,
-          row.id,
-          { facts: row.facts, ...(row.ways ? { ways: row.ways } : {}) },
-          crossing,
-          crossing.gone,
+        background.start(
+          "cross-over",
+          this.crossOver(
+            taskId,
+            row.id,
+            { facts: row.facts, ...(row.ways ? { ways: row.ways } : {}) },
+            crossing,
+            crossing.gone,
+          ),
         );
       // Queued after the row's pictures, the order its first send copied them in
       // (`steerReplyWithFiles`): naming the pictures revises the row as it stood when their copy
@@ -525,15 +547,18 @@ export class CrewSteer {
       TaskService.canOpen(record) &&
       !this.core.facts.laneHeld(taskId)
     ) {
-      void this.core.sessions
-        .resumeTask(taskId, "lane-resume")
-        .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
-        .catch(() => {
-          // The rows are durable; the next first mate message or Start delivers them.
-        });
+      background.start(
+        "resume-task",
+        this.core.sessions
+          .resumeTask(taskId, "lane-resume")
+          .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
+          .catch(() => {
+            // The rows are durable; the next first mate message or Start delivers them.
+          }),
+      );
       return;
     }
-    void this.core.watch.sweepTaskLane(taskId, this.core.now());
+    background.start("sweep-task-lane", this.core.watch.sweepTaskLane(taskId, this.core.now()));
   }
 
   /**
@@ -681,7 +706,10 @@ export class CrewSteer {
     });
     // Held from here: nothing recorded on the lane is read before the files.
     this.handing.set(taskId, crossing);
-    void crossing.then(() => this.handOverEnded(taskId, crossing));
+    background.start(
+      "hand-over-crossed-files",
+      crossing.then(() => this.handOverEnded(taskId, crossing)),
+    );
     // Until the files arrive, the line says what is true if they never do.
     const lineId = this.core.options.inbox.enqueue(taskId, handoverMissingLine(fromHandle));
     try {
@@ -855,7 +883,10 @@ export class CrewSteer {
       .finally(() => this.crossingRows.delete(rowId));
     const ended = Promise.all([before, copied]).then(() => undefined);
     this.handing.set(taskId, ended);
-    void ended.then(() => this.handOverEnded(taskId, ended));
+    background.start(
+      "hand-over-crossed-files",
+      ended.then(() => this.handOverEnded(taskId, ended)),
+    );
     return copied;
   }
 
@@ -1169,7 +1200,10 @@ export class CrewSteer {
           const behindRows = enqueue();
           task.queuedSteers.push({ inboxId: behindRows, since: this.core.now() });
           this.recordSteer(taskId, message, source, "queued-next-turn", behindRows);
-          void this.core.watch.sweepTaskLane(taskId, this.core.now());
+          background.start(
+            "sweep-task-lane",
+            this.core.watch.sweepTaskLane(taskId, this.core.now()),
+          );
           return "queued-next-turn";
         }
         const id = enqueue();
@@ -1178,7 +1212,10 @@ export class CrewSteer {
           // crossing, or just put back on the lane by this message - is read first: the sweep
           // steers this after it, in order.
           this.recordSteer(taskId, message, source, "recorded-retrying", id);
-          void this.core.watch.sweepTaskLane(taskId, this.core.now());
+          background.start(
+            "sweep-task-lane",
+            this.core.watch.sweepTaskLane(taskId, this.core.now()),
+          );
           return "recorded-retrying";
         }
         this.core.options.inbox.markDelivered([id]);
@@ -1207,7 +1244,7 @@ export class CrewSteer {
             return "recorded-retrying";
           });
         if (!behind) return steered;
-        void steered;
+        background.start("leave-steer-running", steered);
         return "recorded-sending";
       }
       const pending = enqueue();
@@ -1252,7 +1289,7 @@ export class CrewSteer {
         return "recorded-retrying";
       });
     if (!behind) return resumed;
-    void resumed;
+    background.start("leave-resume-running", resumed);
     return "recorded-sending";
   }
 
@@ -1495,14 +1532,17 @@ export class CrewSteer {
     // before going on; Pi's plain steer awaits before queueing, so its retry
     // after a fold could start without it.
     const steer = session.steerFirst ? session.steerFirst(text) : session.steer(text);
-    steer.catch((caught: unknown) => {
-      // Kept for its computer's return, it is still on its way.
-      if (caught instanceof KeptUntilBack) return;
-      // Not taken: no read can witness it, so the next input tells it.
-      if (task.foldSteer !== text) return;
-      task.foldSteer = undefined;
-      if (task.fold) task.fold = { conversation: task.fold.conversation };
-    });
+    background.start(
+      "report-unsent-steer",
+      steer.catch((caught: unknown) => {
+        // Kept for its computer's return, it is still on its way.
+        if (caught instanceof KeptUntilBack) return;
+        // Not taken: no read can witness it, so the next input tells it.
+        if (task.foldSteer !== text) return;
+        task.foldSteer = undefined;
+        if (task.fold) task.fold = { conversation: task.fold.conversation };
+      }),
+    );
   }
 
   /**
@@ -1638,7 +1678,10 @@ export class CrewSteer {
       }
     });
     this.handing.set(taskId, ended);
-    void ended.then(() => this.handOverEnded(taskId, ended));
+    background.start(
+      "hand-over-reply-files",
+      ended.then(() => this.handOverEnded(taskId, ended)),
+    );
   }
 
   /**

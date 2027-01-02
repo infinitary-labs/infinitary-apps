@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { STANDBY_LOCK_ORDER, type StandbyLock } from "@shared/standby";
+import { background } from "../background";
 import type { StandbyLockEntry } from "../secrets/authority";
 import type { StandbyFiles } from "../secrets/carriedApprovers";
 import { sealLocks } from "../secrets/carriedLocks";
@@ -177,26 +178,29 @@ export class StandbySecrets {
     const entry = this.asking.get(deviceId);
     if (!entry || entry.request !== request || this.disposed) return;
     entry.timer = setTimeout(() => {
-      void this.lockOrder(deviceId, request, false, false).then(
-        async (answer) => {
-          if (this.asking.get(deviceId)?.request !== request) return;
-          if (answer.state === "asking") return this.poll(deviceId, request);
-          // Its line says kept only once the values are sealed to its lock.
-          try {
-            if (answer.state === "kept") await this.kept(deviceId, answer);
-            else this.options.log(`${deviceId} kept no secrets: ${answer.state}`);
-          } catch (error) {
-            this.options.log(`keeping ${deviceId}'s lock failed: ${messageOf(error)}`);
-          } finally {
-            if (this.asking.get(deviceId)?.request === request) this.asking.delete(deviceId);
-            this.options.changed();
-          }
-        },
-        (error: unknown) => {
-          // Out of reach a while: ask again once it answers.
-          this.options.log(`reading ${deviceId}'s answer failed: ${messageOf(error)}`);
-          this.poll(deviceId, request);
-        },
+      background.start(
+        "lock-order",
+        this.lockOrder(deviceId, request, false, false).then(
+          async (answer) => {
+            if (this.asking.get(deviceId)?.request !== request) return;
+            if (answer.state === "asking") return this.poll(deviceId, request);
+            // Its line says kept only once the values are sealed to its lock.
+            try {
+              if (answer.state === "kept") await this.kept(deviceId, answer);
+              else this.options.log(`${deviceId} kept no secrets: ${answer.state}`);
+            } catch (error) {
+              this.options.log(`keeping ${deviceId}'s lock failed: ${messageOf(error)}`);
+            } finally {
+              if (this.asking.get(deviceId)?.request === request) this.asking.delete(deviceId);
+              this.options.changed();
+            }
+          },
+          (error: unknown) => {
+            // Out of reach a while: ask again once it answers.
+            this.options.log(`reading ${deviceId}'s answer failed: ${messageOf(error)}`);
+            this.poll(deviceId, request);
+          },
+        ),
       );
     }, this.options.pollMs ?? ASKING_POLL_MS);
     entry.timer.unref?.();
@@ -283,11 +287,16 @@ export class StandbySecrets {
       if (hybrid === undefined) this.upgradeAsked.delete(lock.device);
       if (hybrid !== true || lock.pq || this.upgradeAsked.has(lock.device)) continue;
       this.upgradeAsked.add(lock.device);
-      void this.lockOrder(lock.device, randomUUID(), false, true, lock.key).then(
-        (answer) => this.upgraded(lock.device, lock.key, answer),
-        (error: unknown) =>
-          // i18n-exempt: a developer log line.
-          this.options.log(`asking ${lock.device} for its lock's half failed: ${messageOf(error)}`),
+      background.start(
+        "lock-order",
+        this.lockOrder(lock.device, randomUUID(), false, true, lock.key).then(
+          (answer) => this.upgraded(lock.device, lock.key, answer),
+          (error: unknown) =>
+            // i18n-exempt: a developer log line.
+            this.options.log(
+              `asking ${lock.device} for its lock's half failed: ${messageOf(error)}`,
+            ),
+        ),
       );
     }
   }

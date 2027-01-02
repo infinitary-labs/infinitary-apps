@@ -19,6 +19,7 @@ import { savedRunsIn } from "@shared/runsIn";
 import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
+import { background } from "../background";
 import {
   type ContractChangeName,
   computerBehind,
@@ -935,7 +936,7 @@ export class CrewSessions {
     const opened = () => {
       if (this.resuming.get(taskId) === resuming) this.resuming.delete(taskId);
     };
-    resuming.then(opened, opened);
+    background.start("after-resume-task", resuming.then(opened, opened));
     return resuming;
   }
 
@@ -1278,7 +1279,7 @@ export class CrewSessions {
     const refuse = () => {
       if (this.core.tasks.get(record.id) === task) this.core.tasks.delete(record.id);
       task.session = session;
-      this.disposeSession(task);
+      background.start("dispose-session", this.disposeSession(task));
     };
     let verdict: "committed" | "stale" | "again" | "elsewhere";
     try {
@@ -1440,7 +1441,7 @@ export class CrewSessions {
    */
   endIfLetGo(task: TaskRuntime): void {
     if (this.core.tasks.get(task.id) === task) return;
-    this.disposeSession(task);
+    background.start("dispose-session", this.disposeSession(task));
     throw new Error("This task's crewmate was let go while its conversation opened.");
   }
 
@@ -1484,7 +1485,7 @@ export class CrewSessions {
    */
   releaseSession(runtime: TaskRuntime, ended = false): void {
     this.core.turns.turnOver(runtime.id);
-    this.disposeSession(runtime, ended);
+    background.start("dispose-session", this.disposeSession(runtime, ended));
   }
 
   /** Whether the task's conversation is opening now. */
@@ -1621,16 +1622,19 @@ export class CrewSessions {
       const session = runtime.session as ModelSession;
       runtime.clientLetGo = true;
       const letGo = session.letGoIdle ? session.letGoIdle() : session.detach().then(() => true);
-      void letGo
-        .then((done) => {
-          if (done) console.info(`[crew] let ${runtime.id}'s waiting client go`);
-          // Kept there: the tick asks again once the computer's work is over.
-          else if (this.core.tasks.get(runtime.id) === runtime) runtime.clientLetGo = undefined;
-        })
-        .catch((caught: unknown) => {
-          runtime.clientLetGo = undefined;
-          console.warn(`[crew] could not let ${runtime.id}'s waiting client go:`, caught);
-        });
+      background.start(
+        "log-let-go-client",
+        letGo
+          .then((done) => {
+            if (done) console.info(`[crew] let ${runtime.id}'s waiting client go`);
+            // Kept there: the tick asks again once the computer's work is over.
+            else if (this.core.tasks.get(runtime.id) === runtime) runtime.clientLetGo = undefined;
+          })
+          .catch((caught: unknown) => {
+            runtime.clientLetGo = undefined;
+            console.warn(`[crew] could not let ${runtime.id}'s waiting client go:`, caught);
+          }),
+      );
     }
   }
 

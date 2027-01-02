@@ -3,6 +3,7 @@ import { escapeHtml } from "@shared/cardBodyMarkup";
 import * as m from "@shared/i18n/messages.generated";
 import { SIGN_IN_RETURN_HEADER_BYTES } from "@shared/signInAddress";
 import { cutText } from "@shared/textCut";
+import { runsWithTheApp } from "../background";
 
 /**
  * The browser's way back to a sign-in an installed app started
@@ -84,7 +85,11 @@ export async function listenOnLoopback(options: {
   const answered = Promise.race(waits);
   // A cancel while the page is still opening is read by the caller, not lost;
   // the listener that did not answer settles unread.
-  for (const wait of [answered, ...waits]) wait.catch(() => {});
+  for (const wait of [answered, ...waits])
+    runsWithTheApp(
+      "mark-loopback-wait-handled",
+      wait.catch(() => {}),
+    );
   return { port, answered, close };
 }
 

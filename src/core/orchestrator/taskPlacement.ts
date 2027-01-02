@@ -46,6 +46,7 @@ import type { TaskPlace } from "@shared/tasks";
 import { resolveWorkComputer, takesNoNewWorkSaid, takesNoNewWorkWords } from "@shared/workComputer";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { contractChange } from "../connection/contractChanges";
 import { providerWord } from "../placed/placedAccounts";
 import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
@@ -1491,9 +1492,12 @@ export class TaskPlacement {
     if (!waiting) return;
     for (const record of this.options.tasks.graph.listReady()) {
       if (record.kind !== "work" || record.deviceId !== deviceId) continue;
-      void this.host.dispatchQueuedTask(record.id).catch((caught: unknown) => {
-        console.warn("[crew] a placed task's start after a sign-in failed:", caught);
-      });
+      background.start(
+        "dispatch-queued-task",
+        this.host.dispatchQueuedTask(record.id).catch((caught: unknown) => {
+          console.warn("[crew] a placed task's start after a sign-in failed:", caught);
+        }),
+      );
     }
   }
 

@@ -22,6 +22,7 @@ import {
   type WebSearchView,
   webSearchView,
 } from "@shared/webSearch";
+import { background } from "./background";
 import type { CoreServices } from "./coreServices";
 import { priceSteps } from "./models/priceSteps";
 import { modelLookup } from "./pi/modelRuntime";
@@ -125,7 +126,7 @@ export function plainSettingsChannels(
         );
       services.settings.setPersonalResourcesEnabled(enabled);
       // Turned on, the home's set goes to each computer in reach at once.
-      if (enabled) void services.placed?.bringPersonal?.();
+      if (enabled) background.start("bring-personal", services.placed?.bringPersonal?.());
       return !personalOff() && services.settings.getPersonalResourcesEnabled();
     },
     "inf:settings:cost-limit:get": () => services.costLimit.view(),

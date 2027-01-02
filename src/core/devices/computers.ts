@@ -50,6 +50,7 @@ import {
   type WorkSetupReport,
 } from "@shared/workSetup";
 import { UPDATE_RETURN_MS } from "@shared/workUpdate";
+import { background } from "../background";
 import type {
   ViewDeviceContact,
   WorkDeviceContact,
@@ -851,26 +852,29 @@ export class Computers {
         );
         continue;
       }
-      void this.removeNow(device)
-        .then(() =>
-          this.sayUpdate({
-            type: "device_update",
-            deviceId: to,
-            name: toName,
-            stage: "done",
-            // English, as every line of a device's update is.
-            text: englishOf(said("devicesCarriedOn", { to: toSaid })),
-            tone: "info",
-          }),
-        )
-        .catch((caught: unknown) =>
-          this.options.onProblem(
-            said("devicesCarryNotRemoved", {
-              from: deviceLabelSaid(device),
-              why: caught instanceof Error ? caught.message : String(caught),
+      background.start(
+        "remove-settled-computer",
+        this.removeNow(device)
+          .then(() =>
+            this.sayUpdate({
+              type: "device_update",
+              deviceId: to,
+              name: toName,
+              stage: "done",
+              // English, as every line of a device's update is.
+              text: englishOf(said("devicesCarriedOn", { to: toSaid })),
+              tone: "info",
             }),
+          )
+          .catch((caught: unknown) =>
+            this.options.onProblem(
+              said("devicesCarryNotRemoved", {
+                from: deviceLabelSaid(device),
+                why: caught instanceof Error ? caught.message : String(caught),
+              }),
+            ),
           ),
-        );
+      );
     }
   }
 
@@ -1018,8 +1022,11 @@ export class Computers {
     ) {
       const device = pairing.list().find((entry) => entry.id === contact.deviceId);
       if (device)
-        void this.removeWithWork(device).catch((caught: unknown) =>
-          this.options.onProblem(caught instanceof Error ? caught.message : String(caught)),
+        background.start(
+          "remove-with-work",
+          this.removeWithWork(device).catch((caught: unknown) =>
+            this.options.onProblem(caught instanceof Error ? caught.message : String(caught)),
+          ),
         );
     }
     this.changed();
@@ -1169,8 +1176,11 @@ export class Computers {
       !work.inReach(id) &&
       !tasks.list().some((record) => record.deviceId === id && record.workspaceState === "present")
     )
-      void this.removeNow(device).catch((caught: unknown) =>
-        this.options.onProblem(caught instanceof Error ? caught.message : String(caught)),
+      background.start(
+        "remove-now",
+        this.removeNow(device).catch((caught: unknown) =>
+          this.options.onProblem(caught instanceof Error ? caught.message : String(caught)),
+        ),
       );
     // What its window found is said again at its next connection.
     if (contact.contact === "gone") {

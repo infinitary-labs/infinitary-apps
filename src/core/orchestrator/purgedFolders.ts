@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { background } from "../background";
 import { FolderHoldsMount } from "../folderMounts";
 import { removeUnlocking } from "../removePastRefusals";
 import type { SettingsStore } from "../storage/settingsStore";
@@ -80,17 +81,20 @@ export async function removePurgedFolders(
     if (close && !closed.has(folder)) {
       // A session may never close, as a Pi run held in a callback does, so
       // its folder goes now as far as it can and again once it closes.
-      void removeFolder(folder.dir)
-        .catch(() => {})
-        .then(() => ended(close))
-        .then(() => removeFolder(folder.dir))
-        .then(() => holds?.release(folder.taskId))
-        .catch((caught: unknown) => {
-          console.warn(
-            "[crew] a purged task's folder stays held for the next start after its session closed:",
-            caught,
-          );
-        });
+      background.start(
+        "remove-folder",
+        removeFolder(folder.dir)
+          .catch(() => {})
+          .then(() => ended(close))
+          .then(() => removeFolder(folder.dir))
+          .then(() => holds?.release(folder.taskId))
+          .catch((caught: unknown) => {
+            console.warn(
+              "[crew] a purged task's folder stays held for the next start after its session closed:",
+              caught,
+            );
+          }),
+      );
       continue;
     }
     const removed = await removeFolder(folder.dir).then(

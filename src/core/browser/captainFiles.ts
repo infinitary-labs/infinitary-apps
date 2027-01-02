@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type BrowserFileRequest, browserFileAnswer } from "@shared/browserFiles";
+import { background } from "../background";
 import { writePiece } from "../files/pieces";
 
 export type FilePicker = (deviceId: string, request: BrowserFileRequest) => Promise<unknown>;
@@ -47,7 +48,12 @@ export async function attachPick(
         if (!complete || !live()) return;
         await attach(paths);
         if (live()) {
-          keep(() => void remove().catch(() => undefined));
+          keep(() =>
+            background.start(
+              "remove-captain-files",
+              remove().catch(() => undefined),
+            ),
+          );
           kept = true;
         }
         return;
@@ -57,7 +63,11 @@ export async function attachPick(
       piece = browserFileAnswer.parse(await ask(deviceId, { kind: "next", id }));
     }
   } finally {
-    if (!last) void ask(deviceId, { kind: "release", id }).catch(() => undefined);
+    if (!last)
+      background.start(
+        "ask-captain-files",
+        ask(deviceId, { kind: "release", id }).catch(() => undefined),
+      );
     if (!kept) await remove();
   }
 }

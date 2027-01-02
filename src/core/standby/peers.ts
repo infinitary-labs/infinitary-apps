@@ -38,6 +38,7 @@ import {
 } from "@shared/standbyPhone";
 import { type RawData, WebSocket, WebSocketServer } from "ws";
 import { z } from "zod";
+import { background } from "../background";
 import { type DeviceKey, type DialOptions, homeSocketUrl, pinnedAny } from "../devices/dial";
 import { peerPin, writePrivate } from "../devices/identity";
 import { hashFile, KEPT_JOBS_RECORD } from "../homeMove/record";
@@ -494,14 +495,17 @@ export class StandbyPeers {
         const asked = isStandbyPhoneOrderChannel(frame.channel)
           ? answer(frame.channel, frame.args)
           : Promise.reject(new Error(`No order ${frame.channel} from a phone.`));
-        void asked.then(
-          (value) => reply({ t: "answer", id: frame.id, value }),
-          (error: unknown) =>
-            reply({
-              t: "refused",
-              id: frame.id,
-              error: (error instanceof Error ? error.message : String(error)).slice(0, 600),
-            }),
+        background.start(
+          "answer-phone-upgrade",
+          asked.then(
+            (value) => reply({ t: "answer", id: frame.id, value }),
+            (error: unknown) =>
+              reply({
+                t: "refused",
+                id: frame.id,
+                error: (error instanceof Error ? error.message : String(error)).slice(0, 600),
+              }),
+          ),
         );
       });
     });
@@ -616,7 +620,7 @@ export class StandbyPeers {
   private dialAll(): void {
     for (const deviceId of this.peers.keys()) {
       const redial = this.redials.get(deviceId);
-      if (!redial?.timer) void this.dial(deviceId);
+      if (!redial?.timer) background.start("dial", this.dial(deviceId));
     }
   }
 
@@ -667,7 +671,7 @@ export class StandbyPeers {
     redial.tries += 1;
     redial.timer = setTimeout(() => {
       redial.timer = null;
-      void this.dial(deviceId);
+      background.start("dial", this.dial(deviceId));
     }, wait);
     redial.timer.unref();
     this.redials.set(deviceId, redial);
@@ -722,14 +726,17 @@ export class StandbyPeers {
         return;
       case "ask":
         if (!link.heard) return;
-        void this.answerCopy(frame.channel, frame.args, link.changes).then(
-          (value) => this.send(link, { t: "answer", id: frame.id, value }),
-          (error: unknown) =>
-            this.send(link, {
-              t: "refused",
-              id: frame.id,
-              error: (error instanceof Error ? error.message : String(error)).slice(0, 600),
-            }),
+        background.start(
+          "answer-copy",
+          this.answerCopy(frame.channel, frame.args, link.changes).then(
+            (value) => this.send(link, { t: "answer", id: frame.id, value }),
+            (error: unknown) =>
+              this.send(link, {
+                t: "refused",
+                id: frame.id,
+                error: (error instanceof Error ? error.message : String(error)).slice(0, 600),
+              }),
+          ),
         );
         return;
       case "answer":
@@ -816,19 +823,22 @@ export class StandbyPeers {
       const tell = () => {
         for (const wake of listing.hashed.splice(0)) wake();
       };
-      listCopy(this.copyRoot(), this.access, (file) => {
-        listing.files.push(file);
-        tell();
-      }).then(
-        () => {
-          listing.done = true;
+      background.start(
+        "list-copy",
+        listCopy(this.copyRoot(), this.access, (file) => {
+          listing.files.push(file);
           tell();
-        },
-        (error: unknown) => {
-          listing.failed = error;
-          listing.done = true;
-          tell();
-        },
+        }).then(
+          () => {
+            listing.done = true;
+            tell();
+          },
+          (error: unknown) => {
+            listing.failed = error;
+            listing.done = true;
+            tell();
+          },
+        ),
       );
       this.listing = listing;
     }

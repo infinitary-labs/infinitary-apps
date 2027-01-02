@@ -19,6 +19,7 @@ import { SHARE_COMMAND } from "@shared/listingShare";
 import { LOAD_COMMAND } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
+import { background } from "../background";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
@@ -466,7 +467,7 @@ export class AxiChannel {
     chmodSync(dir, 0o700);
     let channel: AxiChannel | undefined;
     const server = createServer((request, response) => {
-      void channel?.handle(request, response);
+      background.start("handle", channel?.handle(request, response));
     });
     try {
       await new Promise<void>((resolve, reject) => {

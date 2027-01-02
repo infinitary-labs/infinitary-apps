@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { background } from "../../../background";
 
 /**
  * Conditional reads of GitHub's REST API (INF-2149, `docs/forge.md`,
@@ -167,7 +168,10 @@ async function boundedText(response: Response): Promise<string | undefined> {
       // copy is the answer this store has yet to hand back, so awaiting the
       // cancel would wait forever; a failure it settles with is that
       // answer's, which its own reader meets.
-      reader.cancel().catch(() => undefined);
+      background.start(
+        "cancel-reader",
+        reader.cancel().catch(() => undefined),
+      );
       return undefined;
     }
     chunks.push(value);

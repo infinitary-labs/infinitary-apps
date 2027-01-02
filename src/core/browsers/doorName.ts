@@ -1,4 +1,5 @@
 import type { BrowserTailscale } from "@shared/browsers";
+import { background } from "../background";
 import {
   type CertificateFiles,
   certificateDue,
@@ -71,7 +72,8 @@ export class DoorName {
   /** Renews a kept certificate that is due. */
   renew(reading: NameReading): void {
     if (reading.state !== "ready" || this.certificate?.name !== reading.name) return;
-    if (certificateDue(this.certificate, this.options.now())) void this.fetch(reading);
+    if (certificateDue(this.certificate, this.options.now()))
+      background.start("fetch-door-name", this.fetch(reading));
   }
 
   async fetch(reading: NameReading): Promise<void> {

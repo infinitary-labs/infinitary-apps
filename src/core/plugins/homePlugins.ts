@@ -6,6 +6,7 @@ import { newestListed } from "@shared/newestListed";
 import type { PanelRemoveAnswer } from "@shared/personal/panelRemoval";
 import { BUILTIN_SURFACES } from "@shared/surfaces";
 import { versionNote } from "@shared/versionNotes";
+import { background } from "../background";
 import type { ItemLink } from "../listings/madeItems";
 import type { ShareHost } from "../listings/shareCommand";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
@@ -215,25 +216,28 @@ export async function startHomePlugins({
       // A harmful withdrawal's card names the item it stopped (docs/personal-panels.md, "Updates and withdrawals").
       if (id.startsWith(WITHDRAWN_CONSENT)) {
         const item = id.slice(WITHDRAWN_CONSENT.length);
-        void added.turnOn(item).catch(failed(item));
+        background.start("turn-on", added.turnOn(item).catch(failed(item)));
         return;
       }
       // A project runbook's card names its id and the commit it showed (docs/runbooks.md, "From a project").
       if (projectRunbooks && id.startsWith(PROJECT_RUNBOOK_CONSENT)) {
-        void projectRunbooks.add(id);
+        background.start("add", projectRunbooks.add(id));
         return;
       }
       // A project panel's card names its switch's id and the commit it showed (docs/project-files.md, "Panels").
       if (projectPanels && id.startsWith(PROJECT_PANEL_CONSENT)) {
-        void projectPanels.add(id);
+        background.start("add", projectPanels.add(id));
         return;
       }
-      void pluginInstaller.add(id).catch((error: unknown) => {
-        broadcastEvent({
-          type: "firstmate_note",
-          text: `Could not add the panel "${id}": ${error instanceof Error ? error.message : String(error)}`,
-        });
-      });
+      background.start(
+        "add",
+        pluginInstaller.add(id).catch((error: unknown) => {
+          broadcastEvent({
+            type: "firstmate_note",
+            text: `Could not add the panel "${id}": ${error instanceof Error ? error.message : String(error)}`,
+          });
+        }),
+      );
     },
     decline: (id) => {
       if (id.startsWith(WITHDRAWN_CONSENT)) {
@@ -242,21 +246,26 @@ export async function startHomePlugins({
           pluginRecords.get(item)?.kind === "runbook"
             ? removeRunbook(item)
             : removeAddedPanel(item);
-        void removal.catch(failed(item));
+        background.start("after-decline", removal.catch(failed(item)));
         return;
       }
       if (projectRunbooks && id.startsWith(PROJECT_RUNBOOK_CONSENT)) projectRunbooks.decline(id);
       else if (projectPanels && id.startsWith(PROJECT_PANEL_CONSENT)) projectPanels.decline(id);
-      else void pluginInstaller.decline(id);
+      else background.start("decline", pluginInstaller.decline(id));
     },
   });
   await pluginInstaller.reconcile();
   // Hourly, so a computer that slept or was offline reads within the hour; the reader itself asks once a day.
   // The kept answer is heard again first: a quit may have come between keeping it and acting on it.
-  void listings
-    .hearKept()
-    .then(() => Promise.all([listings.refreshDaily(), facts.refresh("daily")]))
-    .catch((error: unknown) => console.warn("[infinitary] the shared list was not heard:", error));
+  background.start(
+    "hear-kept",
+    listings
+      .hearKept()
+      .then(() => Promise.all([listings.refreshDaily(), facts.refresh("daily")]))
+      .catch((error: unknown) =>
+        console.warn("[infinitary] the shared list was not heard:", error),
+      ),
+  );
   ticker.register("listed-items", 60 * 60 * 1000, async () => {
     await Promise.all([listings.refreshDaily(), facts.refresh("daily")]);
   });

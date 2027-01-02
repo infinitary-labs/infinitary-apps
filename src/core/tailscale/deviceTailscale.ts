@@ -7,6 +7,7 @@ import {
   type TailscaleStatus,
   tailscaleStatusSchema,
 } from "@shared/tailscale";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { CoreEventSink } from "../events";
 import type { WorkDevices } from "../placed/workDevices";
@@ -140,7 +141,7 @@ export class DeviceTailscaleHub {
     }
     this.emitIfChanged();
     for (const id of refreshWork) {
-      void this.refreshWorkStatus(id);
+      background.start("refresh-work-status", this.refreshWorkStatus(id));
     }
   }
 

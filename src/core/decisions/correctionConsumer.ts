@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { DecisionState } from "@shared/decisions";
+import { background } from "../background";
 import type { DecisionStore } from "../storage/decisionStore";
 import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import { CORRECTION_QUESTION } from "./correctionQuestion";
@@ -30,7 +31,9 @@ export class CorrectionConsumer {
   ) {
     options.inbox.reserveServiceRecipient(CORRECTION_QUESTIONS);
     options.inbox.reserveServiceRecipient(CORRECTION_CASES);
-    this.unsubscribe = options.inbox.onChange(() => void this.drain());
+    this.unsubscribe = options.inbox.onChange(() =>
+      background.start("drain-correction-consumer", this.drain()),
+    );
   }
 
   enqueue(source: CorrectionSource, state: DecisionState): void {

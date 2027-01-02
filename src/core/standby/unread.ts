@@ -1,6 +1,7 @@
 import { accessSync } from "node:fs";
 import { access, constants } from "node:fs/promises";
 import { RECORD_UNREAD_NAMED, type RecordUnread } from "@shared/recordUnread";
+import { background } from "../background";
 import { saysGone } from "../files/gone";
 
 /**
@@ -127,11 +128,14 @@ export class UnreadPlaces<Copy extends Lacking> {
       return;
     }
     const timer = setTimeout(() => {
-      void this.tryAgain().finally(() => {
-        if (this.timer !== timer) return;
-        this.timer = null;
-        this.tryLater();
-      });
+      background.start(
+        "try-again",
+        this.tryAgain().finally(() => {
+          if (this.timer !== timer) return;
+          this.timer = null;
+          this.tryLater();
+        }),
+      );
     }, this.waitMs);
     timer.unref?.();
     this.timer = timer;

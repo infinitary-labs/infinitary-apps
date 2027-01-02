@@ -13,6 +13,7 @@ import {
 } from "@shared/homeMove";
 import { parseInvokeRequest } from "@shared/ipc";
 import { isTailscaleDialTarget } from "@shared/tailscale";
+import { background, runsWithTheApp } from "../background";
 import { onLocalNetwork } from "../connection/addresses";
 import {
   HomeDialTimeoutError,
@@ -251,12 +252,15 @@ function dialEitherWay(
     const stopped = () => finish("refused");
     signal?.addEventListener("abort", stopped, { once: true });
     ways.forEach((way, index) => {
-      way(address, pin, timeoutMs, signal).then(
-        () => finish(null),
-        (caught: unknown) => {
-          failed[index] = caught ?? new Error("The dial failed.");
-          if (ways.every((_, at) => failed[at] !== undefined)) finish(verdict());
-        },
+      background.start(
+        "dial-home-way",
+        way(address, pin, timeoutMs, signal).then(
+          () => finish(null),
+          (caught: unknown) => {
+            failed[index] = caught ?? new Error("The dial failed.");
+            if (ways.every((_, at) => failed[at] !== undefined)) finish(verdict());
+          },
+        ),
       );
     });
   });
@@ -443,9 +447,12 @@ export class ReachListener {
       this.tailnet = tailnet;
       this.tailnetAt = tailnet.addresses;
       // A listen that ends on its own is dropped, so the next answer listens there again.
-      void tailnet.ended.then(() => {
-        if (this.tailnet === tailnet) this.tailnet = null;
-      });
+      runsWithTheApp(
+        "forget-ended-tailnet",
+        tailnet.ended.then(() => {
+          if (this.tailnet === tailnet) this.tailnet = null;
+        }),
+      );
       return tailnet.addresses;
     } catch (error) {
       // i18n-exempt: a line of the work log, not shown

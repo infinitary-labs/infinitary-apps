@@ -10,6 +10,7 @@ import {
 } from "@shared/taskAsks";
 import { closedPastWeek, type TaskBoard, type TaskView } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
+import { background } from "../background";
 import { currentReceipt } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskCoverageFields } from "../storage/taskRecordTypes";
@@ -131,7 +132,7 @@ export class AskBoard {
     const wait = Math.max(0, ASKS_BUILD_MS - (this.host.now() - builtAt));
     this.trailing = this.host.later(() => {
       this.trailing = undefined;
-      void this.refresh();
+      background.start("refresh-ask-board", this.refresh());
     }, wait);
   }
 

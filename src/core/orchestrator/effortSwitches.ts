@@ -3,6 +3,7 @@ import { failureSaid } from "@shared/i18n/saidError";
 import { offeringKey, type ReasoningChoice } from "@shared/modelSlots";
 import type { EffortSwitch, EffortSwitchView } from "@shared/modelSwitch";
 import { type Reasoning, reasoningWordInEnglish, reasoningWordPart } from "@shared/reasoning";
+import { background } from "../background";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -165,7 +166,7 @@ export class EffortSwitches {
         // i18n-exempt: an answer to the first mate's tool, which no view shows (docs/i18n.md)
         text: `${handle} reopens at ${to ? word(to) : "its new"} effort once its crewmate's turn ends.`,
       };
-    void this.run(taskId);
+    background.start("run-effort-switches", this.run(taskId));
     // i18n-exempt: an answer to the first mate's tool, which no view shows (docs/i18n.md)
     return { ok: true, text: `${handle} reopens at ${to ? word(to) : "its new"} effort now.` };
   }
@@ -244,7 +245,7 @@ export class EffortSwitches {
       this.deps.carrying.delete(taskId);
       return { ok: false, text: stopped.text || noEffortWaiting(handle) };
     }
-    void this.run(taskId);
+    background.start("run-effort-switches", this.run(taskId));
     return ok;
   }
 
@@ -307,7 +308,7 @@ export class EffortSwitches {
       if (this.runs.get(taskId) === run) this.runs.delete(taskId);
       this.deps.host.broadcastCrewCounts();
     };
-    run.then(ended, ended);
+    background.start("after-run", run.then(ended, ended));
     this.deps.host.broadcastCrewCounts();
     return run;
   }

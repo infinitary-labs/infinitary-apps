@@ -8,6 +8,7 @@ import {
   type CallToolResult,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { background } from "../background";
 import { validateToolArgs } from "../session/toolArgs";
 import { type BoundTool, toolContent } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
@@ -61,7 +62,7 @@ export class AcpToolServer {
   async start(): Promise<AcpToolServerAddress> {
     if (!this.server) {
       const server = createServer((request, response) => {
-        void this.handle(request, response);
+        background.start("handle-acp-tool-request", this.handle(request, response));
       });
       await new Promise<void>((resolve, reject) => {
         server.once("error", reject);
@@ -132,8 +133,8 @@ export class AcpToolServer {
       enableJsonResponse: true,
     });
     response.on("close", () => {
-      void transport.close();
-      void mcp.close();
+      background.start("close-transport", transport.close());
+      background.start("close-mcp-server", mcp.close());
     });
     try {
       await mcp.connect(transport);

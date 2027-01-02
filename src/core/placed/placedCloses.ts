@@ -3,6 +3,7 @@ import { speaksTempCleanup } from "@shared/contractFeatures";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import { type LeftoversReport, leftoversOf } from "@shared/leftoverPrograms";
 import { type WorkOrderResponse, workOrders } from "@shared/work";
+import { background } from "../background";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import type { KeptJobs } from "../tasks/keptJobs";
 import { keepsDecision, noteLeftovers, unplaced } from "../tasks/leftoverPrograms";
@@ -221,7 +222,7 @@ export class PlacedCloses {
       } else if (unrecorded) this.unrecordedTaken.add(noted);
     }
     if (kept.length > 0 && recorded && untilClose && closedNow)
-      void this.options.decideKept?.(task);
+      background.start("decide-kept", this.options.decideKept?.(task));
     if (
       unrecorded &&
       now === undefined &&

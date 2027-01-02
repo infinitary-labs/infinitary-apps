@@ -23,6 +23,7 @@ import {
   providerFailed,
 } from "../../../worker-environments/lib/protocol.ts";
 import type { SaidPart } from "../../shared/i18n/said";
+import { background, runsWithTheApp } from "../background.ts";
 import type { AnswerReading, InsideLoopback } from "../browser/pageAnswers";
 import { environmentGitRoute } from "../hostEnv";
 import { KeyedTurns } from "../keyedTurns";
@@ -361,9 +362,12 @@ export class TaskEnvironments {
     const turn = before.then(work, work);
     const settled = turn.catch(() => undefined);
     this.#turns.set(taskId, settled);
-    void settled.then(() => {
-      if (this.#turns.get(taskId) === settled) this.#turns.delete(taskId);
-    });
+    background.start(
+      "forget-environment-turn",
+      settled.then(() => {
+        if (this.#turns.get(taskId) === settled) this.#turns.delete(taskId);
+      }),
+    );
     return turn;
   }
 
@@ -954,9 +958,12 @@ export class TaskEnvironments {
     };
     const deadline = Date.now() + RELAY_READY_MS;
     let over = false;
-    void holding.then(() => {
-      over = true;
-    });
+    runsWithTheApp(
+      "note-git-relay-ended",
+      holding.then(() => {
+        over = true;
+      }),
+    );
     while (!over && Date.now() < deadline) {
       const before = heard;
       if (await answersInside(this.#dial(host, id, route.port))) {
@@ -1055,7 +1062,10 @@ export class TaskEnvironments {
         const key = `${taskId}:${port}`;
         const asked = this.#probes.get(key) ?? reads(connect(port));
         this.#probes.set(key, asked);
-        void asked.then(() => this.#probes.delete(key));
+        background.start(
+          "forget-environment-probe",
+          asked.then(() => this.#probes.delete(key)),
+        );
         return asked;
       },
     };
@@ -1285,7 +1295,7 @@ export class TaskEnvironments {
     const ended = this.questions.end();
     for (const taskId of new Set([...this.#live.keys(), ...this.#rooms.keys()]))
       this.#letGo(taskId);
-    for (const cloud of this.#clouds.values()) void cloud.close();
+    for (const cloud of this.#clouds.values()) background.start("close-cloud", cloud.close());
     return ended;
   }
 }

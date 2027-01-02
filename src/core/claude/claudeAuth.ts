@@ -18,6 +18,7 @@ import {
 } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/credentialHealth";
 import { askedFromAView } from "../askedFromAView";
+import { background, runsWithTheApp } from "../background";
 import { absentKeychain, type HostKeychain } from "../host";
 import { hostPlatform } from "../platform";
 import { type ClaudeAccess, type ClaudeAccessRead, readClaudeAccess } from "./claudeAccess";
@@ -606,7 +607,10 @@ export class ClaudeAuthBackend implements AccountBackend {
       stopped = reject;
     });
     // A paste the run never waited for (it ended first) is nobody's failure.
-    paste.catch(() => {});
+    runsWithTheApp(
+      "mark-pasted-code-handled",
+      paste.catch(() => {}),
+    );
     const stop = () => stopped(new Error("Sign in cancelled"));
     bridge.signal?.addEventListener("abort", stop, { once: true });
     let output = "";
@@ -651,20 +655,26 @@ export class ClaudeAuthBackend implements AccountBackend {
               };
               bridge.notify(notice);
               if (fromAView) {
-                void bridge.openExternal(link).catch(() => {
-                  bridge.notify({ ...notice, openFailed: true });
-                });
+                background.start(
+                  "open-external",
+                  bridge.openExternal(link).catch(() => {
+                    bridge.notify({ ...notice, openFailed: true });
+                  }),
+                );
               }
-              bridge
-                .prompt({
-                  promptId: randomUUID(),
-                  providerId: request.providerId,
-                  accountId: request.accountId,
-                  kind: "manual_code",
-                  message: "Paste the code the page shows, if it asks for one.",
-                  placeholder: "paste the code",
-                })
-                .then(pasted, stopped);
+              runsWithTheApp(
+                "ask-sign-in-code",
+                bridge
+                  .prompt({
+                    promptId: randomUUID(),
+                    providerId: request.providerId,
+                    accountId: request.accountId,
+                    kind: "manual_code",
+                    message: "Paste the code the page shows, if it asks for one.",
+                    placeholder: "paste the code",
+                  })
+                  .then(pasted, stopped),
+              );
             },
           });
         } catch (caught) {
@@ -745,7 +755,10 @@ export class ClaudeAuthBackend implements AccountBackend {
       stopped = reject;
     });
     // A paste the run never waited for (it ended first) is nobody's failure.
-    paste.catch(() => {});
+    runsWithTheApp(
+      "mark-pasted-code-handled",
+      paste.catch(() => {}),
+    );
     const stop = () => stopped(new Error("Sign in cancelled"));
     bridge.signal?.addEventListener("abort", stop, { once: true });
     let output = "";
@@ -776,16 +789,19 @@ export class ClaudeAuthBackend implements AccountBackend {
                 message: "Open the link in your browser and sign in. Then paste the code it shows.",
                 url: link,
               });
-              bridge
-                .prompt({
-                  promptId: randomUUID(),
-                  providerId: request.providerId,
-                  accountId: request.accountId,
-                  kind: "manual_code",
-                  message: "Paste the code Claude shows.",
-                  placeholder: "paste the code",
-                })
-                .then(pasted, stopped);
+              runsWithTheApp(
+                "ask-sign-in-code",
+                bridge
+                  .prompt({
+                    promptId: randomUUID(),
+                    providerId: request.providerId,
+                    accountId: request.accountId,
+                    kind: "manual_code",
+                    message: "Paste the code Claude shows.",
+                    placeholder: "paste the code",
+                  })
+                  .then(pasted, stopped),
+              );
             },
           });
         } catch (caught) {

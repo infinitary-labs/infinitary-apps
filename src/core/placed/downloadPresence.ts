@@ -1,5 +1,6 @@
 import { mkdir, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { background } from "../background";
 
 /**
  * The files this app and a download's relay meet in, in one folder
@@ -55,7 +56,7 @@ export class DownloadPresence {
       now?: () => number;
     },
   ) {
-    void this.tick();
+    background.start("tick-download-presence", this.tick());
   }
 
   /** Answers one run's wrapper as its program starts. */
@@ -110,7 +111,10 @@ export class DownloadPresence {
       return;
     }
     if (!this.timer) {
-      this.timer = setInterval(() => void this.tick(), SAY_MS);
+      this.timer = setInterval(
+        () => background.start("tick-download-presence", this.tick()),
+        SAY_MS,
+      );
       this.timer.unref?.();
     }
     try {

@@ -14,6 +14,7 @@ import {
   WORK_PACKAGE_ORDER,
   type WorkPackageAnswer,
 } from "@shared/workUpdate";
+import { background } from "../background";
 import { PACKAGE_INSTALL_ORDER } from "../connection/cardCompatibility";
 import { DeviceOutOfReachError, type WorkDeviceVersion } from "../connection/connection";
 import { listsChange } from "../connection/contractChanges";
@@ -237,7 +238,8 @@ export class PackageLines {
 
   known(chip: DeviceChip, kind: SystemPackageKind = "deb"): string | undefined {
     const kept = this.kept.get(`${chip} ${kind}`);
-    if (!kept || (!kept.line && kept.at <= this.now() - 10 * 60_000)) void this.ask(chip, kind);
+    if (!kept || (!kept.line && kept.at <= this.now() - 10 * 60_000))
+      background.start("ask-package-over-connection", this.ask(chip, kind));
     return kept?.line ?? undefined;
   }
 

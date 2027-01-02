@@ -1,4 +1,5 @@
 import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
+import { background } from "../background";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch } from "../knowledge/origin";
 import type { SelfSourceFacts } from "../selfSource/resolve";
@@ -341,12 +342,15 @@ export class FirstmateLane {
     this.host.delivery.adopt(batch);
     this.host.takeBacks.serving(batch);
     this.host.turn.aboutCardId = aboutCardId;
-    void this.host.runTurn(
-      admitted,
-      input,
-      thinkingLevel,
-      batchImages,
-      batch.map((row) => ({ id: row.id, attempts: row.attempts })),
+    background.start(
+      "run-turn",
+      this.host.runTurn(
+        admitted,
+        input,
+        thinkingLevel,
+        batchImages,
+        batch.map((row) => ({ id: row.id, attempts: row.attempts })),
+      ),
     );
   }
 
@@ -381,7 +385,7 @@ export class FirstmateLane {
     this.clearCoalesceTimer();
     this.coalesceTimer = setTimeout(() => {
       this.coalesceTimer = undefined;
-      void this.host.drain();
+      background.start("drain-firstmate-lane", this.host.drain());
     }, ms);
     this.coalesceTimer.unref?.();
   }

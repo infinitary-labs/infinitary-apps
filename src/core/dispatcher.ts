@@ -31,6 +31,7 @@ import {
   askingViewLists,
 } from "./askedFromAView";
 import { seatTool } from "./axi/appToolWords";
+import { background } from "./background";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { prepareComposerTurn } from "./composerTurn";
@@ -778,7 +779,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // Opening Subscriptions reads the allowances only a press reads.
     "inf:quota:opened": async () => {
-      void services.deviceSignIns.readAllowance("opened");
+      background.start("read-allowance", services.deviceSignIns.readAllowance("opened"));
       return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
     },
 
@@ -1050,9 +1051,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         ownWindow.here(viewer);
         // What the system starts at login, remembered in the folder as the
         // window reads it, each time it opens (storage/startAtLoginRecord.ts).
-        void startAtLogin().then(
-          (enabled) => recordStartAtLogin(services.paths.userData, enabled),
-          () => {},
+        background.start(
+          "record-start-at-login",
+          startAtLogin().then(
+            (enabled) => recordStartAtLogin(services.paths.userData, enabled),
+            () => {},
+          ),
         );
       }
       return { ok: true };
@@ -1164,9 +1168,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           () => undefined,
         );
         commandTails.set(id, settled);
-        void settled.then(() => {
-          if (commandTails.get(id) === settled) commandTails.delete(id);
-        });
+        background.start(
+          "forget-command-tail",
+          settled.then(() => {
+            if (commandTails.get(id) === settled) commandTails.delete(id);
+          }),
+        );
         return result;
       }
     }
@@ -1192,9 +1199,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         () => undefined,
       );
       windowTails.set(window.deviceId, settled);
-      void settled.then(() => {
-        if (windowTails.get(window.deviceId) === settled) windowTails.delete(window.deviceId);
-      });
+      background.start(
+        "forget-window-tail",
+        settled.then(() => {
+          if (windowTails.get(window.deviceId) === settled) windowTails.delete(window.deviceId);
+        }),
+      );
       return result;
     }
     if (channel === "inf:voice:ensure-model") {

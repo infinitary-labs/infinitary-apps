@@ -11,6 +11,7 @@ import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
 import { effectTook } from "../askEffect";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import type { ForgePull } from "../forge";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskDelivery, TaskRecord } from "../storage/taskRecords";
@@ -300,15 +301,18 @@ export class SettleService {
         this.host.tasks.delivery.setPendingSettle(record.id, null);
         continue;
       }
-      void this.reportCardSettle(
-        record.id,
-        record.pendingSettle.mode,
-        undefined,
-        record.pendingSettle.proceedWithOpen,
-        record.pendingSettle.continues ? "continue" : undefined,
-        record.pendingSettle.actor === "app" ? "app" : "captain",
-        record.pendingSettle.direction,
-        record.pendingSettle.questionHead,
+      background.start(
+        "report-card-settle",
+        this.reportCardSettle(
+          record.id,
+          record.pendingSettle.mode,
+          undefined,
+          record.pendingSettle.proceedWithOpen,
+          record.pendingSettle.continues ? "continue" : undefined,
+          record.pendingSettle.actor === "app" ? "app" : "captain",
+          record.pendingSettle.direction,
+          record.pendingSettle.questionHead,
+        ),
       );
     }
   }
@@ -973,7 +977,7 @@ export class SettleService {
         ? " The managed checkout is up to date."
         : ` ${this.folderNotUpdated(record, actor, refresh, result.receipt?.sha)}`;
       // The close swept before the folder was up to date, which a start checks.
-      void this.host.sweepGates(this.host.now());
+      background.start("sweep-gates", this.host.sweepGates(this.host.now()));
     }
     return {
       ok: true,

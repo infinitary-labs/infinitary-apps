@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { background } from "../background";
 
 /** The commands a sharing read asks of commits and refs alone, so the same words get the same answer. */
 const SHARED = new Set([
@@ -46,9 +47,13 @@ export class SharedAnswers {
     const at = this.mark();
     const answer = sharing.run(undefined, ask);
     this.answers.set(question, { at, answer });
-    answer.catch((caught: unknown) => {
-      if (!isAnswer(caught) && this.answers.get(question)?.at === at) this.answers.delete(question);
-    });
+    background.start(
+      "forget-failed-git-answer",
+      answer.catch((caught: unknown) => {
+        if (!isAnswer(caught) && this.answers.get(question)?.at === at)
+          this.answers.delete(question);
+      }),
+    );
     return answer;
   }
 }
@@ -85,9 +90,12 @@ export function asAsked(
       : ask();
   const watch = watching.getStore();
   if (watch)
-    answer.catch((caught: unknown) => {
-      if (!isAnswer(caught)) watch.whole = false;
-    });
+    background.start(
+      "note-partial-git-answer",
+      answer.catch((caught: unknown) => {
+        if (!isAnswer(caught)) watch.whole = false;
+      }),
+    );
   return answer;
 }
 

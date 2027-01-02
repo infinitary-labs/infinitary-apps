@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import { Worker } from "node:worker_threads";
+import { background } from "../background";
 import { watchFolder } from "../folderWatch";
 import { hostEnv } from "../hostEnv";
 import { CHANGED_PER_MESSAGE } from "./lookThread";
@@ -208,6 +209,6 @@ export class WatchThread {
   close(): void {
     if (this.ended) return;
     this.ended = true;
-    void this.thread.terminate();
+    background.start("terminate-thread", this.thread.terminate());
   }
 }

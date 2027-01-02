@@ -47,6 +47,7 @@ import {
 } from "@shared/standby";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import type { WebSocket } from "ws";
+import { background, runsWithTheApp } from "../background";
 import { whileAnswering } from "../connection/answerNote";
 import {
   CONTRACT_CHANGES,
@@ -603,7 +604,7 @@ export class HomeLink {
       this.stopOnAbort = () => signal.removeEventListener("abort", abort);
     }
     if (this.stopped || this.attempting || this.open) return;
-    void this.attempt();
+    runsWithTheApp("attempt-home-link", this.attempt());
   }
 
   /**
@@ -618,7 +619,11 @@ export class HomeLink {
     if (!this.stopped && reaching && declared?.effect === "read") {
       return new Promise((resolve, reject) => {
         this.waiters.push(() => {
-          if (this.open) this.send(this.open, channel, args).then(resolve, reject);
+          if (this.open)
+            background.start(
+              "send-home-link-invoke",
+              this.send(this.open, channel, args).then(resolve, reject),
+            );
           else reject(new HomeOutOfReachError());
         });
       });
@@ -753,7 +758,7 @@ export class HomeLink {
     if (this.redial && !ending.welcomed) {
       this.redial = false;
       this.failures = 0;
-      void this.attempt();
+      runsWithTheApp("attempt-home-link", this.attempt());
       return;
     }
     this.redial = false;
@@ -803,10 +808,13 @@ export class HomeLink {
       socket.once("open", () => {
         // Read once the connection is open, never before each dial: it asks
         // sudo, which a home out of reach would have asked every few seconds.
-        void (this.options.updatesItself?.().catch(() => false) ?? Promise.resolve(false)).then(
-          (updatesItself) => {
-            if (socket.readyState === socket.OPEN) sendHello(updatesItself);
-          },
+        background.start(
+          "say-home-hello",
+          (this.options.updatesItself?.().catch(() => false) ?? Promise.resolve(false)).then(
+            (updatesItself) => {
+              if (socket.readyState === socket.OPEN) sendHello(updatesItself);
+            },
+          ),
         );
       });
       const sendHello = (updatesItself: boolean) => {
@@ -980,7 +988,10 @@ export class HomeLink {
           } else if (frame.missed) pending.reject(wentMidRequest());
           else pending.reject(new HomeRefusalError(frame.error));
         } else if (frame.t === "invoke") {
-          void this.answer(socket, { ...frame, channel: ownChannel(frame.channel) });
+          background.start(
+            "answer-home-link",
+            this.answer(socket, { ...frame, channel: ownChannel(frame.channel) }),
+          );
         } else if (frame.t === "unpaired") {
           this.toldUnpaired.add(socket);
           endedHere = "unpaired";
@@ -1051,7 +1062,10 @@ export class HomeLink {
     const second = this.secondToTell;
     if (second && (frame.changes ?? []).includes(STANDBY_TAKE_OVER_CHANGE)) {
       this.secondToTell = null;
-      void this.send(socket, STANDBY_OTHER_HOME, [second]).catch(() => {});
+      background.start(
+        "send-home-link",
+        this.send(socket, STANDBY_OTHER_HOME, [second]).catch(() => {}),
+      );
     }
     this.failures = 0;
     this.refusals = 0;
@@ -1251,7 +1265,7 @@ export class HomeLink {
     clearTimeout(this.retryTimer);
     this.retryTimer = undefined;
     this.failures = 0;
-    void this.attempt();
+    runsWithTheApp("attempt-home-link", this.attempt());
   }
 
   /**
@@ -1275,7 +1289,7 @@ export class HomeLink {
     clearTimeout(this.retryTimer);
     this.retryTimer = undefined;
     this.failures = 0;
-    void this.attempt();
+    runsWithTheApp("attempt-home-link", this.attempt());
   }
 
   /** Where the open connection reached the home; null while none is open. */
@@ -1441,7 +1455,7 @@ export class HomeLink {
       const slowest = this.retryMs[this.retryMs.length - 1] ?? 60_000;
       this.retryTimer = setTimeout(() => {
         this.retryTimer = undefined;
-        if (!this.stopped) void this.attempt();
+        if (!this.stopped) runsWithTheApp("attempt-home-link", this.attempt());
       }, slowest);
       this.retryTimer.unref?.();
       return;
@@ -1460,7 +1474,7 @@ export class HomeLink {
       // once, and only then say it is out of reach.
       this.dropReason = closeCode === CONNECTION_CLOSE.closing ? "closed" : "lost";
       this.grace = true;
-      void this.attempt();
+      runsWithTheApp("attempt-home-link", this.attempt());
       return;
     }
     if (this.grace) this.update({ contact: this.dropReason });
@@ -1471,7 +1485,7 @@ export class HomeLink {
     this.failures += 1;
     this.retryTimer = setTimeout(() => {
       this.retryTimer = undefined;
-      if (!this.stopped) void this.attempt();
+      if (!this.stopped) runsWithTheApp("attempt-home-link", this.attempt());
     }, wait);
     this.retryTimer.unref?.();
   }

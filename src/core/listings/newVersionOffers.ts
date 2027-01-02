@@ -1,5 +1,6 @@
 import { type Card, cardPresentation } from "@shared/cards";
 import type { ShareItem } from "@shared/listingShare";
+import { background } from "../background";
 import type { TaskService } from "../tasks/taskService";
 import type { TaskChange } from "../tasks/taskWriter";
 import { openShareOf } from "./madeItems";
@@ -103,7 +104,7 @@ export class NewVersionOffers {
       this.commits.delete(taskId);
       committed = true;
     }
-    if (committed) void this.refresh();
+    if (committed) background.start("refresh-new-version-offers", this.refresh());
     else if (removed.length > 0 || taskIds.some((id) => this.minds(id))) this.look();
   }
 
@@ -153,7 +154,7 @@ export class NewVersionOffers {
 
   private settle(): void {
     for (const marker of this.sharesOf(this.live())) this.open.add(marker);
-    if (!this.relisting && this.closed().length > 0) void this.relist();
+    if (!this.relisting && this.closed().length > 0) background.start("relist", this.relist());
     this.redrawIfMoved();
   }
 

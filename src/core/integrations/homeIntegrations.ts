@@ -6,6 +6,7 @@ import type { IntegrationPlacesView } from "@shared/integrations";
 import type { EffectivePolicy } from "@shared/managedPolicy";
 import type { McpPolicy } from "@shared/mcpPolicy";
 import type { IntegrationAsk } from "@shared/writeAsk";
+import { background } from "../background";
 import type { ComputerPort } from "../computers/computers";
 import { contractChange } from "../connection/contractChanges";
 import type { CloudSandboxes } from "../environments/cloudSandboxes";
@@ -231,7 +232,7 @@ export function startHomeIntegrations(options: {
     ...(discordReach ? { reach: discordReach } : {}),
   });
   options.policy.home.subscribe(() => {
-    void mcpBinding.policyChanged();
+    background.start("policy-changed", mcpBinding.policyChanged());
     integrationsChanged();
   });
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);

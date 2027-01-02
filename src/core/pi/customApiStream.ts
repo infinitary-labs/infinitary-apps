@@ -6,6 +6,7 @@ import {
 } from "@earendil-works/pi-ai";
 import { customDefaultCacheRetention } from "@shared/customApi";
 import { type ReplyRefused, replyRefusedOf } from "@shared/customReplyRules";
+import { background } from "../background";
 import { CustomApiError } from "./customApiPolicy";
 import { type CustomGeneration, generateCustomApi } from "./customApiProtocol";
 import { CustomReplyRefusedError } from "./customApiReplyRefused";
@@ -122,7 +123,7 @@ export function customApiStream(
         stream.end();
       }
     };
-    void run();
+    background.start("run-custom-api-stream", run());
     return stream;
   };
 }

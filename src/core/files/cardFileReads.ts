@@ -9,6 +9,7 @@ import {
 } from "@shared/cardFiles";
 import type { Card } from "@shared/cards";
 import type { FileSnapshot } from "@shared/files";
+import { background } from "../background";
 import { pathRulesOf } from "../folderMove/pathRules";
 import { type AppPaths, crewmateCardPicturesDir } from "../paths";
 import type { FileRouter } from "./fileRouter";
@@ -147,9 +148,12 @@ export class CardFileReads {
       };
       reading = fresh;
       this.readings.set(key, fresh);
-      fresh.snapshot.catch(() => {
-        if (this.readings.get(key) === fresh) this.readings.delete(key);
-      });
+      background.start(
+        "forget-failed-remote-piece",
+        fresh.snapshot.catch(() => {
+          if (this.readings.get(key) === fresh) this.readings.delete(key);
+        }),
+      );
     }
     this.keepAlive(key, reading);
     const snapshot = await reading.snapshot;
@@ -190,7 +194,10 @@ export class CardFileReads {
 
   private keepAlive(key: string, reading: Reading): void {
     if (reading.timer) clearTimeout(reading.timer);
-    reading.timer = setTimeout(() => void this.release(key), IDLE_RELEASE_MS);
+    reading.timer = setTimeout(
+      () => background.start("release-card-file", this.release(key)),
+      IDLE_RELEASE_MS,
+    );
     reading.timer.unref?.();
   }
 

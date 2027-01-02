@@ -1,3 +1,4 @@
+import { background } from "../background";
 import { saveThereFor } from "../devices/saveThere";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
@@ -25,7 +26,8 @@ export function servePlacedToCrew({
     adopt: (taskId) => supervisor.adoptPlaced(taskId),
     caughtUp: (taskIds, ahead) => supervisor.placedCaughtUp(taskIds, ahead),
     settled: (taskId) => supervisor.placedSettled(taskId),
-    jobExit: (_taskId, exit) => void supervisor.watch.deliverJobEnd(exit),
+    jobExit: (_taskId, exit) =>
+      background.start("deliver-job-end", supervisor.watch.deliverJobEnd(exit)),
     reopened: (taskId) => supervisor.placedReopened(taskId),
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
     taskCommandFacts: (taskId, command) => supervisor.toolHooks.appCommandHome(taskId, command),

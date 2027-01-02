@@ -1,5 +1,6 @@
 import type { CardResolved } from "@shared/cardLeave";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
+import { background } from "../background";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closeLineOf } from "../tasks/taskCloses";
@@ -94,18 +95,21 @@ export class DeclaredCloses {
           ...(settled ? { settled } : {}),
         }
       : undefined;
-    void this.closing
-      .closeTask(card.taskId, {
-        status: "done",
-        reason: "answered",
-        actor: signedOff ? "crewmate" : by === "host" ? "host" : "captain",
-        text,
-        ...(signedOff ? { data: { signedOff: true } } : {}),
-        ...(handoff ? { answerHandoff: handoff } : {}),
-        ...(handoff && carried ? { answerCarried: carried } : {}),
-        ...(handoff && readerWroteCard(this.host.tasks, card) ? { answerReader: true } : {}),
-      })
-      .catch(() => {});
+    background.start(
+      "close-task",
+      this.closing
+        .closeTask(card.taskId, {
+          status: "done",
+          reason: "answered",
+          actor: signedOff ? "crewmate" : by === "host" ? "host" : "captain",
+          text,
+          ...(signedOff ? { data: { signedOff: true } } : {}),
+          ...(handoff ? { answerHandoff: handoff } : {}),
+          ...(handoff && carried ? { answerCarried: carried } : {}),
+          ...(handoff && readerWroteCard(this.host.tasks, card) ? { answerReader: true } : {}),
+        })
+        .catch(() => {}),
+    );
     return true;
   }
 

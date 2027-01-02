@@ -8,6 +8,7 @@ import type {
   CustomHomeDefinition,
 } from "@shared/customApiFile";
 import type { AccountRef, AccountStatus } from "../accounts/accountBackend";
+import { background } from "../background";
 import type { AccountRecord } from "./accountRecord";
 import type { PiAccountBackend } from "./piAccountBackend";
 
@@ -121,7 +122,10 @@ export class AccountVaultCustom {
       if (recheck.length || this.fileChecksOwed.get(account.id)?.size)
         checks.push(this.fileCheck(account.id, recheck));
       else if (applied && account.enabled && this.custom.checked(account.id))
-        void this.host.runtimeFor(account.id).catch(() => undefined);
+        background.start(
+          "runtime-for",
+          this.host.runtimeFor(account.id).catch(() => undefined),
+        );
     }
     if (renamed) this.host.saveRegistry();
     return checks;
@@ -144,9 +148,12 @@ export class AccountVaultCustom {
       }
     });
     this.fileChecks.set(accountId, next);
-    void next.then(() => {
-      if (this.fileChecks.get(accountId) === next) this.fileChecks.delete(accountId);
-    });
+    background.start(
+      "forget-account-file-check",
+      next.then(() => {
+        if (this.fileChecks.get(accountId) === next) this.fileChecks.delete(accountId);
+      }),
+    );
     return next;
   }
   async customSave(draftId: string, paused: boolean): Promise<AccountRecord> {

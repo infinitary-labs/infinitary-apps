@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { SavedHooks } from "@shared/hooks";
 import type { ManagedPolicy } from "@shared/managedPolicy";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { type HomePersonalSet, homePersonalSetOver } from "../session/homePersonalSet";
 import { HomeHooks } from "./homeHooks";
@@ -37,6 +38,11 @@ export function openHomeHooks(
     hooks: { enabled: () => homeHooks.enabled(), files: () => homeHooks.setFiles() },
   });
   // A hook turned on or off is a new set: computers that run work are sent its copies.
-  homeHooks.onChange(() => void homePersonalSet.current().catch(() => {}));
+  homeHooks.onChange(() =>
+    background.start(
+      "current",
+      homePersonalSet.current().catch(() => {}),
+    ),
+  );
   return { homeHooks, homePersonalSet };
 }

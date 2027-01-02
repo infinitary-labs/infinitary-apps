@@ -7,6 +7,7 @@ import {
 } from "@earendil-works/pi-ai";
 import type { AgentSession, SessionEntry, SessionManager } from "@earendil-works/pi-coding-agent";
 import { isCustomApiProvider } from "@shared/customApi";
+import { background } from "../background";
 import { customBoundThinkingRefusal } from "./customApiStream";
 import type { ModelRuntime } from "./types";
 
@@ -145,7 +146,7 @@ export function resendingWithoutThinking(
       }
       answer.end();
     };
-    void run();
+    background.start("run-custom-compacted-thinking", run());
     return answer;
   };
   return new Proxy(runtime, {

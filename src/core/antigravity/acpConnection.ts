@@ -1,5 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import * as m from "@shared/i18n/messages.generated";
+import { background } from "../background";
 
 /**
  * One Agent Client Protocol connection: JSON-RPC 2.0, one message per line,
@@ -166,7 +167,10 @@ export class AcpConnection {
           : setTimeout(() => {
               if (!this.pending.delete(id)) return;
               // Rejected once the program is gone, so the caller reads it stopped.
-              void this.close(500).then(() => reject(new AcpTimeout()));
+              background.start(
+                "close-acp-connection",
+                this.close(500).then(() => reject(new AcpTimeout())),
+              );
             }, waitMs);
       timer?.unref?.();
       const settled =
@@ -240,7 +244,7 @@ export class AcpConnection {
         for (const listener of this.notificationListeners) listener(method, message.params);
         return;
       }
-      void this.answer(id, method, message.params);
+      background.start("answer-agent-request", this.answer(id, method, message.params));
       return;
     }
     if (typeof id !== "number") return;

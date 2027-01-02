@@ -9,6 +9,7 @@ import {
   sameSettings,
   settingKeysOf,
 } from "@shared/projectFiles";
+import { background } from "../background";
 import type { Scheduler } from "../orchestrator/scheduler";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { ScheduleRecord } from "../storage/scheduleStore";
@@ -156,8 +157,10 @@ export class ProjectFileRules {
     for (const repoId of this.options.runbooks?.repositories() ?? [])
       if (!here.has(repoId)) this.options.runbooks?.repositoryGone(repoId);
     for (const repoId of this.options.panels?.repositories() ?? [])
-      if (!here.has(repoId)) void this.options.panels?.repositoryGone(repoId);
-    for (const repoId of here) void this.read(repoId, { fetch: false });
+      if (!here.has(repoId))
+        background.start("repository-gone", this.options.panels?.repositoryGone(repoId));
+    for (const repoId of here)
+      background.start("read-project-file-rules", this.read(repoId, { fetch: false }));
   }
 
   /**
@@ -172,8 +175,11 @@ export class ProjectFileRules {
     if (!repoId || !this.options.repositories().some((repo) => repo.id === repoId)) return true;
     const reading = this.readings.get(repoId);
     if (reading?.fetchedAt !== undefined && reading.fetchedAt >= record.nextFire) return true;
-    void this.read(repoId, { fetch: true }).then(() =>
-      this.options.scheduler.tick(this.options.now()),
+    background.start(
+      "read-project-file-rules",
+      this.read(repoId, { fetch: true }).then(() =>
+        this.options.scheduler.tick(this.options.now()),
+      ),
     );
     return false;
   }

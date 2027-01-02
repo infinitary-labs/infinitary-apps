@@ -8,6 +8,7 @@ import {
   PAIR_BODY_MAX_BYTES,
 } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
+import { background } from "../background";
 import { copyStream, type FarBuild } from "../devices/farBuilds";
 import type { ConnectionOptions, PairedDevices } from "./connectionTypes";
 import type { SourceAnswerSeams } from "./homeSource";
@@ -57,7 +58,10 @@ export async function answerApp(
     return refuseWith(415);
   if (Number(request.headers["content-length"] ?? 0) > PAIR_BODY_MAX_BYTES) return refuseWith(413);
   const text = await readBody(request);
-  if (text === undefined) return void response.destroy();
+  if (text === undefined) {
+    response.destroy();
+    return;
+  }
   if (text === null) return refuseWith(413);
   let body: unknown;
   try {
@@ -70,7 +74,10 @@ export async function answerApp(
   const want = fetchAppRequestSchema.safeParse(body).data;
   // A command asks first whether its code is open, before it downloads
   // Firstmate elsewhere: nothing is sent, and the code is not spent.
-  if (want?.check) return void response.writeHead(204, { Connection: "close" }).end();
+  if (want?.check) {
+    response.writeHead(204, { Connection: "close" }).end();
+    return;
+  }
   // A computer on the list, proven by its key, is heard as it is sent
   // Firstmate; a command's get names no computer yet.
   let sentTo: string | null = null;
@@ -101,14 +108,17 @@ export async function answerApp(
   if (!build) return refused("none", FETCH_APP_REASONS.none);
   if (response.destroyed) return;
   const { stream, ended, stop } = copyStream(build);
-  ended.catch((error: unknown) => {
-    onProblem(
-      `could not send Infinitary: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    // A copy that fails part way cuts the answer short, so the computer
-    // never unpacks half an app.
-    response.destroy();
-  });
+  background.start(
+    "report-unsent-app",
+    ended.catch((error: unknown) => {
+      onProblem(
+        `could not send Infinitary: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      // A copy that fails part way cuts the answer short, so the computer
+      // never unpacks half an app.
+      response.destroy();
+    }),
+  );
   response.writeHead(200, {
     "Content-Type":
       build.form === "bundle"

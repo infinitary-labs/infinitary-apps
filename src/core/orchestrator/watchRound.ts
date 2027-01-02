@@ -1,3 +1,4 @@
+import { background } from "../background";
 import {
   allowanceResetOf,
   type Forge,
@@ -109,7 +110,10 @@ export class WatchRound {
         if (!batch) return [];
         const read = batch.then((answered) => answered.get(version));
         // A reading that ends before it needs its checks never takes this answer.
-        read.catch(() => undefined);
+        background.start(
+          "mark-version-read-handled",
+          read.catch(() => undefined),
+        );
         return [[taskId, { version, read }] as const];
       }),
     );
@@ -182,7 +186,10 @@ export class WatchRound {
       const read = reader(forge);
       if (!read) continue;
       const batch = send(forge, () => read([...items]));
-      batch.catch(() => undefined);
+      background.start(
+        "mark-watch-batch-handled",
+        batch.catch(() => undefined),
+      );
       batches.set(project, batch);
     }
     return batches;

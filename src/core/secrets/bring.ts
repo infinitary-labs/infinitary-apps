@@ -11,6 +11,7 @@ import {
 import type { PlacedSecretBringAnswer, PlacedSecretBringInput } from "@shared/workSecrets";
 import { z } from "zod";
 import { askedFromAView } from "../askedFromAView";
+import { background } from "../background";
 import { secretAllowsWhere } from "./approvalCard";
 import type { ChallengeNonce, RemoteDecision } from "./approvals";
 import { namedSecrets } from "./authority";
@@ -1298,7 +1299,10 @@ export class SecretBrings {
                 : ended.state === "withdrawn"
                   ? "cancelled"
                   : ended.state;
-      void unlock.use.dispose(state).catch(() => undefined);
+      background.start(
+        "dispose-use",
+        unlock.use.dispose(state).catch(() => undefined),
+      );
     }
     clearTimeout(this.timers.get(key));
     this.timers.delete(key);

@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { z } from "zod";
+import { background } from "../background";
 
 /** Beside the home's own line files (`holds.json`), in its `load` folder. */
 export const SCHEDULER_FILE = "scheduler.json";
@@ -161,8 +162,11 @@ export class SchedulerSwitches {
         await writeFile(temp, `${JSON.stringify(this.file, null, 2)}\n`);
         await rename(temp, this.path);
       });
-    this.writing.catch((error) =>
-      console.warn("[load] the System resource scheduler's file was not written:", error),
+    background.start(
+      "report-unwritten-switches",
+      this.writing.catch((error) =>
+        console.warn("[load] the System resource scheduler's file was not written:", error),
+      ),
     );
   }
 }

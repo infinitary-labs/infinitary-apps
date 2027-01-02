@@ -20,6 +20,7 @@ import {
   gunzipSync,
   inflateSync,
 } from "node:zlib";
+import { background } from "../../background";
 import { type CreatedBranches, GIT_KEY_USER, GitKeys, type KeyOwner } from "./keys";
 import { holdsSignIn, type IssuedLink, rewriteBatchReply, signInForms } from "./lfs";
 import {
@@ -277,9 +278,12 @@ export class GitEndpoint {
         response.writeHead(503).end();
         return;
       }
-      endpoint
-        .handle(request, response)
-        .catch((error: unknown) => endpoint?.failed(response, error));
+      background.start(
+        "handle-git-request",
+        endpoint
+          .handle(request, response)
+          .catch((error: unknown) => endpoint?.failed(response, error)),
+      );
     });
     // A clone of a large repository keeps one request open for a long time.
     server.requestTimeout = 0;
@@ -1075,7 +1079,10 @@ export class GitEndpoint {
       }
       outgoing.end();
     })();
-    sent.catch(() => outgoing.destroy());
+    background.start(
+      "destroy-failed-push",
+      sent.catch(() => outgoing.destroy()),
+    );
     const answer = await reply;
     this.rejectedBy(host, answer, signIn);
     const headers = this.replyHeaders(host, answer, forms);

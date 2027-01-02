@@ -9,6 +9,7 @@ import {
 } from "@shared/batches";
 import { englishOf, type Said } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
+import { background } from "../background";
 import { ForgeError } from "../forge";
 import { fetchFailure, hostSaid } from "../workspace/fetchFailure";
 import { gitFailure } from "../workspace/git";
@@ -149,16 +150,19 @@ export class BatchControls {
     this.owner.options.repos.recordBatchAsks(repoId, asked(repo.batchAsks, ask));
     const { turns } = this.owner;
     // Outside the ask's own request, whose limit would end the work it has already answered for.
-    void this.outsideAsks(() =>
-      turns
-        .take(repoId, "write", () =>
-          this.carry(repoId, ask.control === "start-now" ? "from-tip" : "none"),
-        )
-        // A start the kept branch does not answer combines the line itself, which takes long.
-        .then((rest) =>
-          rest ? turns.job(repoId, async () => void (await this.carry(repoId))) : undefined,
-        )
-        .catch((caught: unknown) => this.owner.turnFailed(repoId, caught)),
+    background.start(
+      "carry-batch-control",
+      this.outsideAsks(() =>
+        turns
+          .take(repoId, "write", () =>
+            this.carry(repoId, ask.control === "start-now" ? "from-tip" : "none"),
+          )
+          // A start the kept branch does not answer combines the line itself, which takes long.
+          .then((rest) =>
+            rest ? turns.job(repoId, async () => void (await this.carry(repoId))) : undefined,
+          )
+          .catch((caught: unknown) => this.owner.turnFailed(repoId, caught)),
+      ),
     );
     return undefined;
   }
@@ -195,7 +199,7 @@ export class BatchControls {
         );
       this.askDone(repoId);
       if (record.line.length) this.owner.options.settle(record.line.map((change) => change.taskId));
-      if (ask.control === "resume") void this.owner.pass(repoId);
+      if (ask.control === "resume") background.start("pass-owner", this.owner.pass(repoId));
     }
   }
 

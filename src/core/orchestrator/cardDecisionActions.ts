@@ -1,4 +1,5 @@
 import { type Card, onStage } from "@shared/cards";
+import { background } from "../background";
 import {
   type AutomaticChoiceFacts,
   automaticChoice,
@@ -113,24 +114,27 @@ export class CardDecisionActions {
     const closed = closedAnswer === true;
     if (!closed && card.reviewTaskId) this.reviewChoice(card, card.taskId, "host", choice);
     else if (!closed)
-      void this.core.steer
-        .steerInternal(
-          card.taskId,
-          {
-            facts: {
-              kind: "card-choice",
-              to: "crewmate",
-              card: { title: card.title, id: card.id },
-              choice: forCrewmate(choice),
-              automatic,
-              ...(stillAsks ? { stillAsks } : {}),
+      background.start(
+        "steer-internal",
+        this.core.steer
+          .steerInternal(
+            card.taskId,
+            {
+              facts: {
+                kind: "card-choice",
+                to: "crewmate",
+                card: { title: card.title, id: card.id },
+                choice: forCrewmate(choice),
+                automatic,
+                ...(stillAsks ? { stillAsks } : {}),
+              },
             },
-          },
-          { ...SUPERVISOR_STEER, cardId: card.id },
-        )
-        .catch((caught: unknown) => {
-          console.warn("[crew] automatic choice not delivered:", caught);
-        });
+            { ...SUPERVISOR_STEER, cardId: card.id },
+          )
+          .catch((caught: unknown) => {
+            console.warn("[crew] automatic choice not delivered:", caught);
+          }),
+      );
     this.core.cards.put({
       ...automaticChoiceNote(card, chosen, facts.setting.source),
       createdAt: this.core.now(),

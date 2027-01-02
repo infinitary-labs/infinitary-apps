@@ -1,3 +1,4 @@
+import { background } from "../background";
 import { DATABASES } from "../folderMove/rewrite";
 import { packedSize } from "./outgoingProjectReads";
 import { toRecordPath, walkRecordInTurns } from "./record";
@@ -35,14 +36,17 @@ export class MoveSizes {
     const read = this.measure();
     const size: { read: Promise<MoveSize>; at?: number } = { read };
     this.size = size;
-    read.then(
-      (answer) => {
-        size.at = clock();
-        this.last = answer;
-      },
-      () => {
-        if (this.size === size) this.size = null;
-      },
+    background.start(
+      "keep-move-size",
+      read.then(
+        (answer) => {
+          size.at = clock();
+          this.last = answer;
+        },
+        () => {
+          if (this.size === size) this.size = null;
+        },
+      ),
     );
     return read;
   }

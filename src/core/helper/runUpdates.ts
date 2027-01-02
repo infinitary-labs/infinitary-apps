@@ -18,6 +18,7 @@ import {
   type WorkSourceAnswer,
   type WorkUpdateAnswer,
 } from "@shared/workUpdate";
+import { background } from "../background";
 import type { HomeLinkState } from "../devices/homeLink";
 import { hostEnv } from "../hostEnv";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -158,7 +159,7 @@ export function startHelperUpdates({
             if (!ok && !stopped()) return recover(true);
           })
           .catch(logRecoveryFailure);
-      else void recover()?.catch(logRecoveryFailure);
+      else background.start("recover", recover()?.catch(logRecoveryFailure));
     } catch (error) {
       logRecoveryFailure(error);
     }

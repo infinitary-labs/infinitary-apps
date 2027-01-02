@@ -1,5 +1,6 @@
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerSignIns } from "@shared/signIns";
+import { background } from "../background";
 
 /** What the home reacts with when a computer that runs work says its sign-ins (`computerReported`). */
 export type ComputerReportedSteps = {
@@ -39,9 +40,9 @@ export function computerReported(steps: ComputerReportedSteps): (deviceId: strin
     steps.reconcileCutOffs();
     steps.setupChanged(deviceId);
     steps.placementChanged(deviceId);
-    void steps.spentRead(deviceId);
+    background.start("spent-read", steps.spentRead(deviceId));
     steps.syncCards();
-    void steps.sweepGates(steps.now());
-    void steps.modelNews();
+    background.start("sweep-gates", steps.sweepGates(steps.now()));
+    background.start("model-news", steps.modelNews());
   };
 }

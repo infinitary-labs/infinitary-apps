@@ -21,6 +21,7 @@ import {
   type SshJoin,
   sshJoinSchema,
 } from "@shared/sshConnection";
+import { background } from "../background";
 import { browserLookup } from "../browser/connectionGuard";
 import { ClaudeAuthBackend } from "../claude/claudeAuth";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
@@ -891,7 +892,8 @@ async function runCommand(
         return 1;
       }
       // Windows held the work's task back when this run was started: what starts it again is there.
-      if (inBackground && (await startsBesideTask(dataDir))) void startAgainAfter(inBackground);
+      if (inBackground && (await startsBesideTask(dataDir)))
+        background.start("start-again-after", startAgainAfter(inBackground));
       // Updated by its home, the run ends and the background starts the
       // version kept here again (docs/helper.md, "Updated by its home").
       const how = await Promise.race([started.run.ended, context.stopSignal()]);

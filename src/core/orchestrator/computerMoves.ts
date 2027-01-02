@@ -22,6 +22,7 @@ import { CLOUD } from "@shared/runsIn";
 import type { MoveAnswer, MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
 import type { MoveEnding, StayHold } from "@shared/workStay";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { notInPlace } from "../computers/copyClose";
 import { computerBehind } from "../connection/contractChanges";
 import {
@@ -146,12 +147,14 @@ export class ComputerMoves {
       laneHeld: (id) => host.laneHeld(id),
       switchingModel: (id) => models.switchingModel(id),
     });
-    const look = (id: string) => void this.runComputerMove(id).catch(warnMove);
+    const look = (id: string) =>
+      background.start("run-computer-move", this.runComputerMove(id).catch(warnMove));
     this.movedPlaces = new MovedPlaces({
       tasks: options.tasks,
       inbox: options.inbox,
       computerName: (id) => this.computerName(id),
-      resend: (computer) => void options.moveChangedLine?.(computer),
+      resend: (computer) =>
+        background.start("move-changed-line", options.moveChangedLine?.(computer)),
       goesOn: (id) => this.goesOn(id),
     });
     this.confirmations = new SourceConfirmations(
@@ -576,14 +579,15 @@ export class ComputerMoves {
       // had nothing left (none) opens again, the same stay.
       if (move?.phase !== "moving" && move?.phase !== "undoing") this.giveBackTaken(record.id);
       if (!move) continue;
-      if (move.phase === "waiting") void this.runComputerMove(record.id).catch(warnMove);
+      if (move.phase === "waiting")
+        background.start("run-computer-move", this.runComputerMove(record.id).catch(warnMove));
       else if (move.phase === "moving")
         await this.endUnfinishedMove(record.id, saidPart("crewmateMoveInterrupted"));
       else if (move.phase === "retiring" && (move.restartFrom !== undefined || move.preparing)) {
         // A reopen waiting for a model, or for its computer's update, goes
         // again once that wait ends.
         if (!this.waitsForModel(record.id) && !this.host.waitsForUpdate(record.id))
-          void this.reopenMovedTask(record.id).catch(warnMove);
+          background.start("reopen-moved-task", this.reopenMovedTask(record.id).catch(warnMove));
       } else if (move.phase === "retiring") await this.retireMovedSource(record.id);
       else await this.undoMovedDestination(record.id);
     }
@@ -1454,9 +1458,12 @@ export class ComputerMoves {
         // Git refuses to replace a branch the old tree still had checked out, so a turn that
         // ended before the tree went left its commits there. Beside the move: that computer
         // may be slow to answer.
-        void Promise.resolve()
-          .then(() => this.options.machines?.bringBranchHome(taskId))
-          .catch(() => undefined);
+        background.start(
+          "bring-retired-branch-home",
+          Promise.resolve()
+            .then(() => this.options.machines?.bringBranchHome(taskId))
+            .catch(() => undefined),
+        );
       } else {
         if (!this.options.machines?.retireMoved)
           throw new Error(`${this.computerName(move.from)} cannot remove it`);

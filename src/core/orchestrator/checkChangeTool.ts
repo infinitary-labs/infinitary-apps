@@ -5,6 +5,7 @@ import { said } from "@shared/i18n/said";
 import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
 import {
   combineStops,
@@ -438,7 +439,8 @@ export class CheckChangeTool {
       else {
         const target = this.options.tasks.get(located.record.id)?.delivery?.mergeAuthorization
           ?.target;
-        if (target) void this.options.batches?.()?.pass(target.repoId);
+        if (target)
+          background.start("pass-check-change-tool", this.options.batches?.()?.pass(target.repoId));
       }
     }
     if (declaredRepair) {

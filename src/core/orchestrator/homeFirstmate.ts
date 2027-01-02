@@ -1,5 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
+import { background } from "../background";
 import type { Batches } from "../batches/batches";
 import { afterDueTimers } from "../bootRecovery";
 import type { CoreServices } from "../coreServices";
@@ -267,8 +268,11 @@ export function startHomeFirstmate({
     // A run-out card's button names a computer's account by its key (`accountKey`).
     keepGoingOnCredits: (arg) => {
       const there = vault.get(arg) ? undefined : parseAccountKey(arg);
-      void setKeepGoingOnCredits(there?.accountId ?? arg, true, there?.deviceId).catch((error) =>
-        broadcastEvent({ type: "firstmate_note", text: String(error?.message ?? error) }),
+      background.start(
+        "set-keep-going-on-credits",
+        setKeepGoingOnCredits(there?.accountId ?? arg, true, there?.deviceId).catch((error) =>
+          broadcastEvent({ type: "firstmate_note", text: String(error?.message ?? error) }),
+        ),
       );
     },
     // A card's Use a saved reset: at once when Codex keeps a sign-in for this
@@ -276,8 +280,11 @@ export function startHomeFirstmate({
     redeemSavedReset: (arg) => {
       const there = vault.get(arg) ? undefined : parseAccountKey(arg);
       if (there?.deviceId || !vault.codexSignedIn(arg)) return "sign-in";
-      void redeemSavedReset(arg, {}).catch((error) =>
-        broadcastEvent({ type: "firstmate_note", text: String(error?.message ?? error) }),
+      background.start(
+        "redeem-saved-reset",
+        redeemSavedReset(arg, {}).catch((error) =>
+          broadcastEvent({ type: "firstmate_note", text: String(error?.message ?? error) }),
+        ),
       );
       return "ran";
     },
@@ -286,8 +293,11 @@ export function startHomeFirstmate({
     turnOnSavedResets: (arg) => {
       const there = vault.get(arg) ? undefined : parseAccountKey(arg);
       if (there?.deviceId || !vault.codexSignedIn(arg)) return "sign-in";
-      void setUseSavedResets(arg, true, {}).catch((error) =>
-        broadcastEvent({ type: "firstmate_note", text: String(error?.message ?? error) }),
+      background.start(
+        "set-use-saved-resets",
+        setUseSavedResets(arg, true, {}).catch((error) =>
+          broadcastEvent({ type: "firstmate_note", text: String(error?.message ?? error) }),
+        ),
       );
       return "ran";
     },

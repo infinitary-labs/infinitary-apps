@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import { cutText } from "@shared/textCut";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { COMMAND_WAIT_MS, STILL_RUNNING_DETAILS } from "../session/stillRunning";
 import type { BoundTool, ToolOutput } from "../session/tools";
@@ -307,9 +308,12 @@ export class CommandWaits<Turn> {
         if ("error" in outcome) reject(outcome.error);
         else resolve(outcome.output);
       };
-      run.then(
-        (output) => settle({ output }),
-        (error: unknown) => settle({ error }),
+      background.start(
+        "settle-command-wait",
+        run.then(
+          (output) => settle({ output }),
+          (error: unknown) => settle({ error }),
+        ),
       );
     });
   }

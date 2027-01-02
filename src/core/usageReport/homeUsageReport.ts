@@ -2,6 +2,7 @@ import type { FmEvent } from "@shared/events";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { BackendId } from "@shared/providers";
 import type { UsageWorkKind } from "@shared/usage";
+import { background } from "../background";
 import type { ProcessGone } from "../host";
 import type { AppPaths } from "../paths";
 import type { AppDatabase } from "../storage/db";
@@ -86,7 +87,7 @@ export function homeOrgTelemetry<Task extends { key: string; accountId: string |
         ...usageRoutes.facts,
       });
       workKindOf = (taskId) => usage.usageStore.workKind(taskId);
-      void telemetry.start();
+      background.start("start-telemetry", telemetry.start());
       return { ...usage, usageRoutes };
     },
   };

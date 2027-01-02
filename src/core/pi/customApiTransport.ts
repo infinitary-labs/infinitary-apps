@@ -5,6 +5,7 @@ import { isIP } from "node:net";
 import { rootCertificates } from "node:tls";
 import { type AssistantMessage, isContextOverflow } from "@earendil-works/pi-ai";
 import { CUSTOM_API_REASON_MAX } from "@shared/customApi";
+import { background } from "../background";
 import {
   approvedCustomApiCertificates,
   type CustomCertificateApproval,
@@ -455,8 +456,11 @@ export function createCustomApiTransport(
         });
         req.end(body);
       };
-      void start().catch((error: unknown) =>
-        fail(new CustomApiError(error instanceof CustomApiError ? error.category : "network")),
+      background.start(
+        "start-custom-api-transport",
+        start().catch((error: unknown) =>
+          fail(new CustomApiError(error instanceof CustomApiError ? error.category : "network")),
+        ),
       );
     });
   }

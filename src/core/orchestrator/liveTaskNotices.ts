@@ -7,6 +7,7 @@ import {
   taskPolicyEditsSchema,
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
+import { background } from "../background";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
@@ -102,7 +103,8 @@ export class LiveTaskNotices {
     }
     // A native running turn hears the change now. Other sessions keep it on
     // their durable lane until work next continues, including after a quit.
-    if (this.host.isRunning(taskId)) void this.host.watch.sweepTaskLane(taskId, this.host.now());
+    if (this.host.isRunning(taskId))
+      background.start("sweep-task-lane", this.host.watch.sweepTaskLane(taskId, this.host.now()));
     if (edits.autonomy !== undefined && policies.autonomy.value && !mergeHold(record.delivery)) {
       // The app merges from the task's open merge cards itself (INF-2744),
       // through the same gate as a card that goes up under autonomy; the
@@ -151,6 +153,6 @@ export class LiveTaskNotices {
   }
 
   deliverPriority(taskId: string): void {
-    void this.host.watch.sweepTaskLane(taskId, this.host.now());
+    background.start("sweep-task-lane", this.host.watch.sweepTaskLane(taskId, this.host.now()));
   }
 }

@@ -4,6 +4,7 @@ import { currentCheckStatus } from "@shared/checkSnapshot";
 import { forgePlace } from "@shared/forge";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import { isForkReview } from "@shared/mergeReview";
+import { background } from "../background";
 import type { ForgePull } from "../forge";
 import { answerAsks } from "../storage/decisionStore";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
@@ -715,20 +716,26 @@ export class KeptMerge {
         (top?.status !== "standing" &&
           (others.length > 0 || detachedRepairAssessment(record) !== undefined));
       if (!due) continue;
-      void this.runMergeAuthorization(record.id).catch((caught: unknown) => {
-        console.warn("[settle] a kept merge approval could not run:", caught);
-      });
+      background.start(
+        "run-merge-authorization",
+        this.runMergeAuthorization(record.id).catch((caught: unknown) => {
+          console.warn("[settle] a kept merge approval could not run:", caught);
+        }),
+      );
     }
     // One pass at a time: a slow read is never overtaken by the next tick's.
     if (this.readingUnsettled) return;
     this.readingUnsettled = true;
-    void this.reconcileUnsettledSends(now)
-      .catch((caught: unknown) => {
-        console.warn("[settle] a merge sent earlier could not be read back:", caught);
-      })
-      .finally(() => {
-        this.readingUnsettled = false;
-      });
+    background.start(
+      "reconcile-unsettled-sends",
+      this.reconcileUnsettledSends(now)
+        .catch((caught: unknown) => {
+          console.warn("[settle] a merge sent earlier could not be read back:", caught);
+        })
+        .finally(() => {
+          this.readingUnsettled = false;
+        }),
+    );
   }
 
   private readingUnsettled = false;
@@ -859,11 +866,14 @@ export class KeptMerge {
       this.runStale();
       return;
     }
-    void reading
-      .then(() => this.runStale())
-      .catch((caught: unknown) => {
-        console.warn("[settle] approvals issued under a direction could not be checked:", caught);
-      });
+    background.start(
+      "after-directions-changed",
+      reading
+        .then(() => this.runStale())
+        .catch((caught: unknown) => {
+          console.warn("[settle] approvals issued under a direction could not be checked:", caught);
+        }),
+    );
   }
 
   /** Tasks whose approval's last run found its answer or a direction still being read. */
@@ -888,9 +898,12 @@ export class KeptMerge {
       }),
     );
     for (const record of stale)
-      void this.runMergeAuthorization(record.id).catch((caught: unknown) => {
-        console.warn("[settle] a kept merge approval could not run:", caught);
-      });
+      background.start(
+        "run-merge-authorization",
+        this.runMergeAuthorization(record.id).catch((caught: unknown) => {
+          console.warn("[settle] a kept merge approval could not run:", caught);
+        }),
+      );
   }
 
   /**
@@ -901,7 +914,10 @@ export class KeptMerge {
   resumeMergeAuthorizations(): void {
     const resumed: string[] = [];
     for (const record of this.host.tasks.pendingQueueRemovals())
-      void this.approvals.queueMarksSettled(record.id).catch(() => {});
+      background.start(
+        "queue-marks-settled",
+        this.approvals.queueMarksSettled(record.id).catch(() => {}),
+      );
     for (const record of this.host.tasks.listLive()) {
       if (record.delivery?.mergeOrder) {
         this.host.tasks.delivery.recordPermissionRecords(record.id, { mergeOrder: undefined });
@@ -926,9 +942,12 @@ export class KeptMerge {
         continue;
       resumed.push(record.id);
     }
-    void this.resumeInTurns(resumed).catch((caught: unknown) => {
-      console.warn("[settle] the kept merge approvals could not resume:", caught);
-    });
+    background.start(
+      "resume-in-turns",
+      this.resumeInTurns(resumed).catch((caught: unknown) => {
+        console.warn("[settle] the kept merge approvals could not resume:", caught);
+      }),
+    );
   }
 
   /**
@@ -939,9 +958,12 @@ export class KeptMerge {
     await this.host.approvalsRead?.();
     for (const taskId of taskIds) {
       await nextTurn();
-      void this.runMergeAuthorization(taskId).catch((caught: unknown) => {
-        console.warn("[settle] a kept merge approval could not resume:", caught);
-      });
+      background.start(
+        "run-merge-authorization",
+        this.runMergeAuthorization(taskId).catch((caught: unknown) => {
+          console.warn("[settle] a kept merge approval could not resume:", caught);
+        }),
+      );
     }
   }
 }

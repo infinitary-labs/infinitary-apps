@@ -10,6 +10,7 @@ import { fromBase64url, shareKeys, unsealJson } from "@shared/share/sealing";
 import { type SharedCard, sharedNoteSchema } from "@shared/share/sharedCard";
 import { parseDocument } from "htmlparser2";
 import { WebSocket } from "ws";
+import { background } from "../background";
 import type {
   CardLinkInputStore,
   KeptBallot,
@@ -250,7 +251,7 @@ export class CardLinkInput {
       linkId,
       this.timer(() => {
         this.timers.delete(linkId);
-        void this.read(linkId);
+        background.start("read-card-link-input", this.read(linkId));
       }, READ_AFTER_MS),
     );
   }

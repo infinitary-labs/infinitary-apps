@@ -4,6 +4,7 @@ import type {
   TaskBrowserCommandResult,
   TaskBrowserHandle,
 } from "@shared/taskBrowser";
+import { background, runsWithTheApp } from "../background";
 import type { HostBrowserAsk } from "../host";
 import {
   addressOf,
@@ -160,7 +161,7 @@ export class SiteAsks {
     const queue = browser.reachQueue;
     if (queue.length >= REACH_QUEUE_MAX || queue.some((call) => call.pair === pair)) return;
     queue.push({ pair, site: siteOf(request.page), ...target });
-    if (queue.length === 1) void this.tryPorts(taskId, browser, queue);
+    if (queue.length === 1) background.start("try-ports", this.tryPorts(taskId, browser, queue));
   }
 
   private async tryPorts(
@@ -238,11 +239,17 @@ export class SiteAsks {
           if (!allow) settle();
           resolve(allow);
         };
-        void ask.ended.then(() => {
-          asking.answer?.(false);
-          settle();
-          void entry.page.showWindow?.(false).catch(() => undefined);
-        });
+        runsWithTheApp(
+          "answer-ended-site-ask",
+          ask.ended.then(() => {
+            asking.answer?.(false);
+            settle();
+            background.start(
+              "show-window",
+              entry.page.showWindow?.(false).catch(() => undefined),
+            );
+          }),
+        );
       });
     }
     return new Promise<boolean>((resolve) => {
@@ -250,7 +257,10 @@ export class SiteAsks {
         settle();
         resolve(allow);
       };
-      void ask.ended.then(() => asking.answer?.(false));
+      runsWithTheApp(
+        "answer-ended-site-ask",
+        ask.ended.then(() => asking.answer?.(false)),
+      );
     });
   }
 

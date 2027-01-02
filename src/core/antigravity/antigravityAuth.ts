@@ -23,6 +23,7 @@ import {
   statusFromHealth,
 } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome } from "../accounts/credentialHealth";
+import { background, runsWithTheApp } from "../background";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { AcpConnection, AcpTimeout, isRecord } from "./acpConnection";
@@ -525,27 +526,33 @@ export class AntigravityAuthBackend implements AccountBackend {
         url: link,
       };
       bridge.notify(notice);
-      void bridge.openExternal(link).catch(() => {
-        bridge.notify({ ...notice, openFailed: true });
-      });
-      bridge
-        .prompt({
-          promptId: randomUUID(),
-          ...where,
-          kind: "manual_code",
-          message: ANTIGRAVITY_LOGIN_WORDS.code,
-          placeholder: ANTIGRAVITY_LOGIN_WORDS.codePlaceholder,
-        })
-        .then(
-          (code) => {
-            if (code.trim() && child.stdin?.writable) child.stdin.write(`${code.trim()}\n`);
-          },
-          () => {
-            // The person left the code prompt: the sign-in ends here, not at the timeout.
-            cancelled = true;
-            stop();
-          },
-        );
+      background.start(
+        "open-external",
+        bridge.openExternal(link).catch(() => {
+          bridge.notify({ ...notice, openFailed: true });
+        }),
+      );
+      runsWithTheApp(
+        "ask-sign-in-code",
+        bridge
+          .prompt({
+            promptId: randomUUID(),
+            ...where,
+            kind: "manual_code",
+            message: ANTIGRAVITY_LOGIN_WORDS.code,
+            placeholder: ANTIGRAVITY_LOGIN_WORDS.codePlaceholder,
+          })
+          .then(
+            (code) => {
+              if (code.trim() && child.stdin?.writable) child.stdin.write(`${code.trim()}\n`);
+            },
+            () => {
+              // The person left the code prompt: the sign-in ends here, not at the timeout.
+              cancelled = true;
+              stop();
+            },
+          ),
+      );
     };
     child.stdout?.on("data", read);
     child.stderr?.on("data", read);

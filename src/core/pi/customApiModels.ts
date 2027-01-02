@@ -18,6 +18,7 @@ import {
   customUnprofiledRetentions,
 } from "@shared/customApi";
 import { FACT_GAP } from "@shared/factGap";
+import { background } from "../background";
 import { CustomApiError } from "./customApiPolicy";
 import type { CustomApiProtocol, CustomModelLimits } from "./customApiProtocol";
 import { createCatalogRuntime, withHonestReasoning } from "./modelRuntime";
@@ -187,7 +188,7 @@ export class CustomApiCatalog implements CustomApiCatalogSource {
   private hold(work: Promise<void>): void {
     this.running.add(work);
     const settle = () => this.running.delete(work);
-    work.then(settle, settle);
+    background.start("settle-custom-api-hold", work.then(settle, settle));
   }
 
   models(): CustomCatalog {

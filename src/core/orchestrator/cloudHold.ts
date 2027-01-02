@@ -15,6 +15,7 @@ import { providerEnters } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLOUD } from "@shared/runsIn";
+import { background } from "../background";
 import { hostPlatform } from "../platform";
 import type { RouteResult } from "../routing/router";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -219,7 +220,7 @@ export class CloudHolds {
   recheck(): void {
     if (this.core.disposed()) return;
     if (this.waiting().length === 0 && this.automatic().length === 0) return;
-    void this.core.watch.sweepGates(this.core.now());
+    background.start("sweep-gates", this.core.watch.sweepGates(this.core.now()));
   }
 
   /** The person's Allow: every later task of the project may go there too. */
@@ -273,7 +274,7 @@ export class CloudHolds {
       );
       placement.runsOnChanged(id);
     }
-    void this.core.watch.sweepGates(this.core.now());
+    background.start("sweep-gates", this.core.watch.sweepGates(this.core.now()));
   }
 
   /** Where a task taken off the cloud runs: as its project says, or as if the cloud were not on the list. */

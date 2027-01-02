@@ -7,6 +7,7 @@ import {
   type SecretDecisionInput,
 } from "@shared/secrets";
 import { askingView, askingViewLists } from "../askedFromAView";
+import { background } from "../background";
 import { NOT_KEPT } from "./answersForUse";
 import { type SecretAsk, secretApprovers } from "./approvalCard";
 import {
@@ -138,11 +139,14 @@ export class SecretRemoteDecisions {
     };
     const same = (answer: SecretApprovals) =>
       answer.availability === told.availability && isDeepStrictEqual(answer.store, told.store);
-    settled.then(
-      (answer) => {
-        if (!same(answer)) this.host.options.changed();
-      },
-      () => {},
+    background.start(
+      "tell-remote-decision-change",
+      settled.then(
+        (answer) => {
+          if (!same(answer)) this.host.options.changed();
+        },
+        () => {},
+      ),
     );
     return told;
   }

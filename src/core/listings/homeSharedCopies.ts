@@ -1,4 +1,5 @@
 import type { ShareRequest, ShareStart } from "@shared/listingShare";
+import { background } from "../background";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { GithubGatewayService } from "../orchestrator/githubGateway";
 import type { Ticker } from "../orchestrator/ticker";
@@ -64,7 +65,9 @@ export function homeSharedCopies({
     view: async () => undefined,
   };
   const sharedCopies = new SharedCopies({
-    store: new SharedCopyStore(db, () => void newVersions.refresh()),
+    store: new SharedCopyStore(db, () =>
+      background.start("refresh-new-versions", newVersions.refresh()),
+    ),
     workspaceDir: paths.personalWorkspaceDir,
     scratchDir: paths.personalCacheDir,
     items: shareHost.items,
@@ -108,12 +111,15 @@ export function homeSharedCopies({
       }),
     start: (listings) => {
       listed = listings;
-      void sharedCopies
-        .fill()
-        .catch((error: unknown) =>
-          console.warn("[infinitary] shared copies were not linked:", error),
-        )
-        .then(read);
+      background.start(
+        "fill",
+        sharedCopies
+          .fill()
+          .catch((error: unknown) =>
+            console.warn("[infinitary] shared copies were not linked:", error),
+          )
+          .then(read),
+      );
       // Hourly, so a computer that slept reads within the hour; each shared copy is asked about once a day.
       ticker.register("shared-copies", READ_EVERY_MS, read);
     },

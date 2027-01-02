@@ -11,6 +11,7 @@ import {
   forgeSignInCardId,
 } from "@shared/forges";
 import type { ProjectBlock } from "@shared/projectBlocks";
+import { background } from "../background";
 import type { HostCapabilities } from "../host";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgentOptions } from "../orchestrator/firstmateAgent";
@@ -613,22 +614,31 @@ export function startHomeForges(options: {
             forgeSignInCardId(accountWaitTarget(forgeHost, user)),
           );
         // Another sign-in, or another way in, may open what an organization stopped.
-        void supervisor.organizationWaits.recheck({ computerId: null });
-        void supervisor
-          .resumeForgeSignInTasks(forgeHost)
-          .then(() =>
-            user
-              ? supervisor.resumeForgeSignInTasks(accountWaitTarget(forgeHost, user))
-              : undefined,
-          );
-        void (async () => {
-          const resumedSetups = (await resumeProjectSetups?.(forgeHost)) ?? 0;
-          supervisor.finishCardForgeSignIn(forgeHost, forgeName, {
-            suppressWake: resumedSetups > 0,
-          });
-        })().catch((caught: unknown) => {
-          console.warn("[forge] sign-in resume failed:", caught);
-        });
+        background.start(
+          "recheck-organization-waits",
+          supervisor.organizationWaits.recheck({ computerId: null }),
+        );
+        background.start(
+          "resume-forge-sign-in-tasks",
+          supervisor
+            .resumeForgeSignInTasks(forgeHost)
+            .then(() =>
+              user
+                ? supervisor.resumeForgeSignInTasks(accountWaitTarget(forgeHost, user))
+                : undefined,
+            ),
+        );
+        background.start(
+          "resume-forge-setups",
+          (async () => {
+            const resumedSetups = (await resumeProjectSetups?.(forgeHost)) ?? 0;
+            supervisor.finishCardForgeSignIn(forgeHost, forgeName, {
+              suppressWake: resumedSetups > 0,
+            });
+          })().catch((caught: unknown) => {
+            console.warn("[forge] sign-in resume failed:", caught);
+          }),
+        );
       };
       // A sign-in card saved before the waiting mark is a waiting task's only
       // where no sign-in is on file: the host's refusal needs one on file.
@@ -656,7 +666,8 @@ export function startHomeForges(options: {
         } else if (change.to === "none") {
           supervisor.cards.hostCards.clearAuthDecisionCard(cardId);
         }
-        if (key === forgeSignIns.keyOn(GITHUB_COM) && change.to === "ok") void star.read();
+        if (key === forgeSignIns.keyOn(GITHUB_COM) && change.to === "ok")
+          background.start("read-star", star.read());
         const note = forgeHealthNoteLine(
           { ...change, name: accountPlace(change.name, key, change.login) },
           projectsOnForge(key),
@@ -672,7 +683,7 @@ export function startHomeForges(options: {
       // The first read of every sign-in, at boot, below the UI - after the
       // health log dates this start and the sign-in on file.
       forgeSignIns.recordApp("start");
-      void forgeSignIns.checkHealth();
+      background.start("check-health", forgeSignIns.checkHealth());
     },
   };
 }

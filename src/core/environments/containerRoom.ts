@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import type { LoadDemand } from "@shared/load";
+import { runsWithTheApp } from "../background";
 import { hostEnv } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import type { TaskLoad } from "../placed/loadLine";
@@ -74,6 +75,11 @@ export function holdRoom(
     throw new Error("This task's container or virtual machine left the line before it started");
   })();
   const settled = () => clearInterval(asking);
-  given.then(settled, settled);
-  return { given, free: () => void holder.stdin.end() };
+  runsWithTheApp("await-container-room", given.then(settled, settled));
+  return {
+    given,
+    free: () => {
+      holder.stdin.end();
+    },
+  };
 }

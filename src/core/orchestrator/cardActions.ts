@@ -34,6 +34,7 @@ import type { MarkedThrough } from "@shared/through";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { throughNow } from "../askedFromTheCommand";
+import { background } from "../background";
 import { browserPolicyResult, isOpenBrowser } from "../browser/browserPolicy";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import { CARD_DRAFTS_CHANGE } from "../connection/cardCompatibility";
@@ -982,22 +983,25 @@ export class CardActions {
       // The app's own notice (INF-765): the captain's click was refused, so
       // it is neither his answer nor the first mate's steer, and it reopens
       // no cap either would.
-      void this.core.steer
-        .steerInternal(
-          card.taskId,
-          {
-            facts: {
-              kind: "validation-question-stale",
-              card: card.id,
-              reason: error.message,
-              ...(card.author === "firstmate" ? { firstmateCard: true as const } : {}),
+      background.start(
+        "steer-internal",
+        this.core.steer
+          .steerInternal(
+            card.taskId,
+            {
+              facts: {
+                kind: "validation-question-stale",
+                card: card.id,
+                reason: error.message,
+                ...(card.author === "firstmate" ? { firstmateCard: true as const } : {}),
+              },
             },
-          },
-          { ...SUPERVISOR_STEER, cardId: card.id },
-        )
-        .catch((caught: unknown) => {
-          console.warn("[crew] stale validation notice not delivered:", caught);
-        });
+            { ...SUPERVISOR_STEER, cardId: card.id },
+          )
+          .catch((caught: unknown) => {
+            console.warn("[crew] stale validation notice not delivered:", caught);
+          }),
+      );
       throw new CardChoiceUnavailableError("action-changed");
     }
     // The put-off's own write moved the task; the turn it was in stops here.
@@ -1080,20 +1084,26 @@ export class CardActions {
       !closedAnswer &&
       this.merges.careFromCard(card, card.taskId, chosen.label, chosen.care)
     )
-      void this.merges.reviewFromCard(card, card.taskId, chosen.label, pickTarget());
+      background.start(
+        "review-from-card",
+        this.merges.reviewFromCard(card, card.taskId, chosen.label, pickTarget()),
+      );
     // Merge anyway (INF-1137 friction 6): his click passes the checks at
     // the card's version before the merge below runs, so it merges now.
     if (exception && card.taskId && !closedAnswer)
       this.merges.passChecksFromCard(card, exception, chosen.label, anythingElseOf(answers));
     if (chosen.sendDraft && card.taskId && card.offerId && captains) {
       const taskId = card.taskId;
-      void this.core.options.sendDraftOnly!(taskId, card.id, card.offerId, chosen.sendDraft)
-        .finally(() =>
-          this.steerChoice(taskId, card, hand, { ...choice, draftOnly: true }, undefined, kept),
-        )
-        .catch((caught: unknown) =>
-          console.warn("[crew] review-only handoff did not finish:", caught),
-        );
+      background.start(
+        "after-act",
+        this.core.options.sendDraftOnly!(taskId, card.id, card.offerId, chosen.sendDraft)
+          .finally(() =>
+            this.steerChoice(taskId, card, hand, { ...choice, draftOnly: true }, undefined, kept),
+          )
+          .catch((caught: unknown) =>
+            console.warn("[crew] review-only handoff did not finish:", caught),
+          ),
+      );
       return {};
     }
     // The merge card's click (INF-2744): the one merge effect, whichever
@@ -1106,25 +1116,34 @@ export class CardActions {
       // with this approval of its pull request: the click reads it back
       // first, as the kept run does, and sends nothing until it resolves.
       if (standingAuthorization(this.core.options.tasks.get(card.taskId)?.delivery)?.attempt) {
-        void this.core.settling.kept.runMergeAuthorization(card.taskId).catch((caught: unknown) => {
-          console.warn("[crew] kept merge read-back failed:", caught);
-        });
+        background.start(
+          "run-merge-authorization",
+          this.core.settling.kept.runMergeAuthorization(card.taskId).catch((caught: unknown) => {
+            console.warn("[crew] kept merge read-back failed:", caught);
+          }),
+        );
         return {};
       }
       if (merge.review) {
-        void this.core.settling.kept
-          .requestMerge(card.taskId, merge.review, false, merge.after)
-          .catch((caught: unknown) => {
-            console.warn("[crew] requested merge failed:", caught);
-          });
+        background.start(
+          "request-merge",
+          this.core.settling.kept
+            .requestMerge(card.taskId, merge.review, false, merge.after)
+            .catch((caught: unknown) => {
+              console.warn("[crew] requested merge failed:", caught);
+            }),
+        );
         return {};
       }
-      void this.core.settling.settle.reportCardSettle(
-        card.taskId,
-        this.merges.mergeModeFor(card.taskId),
-        undefined,
-        merge.proceedWithOpen,
-        merge.after,
+      background.start(
+        "report-card-settle",
+        this.core.settling.settle.reportCardSettle(
+          card.taskId,
+          this.merges.mergeModeFor(card.taskId),
+          undefined,
+          merge.proceedWithOpen,
+          merge.after,
+        ),
       );
       return {};
     }
@@ -1137,11 +1156,14 @@ export class CardActions {
         // Every emit boundary refuses a settle without a task; belt and
         // braces here rather than a settle of nothing.
         if (!card.taskId) return {};
-        void this.core.settling.settle.reportCardSettle(
-          card.taskId,
-          "discard",
-          effect.confirm,
-          effect.proceedWithOpen,
+        background.start(
+          "report-card-settle",
+          this.core.settling.settle.reportCardSettle(
+            card.taskId,
+            "discard",
+            effect.confirm,
+            effect.proceedWithOpen,
+          ),
         );
         return {};
       }
@@ -1149,18 +1171,21 @@ export class CardActions {
         // The declaration sent nothing. Only this chrome click sends the
         // kept write, once; the crewmate hears what came of it once.
         if (hostCard && takenCard) {
-          void this.core.integrationAsks
-            .answerHostCard(
-              hostCard.rowId,
-              hostCard.ask,
-              takenCard,
-              hostCard.choice,
-              hostCard.pick,
-              hostCard.declined,
-            )
-            .catch((caught: unknown) => {
-              console.warn("[crew] an approval card's outcomes were not delivered:", caught);
-            });
+          background.start(
+            "answer-host-card",
+            this.core.integrationAsks
+              .answerHostCard(
+                hostCard.rowId,
+                hostCard.ask,
+                takenCard,
+                hostCard.choice,
+                hostCard.pick,
+                hostCard.declined,
+              )
+              .catch((caught: unknown) => {
+                console.warn("[crew] an approval card's outcomes were not delivered:", caught);
+              }),
+          );
           return {};
         }
         if (!card.taskId || !captains) return {};
@@ -1172,17 +1197,20 @@ export class CardActions {
           // A kept github_write's standing yes (docs/forge.md, "A write that asks").
           const standing = effect.standing;
           if (takenCard)
-            void this.writeAsks.answerIntegrationCard(
-              card.id,
-              taskId,
-              askId,
-              effect.integration,
-              takenCard,
-              answers,
-              effect.pick,
-              standing
-                ? (sent) => this.standingYes(card, choice, taskId, standing, sent)
-                : undefined,
+            background.start(
+              "answer-integration-card",
+              this.writeAsks.answerIntegrationCard(
+                card.id,
+                taskId,
+                askId,
+                effect.integration,
+                takenCard,
+                answers,
+                effect.pick,
+                standing
+                  ? (sent) => this.standingYes(card, choice, taskId, standing, sent)
+                  : undefined,
+              ),
             );
           return {};
         }
@@ -1337,22 +1365,25 @@ export class CardActions {
     ).filter((item) => item.decision?.card === cardId && item.answer);
     const ids = (state: string) =>
       answered.filter((item) => item.state === state).map((item) => item.request.id);
-    void this.core.steer
-      .steerInternal(
-        taskId,
-        {
-          facts: {
-            kind: "validation-gaps-decided",
-            card: cardId,
-            accepted: ids("approved"),
-            held: ids("declined"),
+    background.start(
+      "steer-internal",
+      this.core.steer
+        .steerInternal(
+          taskId,
+          {
+            facts: {
+              kind: "validation-gaps-decided",
+              card: cardId,
+              accepted: ids("approved"),
+              held: ids("declined"),
+            },
           },
-        },
-        { ...SUPERVISOR_STEER, cardId },
-      )
-      .catch((caught: unknown) => {
-        console.warn("[crew] gap decision notice not delivered:", caught);
-      });
+          { ...SUPERVISOR_STEER, cardId },
+        )
+        .catch((caught: unknown) => {
+          console.warn("[crew] gap decision notice not delivered:", caught);
+        }),
+    );
   }
 
   /**
@@ -1441,34 +1472,37 @@ export class CardActions {
     carriedOut?: true,
     stillAsks?: StillAsking,
   ): void {
-    void this.core.steer
-      .steerCrewmate(
-        taskId,
-        {
-          facts: {
-            kind: "card-choice",
-            to: "crewmate",
-            source,
-            card: { title: card.title, id: card.id },
-            // Its pictures ride the steer, kept on the lane row by reference.
-            choice: forCrewmate(choice),
-            ...(source === "chrome" ? this.captainFrom() : {}),
-            ...(browserGone ? { browserGone } : {}),
-            ...(carriedOut ? { carriedOut } : {}),
-            ...(stillAsks ? { stillAsks } : {}),
-          },
-        },
-        source === "chrome" ? "captain" : "firstmate",
-        { via: "card", cardId: card.id, ...keptPictures(kept) },
-      )
-      .catch((caught: unknown) => {
-        const message = caught instanceof Error ? caught.message : String(caught);
-        this.core.options.broadcastEvent({
-          type: "firstmate_note",
-          text: `Could not deliver the card choice for "${this.taskTitle(taskId)}": ${message}`,
+    background.start(
+      "steer-crewmate",
+      this.core.steer
+        .steerCrewmate(
           taskId,
-        });
-      });
+          {
+            facts: {
+              kind: "card-choice",
+              to: "crewmate",
+              source,
+              card: { title: card.title, id: card.id },
+              // Its pictures ride the steer, kept on the lane row by reference.
+              choice: forCrewmate(choice),
+              ...(source === "chrome" ? this.captainFrom() : {}),
+              ...(browserGone ? { browserGone } : {}),
+              ...(carriedOut ? { carriedOut } : {}),
+              ...(stillAsks ? { stillAsks } : {}),
+            },
+          },
+          source === "chrome" ? "captain" : "firstmate",
+          { via: "card", cardId: card.id, ...keptPictures(kept) },
+        )
+        .catch((caught: unknown) => {
+          const message = caught instanceof Error ? caught.message : String(caught);
+          this.core.options.broadcastEvent({
+            type: "firstmate_note",
+            text: `Could not deliver the card choice for "${this.taskTitle(taskId)}": ${message}`,
+            taskId,
+          });
+        }),
+    );
   }
 
   /**
@@ -1527,9 +1561,12 @@ export class CardActions {
 
   /** Stops the advice still running on a reviewer's card once it is answered, whoever the choice goes to. */
   private stopAdvice(card: Card): void {
-    void new ReviewAdvices(this.core).answered(card).catch((caught: unknown) => {
-      console.warn("[crew] the advice on an answered review card did not stop:", caught);
-    });
+    background.start(
+      "answered",
+      new ReviewAdvices(this.core).answered(card).catch((caught: unknown) => {
+        console.warn("[crew] the advice on an answered review card did not stop:", caught);
+      }),
+    );
   }
 
   /**
@@ -1569,20 +1606,23 @@ export class CardActions {
       },
       once: `review-decision:${card.id}:${card.offerId ?? card.lifecycleId ?? ""}`,
     };
-    void this.core.steer
-      .steerCrewmate(builder.id, wake, source === "chrome" ? "captain" : "firstmate", {
-        via: "card",
-        cardId: card.id,
-        ...keptPictures(kept),
-      })
-      .catch((caught: unknown) => {
-        const message = caught instanceof Error ? caught.message : String(caught);
-        this.core.options.broadcastEvent({
-          type: "firstmate_note",
-          text: `Could not deliver the card choice for "${builder.title}": ${message}`,
-          taskId: builder.id,
-        });
-      });
+    background.start(
+      "steer-crewmate",
+      this.core.steer
+        .steerCrewmate(builder.id, wake, source === "chrome" ? "captain" : "firstmate", {
+          via: "card",
+          cardId: card.id,
+          ...keptPictures(kept),
+        })
+        .catch((caught: unknown) => {
+          const message = caught instanceof Error ? caught.message : String(caught);
+          this.core.options.broadcastEvent({
+            type: "firstmate_note",
+            text: `Could not deliver the card choice for "${builder.title}": ${message}`,
+            taskId: builder.id,
+          });
+        }),
+    );
   }
 
   // The browser's events reach the card stack here (`homeTaskBrowsers.ts`,
@@ -1621,22 +1661,25 @@ export class CardActions {
       return;
     }
     if (!this.core.tasks.has(record.id) && !record.sessionFile) return;
-    void this.core.steer
-      .steerCrewmate(
-        record.id,
-        {
-          facts: {
-            kind: "card-closed",
-            card: { id: card.id, title: card.title },
-            done: { stillAsks },
+    background.start(
+      "steer-crewmate",
+      this.core.steer
+        .steerCrewmate(
+          record.id,
+          {
+            facts: {
+              kind: "card-closed",
+              card: { id: card.id, title: card.title },
+              done: { stillAsks },
+            },
           },
-        },
-        "captain",
-        { via: "card", cardId: card.id },
-      )
-      .catch((caught: unknown) => {
-        console.warn("[crew] answer's Done not delivered:", caught);
-      });
+          "captain",
+          { via: "card", cardId: card.id },
+        )
+        .catch((caught: unknown) => {
+          console.warn("[crew] answer's Done not delivered:", caught);
+        }),
+    );
   }
 
   /**
@@ -1669,26 +1712,29 @@ export class CardActions {
     // A record no crewmate can hear - no live session and none to resume -
     // has nobody to tell; the close stays on the record alone.
     if (!this.core.tasks.has(taskId) && !record.sessionFile) return;
-    void this.core.steer
-      .steerCrewmate(
-        taskId,
-        {
-          facts: {
-            kind: "card-closed",
-            card: { id: card.id, title: card.title },
-            ...(duplicateOf ? { duplicateOf } : { read: true as const }),
-          },
-        },
-        "captain",
-        { via: "card", cardId },
-      )
-      .catch((caught: unknown) => {
-        const message = caught instanceof Error ? caught.message : String(caught);
-        this.core.options.broadcastEvent({
-          type: "firstmate_note",
-          text: `Could not deliver your close of "${card.title}" for "${this.taskTitle(taskId)}": ${message}`,
+    background.start(
+      "steer-crewmate",
+      this.core.steer
+        .steerCrewmate(
           taskId,
-        });
-      });
+          {
+            facts: {
+              kind: "card-closed",
+              card: { id: card.id, title: card.title },
+              ...(duplicateOf ? { duplicateOf } : { read: true as const }),
+            },
+          },
+          "captain",
+          { via: "card", cardId },
+        )
+        .catch((caught: unknown) => {
+          const message = caught instanceof Error ? caught.message : String(caught);
+          this.core.options.broadcastEvent({
+            type: "firstmate_note",
+            text: `Could not deliver your close of "${card.title}" for "${this.taskTitle(taskId)}": ${message}`,
+            taskId,
+          });
+        }),
+    );
   }
 }

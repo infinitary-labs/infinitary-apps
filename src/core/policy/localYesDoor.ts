@@ -10,6 +10,7 @@ import {
   localYesDoorRequestSchema,
   localYesDoorSchema,
 } from "@shared/localYes";
+import { background } from "../background";
 import { writePrivate } from "../devices/identity";
 import { loopbackCaller } from "../placed/loopbackCaller";
 import type { ShellGroup } from "../placed/shellGroups";
@@ -63,7 +64,9 @@ export class LocalYesDoorServer {
   constructor(private readonly options: LocalYesDoorOptions) {}
 
   async open(): Promise<void> {
-    const server = createServer((request, response) => void this.serve(request, response));
+    const server = createServer((request, response) =>
+      background.start("serve", this.serve(request, response)),
+    );
     await new Promise<void>((resolve, reject) => {
       server.once("error", reject);
       server.listen(0, "127.0.0.1", () => resolve());

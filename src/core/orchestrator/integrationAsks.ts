@@ -15,6 +15,7 @@ import {
   type WriteAsk,
   withWriteAsk,
 } from "@shared/writeAsk";
+import { background } from "../background";
 import { type IntegrationAskTaken, replacedWhy, withRan } from "../integrations";
 import type { TaskRecord } from "../storage/taskRecords";
 import { liveGates } from "../tasks/taskHolds";
@@ -505,11 +506,14 @@ export class IntegrationAsks {
       );
       return;
     }
-    void this.host
-      .steer(task.id, { facts: writeAnsweredOf(first, rest, askerOf(task)), once })
-      .catch((caught: unknown) => {
-        console.warn("[crew] withdrawn asks not told:", caught);
-      });
+    background.start(
+      "steer",
+      this.host
+        .steer(task.id, { facts: writeAnsweredOf(first, rest, askerOf(task)), once })
+        .catch((caught: unknown) => {
+          console.warn("[crew] withdrawn asks not told:", caught);
+        }),
+    );
   }
 
   /** Set while start reconciles a task's cards (`showWaiting` with `redraw`). */

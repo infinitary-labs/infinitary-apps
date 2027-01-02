@@ -10,6 +10,7 @@ import {
   type IntegrationClientView,
 } from "@shared/integrations";
 import { NO_MCP_POLICY, serverAllowed, toolDenied } from "@shared/mcpPolicy";
+import { background, runsWithTheApp } from "../../../background";
 import { ANSWER_CHANGED, actionWatchEvent, lookAtAction } from "../../answerWatch";
 import {
   type IntegrationActionSpec,
@@ -636,9 +637,12 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
       if (cancelled || !store.read()) return;
       // The captain may have marked the client meanwhile: a refused key is renewed once more.
       agentRefused = undefined;
-      void probe([...refusals.keys()]).then(() => {
-        if (!cancelled) followUp(step + 1);
-      });
+      background.start(
+        "probe-google-account",
+        probe([...refusals.keys()]).then(() => {
+          if (!cancelled) followUp(step + 1);
+        }),
+      );
     }, wait);
     followUps = () => {
       cancelled = true;
@@ -761,7 +765,7 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
     if (withClient) clients.remove();
     access = undefined;
     waits.clear();
-    void letGo();
+    background.start("let-go", letGo());
     const earlier = moved?.present() ? moved.lastingKey() : undefined;
     const shares =
       record?.account !== undefined && shared.grantKept(record.account, record.client, self);
@@ -1005,10 +1009,13 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
   const settled = () =>
     new Promise<void>((resolve) => {
       const cancel = schedule(resolve, GOOGLE_SIGN_IN_PROBE_WAIT_MS);
-      void probe().finally(() => {
-        cancel();
-        resolve();
-      });
+      background.start(
+        "probe-google-account",
+        probe().finally(() => {
+          cancel();
+          resolve();
+        }),
+      );
     });
 
   const self = {
@@ -1091,7 +1098,7 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
       // With an access key in memory, Google is told before Settings answers;
       // a renewal to make one may wait on the captain, so it follows instead.
       if (token) await forgotten;
-      else void forgotten;
+      else runsWithTheApp("forget-google-sign-in", forgotten);
     },
     redact: (text: string) => (access ? text.split(access.token).join(REDACTED) : text),
     /** The access key in memory, for the binding's own redaction. */

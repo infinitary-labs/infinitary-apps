@@ -12,6 +12,7 @@ import {
 } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
+import { background } from "./background";
 import type { BrowserPushes } from "./browsers/browserPushes";
 import type { DevicePairing } from "./devices/pairing";
 import type { HostNotifications } from "./host";
@@ -605,7 +606,7 @@ export function cardNotifiers(options: {
       timer.unref?.();
       return () => clearInterval(timer);
     });
-  const readLetters = () => void letters.readDue();
+  const readLetters = () => background.start("read-due", letters.readDue());
   let stopReading: (() => void) | undefined;
   // The newest cards broadcast, which the widget's facts read as each push goes.
   let latest: readonly Card[] = [];

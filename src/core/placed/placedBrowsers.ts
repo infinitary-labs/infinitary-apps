@@ -35,6 +35,7 @@ import {
   browserOrders,
 } from "@shared/workBrowsers";
 import { askedFromAView, askingView, askingViewLists } from "../askedFromAView";
+import { background } from "../background";
 import { browserPolicyRefusal, browserPolicyResult } from "../browser/browserPolicy";
 import { siteNamed } from "../browser/browserRecord";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
@@ -215,7 +216,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
         this.connected.set(deviceId, {});
         this.acknowledged.delete(deviceId);
         if (!this.supportsPolicy(deviceId)) this.readingLegacy.add(deviceId);
-        void this.reached(deviceId);
+        background.start("reached", this.reached(deviceId));
       } else {
         this.connected.delete(deviceId);
         this.acknowledged.delete(deviceId);
@@ -232,10 +233,18 @@ export class PlacedBrowsers implements PlacedBrowserSink {
       if (!this.connected.has(device)) continue;
       this.lendCurrentSites(device);
       if (this.supportsPolicy(device)) {
-        if (deviceId === undefined) void this.syncPolicy(device).catch(() => undefined);
+        if (deviceId === undefined)
+          background.start(
+            "sync-policy",
+            this.syncPolicy(device).catch(() => undefined),
+          );
       } else {
         this.settlePolicyWaiters(device);
-        if (!this.readingLegacy.has(device)) void this.syncPolicy(device).catch(() => undefined);
+        if (!this.readingLegacy.has(device))
+          background.start(
+            "sync-policy",
+            this.syncPolicy(device).catch(() => undefined),
+          );
       }
     }
     for (const [task, heard] of this.facts) {
@@ -390,9 +399,12 @@ export class PlacedBrowsers implements PlacedBrowserSink {
         placements.add(check);
         this.placementWaiters.set(taskId, placements);
       }
-      void pending?.then(
-        () => finish(),
-        (cause: unknown) => finish({ cause }),
+      background.start(
+        "await-browser-policy",
+        pending?.then(
+          () => finish(),
+          (cause: unknown) => finish({ cause }),
+        ),
       );
       check();
     });
@@ -444,7 +456,10 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     if (!this.connected.has(deviceId) || this.policyRetries.has(deviceId)) return;
     const retry = setTimeout(() => {
       this.policyRetries.delete(deviceId);
-      void this.syncPolicy(deviceId).catch(() => undefined);
+      background.start(
+        "sync-policy",
+        this.syncPolicy(deviceId).catch(() => undefined),
+      );
     }, 1_000);
     retry.unref();
     this.policyRetries.set(deviceId, retry);
@@ -1215,13 +1230,16 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   }
 
   private lendSites(deviceId: string, sites: readonly string[]): void {
-    void this.options.devices
-      .ask(deviceId, "inf:task-browser:private-sites", [{ sites: [...sites] }])
-      .catch((caught: unknown) =>
-        this.log(
-          `could not give ${deviceId}'s browsers the private sites list: ${messageOf(caught)}`,
+    background.start(
+      "ask-devices",
+      this.options.devices
+        .ask(deviceId, "inf:task-browser:private-sites", [{ sites: [...sites] }])
+        .catch((caught: unknown) =>
+          this.log(
+            `could not give ${deviceId}'s browsers the private sites list: ${messageOf(caught)}`,
+          ),
         ),
-      );
+    );
   }
 
   /**
@@ -1302,7 +1320,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
         previous.session !== fact.session ||
         previous.generation !== fact.generation)
     )
-      void this.afterOpen(deviceId, task);
+      background.start("after-open", this.afterOpen(deviceId, task));
   }
 
   /**
@@ -1408,13 +1426,16 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   ): void {
     const deviceId = this.options.deviceOf(taskId);
     if (!deviceId) return;
-    void this.options.devices
-      .ask(deviceId, channel, [{ task: taskId, ...fields }])
-      .catch((caught: unknown) => {
-        // Out of reach, what a view watches is asked again once it is back.
-        if (!(caught instanceof DeviceOutOfReachError))
-          this.log(`${channel} for ${taskId} was refused: ${messageOf(caught)}`);
-      });
+    background.start(
+      "ask-devices",
+      this.options.devices
+        .ask(deviceId, channel, [{ task: taskId, ...fields }])
+        .catch((caught: unknown) => {
+          // Out of reach, what a view watches is asked again once it is back.
+          if (!(caught instanceof DeviceOutOfReachError))
+            this.log(`${channel} for ${taskId} was refused: ${messageOf(caught)}`);
+        }),
+    );
   }
 
   private where(taskId: string): string {
@@ -1713,7 +1734,7 @@ export class HomeBrowsers {
   policyChanged(deviceId?: string): void {
     if (deviceId === undefined) {
       this.local.policyChanged();
-      void this.ownChrome?.policyChanged();
+      background.start("policy-changed", this.ownChrome?.policyChanged());
     }
     this.there.policyChanged(deviceId);
   }

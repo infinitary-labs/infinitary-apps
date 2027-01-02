@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { FolderReadReply, FolderReadRequest } from "./folderReads";
 import { isFolderReadKind, READS_HERE } from "./folderReadsHere";
 
@@ -49,5 +50,8 @@ port.listen((message) => {
   if (!Array.isArray(request.args) || !request.args.every((arg) => typeof arg === "string")) return;
   const { id, kind, args } = request;
   const read = READS_HERE[kind] as (...args: string[]) => Promise<unknown>;
-  void read(...(args as string[])).then((answer) => port.send({ id, answer }));
+  background.start(
+    "read-folder-read-process",
+    read(...(args as string[])).then((answer) => port.send({ id, answer })),
+  );
 });

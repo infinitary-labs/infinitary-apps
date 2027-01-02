@@ -1,4 +1,5 @@
 import type { CardDraft } from "@shared/cardDrafts";
+import { background } from "../background";
 import type { HomeBrowserDoor } from "../browsers/homeBrowserDoor";
 import type { DevicePairing } from "../devices/pairing";
 import type { AppDatabase } from "../storage/db";
@@ -33,10 +34,13 @@ export function openCardDrafts(
     // A list not read yet, or that could not be, names nobody, and takes no line away.
     if (devices.readable() && browsersRead) drafts.waiting.devicesChanged();
   };
-  void browsers.loaded.then(() => {
-    browsersRead = true;
-    changed();
-  });
+  background.start(
+    "note-browsers-read",
+    browsers.loaded.then(() => {
+      browsersRead = true;
+      changed();
+    }),
+  );
   devices.subscribe(changed);
   browsers.subscribe(changed);
   return drafts;

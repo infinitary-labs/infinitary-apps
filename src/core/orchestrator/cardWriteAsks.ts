@@ -2,6 +2,7 @@ import { said } from "@shared/i18n/said";
 import { type IntegrationApprovalChoice, NOT_ALLOWED_WHY } from "@shared/integrations";
 import { type ShareAskFacts, shareCall } from "@shared/listingShare";
 import { allowanceCovers, type IntegrationAllowance, type WriteAsk } from "@shared/writeAsk";
+import { background } from "../background";
 import { type IntegrationAskTaken, NOT_NOW_WHY, withRan } from "../integrations";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -46,21 +47,24 @@ export class CardWriteAsks {
     askId: string,
     settled?: (sent: WriteAskSent) => void,
   ): void {
-    void this.core.options.sendWriteAsk?.(taskId, askId).then((sent) => {
-      settled?.(sent);
-      const still = this.core.options.tasks.get(taskId);
-      if (!still || TaskService.isClosed(still)) {
-        this.core.options.tasks.delivery.pressTold(taskId, askId);
-        return;
-      }
-      if (sent.ask)
-        this.core.options.tasks.note(taskId, writeSentSaid(sent), {
-          news: false,
-          feed: true,
-          actor: "host",
-        });
-      this.tellWriteAnswered(taskId, cardId, [{ id: askId, sent }]);
-    });
+    background.start(
+      "send-write-ask",
+      this.core.options.sendWriteAsk?.(taskId, askId).then((sent) => {
+        settled?.(sent);
+        const still = this.core.options.tasks.get(taskId);
+        if (!still || TaskService.isClosed(still)) {
+          this.core.options.tasks.delivery.pressTold(taskId, askId);
+          return;
+        }
+        if (sent.ask)
+          this.core.options.tasks.note(taskId, writeSentSaid(sent), {
+            news: false,
+            feed: true,
+            actor: "host",
+          });
+        this.tellWriteAnswered(taskId, cardId, [{ id: askId, sent }]);
+      }),
+    );
   }
 
   /**
@@ -331,19 +335,22 @@ export class CardWriteAsks {
   ): void {
     const [first, ...rest] = outcomes;
     if (!first) return;
-    void this.core.steer
-      .steerCrewmate(
-        taskId,
-        {
-          facts: writeAnsweredOf(first, rest, askerOf(this.core.options.tasks.get(taskId))),
-          once: writeAnsweredOnce(first.id),
-        },
-        "captain",
-        cardId === undefined ? undefined : { via: "card", cardId },
-      )
-      .then(() => this.core.options.tasks.delivery.pressTold(taskId, first.id))
-      .catch((caught: unknown) => {
-        console.warn("[crew] write outcome not delivered:", caught);
-      });
+    background.start(
+      "steer-crewmate",
+      this.core.steer
+        .steerCrewmate(
+          taskId,
+          {
+            facts: writeAnsweredOf(first, rest, askerOf(this.core.options.tasks.get(taskId))),
+            once: writeAnsweredOnce(first.id),
+          },
+          "captain",
+          cardId === undefined ? undefined : { via: "card", cardId },
+        )
+        .then(() => this.core.options.tasks.delivery.pressTold(taskId, first.id))
+        .catch((caught: unknown) => {
+          console.warn("[crew] write outcome not delivered:", caught);
+        }),
+    );
   }
 }

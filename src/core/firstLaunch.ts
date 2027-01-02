@@ -2,6 +2,7 @@ import { RELEASE_NOTES_PICTURE_OWNER } from "@shared/cardPictures";
 import type { Card } from "@shared/cards";
 import { isCustomApiProvider } from "@shared/customApi";
 import { GITHUB_COM } from "@shared/forge";
+import { background } from "./background";
 import type { DeviceSetup } from "./devices/deviceSetup";
 import type { CoreEventSink } from "./events";
 import { crewFacts, FirstRunService, hasPriorActivity, presentFirstCrewmateNote } from "./firstRun";
@@ -232,7 +233,7 @@ export function startFirstLaunch(options: {
         addressKeysFailed(error);
       }
       reconcileReleaseNotes();
-      void addressKeys.tell().catch(addressKeysFailed);
+      background.start("tell-address-keys", addressKeys.tell().catch(addressKeysFailed));
     },
     reconcile: () => {
       firstRun.reconcile();

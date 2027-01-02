@@ -12,6 +12,7 @@ import {
 } from "@shared/signIns";
 import { installClient, missingClients } from "../accounts/clientSetup";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
+import { background, runsWithTheApp } from "../background";
 import type { SavedResetReach } from "../codex/savedReset";
 import {
   redeemOwnSavedReset,
@@ -155,13 +156,17 @@ export class SignInHost {
 
   /** Tells the home its sign-ins again once the model checks a home edit started end. */
   private settled(checks: Promise<void>[]): void {
-    if (checks.length) void Promise.allSettled(checks).then(() => this.report());
+    if (checks.length)
+      background.start(
+        "report-settled-sign-ins",
+        Promise.allSettled(checks).then(() => this.report()),
+      );
   }
 
   /** A welcome can follow a quick redial without dropped ever running. */
   reached(): void {
     this.dropped();
-    void this.report();
+    background.start("report-sign-ins", this.report());
   }
 
   /** The home went out of reach: nobody can answer a sign-in running here, so each stops. */
@@ -227,7 +232,7 @@ export class SignInHost {
           throw new Error("This computer has no account with that id.");
         // Claude's own login goes too when Firstmate made it here; the home says which.
         const signedOut = await this.options.accounts.vault.remove(remove.accountId);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true, ...(signedOut ? { login: signedOut.login } : {}) };
       }
       case "inf:sign-ins:forge": {
@@ -303,19 +308,19 @@ export class SignInHost {
           .customViews()
           .find((entry) => entry.accountId === record.id);
         if (!view) throw new Error("This connection could not be saved.");
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return view;
       }
       case "inf:sign-ins:custom-recheck": {
         const [accountId] = request as SignInOrderRequest<"inf:sign-ins:custom-recheck">;
         const view = await this.options.accounts.vault.customRecheck(accountId);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return view;
       }
       case "inf:sign-ins:custom-definitions": {
         const [definitions] = request as SignInOrderRequest<"inf:sign-ins:custom-definitions">;
         this.settled(this.options.accounts.vault.applyCustomHome(definitions));
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:keep-going": {
@@ -324,7 +329,7 @@ export class SignInHost {
           throw new Error("This computer has no account with that id.");
         // Saved only here; the vault refuses a provider that sells no credits.
         this.options.accounts.setKeepGoingOnCredits(keep.accountId, keep.on);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:allowance-reader": {
@@ -334,7 +339,7 @@ export class SignInHost {
         const save = this.options.accounts.setAllowanceReader;
         if (!save) throw new Error("This computer reads no allowance with a reader.");
         save(set.accountId, set.command ?? undefined);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:allowance-reader-check": {
@@ -356,21 +361,21 @@ export class SignInHost {
         this.ownAccount(use.accountId);
         // Saved only here; the home reads it from this computer's rows.
         this.options.accounts.vault.setUseOn(use.accountId, use.projects);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:allow-new-project": {
         const [choice] = request as SignInOrderRequest<"inf:sign-ins:allow-new-project">;
         this.ownAccount(choice.accountId);
         this.options.accounts.vault.allowNewProject(choice.accountId, choice.projectId);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:rename": {
         const [rename] = request as SignInOrderRequest<"inf:sign-ins:rename">;
         this.ownAccount(rename.accountId);
         this.options.accounts.vault.rename(rename.accountId, rename.label);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:set-enabled": {
@@ -378,7 +383,7 @@ export class SignInHost {
         this.ownAccount(set.accountId);
         // A paused account keeps its sign-in; the home's routing skips it.
         this.options.accounts.vault.setEnabled(set.accountId, set.enabled);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:hold-refused": {
@@ -386,14 +391,14 @@ export class SignInHost {
         this.ownAccount(hold.accountId);
         // The home's routing reads the refusal from this computer's rows.
         this.options.accounts.vault.noteCutOff(hold.accountId, { class: "refused" });
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:try-again": {
         const [attempt] = request as SignInOrderRequest<"inf:sign-ins:try-again">;
         this.ownAccount(attempt.accountId);
         this.options.accounts.vault.tryAgain(attempt.accountId);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:pin": {
@@ -401,7 +406,7 @@ export class SignInHost {
         if (pin.accountId !== null) this.ownAccount(pin.accountId);
         // The vault refuses an account of another provider.
         this.options.accounts.vault.setPin(pin.providerId, pin.accountId);
-        void this.report();
+        background.start("report-sign-ins", this.report());
         return { ok: true };
       }
       case "inf:sign-ins:use-saved-reset": {
@@ -512,7 +517,8 @@ export class SignInHost {
       async (ended) => {
         // The new row at once; its own model list and allowance once each lands.
         await this.report();
-        if (ended.accountId) void this.options.accounts.readModels?.(ended.accountId);
+        if (ended.accountId)
+          background.start("read-models", this.options.accounts.readModels?.(ended.accountId));
         await this.options.accounts.readAllowance("sign-in");
       },
     );
@@ -544,9 +550,10 @@ export class SignInHost {
             return;
           }
           running.prompts.set(prompt.promptId, { resolve, reject });
-          void this.step(signInId, { kind: "prompt", prompt });
+          background.start("step-sign-ins", this.step(signInId, { kind: "prompt", prompt }));
         }),
-      notify: (notice) => void this.step(signInId, { kind: "notice", notice }),
+      notify: (notice) =>
+        background.start("step-sign-ins", this.step(signInId, { kind: "notice", notice })),
       // The link is the captain's to open, at home; nothing opens here.
       openExternal: async () => {},
       signal: running.abort.signal,
@@ -570,7 +577,10 @@ export class SignInHost {
       await after(ended);
     })();
     this.ending.add(flow);
-    void flow.finally(() => this.ending.delete(flow));
+    runsWithTheApp(
+      "forget-ended-sign-in-flow",
+      flow.finally(() => this.ending.delete(flow)),
+    );
   }
 
   /**
@@ -587,15 +597,21 @@ export class SignInHost {
       .then(() =>
         start((step) => {
           if (step.kind === "ended" && this.forging === signInId) this.forging = undefined;
-          void this.step(signInId, step);
+          background.start("step-sign-ins", this.step(signInId, step));
         }),
       )
       .catch((error: unknown) => {
         if (this.forging === signInId) this.forging = undefined;
-        void this.step(signInId, { kind: "ended", outcome: "failed", error: messageOf(error) });
+        background.start(
+          "step-sign-ins",
+          this.step(signInId, { kind: "ended", outcome: "failed", error: messageOf(error) }),
+        );
       });
     this.ending.add(run);
-    void run.finally(() => this.ending.delete(run));
+    runsWithTheApp(
+      "forget-ended-sign-in-flow",
+      run.finally(() => this.ending.delete(run)),
+    );
   }
 
   private async step(signInId: string, step: SignInStep): Promise<void> {
@@ -658,9 +674,9 @@ export async function startSignIns(options: {
     packaged: options.packaged,
     clientVersion: version,
     // A new reading is news to the home.
-    onAllowance: () => void host?.report(),
+    onAllowance: () => background.start("report-sign-ins", host?.report()),
     // A settled model list is news too: OpenRouter's models arrive with it.
-    onModels: () => void host?.report(),
+    onModels: () => background.start("report-sign-ins", host?.report()),
     log: options.log,
     ...(options.keychain ? { keychain: options.keychain } : {}),
     signOutCodex: (home) => signOutCodexHome(home, version, options.codex),
@@ -669,7 +685,7 @@ export async function startSignIns(options: {
     dataDir: options.dataDir,
     packaged: options.packaged,
     // A sign-in made or gone, or its health, is news to the home.
-    onChange: () => void host?.report(),
+    onChange: () => background.start("report-sign-ins", host?.report()),
     log: options.log,
     ...(options.custody ? { values: sealedSignInValues(options.custody) } : {}),
   });
@@ -684,7 +700,9 @@ export async function startSignIns(options: {
   const held = host;
   // A cut-off a turn here met, or its end, is news to the home: a task it
   // runs here waits on it there (docs/helper.md, "Its own sign-ins").
-  const unhear = accounts.vault.onCutOffChange(() => void held.report());
+  const unhear = accounts.vault.onCutOffChange(() =>
+    background.start("report-held", held.report()),
+  );
   return {
     accounts,
     forges,

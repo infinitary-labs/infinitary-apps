@@ -34,6 +34,7 @@ import {
 } from "@shared/remoteAccess";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { SystemPackageKind } from "@shared/workUpdate";
+import { background } from "../background";
 import { interfacesFromAddresses } from "../connection/addresses";
 import { LOAD_SCHEDULER } from "../connection/cardCompatibility";
 import { listsChange } from "../connection/contractChanges";
@@ -507,13 +508,16 @@ export async function startHomeDevices(options: {
   // user from this PC is refused (docs/helper.md, "Another user here").
   let ownSid: string | null | undefined;
   if (hostPlatform() === "win32")
-    void thisDeviceUser({ platform: "win32" }).then(
-      (user) => {
-        ownSid = user && "sid" in user ? user.sid : null;
-      },
-      () => {
-        ownSid = null;
-      },
+    background.start(
+      "this-device-user",
+      thisDeviceUser({ platform: "win32" }).then(
+        (user) => {
+          ownSid = user && "sid" in user ? user.sid : null;
+        },
+        () => {
+          ownSid = null;
+        },
+      ),
     );
   const computer = (await physicalComputerId()) ?? (hostname() || null);
   const firewall = ownFirewallLook();
@@ -614,14 +618,17 @@ export async function startHomeDevices(options: {
     },
     ...(options.step ? { step: options.step } : {}),
   });
-  tellWatched = () => void computerResourceFeed.read();
+  tellWatched = () => background.start("read-computer-resource-feed", computerResourceFeed.read());
   if (standIns.networkName) {
     devices.noteNetworkName(standIns.networkName);
   } else {
-    void ownNetworkNames().then((names) => {
-      const local = names.filter((name) => name.endsWith(".local"));
-      devices.noteNetworkName(local.at(-1) ?? null);
-    });
+    background.start(
+      "own-network-names",
+      ownNetworkNames().then((names) => {
+        const local = names.filter((name) => name.endsWith(".local"));
+        devices.noteNetworkName(local.at(-1) ?? null);
+      }),
+    );
   }
   // The app a command on another Mac gets from this one, and how another
   // user on this Mac starts this one (docs/devices.md, "Joining by a command").
@@ -905,19 +912,19 @@ export async function startHomeDevices(options: {
       })
       .finally(() => {
         opening = undefined;
-        if (signal.aborted) void followDoor();
+        if (signal.aborted) background.start("follow-door", followDoor());
       });
     return opening;
   };
   const unwatchDoor = options.policy.subscribe(() => {
-    void followDoor();
+    background.start("follow-door", followDoor());
   });
   await followDoor();
   const stopPhoneDoor = () => {
     doorStopped = true;
     unwatchDoor();
     stopDiscoveryPolicy();
-    void followDoor();
+    background.start("follow-phone-door", followDoor());
   };
   const macQuestions = new MacQuestions({
     here: questionWatch,
@@ -968,7 +975,7 @@ export async function startHomeDevices(options: {
       await switches.set(computerId, on);
       // Each waiting run's held claim hears its start from this pass, or from the order's answer there.
       if (computerId === null) loadLine.reconsider();
-      else void computerLoads.refresh(computerId, true);
+      else background.start("refresh-computer-loads", computerLoads.refresh(computerId, true));
       devicesChanged();
       return { ok: true };
     },
@@ -1143,7 +1150,10 @@ export async function startHomeDevices(options: {
             );
           const ids: (string | null)[] = macs.map((mac) => mac.id);
           if (hostPlatform() === "darwin") ids.push(null);
-          void computerResourceFeed.readAtRest(ids).then((view) => observePressure(view));
+          background.start(
+            "read-at-rest",
+            computerResourceFeed.readAtRest(ids).then((view) => observePressure(view)),
+          );
         });
       }
       ticker.register("device-reach", TICK_PERIOD_MS, () => {
@@ -1156,11 +1166,14 @@ export async function startHomeDevices(options: {
       });
       // Its work comes here first, or once it is back, as Remove's would.
       leaveWithWork = (device) => {
-        list.remove(device.id, "when-back").catch((error: unknown) =>
-          broadcastEvent({
-            type: "firstmate_note",
-            text: `${device.name} left, and its removal could not finish: ${error instanceof Error ? error.message : String(error)}`,
-          }),
+        background.start(
+          "remove-device-from-list",
+          list.remove(device.id, "when-back").catch((error: unknown) =>
+            broadcastEvent({
+              type: "firstmate_note",
+              text: `${device.name} left, and its removal could not finish: ${error instanceof Error ? error.message : String(error)}`,
+            }),
+          ),
         );
         return true;
       };
@@ -1186,12 +1199,21 @@ export async function startHomeDevices(options: {
         forgeNeeded: (deviceId, forgeHost, repo) =>
           supervisor.placement.projectForgeSignInNeeded(deviceId, forgeHost, repo),
         forgeReady: (deviceId, forgeHost, accounts) => {
-          void supervisor.organizationWaits.recheck({ computerId: deviceId });
-          void supervisor.placement
-            .resumeDeviceForgeSignInTasks(deviceId, forgeHost, accounts)
-            .catch((caught: unknown) => {
-              console.warn("[crew] a held task's start after a computer's sign-in failed:", caught);
-            });
+          background.start(
+            "recheck-organization-waits",
+            supervisor.organizationWaits.recheck({ computerId: deviceId }),
+          );
+          background.start(
+            "resume-device-forge-sign-in-tasks",
+            supervisor.placement
+              .resumeDeviceForgeSignInTasks(deviceId, forgeHost, accounts)
+              .catch((caught: unknown) => {
+                console.warn(
+                  "[crew] a held task's start after a computer's sign-in failed:",
+                  caught,
+                );
+              }),
+          );
         },
       });
       deviceSetup = setup;
@@ -1245,7 +1267,7 @@ export async function startHomeDevices(options: {
         const added = JSON.stringify(addresses.added ?? []);
         if (added === addedSaid) return;
         addedSaid = added;
-        void workDevices.tellRoutes();
+        background.start("tell-routes", workDevices.tellRoutes());
       });
       const settingPress = new SettingPressCards({
         facts: {

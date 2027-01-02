@@ -8,6 +8,7 @@ import type {
   PlacedSecretUseAnswer,
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
+import { background, runsWithTheApp } from "../background";
 import {
   type SecretAskAnswer,
   type SecretAskInput,
@@ -329,7 +330,10 @@ export class SecretUsesThere implements SecretsCommand {
     const asked = this.askHome(copied);
     this.intents.set(copied.id, { digest, receipt: asked });
     // A use that could not be asked may be asked again under the same intent.
-    asked.catch(() => this.intents.delete(copied.id));
+    background.start(
+      "forget-unasked-secret-intent",
+      asked.catch(() => this.intents.delete(copied.id)),
+    );
     return asked;
   }
 
@@ -393,7 +397,10 @@ export class SecretUsesThere implements SecretsCommand {
       await recipient.dispose().catch(() => undefined);
     }
     this.running.set(receipt.request, bound);
-    void this.follow(receipt.request, bound, inPlace ? undefined : input);
+    runsWithTheApp(
+      "follow-secret-uses",
+      this.follow(receipt.request, bound, inPlace ? undefined : input),
+    );
     return !inPlace && runsFromPrivateCopy(recipient.facts)
       ? { ...receipt, privateCopy: true, ...told }
       : { ...receipt, ...told };

@@ -7,6 +7,7 @@ import {
   type ProjectBlock,
 } from "@shared/projectBlocks";
 import type { PlaceWords } from "@shared/signIns";
+import { background } from "../background";
 import type { ProjectReading } from "../forge/forge";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import type { CrewSupervisor } from "./crewSupervisor";
@@ -110,7 +111,8 @@ export class OrganizationWaits {
 
   /** The minute's tick: asks again when the last ask is two minutes old. */
   tick(): void {
-    if (this.host.now() - this.askedAt >= RECHECK_MS) void this.recheck();
+    if (this.host.now() - this.askedAt >= RECHECK_MS)
+      background.start("recheck-organization-waits", this.recheck());
   }
 
   /** Asks again now, for every computer or for one whose sign-ins changed. */
@@ -125,7 +127,7 @@ export class OrganizationWaits {
         this.asking = undefined;
         if (!this.askAgain) return;
         this.askAgain = false;
-        void this.recheck();
+        background.start("recheck-organization-waits", this.recheck());
       });
     this.asking = asking;
     return asking;

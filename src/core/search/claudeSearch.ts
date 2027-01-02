@@ -1,5 +1,6 @@
 import { parse } from "node:path";
 import type { FmUsage } from "@shared/events";
+import { background } from "../background";
 import {
   WEB_SEARCH_INSTRUCTION,
   WEB_SEARCH_MAX_SOURCES,
@@ -106,7 +107,10 @@ export async function runClaudeSearch(
   let ended: string | undefined;
   const stop = (reason: string) => {
     ended ??= reason;
-    void session?.abort().catch(() => {});
+    background.start(
+      "abort-session",
+      session?.abort().catch(() => {}),
+    );
   };
   // i18n-exempt: served to a crewmate model
   const onAbort = () => stop("the search was stopped");

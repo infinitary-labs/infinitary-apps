@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { askedFromAView } from "../askedFromAView";
+import { background } from "../background";
 import { makeApproverKey, readApproverKey } from "../secrets/approverKey";
 import type { ApprovalDevice, StandbyLockEntry } from "../secrets/authority";
 import { sealApprovers } from "../secrets/carriedApprovers";
@@ -197,10 +198,13 @@ export function moveSecretsHost(
       });
     },
     drop: (move, deviceId) => {
-      void secrets
-        .moveOwner()
-        .then((owner) => owner?.endMove(move))
-        .catch(() => {});
+      background.start(
+        "move-owner",
+        secrets
+          .moveOwner()
+          .then((owner) => owner?.endMove(move))
+          .catch(() => {}),
+      );
       dropSecretsMoveKey(userData, move, deviceId);
     },
   };

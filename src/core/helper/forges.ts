@@ -11,6 +11,7 @@ import {
   forgeStartProblemText,
 } from "@shared/forges";
 import type { ComputerForges, SignInStep } from "@shared/signIns";
+import { background } from "../background";
 import { computerForgesOf } from "../computers/signInsReport";
 import {
   type ForgeServer,
@@ -160,10 +161,13 @@ export function computerGitSource(options: {
       }
     },
     rejected: (host) => {
-      void options
-        .held()
-        .then((held) => held.git.rejected(host))
-        .catch(() => undefined);
+      background.start(
+        "note-rejected-forge-sign-in",
+        options
+          .held()
+          .then((held) => held.git.rejected(host))
+          .catch(() => undefined),
+      );
     },
   };
 }
@@ -274,9 +278,19 @@ export function startComputerForges(options: ComputerForgesOptions): HeldForges 
   let timer: NodeJS.Timeout | undefined;
   signIns.recordApp("start");
   if (options.clock !== false) {
-    timer = setInterval(() => void signIns.checkHealth().catch(() => undefined), HEALTH_EVERY_MS);
+    timer = setInterval(
+      () =>
+        background.start(
+          "check-health",
+          signIns.checkHealth().catch(() => undefined),
+        ),
+      HEALTH_EVERY_MS,
+    );
     timer.unref();
-    void signIns.checkHealth().catch(() => undefined);
+    background.start(
+      "check-health",
+      signIns.checkHealth().catch(() => undefined),
+    );
   }
 
   return {

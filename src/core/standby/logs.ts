@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { background } from "../background";
 import type { AppDatabase } from "../storage/db";
 import { FOLDS_IN_A_ROW, LOG_FOLD_FRAMES } from "../storage/logFold";
 import { type LogFolding, sqliteThread } from "../storage/sqliteThread";
@@ -179,16 +180,19 @@ export class StandbyLogs {
       this.host.readSoon();
       return true;
     };
-    (this.host.thread ?? sqliteThread()).foldLog(abs, 0).then(
-      () => {
-        if (ended()) log.foldsLeft = foldsLeft;
-      },
-      (error: unknown) => {
-        this.failed(path, error);
-        if (!ended() || log.mayRestart) return;
-        log.foldHere = true;
-        log.since = LOG_FOLD_FRAMES;
-      },
+    background.start(
+      "fold-standby-log",
+      (this.host.thread ?? sqliteThread()).foldLog(abs, 0).then(
+        () => {
+          if (ended()) log.foldsLeft = foldsLeft;
+        },
+        (error: unknown) => {
+          this.failed(path, error);
+          if (!ended() || log.mayRestart) return;
+          log.foldHere = true;
+          log.since = LOG_FOLD_FRAMES;
+        },
+      ),
     );
   }
 

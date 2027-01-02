@@ -11,6 +11,7 @@ import {
   type PicturePoint,
 } from "@shared/computerUse";
 import { PolicyLocked } from "@shared/managedPolicy";
+import { background, runsWithTheApp } from "../background";
 import { KeyedTurns } from "../keyedTurns";
 import { evidenceDirectory } from "../tasks/evidenceFile";
 import {
@@ -300,7 +301,7 @@ export class ComputerUse {
     if (lost) {
       // Nothing more reaches a tool that lost an answer: the next command starts a new one.
       this.live.delete(ask.task);
-      void live.session.stop();
+      background.start("stop-session", live.session.stop());
     }
     if (act) await this.settle(ask.task, lost ? act : undefined);
     if (lost) {
@@ -419,7 +420,10 @@ export class ComputerUse {
     // `open` wrote its record first, a moment in which a stop or the policy may have come.
     this.held(ask);
     const installed = adapter.install();
-    installed.catch(() => undefined);
+    background.start(
+      "mark-computer-tool-install-handled",
+      installed.catch(() => undefined),
+    );
     const placed = await Promise.race([installed, stopped, seconds(this.limits.installMs)]);
     if (placed === "late")
       throw new Refusal(
@@ -445,7 +449,10 @@ export class ComputerUse {
       abort.abort();
       const gone = starting.then((late) => late.stop()).catch(() => undefined);
       this.leaving.add(gone);
-      void gone.then(() => this.leaving.delete(gone));
+      background.start(
+        "forget-leaving-computer-tool",
+        gone.then(() => this.leaving.delete(gone)),
+      );
       if (session === "stopped") throw new Refusal("Computer use was stopped.");
       throw new ToolGone(`${adapter.name} did not start in time. Run the command again.`);
     }
@@ -457,9 +464,12 @@ export class ComputerUse {
     }
     const live: Live = { session, outlines: 0, shown: new Map(), pictures: new Map() };
     this.live.set(ask.task, live);
-    void session.ended.then(() => {
-      if (this.live.get(ask.task) === live) this.live.delete(ask.task);
-    });
+    runsWithTheApp(
+      "forget-ended-computer-session",
+      session.ended.then(() => {
+        if (this.live.get(ask.task) === live) this.live.delete(ask.task);
+      }),
+    );
   }
 
   /** Ends the task's tool at once and lets its app and the pointer go. */

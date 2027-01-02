@@ -1,6 +1,7 @@
 import { isRepairAssessment } from "@shared/checkRepair";
 import { isPlanCritique } from "@shared/planCritique";
 import { recoveryWay, waitStall } from "@shared/recovery";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { startedProgramBranches } from "../program/programRunner";
 import type { ReportEntry } from "../tasks/reportEntry";
@@ -615,7 +616,8 @@ export class ReportSorting {
       if (sort.wake)
         this.core.hooks().notifyOp(wake, "crewmate-report", reads ? undefined : task.id);
     });
-    if (reads) void this.core.crewPrograms.closeProgramPart(task.id);
+    if (reads)
+      background.start("close-program-part", this.core.crewPrograms.closeProgramPart(task.id));
   }
 
   /**

@@ -12,6 +12,7 @@ import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
 import { isFolderRepair, levelDefaultReasoning } from "@shared/routingPolicy";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
+import { background } from "../background";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { computerBehind } from "../connection/contractChanges";
 import { refuseUncontained } from "../environments/runtimeFacts";
@@ -410,7 +411,10 @@ export class CrewStarts {
     // The close removes the copy the record names; one made and never recorded, with no branch
     // on the record either (`starts.dispatch`), goes here.
     if (workspace && !this.core.options.tasks.get(task.id)?.branch)
-      void this.core.options.workspace.removeTaskWorktree(workspace).catch(() => {});
+      background.start(
+        "remove-task-worktree",
+        this.core.options.workspace.removeTaskWorktree(workspace).catch(() => {}),
+      );
     return true;
   }
 
@@ -1133,7 +1137,10 @@ export class CrewStarts {
       crewmate,
     });
     this.core.facts.broadcastCrewCounts();
-    void this.core.turns.prepareFirstTurn(task, minted, [briefRowId], pictures.images);
+    background.start(
+      "prepare-first-turn",
+      this.core.turns.prepareFirstTurn(task, minted, [briefRowId], pictures.images),
+    );
     return { taskId, crewmate };
   }
 

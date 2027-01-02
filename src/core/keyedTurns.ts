@@ -1,3 +1,4 @@
+import { background } from "./background";
 /**
  * One operation per key at a time, in the order asked: each runs after
  * everything queued under its key settles, whether that settled or failed,
@@ -14,9 +15,12 @@ export class KeyedTurns {
     this.chains.set(key, settled);
     // The key is let go once its last queued operation settles, so the map
     // holds only keys with work still waiting.
-    void settled.then(() => {
-      if (this.chains.get(key) === settled) this.chains.delete(key);
-    });
+    background.start(
+      "forget-keyed-turn",
+      settled.then(() => {
+        if (this.chains.get(key) === settled) this.chains.delete(key);
+      }),
+    );
     return next;
   }
 

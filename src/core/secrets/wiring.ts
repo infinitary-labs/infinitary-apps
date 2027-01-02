@@ -4,6 +4,7 @@ import type { Card } from "@shared/cards";
 import { HOME } from "@shared/deviceNames";
 import { type Said, said } from "@shared/i18n/said";
 import type { SecretsInstall } from "@shared/secrets";
+import { background } from "../background";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
@@ -303,17 +304,17 @@ export function startSecrets(options: {
       if (taskOpen(task)) closed.delete(task);
       else if (!closed.has(task)) {
         closed.add(task);
-        void secrets.taskClosed(task);
+        background.start("task-closed", secrets.taskClosed(task));
       }
     }
   });
-  options.onProjects?.(() => void secrets.projectsChanged());
+  options.onProjects?.(() => background.start("projects-changed", secrets.projectsChanged()));
   // A use's or a device setup's card an earlier run left up answers nothing now.
   secrets.endEarlierCards(
     [...supervisor.cards.values()].filter((card) => card.author === "host").map((card) => card.id),
   );
-  void secrets.resumeAsks(); // An ask that waited through a restart comes back with a new pass.
-  void secrets.resumeUses(); // A use a restart ended is told to its requester now.
+  background.start("resume-asks", secrets.resumeAsks()); // An ask that waited through a restart comes back with a new pass.
+  background.start("resume-uses", secrets.resumeUses()); // A use a restart ended is told to its requester now.
   secretBrings.resume(); // A bring that waited through a restart ends, and its asker hears so.
   return { secrets, secretBrings };
 }

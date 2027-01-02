@@ -1,6 +1,7 @@
 import { LEFT_BEHIND_ORDER, type LeftBehind, leftBehindSchema } from "@shared/leftoverPrograms";
 import type { LoadDemand } from "@shared/load";
 import { type ComputerResourcesView, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
+import { background } from "../background";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { LeftBehindHere } from "../tasks/leftBehind";
@@ -123,19 +124,29 @@ export class LineBlocked {
           id: run.id,
           demand: run.demand,
         };
-        void this.options
-          .leftBehind(computerId)
-          .catch(() => undefined)
-          .then((leftBehind) => {
-            this.asking.delete(once);
-            // The computer names the run only once the close's own cleanup is done.
-            if (!leftBehind?.runs.some((listed) => listed.id === run.id)) return;
-            this.told.add(once);
-            this.options.notify({
-              facts: { kind: "line-blocked", computerId, label, run: blocked, waiting, leftBehind },
-              once,
-            });
-          });
+        background.start(
+          "left-behind",
+          this.options
+            .leftBehind(computerId)
+            .catch(() => undefined)
+            .then((leftBehind) => {
+              this.asking.delete(once);
+              // The computer names the run only once the close's own cleanup is done.
+              if (!leftBehind?.runs.some((listed) => listed.id === run.id)) return;
+              this.told.add(once);
+              this.options.notify({
+                facts: {
+                  kind: "line-blocked",
+                  computerId,
+                  label,
+                  run: blocked,
+                  waiting,
+                  leftBehind,
+                },
+                once,
+              });
+            }),
+        );
       }
     }
   }

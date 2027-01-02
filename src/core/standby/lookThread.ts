@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { Worker } from "node:worker_threads";
+import { background } from "../background";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DATABASE_SIDECARS } from "../files/heldTogether";
 import {
@@ -310,6 +311,6 @@ export class LookThread {
     for (const waiting of this.waiting.values())
       waiting.reject(new Error("the record's thread was closed"));
     this.waiting.clear();
-    void this.thread.terminate();
+    background.start("terminate-thread", this.thread.terminate());
   }
 }

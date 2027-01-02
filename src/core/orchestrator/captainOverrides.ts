@@ -20,6 +20,7 @@ import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { formatRefusalList } from "@shared/refusalList";
 import { cutText } from "@shared/textCut";
 import { appTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { evenSpacing } from "../knowledge/access";
 import { QUOTE_RULE } from "../prompts/captainQuote";
 import { wordsCardFact } from "../storage/choiceLine";
@@ -442,9 +443,12 @@ export class CaptainOverrides {
     this.overrideNoticed(taskId, override);
     // His kept merge click reads the same record: one waiting on a hold his
     // words pass runs now (a no-op when none stands).
-    void this.host.settling.kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
-      console.warn("[crew] kept merge could not run:", caught);
-    });
+    background.start(
+      "run-merge-authorization",
+      this.host.settling.kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
+        console.warn("[crew] kept merge could not run:", caught);
+      }),
+    );
     if (input.direction)
       return {
         ok: true,
@@ -667,7 +671,7 @@ export class CaptainOverrides {
       once: `task-override:${ended ? "withdrawn" : "standing"}:${override.at}`,
     });
     if (this.host.runtime(taskId)?.turn.running)
-      void this.host.sweepTaskLane(taskId, this.host.now());
+      background.start("sweep-task-lane", this.host.sweepTaskLane(taskId, this.host.now()));
   }
 
   /**
@@ -702,7 +706,7 @@ export class CaptainOverrides {
           : `task-allowed:given:${newest}:${allowed.allowances.length}`,
       });
       if (this.host.runtime(record.id)?.turn.running)
-        void this.host.sweepTaskLane(record.id, this.host.now());
+        background.start("sweep-task-lane", this.host.sweepTaskLane(record.id, this.host.now()));
     }
   }
 

@@ -1,5 +1,6 @@
 import { parse } from "node:path";
 import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
+import { background } from "../background";
 import type { ModelSession, SessionFactory, SessionImage, SessionSpec } from "../session/session";
 import type { ModelRuntime } from "./types";
 
@@ -160,7 +161,10 @@ export async function runHostedTool(
   let ended: "during" | "timeout" | undefined;
   const stop = (reason: "during" | "timeout") => {
     ended ??= reason;
-    void session?.abort().catch(() => {});
+    background.start(
+      "abort-session",
+      session?.abort().catch(() => {}),
+    );
   };
   const onAbort = () => stop("during");
   signal?.addEventListener("abort", onAbort, { once: true });

@@ -9,6 +9,7 @@ import {
   type WebSearchPlanRow,
 } from "@shared/webSearch";
 import type { PlacedSpec } from "@shared/work";
+import { background } from "../background";
 import { webSearchRows } from "../search/webSearchRows";
 import { type RowSearch, type WebSearchCaller, WebSearchService } from "../search/webSearchService";
 import type { SessionBinding, SessionFactory } from "../session/session";
@@ -119,9 +120,12 @@ export function besideWebSearch(
         }),
       },
       recordUsage: ({ taskId: _task, ...spent }) => {
-        void options.home.book(spent).catch((error: unknown) =>
-          // i18n-exempt: a line in this computer's own log, read in English like its others
-          options.log(`a web search's usage could not be booked: ${messageOf(error)}`),
+        background.start(
+          "book",
+          options.home.book(spent).catch((error: unknown) =>
+            // i18n-exempt: a line in this computer's own log, read in English like its others
+            options.log(`a web search's usage could not be booked: ${messageOf(error)}`),
+          ),
         );
       },
     });

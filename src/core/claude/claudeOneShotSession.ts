@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import type { FmUsage } from "@shared/events";
+import { background } from "../background";
 import type { ModelSession, SessionEvent, SessionSpec } from "../session/session";
 import type { ClientClaudeAccess } from "./claudeAccess";
 import { readClaudeWorkSettings } from "./claudeAccess";
@@ -92,7 +93,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     const settled = new Promise<void>((resolve, reject) => {
       this.turn = { resolve, reject };
     });
-    void this.startQuestion(text);
+    background.start("start-question", this.startQuestion(text));
     return settled;
   }
 
@@ -116,7 +117,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
       });
       this.flags = await handedSettings(options.settings);
       // Abort and dispose settle the turn and return the lease while settings are pending.
-      if (!this.turn) return void this.flags.remove();
+      if (!this.turn) return background.start("remove-flags", this.flags.remove());
       options.settings = this.flags.settings;
       query = (this.deps.query ?? sdkQuery)({ prompt: input, options });
     } catch (caught) {
@@ -129,7 +130,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     this.query = query;
     this.input = input;
     input.push(userMessage(text));
-    void this.pumpQuery(query, exit);
+    background.start("pump-query", this.pumpQuery(query, exit));
   }
 
   steer(): Promise<void> {
@@ -265,7 +266,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
   }
 
   private release(): void {
-    void this.flags?.remove();
+    background.start("remove-flags", this.flags?.remove());
     this.releaseLease();
     this.markClosed();
   }

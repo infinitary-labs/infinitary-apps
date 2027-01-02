@@ -13,6 +13,7 @@ import {
 } from "@shared/work";
 import { heldCommandTool, READER_RECORD_REFUSALS } from "../axi/crewCommandTool";
 import { splitAppCommands } from "../axi/servedAppCommands";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { containedOpen } from "../environments/containedOpen";
 import { withTaskGitKey } from "../hostEnv";
@@ -350,15 +351,18 @@ export class SessionHostOpen {
               : "standard",
           record: (model, selection) => {
             if (!held.speed) return;
-            void this.host.home
-              .call(held, "inf:work:speed-note", {
-                callId: randomUUID(),
-                model: { provider: model.provider, id: model.id },
-                selection,
-              })
-              .catch((error: unknown) =>
-                this.host.log(`speed could not be recorded: ${messageOf(error)}`),
-              );
+            background.start(
+              "call",
+              this.host.home
+                .call(held, "inf:work:speed-note", {
+                  callId: randomUUID(),
+                  model: { provider: model.provider, id: model.id },
+                  selection,
+                })
+                .catch((error: unknown) =>
+                  this.host.log(`speed could not be recorded: ${messageOf(error)}`),
+                ),
+            );
           },
         },
         ...(spec.persistent

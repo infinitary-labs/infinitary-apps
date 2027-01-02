@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { Worker } from "node:worker_threads";
+import { background } from "./background";
 import { hostEnv } from "./hostEnv";
 import {
   descriptorsForThread,
@@ -412,10 +413,13 @@ export function programEnd(program: Program, timeoutMs: number): Promise<Program
       resolve(null);
     };
     limit.addEventListener("abort", late, { once: true });
-    void run.ended.then((end) => {
-      limit.removeEventListener("abort", late);
-      resolve(end);
-    });
+    background.start(
+      "after-program-end",
+      run.ended.then((end) => {
+        limit.removeEventListener("abort", late);
+        resolve(end);
+      }),
+    );
   });
 }
 

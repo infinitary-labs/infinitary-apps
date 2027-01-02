@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { killGroup } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
@@ -234,11 +235,14 @@ export class PageStarts {
       child.once("error", (error) => ended(null, error));
       child.once("exit", (code) => ended(code));
       const poll = setInterval(() => {
-        void probe(target.host, target.port).then((reading) => {
-          if (reading !== "answered" || run.stopped || settled) return;
-          run.answered = true;
-          settle({ kind: "answered", log });
-        });
+        background.start(
+          "probe-page-start",
+          probe(target.host, target.port).then((reading) => {
+            if (reading !== "answered" || run.stopped || settled) return;
+            run.answered = true;
+            settle({ kind: "answered", log });
+          }),
+        );
       }, ANSWER_POLL_MS);
       const limit = setTimeout(() => {
         if (run.stopped) return;

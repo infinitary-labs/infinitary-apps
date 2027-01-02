@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { keepsOneAccount } from "@shared/providers";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { killGroup } from "../jobs/jobManager";
 import { windowsJobs } from "../placed/windowsProcesses";
@@ -575,16 +576,22 @@ export class AntigravityAllowance {
     if (this.lastTryAt !== undefined && now - this.lastTryAt < WORKING_READ_MS - SCHEDULE_SLACK_MS)
       return;
     this.lastTryAt = now;
-    void this.readActive(true).then((read) => {
-      if (read) this.deps.onIdleRead?.(read);
-    });
+    background.start(
+      "read-active",
+      this.readActive(true).then((read) => {
+        if (read) this.deps.onIdleRead?.(read);
+      }),
+    );
   }
 
   private workingRead(): void {
     this.lastTryAt = (this.deps.now ?? Date.now)();
-    void this.readActive().then((kept) => {
-      if (kept) this.deps.onWorkingRead?.();
-    });
+    background.start(
+      "read-active",
+      this.readActive().then((kept) => {
+        if (kept) this.deps.onWorkingRead?.();
+      }),
+    );
   }
 
   private activeId(): string | undefined {
@@ -650,9 +657,12 @@ export class AntigravityAllowance {
       () => undefined,
     );
     this.queue = tail;
-    void tail.finally(() => {
-      if (this.queue === tail) this.queue = undefined;
-    });
+    background.start(
+      "forget-antigravity-queue",
+      tail.finally(() => {
+        if (this.queue === tail) this.queue = undefined;
+      }),
+    );
     return run;
   }
 

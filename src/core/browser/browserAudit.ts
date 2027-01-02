@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { basename } from "node:path";
 import type { AuditBody } from "@shared/auditEvents";
+import { background } from "../background";
 import type { HostDownloadOffer, HostDownloadTarget } from "../host";
 import type { SavedDownload } from "./evidenceFiles";
 
@@ -50,16 +51,19 @@ export function auditDownload(
         return;
       }
       // The whole file, wherever it was kept, never a copy with a key hidden.
-      void whole
-        .then((path) => (path ? sha256Of(path) : undefined))
-        .then((sha256) =>
-          audit({
-            ...ended,
-            bytes: outcome.bytes,
-            outcome: "completed",
-            ...(sha256 ? { sha256 } : {}),
-          }),
-        );
+      background.start(
+        "record-download-audit",
+        whole
+          .then((path) => (path ? sha256Of(path) : undefined))
+          .then((sha256) =>
+            audit({
+              ...ended,
+              bytes: outcome.bytes,
+              outcome: "completed",
+              ...(sha256 ? { sha256 } : {}),
+            }),
+          ),
+      );
     },
   };
 }

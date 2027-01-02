@@ -18,6 +18,7 @@ import {
   type ResourceObservation,
   validResourceMemory,
 } from "@shared/resources";
+import { background } from "../background";
 import { hostPlatform } from "../platform";
 import type { Repeat } from "../restClock";
 import { readStops } from "../tasks/taskStops";
@@ -331,20 +332,23 @@ export class ResourceSampler {
   private readDaemon(): void {
     if (!this.options.fseventsd || !this.daemonWatched || this.daemonInFlight) return;
     this.daemonInFlight = true;
-    void this.options
-      .fseventsd()
-      .then(
-        (reading) => {
-          this.daemon =
-            reading && this.daemonWatched ? { reading, at: performance.now() } : undefined;
-        },
-        () => {
-          this.daemon = undefined;
-        },
-      )
-      .finally(() => {
-        this.daemonInFlight = false;
-      });
+    background.start(
+      "fseventsd",
+      this.options
+        .fseventsd()
+        .then(
+          (reading) => {
+            this.daemon =
+              reading && this.daemonWatched ? { reading, at: performance.now() } : undefined;
+          },
+          () => {
+            this.daemon = undefined;
+          },
+        )
+        .finally(() => {
+          this.daemonInFlight = false;
+        }),
+    );
   }
 
   /** Optional beside the reading: a failed one is unknown, and never costs the computer its sample. */
@@ -381,7 +385,7 @@ export class ResourceSampler {
     if (!this.options.memory) return unknown("unavailable");
     try {
       const diskTasks = this.diskTasks();
-      void this.refreshDisk(diskTasks);
+      background.start("refresh-disk", this.refreshDisk(diskTasks));
       this.readDaemon();
       const readCpus = this.options.cpus ?? cpus;
       const now = this.options.now ?? (() => performance.now());

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { background } from "../background";
 import { writePrivate } from "../devices/identity";
 import { bootPlist, bootUnit, launchctlOf, runAgentEnv, type ServiceManager } from "./background";
 import {
@@ -590,7 +591,10 @@ export function restartOwnJob(
   };
   signals.once("SIGTERM", end);
   setTimeout(end, OWN_RESTART_WAIT_MS).unref();
-  void launchctl(["kickstart", "-k", `gui/${uid}/${label}`]).then(end, end);
+  background.start(
+    "launchctl",
+    launchctl(["kickstart", "-k", `gui/${uid}/${label}`]).then(end, end),
+  );
 }
 
 /**

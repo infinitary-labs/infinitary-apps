@@ -1,4 +1,5 @@
 import { TASK_BROWSER_PAGE, type TaskBrowserSize } from "@shared/taskBrowser";
+import { background } from "../background";
 import type { HostBrowserViewport } from "../host";
 import { type Browser, type BrowsersCore, sameSize } from "./browserRecord";
 import type { PageOutages } from "./pageOutages";
@@ -60,7 +61,11 @@ export class PageWatchers {
       this.follow(taskId, browser);
       if (wants.paced) browser.feed?.again();
       // The captain looks at its page: whether anything answers there.
-      if (first) void this.outages.checkAnswers(taskId, browser, { wake: true });
+      if (first)
+        background.start(
+          "check-answers",
+          this.outages.checkAnswers(taskId, browser, { wake: true }),
+        );
     }
     let watching = true;
     return () => {
@@ -137,15 +142,18 @@ export class PageWatchers {
     const browser = this.core.browsers.get(taskId);
     if (!browser || this.resizing.has(browser)) return;
     this.resizing.add(browser);
-    void this.core.steadily(browser, async () => {
-      this.resizing.delete(browser);
-      if (this.core.browsers.get(taskId) !== browser) return;
-      const size = this.pageSize(taskId);
-      if (sameSize(browser.size, size)) return;
-      browser.size = size;
-      await Promise.all(
-        browser.pages.map((entry) => entry.page.resize({ ...size }).catch(() => undefined)),
-      );
-    });
+    background.start(
+      "steadily",
+      this.core.steadily(browser, async () => {
+        this.resizing.delete(browser);
+        if (this.core.browsers.get(taskId) !== browser) return;
+        const size = this.pageSize(taskId);
+        if (sameSize(browser.size, size)) return;
+        browser.size = size;
+        await Promise.all(
+          browser.pages.map((entry) => entry.page.resize({ ...size }).catch(() => undefined)),
+        );
+      }),
+    );
   }
 }

@@ -3,6 +3,7 @@ import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
 import { FRESH_LOOK_WORDS } from "@shared/taskBrowser";
+import { background } from "../background";
 import { CLIENT_CERTIFICATE_REFUSED, FORM_RESEND, type HostLoadOutcome } from "../host";
 import { KEY_HIDDEN } from "../keyFormats";
 import { auditSender } from "./browserAudit";
@@ -995,7 +996,10 @@ export class CrewmateCommands {
     });
     const work = run();
     // A command past its bound may still settle; its outcome has no one left to tell.
-    work.catch(() => undefined);
+    background.start(
+      "mark-browser-work-handled",
+      work.catch(() => undefined),
+    );
     try {
       const answered = await Promise.race([work, bound]);
       // The person closed their Chrome under it: a page that is gone reads as an empty one.

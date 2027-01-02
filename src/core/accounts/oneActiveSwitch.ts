@@ -1,6 +1,7 @@
 import type { FmEvent } from "@shared/events";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import { isOneActiveProvider } from "@shared/providers";
+import { background } from "../background";
 import type { ComputerPort } from "../computers/computers";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
@@ -72,33 +73,36 @@ export async function activateOneActiveAndMoveTasks(deps: ActivateOneActiveDeps)
   if (computer.place === undefined && deps.settings.getFirstmateModel()?.provider === providerId) {
     const from = deps.settings.getFirstmateAccount();
     deps.settings.setFirstmateAccount(accountId);
-    void deps.firstmate.applyAccountSetting(from);
+    background.start("apply-account-setting", deps.firstmate.applyAccountSetting(from));
   }
 
   for (const record of deps.tasks.listActive()) {
     if ((record.deviceId ?? null) !== deviceId) continue;
     const bound = deps.boundAccount(record.id);
     if (!bound || !sources.has(bound)) continue;
-    void deps
-      .switchAccount(record.id, deps.toAccountKey, { queueIfBusy: true })
-      .then((answer) => {
-        if (!answer.ok) {
+    background.start(
+      "switch-task-account",
+      deps
+        .switchAccount(record.id, deps.toAccountKey, { queueIfBusy: true })
+        .then((answer) => {
+          if (!answer.ok) {
+            deps.broadcastEvent({
+              type: "firstmate_note",
+              ...saidLine(answer.said),
+              taskId: record.id,
+            });
+          }
+        })
+        .catch((error) => {
+          const detail = error instanceof Error ? error.message : String(error);
+          const task = record.title ? `${record.key || record.id} "${record.title}"` : record.id;
           deps.broadcastEvent({
             type: "firstmate_note",
-            ...saidLine(answer.said),
+            ...saidLine(said("crewmateAccountSwitchFailed", { task, detail })),
             taskId: record.id,
           });
-        }
-      })
-      .catch((error) => {
-        const detail = error instanceof Error ? error.message : String(error);
-        const task = record.title ? `${record.key || record.id} "${record.title}"` : record.id;
-        deps.broadcastEvent({
-          type: "firstmate_note",
-          ...saidLine(said("crewmateAccountSwitchFailed", { task, detail })),
-          taskId: record.id,
-        });
-      });
+        }),
+    );
   }
   return true;
 }

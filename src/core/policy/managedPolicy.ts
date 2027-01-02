@@ -7,6 +7,7 @@ import {
 } from "@shared/managedPolicy";
 import { ReadDrain } from "@shared/readOrder";
 import { REMOTE_KINDS, type RemoteKind, someRemoteAllowed } from "@shared/remoteAccess";
+import { background } from "../background";
 import { type FolderWatcher, watchFolder } from "../folderWatch";
 import { hostPlatform } from "../platform";
 import type { StandIns } from "../standIns";
@@ -213,7 +214,7 @@ export class ManagedPolicyOwner {
   }
 
   private hold(place: string, was: PolicySource | null, at: number): void {
-    const timer = setTimeout(() => void this.expire(place), POLICY_HOLD_MS);
+    const timer = setTimeout(() => background.start("expire", this.expire(place)), POLICY_HOLD_MS);
     timer.unref();
     let reading: PolicySource | null = null;
     if (was) {
@@ -358,7 +359,7 @@ export class ManagedPolicyOwner {
   /** The work run may publish only after it takes the worker folder. */
   startKeepingAddressCopies(): void {
     this.keeping = true;
-    void this.readAddresses();
+    background.start("read-addresses", this.readAddresses());
   }
 
   /** Drain any publication that started while the worker still held the folder. */
@@ -444,8 +445,11 @@ export class ManagedPolicyOwner {
 
   /** Starts the watches and the poll. */
   start(pollMs = POLICY_POLL_MS): void {
-    void this.watch();
-    this.poll = setInterval(() => void this.refresh(), pollMs);
+    background.start("watch-managed-policy", this.watch());
+    this.poll = setInterval(
+      () => background.start("refresh-managed-policy", this.refresh()),
+      pollMs,
+    );
     this.poll.unref();
   }
 
@@ -489,7 +493,10 @@ export class ManagedPolicyOwner {
   private changed(): void {
     if (this.stopped) return;
     if (this.settle) clearTimeout(this.settle);
-    this.settle = setTimeout(() => void this.refresh(), SETTLE_MS);
+    this.settle = setTimeout(
+      () => background.start("refresh-managed-policy", this.refresh()),
+      SETTLE_MS,
+    );
     this.settle.unref();
   }
 }

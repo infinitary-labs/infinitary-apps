@@ -23,6 +23,7 @@ import { shortTaskTitle } from "@shared/taskTitle";
 import type { SinceRead } from "@shared/work";
 import type { ChangeOnBatch } from "@shared/workCopies";
 import { branchWorkGoesInto } from "@shared/workingBranch";
+import { background } from "../background";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { capWithOverflow } from "../overflow";
 import { crewmateCardPicturesDir, crewmateEvidenceDir, crewmateSourceCardsDir } from "../paths";
@@ -562,142 +563,154 @@ export class Reviews {
         return;
       this.repairDecided(builderId, open.taskId, "failed");
       if (live)
-        void this.retireAssessments(builderId, said("recordClosedReviewSupersededPastTime"));
+        background.start(
+          "retire-assessments",
+          this.retireAssessments(builderId, said("recordClosedReviewSupersededPastTime")),
+        );
       return;
     } else if (authorization && this.reviewWillSettle(builder, undecided)) return;
     // One still reading a repair the crewmate has since replaced answers nothing.
-    void this.retireAssessments(builderId, said("recordClosedReviewSupersededNewerRepair"));
+    background.start(
+      "retire-assessments",
+      this.retireAssessments(builderId, said("recordClosedReviewSupersededNewerRepair")),
+    );
     const assessorId = randomUUID().slice(0, 8);
     this.preparingAssessments.add(assessorId);
-    void (async () => {
-      const title = shortTaskTitle(`Assess repair: ${builder.title}`);
-      let brief: string;
-      let routed: RouteResult | undefined;
-      let preferred: ReviewPick | undefined;
-      try {
-        // Recorded before it exists, so a second read finds it and starts none,
-        // and one that cannot be made ends the approval like one that cannot finish.
-        const reading = { ...undecided, assessment: { taskId: assessorId, at: this.host.now() } };
-        if (authorization) {
-          this.options.tasks.delivery.recordPermissionRecords(builder.id, {
-            mergeAuthorization: { ...authorization, undecided: reading },
+    background.start(
+      "assess-repair",
+      (async () => {
+        const title = shortTaskTitle(`Assess repair: ${builder.title}`);
+        let brief: string;
+        let routed: RouteResult | undefined;
+        let preferred: ReviewPick | undefined;
+        try {
+          // Recorded before it exists, so a second read finds it and starts none,
+          // and one that cannot be made ends the approval like one that cannot finish.
+          const reading = { ...undecided, assessment: { taskId: assessorId, at: this.host.now() } };
+          if (authorization) {
+            this.options.tasks.delivery.recordPermissionRecords(builder.id, {
+              mergeAuthorization: { ...authorization, undecided: reading },
+            });
+          } else if (detached) {
+            recordCarefulRepair(this.options.tasks, builder, detached.approval, reading, true);
+          } else return;
+          const approved = authorization
+            ? { head: authorization.approvedHead, number: authorization.target.prNumber }
+            : { head: detached!.approval.head, number: detached!.approval.target.prNumber };
+          const facts = await this.repairFacts(builder, approved, undecided);
+          brief = renderRepairAssessmentBrief(facts);
+          // The host establishes the kind, the way it does a review's: never
+          // classified, its basis the builder, delivery machinery under it.
+          const asked = withBasisVerdict(this.options.tasks, {
+            kind: "review",
+            kind_source: REPAIR_ASSESSMENT_SOURCE,
+            basis: builder.id,
           });
-        } else if (detached) {
-          recordCarefulRepair(this.options.tasks, builder, detached.approval, reading, true);
-        } else return;
-        const approved = authorization
-          ? { head: authorization.approvedHead, number: authorization.target.prNumber }
-          : { head: detached!.approval.head, number: detached!.approval.target.prNumber };
-        const facts = await this.repairFacts(builder, approved, undecided);
-        brief = renderRepairAssessmentBrief(facts);
-        // The host establishes the kind, the way it does a review's: never
-        // classified, its basis the builder, delivery machinery under it.
-        const asked = withBasisVerdict(this.options.tasks, {
-          kind: "review",
-          kind_source: REPAIR_ASSESSMENT_SOURCE,
-          basis: builder.id,
-        });
-        // Independent: the ladder prefers a provider other than the builder's.
-        const avoids = reviewAvoids(this.options.router, { shape: asked });
-        // The builder's pictures ride its brief (its basis): a model that takes text only is skipped.
-        const images = briefCarriesPictures(this.options.tasks, assessorId, asked);
-        // A model a standing direction calls for reviews it (INF-5021). It
-        // runs on this Mac, and never waits: a wait would end the approval.
-        const router = this.options.router;
-        const pick = await reviewPick(
-          this.options,
-          {
-            reviewerModels: async (prompt, shape, _machine, route) =>
-              router
-                ? router.reviewerModels(prompt, shape, await router.prepare(route))
-                : undefined,
-          },
-          {
-            builder,
-            reviewId: assessorId,
-            brief,
-            shape: asked,
-            route: { ...avoids, images },
-            started: "repair",
-          },
-        );
-        // A repair never waits: a model the direction says to wait for is
-        // kept as a preference, which routing passes over with its reason.
-        preferred = pick && { ...pick, mode: "prefer" };
-        const shape = preferred ? { ...asked, review_model: preferred.key } : asked;
-        const create = async () => {
+          // Independent: the ladder prefers a provider other than the builder's.
+          const avoids = reviewAvoids(this.options.router, { shape: asked });
+          // The builder's pictures ride its brief (its basis): a model that takes text only is skipped.
+          const images = briefCarriesPictures(this.options.tasks, assessorId, asked);
+          // A model a standing direction calls for reviews it (INF-5021). It
+          // runs on this Mac, and never waits: a wait would end the approval.
           const router = this.options.router;
-          const prepared = await router?.prepare({
-            ...avoids,
-            images,
-          });
-          const current = this.options.tasks.get(builder.id);
-          if (
-            !current ||
-            TaskService.isClosed(current) ||
-            (standingAuthorization(current.delivery)?.undecided?.assessment?.taskId ??
-              detachedRepairAssessment(current)?.repair.assessment?.taskId) !== assessorId
-          )
-            return;
-          routed =
-            router && prepared
-              ? decideHeld(router, assessorId, brief, shape, prepared, (bucket) =>
-                  this.host.heldModel(LOCAL_MACHINE_ID, bucket),
-                )
-              : undefined;
-          this.options.tasks.create({
-            id: assessorId,
-            kind: "work",
-            title,
-            prompt: brief,
-            intent: {
-              goal: `Assess whether bringing "${builder.title}" up to date kept the approved change.`,
-              userWords: builder.intent?.userWords ?? "",
-              constraints: [],
+          const pick = await reviewPick(
+            this.options,
+            {
+              reviewerModels: async (prompt, shape, _machine, route) =>
+                router
+                  ? router.reviewerModels(prompt, shape, await router.prepare(route))
+                  : undefined,
             },
-            repoId: builder.repoId,
-            difficulty: routed?.bucket ?? tierFor(shape).bucket ?? null,
-            shape,
-            status: "active",
-            parentId: builder.id,
-            actor: "host",
-          });
-        };
-        if (router) await router.inOrder(create);
-        else await create();
-        if (!this.options.tasks.get(assessorId)) return;
-      } catch (caught) {
-        console.warn("[crew] a repair assessment could not be made:", caught);
-        this.repairDecided(builderId, assessorId, "failed");
-        return;
-      } finally {
-        this.preparingAssessments.delete(assessorId);
-      }
-      if (preferred)
-        this.options.tasks.note(
-          assessorId,
-          reviewPickSaid(preferred, routed, this.options.router),
-          { news: true },
-        );
-      this.options.tasks.note(
-        builder.id,
-        said("recordNoteReviewRepairAssessmentStarted", { head: undecided.toHead, title }),
-        { news: true, data: { repairAssessment: assessorId } },
-      );
-      void this.host
-        .startTask({
-          taskId: assessorId,
-          title,
-          brief,
-          repoId: builder.repoId,
-          routed,
-          fresh: true,
-        })
-        .catch((caught: unknown) => {
-          console.warn("[crew] a repair assessment could not start:", caught);
+            {
+              builder,
+              reviewId: assessorId,
+              brief,
+              shape: asked,
+              route: { ...avoids, images },
+              started: "repair",
+            },
+          );
+          // A repair never waits: a model the direction says to wait for is
+          // kept as a preference, which routing passes over with its reason.
+          preferred = pick && { ...pick, mode: "prefer" };
+          const shape = preferred ? { ...asked, review_model: preferred.key } : asked;
+          const create = async () => {
+            const router = this.options.router;
+            const prepared = await router?.prepare({
+              ...avoids,
+              images,
+            });
+            const current = this.options.tasks.get(builder.id);
+            if (
+              !current ||
+              TaskService.isClosed(current) ||
+              (standingAuthorization(current.delivery)?.undecided?.assessment?.taskId ??
+                detachedRepairAssessment(current)?.repair.assessment?.taskId) !== assessorId
+            )
+              return;
+            routed =
+              router && prepared
+                ? decideHeld(router, assessorId, brief, shape, prepared, (bucket) =>
+                    this.host.heldModel(LOCAL_MACHINE_ID, bucket),
+                  )
+                : undefined;
+            this.options.tasks.create({
+              id: assessorId,
+              kind: "work",
+              title,
+              prompt: brief,
+              intent: {
+                goal: `Assess whether bringing "${builder.title}" up to date kept the approved change.`,
+                userWords: builder.intent?.userWords ?? "",
+                constraints: [],
+              },
+              repoId: builder.repoId,
+              difficulty: routed?.bucket ?? tierFor(shape).bucket ?? null,
+              shape,
+              status: "active",
+              parentId: builder.id,
+              actor: "host",
+            });
+          };
+          if (router) await router.inOrder(create);
+          else await create();
+          if (!this.options.tasks.get(assessorId)) return;
+        } catch (caught) {
+          console.warn("[crew] a repair assessment could not be made:", caught);
           this.repairDecided(builderId, assessorId, "failed");
-        });
-    })();
+          return;
+        } finally {
+          this.preparingAssessments.delete(assessorId);
+        }
+        if (preferred)
+          this.options.tasks.note(
+            assessorId,
+            reviewPickSaid(preferred, routed, this.options.router),
+            { news: true },
+          );
+        this.options.tasks.note(
+          builder.id,
+          said("recordNoteReviewRepairAssessmentStarted", { head: undecided.toHead, title }),
+          { news: true, data: { repairAssessment: assessorId } },
+        );
+        background.start(
+          "start-task",
+          this.host
+            .startTask({
+              taskId: assessorId,
+              title,
+              brief,
+              repoId: builder.repoId,
+              routed,
+              fresh: true,
+            })
+            .catch((caught: unknown) => {
+              console.warn("[crew] a repair assessment could not start:", caught);
+              this.repairDecided(builderId, assessorId, "failed");
+            }),
+        );
+      })(),
+    );
   }
 
   /**
@@ -873,14 +886,22 @@ export class Reviews {
           true,
         );
       else endCarefulApproval(this.options.tasks, record, detached.approval.offerId);
-      void this.host
-        .steer(builderId, {
-          facts: { kind: "repair-assessed", head: detached.repair.toHead, verdict, detached: true },
-          once: `repair-assessed:${assessorId}`,
-        })
-        .catch((caught: unknown) => {
-          console.warn("[crew] the repair assessment's steer was not delivered:", caught);
-        });
+      background.start(
+        "steer",
+        this.host
+          .steer(builderId, {
+            facts: {
+              kind: "repair-assessed",
+              head: detached.repair.toHead,
+              verdict,
+              detached: true,
+            },
+            once: `repair-assessed:${assessorId}`,
+          })
+          .catch((caught: unknown) => {
+            console.warn("[crew] the repair assessment's steer was not delivered:", caught);
+          }),
+      );
       return;
     }
     const decided = decideMergeRepair(
@@ -893,14 +914,17 @@ export class Reviews {
     );
     if (decided.decided === "accepted") {
       // The accepted repair follows the part under it at its version, as a declared one does.
-      void followBase(this.options.tasks, builderId, decided.head)
-        .catch((caught: unknown) => {
-          console.warn("[crew] the part under a repaired change could not be followed:", caught);
-        })
-        .then(() => this.host.settling.kept.runMergeAuthorization(builderId))
-        .catch((caught: unknown) => {
-          console.warn("[crew] kept merge could not run:", caught);
-        });
+      background.start(
+        "follow-base",
+        followBase(this.options.tasks, builderId, decided.head)
+          .catch((caught: unknown) => {
+            console.warn("[crew] the part under a repaired change could not be followed:", caught);
+          })
+          .then(() => this.host.settling.kept.runMergeAuthorization(builderId))
+          .catch((caught: unknown) => {
+            console.warn("[crew] kept merge could not run:", caught);
+          }),
+      );
       return;
     }
     // An end that holds ends the task's other approvals, and its crewmate hears which;
@@ -919,10 +943,13 @@ export class Reviews {
       },
       once: `repair-assessed:${assessorId}`,
     };
-    void this.host.steer(builderId, wake).catch((caught: unknown) => {
-      // The record and the feed already say the approval ended.
-      console.warn("[crew] the repair assessment's steer was not delivered:", caught);
-    });
+    background.start(
+      "steer",
+      this.host.steer(builderId, wake).catch((caught: unknown) => {
+        // The record and the feed already say the approval ended.
+        console.warn("[crew] the repair assessment's steer was not delivered:", caught);
+      }),
+    );
   }
 
   /** Stop a builder's live repair assessments, silently: their verdict would answer nothing. */

@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute } from "node:path";
 import type { CustomApiFileView, CustomFileConnection } from "@shared/customApiFile";
+import { background } from "../background";
 import { type FolderWatcher, watchFolder } from "../folderWatch";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { AccountVault } from "./accountVault";
@@ -43,7 +44,7 @@ export class CustomApiFileSource {
   ) {}
 
   start(): void {
-    this.follow();
+    background.start("follow-custom-api-file-source", this.follow());
   }
 
   view(): CustomApiFileView {
@@ -103,7 +104,8 @@ export class CustomApiFileSource {
       this.retry = setTimeout(() => {
         if (generation !== this.generation) return;
         this.watch(path, generation);
-        if (this.watcher) void this.read(path, generation);
+        if (this.watcher)
+          background.start("read-custom-api-file-source", this.read(path, generation));
       }, this.options.watchRetryMs ?? WATCH_RETRY_MS);
     };
     try {
@@ -111,7 +113,10 @@ export class CustomApiFileSource {
       this.watcher = watchFolder(dirname(path), {}, (_event, name) => {
         if (name !== null && name !== basename(path)) return;
         clearTimeout(this.timer);
-        this.timer = setTimeout(() => void this.read(path, generation), SETTLE_MS);
+        this.timer = setTimeout(
+          () => background.start("read-custom-api-file-source", this.read(path, generation)),
+          SETTLE_MS,
+        );
       });
       this.watcher.on("error", () => {
         this.watcher?.close();
@@ -165,7 +170,8 @@ export function followCustomApiFile(
     apply: (connections) => {
       const checks = vault.applyCustomFile(connections);
       changed();
-      if (checks.length) void Promise.allSettled(checks).then(changed);
+      if (checks.length)
+        background.start("tell-custom-api-change", Promise.allSettled(checks).then(changed));
     },
   });
   source.start();

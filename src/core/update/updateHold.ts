@@ -1,4 +1,5 @@
 import type { UpdateHold, UpdateHoldStep } from "@shared/channels/ownWindow";
+import { background } from "../background";
 import type { BrowserViewer } from "../browser/browserViews";
 import { type CrewWorkForUpdate, createUpdateSaving } from "./updateWork";
 
@@ -84,19 +85,26 @@ export function crewWorkHeldThere(
   ask: (step: UpdateHoldStep) => Promise<UpdateHold>,
   every = HOLD_READ_MS,
 ): CrewWorkForUpdate {
-  const quietly = (step: UpdateHoldStep) => void ask(step).catch(() => {});
+  const quietly = (step: UpdateHoldStep) =>
+    background.start(
+      "ask-update-hold",
+      ask(step).catch(() => {}),
+    );
   return {
     save: async ({ signal, waiting }) => {
       const later = () => quietly("later");
       signal.addEventListener("abort", later, { once: true });
       const reading = setInterval(() => {
-        void ask("status")
-          .then((hold) => {
-            if (hold.work?.state !== "saving") return;
-            if (hold.work.until === undefined) waiting(hold.work.tasks);
-            else waiting(hold.work.tasks, hold.work.until);
-          })
-          .catch(() => {});
+        background.start(
+          "ask-update-hold",
+          ask("status")
+            .then((hold) => {
+              if (hold.work?.state !== "saving") return;
+              if (hold.work.until === undefined) waiting(hold.work.tasks);
+              else waiting(hold.work.tasks, hold.work.until);
+            })
+            .catch(() => {}),
+        );
       }, every);
       try {
         const hold = await ask("save");

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { CODEX_SAVED_RESET_FLOOR, type SavedResetResult } from "@shared/savedResets";
+import { background } from "../background";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import { CodexAppServer, CodexRefusal, CodexUnanswered, type StartCodexProcess } from "./appServer";
 import type { CodexCliCheck } from "./codexCli";
@@ -292,7 +293,10 @@ async function signIn(
     );
     cleanups.push(() => clearTimeout(timer));
     const cancel = () => {
-      void server.request("account/login/cancel", { loginId }, ANSWER_WITHIN_MS).catch(() => {});
+      background.start(
+        "cancel-codex-login",
+        server.request("account/login/cancel", { loginId }, ANSWER_WITHIN_MS).catch(() => {}),
+      );
       reject(new Error("Sign in cancelled"));
     };
     if (bridge.signal?.aborted) cancel();
@@ -307,11 +311,18 @@ async function signIn(
     url: authUrl,
   };
   bridge.notify(notice);
-  void bridge.openExternal(authUrl).catch(() => {
-    bridge.notify({ ...notice, openFailed: true });
-  });
+  background.start(
+    "open-external",
+    bridge.openExternal(authUrl).catch(() => {
+      bridge.notify({ ...notice, openFailed: true });
+    }),
+  );
   const redirect = loopbackRedirect(authUrl);
-  if (redirect) void pasteBack(bridge, use, redirect, () => done);
+  if (redirect)
+    background.start(
+      "paste-back",
+      pasteBack(bridge, use, redirect, () => done),
+    );
   try {
     await finished;
   } finally {

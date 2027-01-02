@@ -11,6 +11,7 @@ import { currentCheckStatus } from "@shared/checkSnapshot";
 import { type Said, saidPart } from "@shared/i18n/said";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
 import type { RepoView } from "@shared/repos";
+import { background } from "../background";
 import { Batches, type BatchesOptions } from "../batches/batches";
 import type { BatchNames } from "../batches/batchNames";
 import { headHere } from "../batches/combine";
@@ -154,12 +155,15 @@ export function createOwnBatches(owners: {
   const recheck = (record: TaskRecord, asked: string) => {
     if (!rechecking.has(asked)) {
       rechecking.add(asked);
-      void owners
-        .late()
-        .settling.kept.runMergeAuthorization(record.id)
-        .catch((caught: unknown) => {
-          console.warn("[batches] a kept merge approval could not run:", caught);
-        });
+      background.start(
+        "run-merge-authorization",
+        owners
+          .late()
+          .settling.kept.runMergeAuthorization(record.id)
+          .catch((caught: unknown) => {
+            console.warn("[batches] a kept merge approval could not run:", caught);
+          }),
+      );
     }
     return "checking" as const;
   };
@@ -335,8 +339,11 @@ export function createOwnBatches(owners: {
       return { region, projectText: story.projectText ?? "" };
     },
     settle: (taskIds) => {
-      void settleBatchMembers(taskIds, (taskId) =>
-        owners.late().settling.kept.runMergeAuthorization(taskId),
+      background.start(
+        "settle-batch-members",
+        settleBatchMembers(taskIds, (taskId) =>
+          owners.late().settling.kept.runMergeAuthorization(taskId),
+        ),
       );
     },
     sentBack: (change, sent, earlier) => {

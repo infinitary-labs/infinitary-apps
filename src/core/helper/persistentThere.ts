@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { persistentAskSchema } from "@shared/reasoning";
+import { background } from "../background";
 import type { SessionSpec } from "../session/session";
 import { messageOf } from "./sessionHostOutbox";
 
@@ -22,13 +23,16 @@ export function persistentThere(
         }),
       ) ?? undefined,
     record: (model, selection) => {
-      void call("inf:work:persistent-note", {
-        callId: randomUUID(),
-        model: { provider: model.provider, id: model.id },
-        selection,
-      }).catch((error: unknown) =>
-        // i18n-exempt: a line in the developer log
-        log(`Persistent could not be recorded: ${messageOf(error)}`),
+      background.start(
+        "call",
+        call("inf:work:persistent-note", {
+          callId: randomUUID(),
+          model: { provider: model.provider, id: model.id },
+          selection,
+        }).catch((error: unknown) =>
+          // i18n-exempt: a line in the developer log
+          log(`Persistent could not be recorded: ${messageOf(error)}`),
+        ),
       );
     },
   };

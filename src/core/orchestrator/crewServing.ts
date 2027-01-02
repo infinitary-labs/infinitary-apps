@@ -2,6 +2,7 @@ import type { ClaudeAccessSource, GatewayRefusal } from "@shared/claudeAccess";
 import type { FmEvent } from "@shared/events";
 import { gatewayMayNeedSignIn } from "@shared/gatewayRefusal";
 import { offeringKey } from "@shared/modelSlots";
+import { background } from "../background";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { modelMoveWords } from "../tasks/recordActivity";
@@ -74,7 +75,10 @@ export class CrewServing {
       const gateway = this.gatewayOf(task);
       const offersSignIn = card?.actions?.some((action) => action.id === "sign-in") === true;
       if (gateway && offersSignIn && !gatewayMayNeedSignIn(gateway))
-        void this.presentSignInCard(task, { reviseOnly: true });
+        background.start(
+          "present-sign-in-card",
+          this.presentSignInCard(task, { reviseOnly: true }),
+        );
     }
   }
 

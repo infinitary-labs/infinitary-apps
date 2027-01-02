@@ -7,6 +7,7 @@ import {
   macosQuestionOf,
   type PrivacyWaitState,
 } from "@shared/macosQuestions";
+import { background } from "../background";
 import {
   descendsFrom,
   type ProcessReading,
@@ -286,11 +287,14 @@ export class QuestionWatch {
   /** Finds the program of a request macOS did not answer at once, then tells of it. */
   private look(id: string, request: Request): void {
     clearTimeout(request.answerWait);
-    void this.find(request.pid).then((found) => {
-      if (this.requests.get(id) !== request) return;
-      request.found = found;
-      this.wait(id, request);
-    });
+    background.start(
+      "find",
+      this.find(request.pid).then((found) => {
+        if (this.requests.get(id) !== request) return;
+        request.found = found;
+        this.wait(id, request);
+      }),
+    );
   }
 
   /** Whether the app started the program, or is the program: macOS then names nobody as responsible. */
@@ -389,7 +393,10 @@ export class QuestionWatch {
   }
 
   private lookLater(pid: number, checked: Checked): void {
-    checked.timer = setTimeout(() => void this.held(pid, checked), HELD_AFTER_MS);
+    checked.timer = setTimeout(
+      () => background.start("held", this.held(pid, checked)),
+      HELD_AFTER_MS,
+    );
     checked.timer.unref();
   }
 
@@ -507,7 +514,7 @@ export class QuestionWatch {
       if (this.running(wait.pid)) {
         const due = !wait.looked || this.now() - wait.looked.at >= wait.looked.wait;
         if (due && !this.looking.has(wait.pid) && (wait.behind || this.unseen(wait)))
-          void this.lookAgain(wait);
+          background.start("look-again", this.lookAgain(wait));
         continue;
       }
       if (wait.gone) this.endedProgram(wait.pid);

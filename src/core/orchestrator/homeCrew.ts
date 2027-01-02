@@ -9,6 +9,7 @@ import { isFolderRepair } from "@shared/routingPolicy";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
+import { background } from "../background";
 import { readBatches } from "../batches/agentRead";
 import { withoutBrowserAttachment } from "../browser/browserPolicy";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
@@ -592,9 +593,9 @@ export function startHomeCrew({
     paths,
     now: ticker.now,
     onWatchdogTick: (now) => {
-      void credentialHealth.tick(now);
+      background.start("tick-credential-health", credentialHealth.tick(now));
       // The sign-ins where projects live, on the same tick (PR 1.2).
-      void forgeSignIns.checkHealth();
+      background.start("check-health", forgeSignIns.checkHealth());
       supervisor.organizationWaits.tick();
     },
     jobEnds,
@@ -814,7 +815,7 @@ export function startHomeCrew({
     unsentCardWords: (cardId) => cardDrafts.unsentWords(cardId),
     endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
-      void cardDrafts.giveBack(cardId, lifecycle, draft),
+      background.start("give-back", cardDrafts.giveBack(cardId, lifecycle, draft)),
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:
     // the captain is looking at the card he typed under.
@@ -829,10 +830,13 @@ export function startHomeCrew({
   );
   // What a session still closing at the last quit wrote into a purged
   // task's folder goes now (docs/task-retention.md).
-  void removeLeftPurgedFolders(
-    paths.crewmatesDir,
-    purgedFolders,
-    (taskId) => tasks.get(taskId) !== undefined,
+  background.start(
+    "remove-left-purged-folders",
+    removeLeftPurgedFolders(
+      paths.crewmatesDir,
+      purgedFolders,
+      (taskId) => tasks.get(taskId) !== undefined,
+    ),
   );
   return supervisor;
 }

@@ -2,6 +2,7 @@ import { forgeOf } from "@shared/forge";
 import { accountWaitTarget } from "@shared/forgeAccounts";
 import * as m from "@shared/i18n/messages.generated";
 import type { RepoPolicyPatch, RepoSetupSpec, RepoView } from "@shared/repos";
+import { background } from "../background";
 import type { CoreServices } from "../coreServices";
 import { blockedProjectError, SignInRequiredError, signInRefusal } from "./signInRefusal";
 
@@ -119,6 +120,9 @@ export function configureWithAccount(
   const configured = services.repos.configure(repoId, changes);
   const host = before?.host?.name;
   if (host && host === configured.host?.name && before?.forgeAccount !== configured.forgeAccount)
-    void services.supervisor.resumeForgeSignInTasks(accountWaitTarget(host, before?.forgeAccount));
+    background.start(
+      "resume-forge-sign-in-tasks",
+      services.supervisor.resumeForgeSignInTasks(accountWaitTarget(host, before?.forgeAccount)),
+    );
   return configured;
 }

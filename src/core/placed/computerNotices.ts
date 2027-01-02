@@ -5,6 +5,7 @@ import type { LoadStopCause } from "@shared/load";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { type ComputerResourcesView, FSEVENTSD_NOTICE_BYTES } from "@shared/resources";
 import type { WorkPosture } from "@shared/workPosture";
+import { background } from "../background";
 import type { PairingHours } from "../devices/pairingHours";
 import type { CardService } from "../orchestrator/cardService";
 import type { ComputerMoveEligibility } from "../orchestrator/computerMoveEligibility";
@@ -312,9 +313,12 @@ export function attachComputerNotices(
     resourcePressure.observe(view);
     lineBlocked.observe(view);
     lineWait.observe(view);
-    void waitingMoves?.observe(view).catch((caught: unknown) => {
-      console.warn("[load] waiting work could not be moved yet:", caught);
-    });
+    background.start(
+      "observe",
+      waitingMoves?.observe(view).catch((caught: unknown) => {
+        console.warn("[load] waiting work could not be moved yet:", caught);
+      }),
+    );
     quietRun.observe(view);
     overAsk.observe(view);
     graphicsRun.observe(view);

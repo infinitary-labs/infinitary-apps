@@ -15,6 +15,7 @@ import {
   isPullRepair,
   type WorkShape,
 } from "@shared/routingPolicy";
+import { background } from "../background";
 import { KIND_SOURCE } from "../routing/kindClassifier";
 import { tierFor } from "../routing/policy";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -232,7 +233,10 @@ export class InPlaceWork {
       );
       this.options.tasks.note(standing.id, update, { news: true });
       if (this.host.runtime(standing.id)) {
-        void this.host.steer(standing.id, englishOf(update)).catch(() => {});
+        background.start(
+          "steer",
+          this.host.steer(standing.id, englishOf(update)).catch(() => {}),
+        );
       }
       const record = this.options.tasks.get(standing.id);
       return record ? { record, filed: false } : undefined;
@@ -280,7 +284,7 @@ export class InPlaceWork {
     });
     this.host.broadcastCrewCounts();
     // It starts on this very sweep, the way a when-ready plan does.
-    void this.host.sweepGates(this.host.now());
+    background.start("sweep-gates", this.host.sweepGates(this.host.now()));
     return { record, filed: true };
   }
 
@@ -373,7 +377,7 @@ export class InPlaceWork {
       actor: "host",
     });
     this.host.broadcastCrewCounts();
-    void this.host.sweepGates(this.host.now());
+    background.start("sweep-gates", this.host.sweepGates(this.host.now()));
     return { record, filed: true };
   }
 

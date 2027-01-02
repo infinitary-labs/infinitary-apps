@@ -1,4 +1,5 @@
 import { said } from "@shared/i18n/said";
+import { background } from "../background";
 import { syncTaskClone } from "../workspace/taskClone";
 import { recordUnpushedUnwatched } from "./checkedOutHead";
 import type { CrewCore } from "./crewCore";
@@ -15,21 +16,26 @@ export function readTurnCommits(
 ): void {
   const { tasks } = core.options;
   const task = core.tasks.get(taskId);
-  void syncTaskClone(tasks.get(taskId)?.worktreeDir ?? "")
-    .then((apart) => {
-      if (task && apart && task.branchApartAt !== apart.tip) {
-        const words = said("crewmateCloneBranchApart", { branch: apart.branch });
-        core.unsaved.attempt(taskId, "branch-line", () =>
-          tasks.note(taskId, words, { news: true }),
-        );
-      }
-      if (task) task.branchApartAt = apart?.tip;
-    })
-    .catch((caught) =>
-      console.warn(`[crew] the commits of ${taskId}'s clone did not come home:`, caught),
-    )
-    .then(() => recordUnpushedUnwatched(tasks, taskId, (record) => core.watch.readsPushed(record)))
-    .catch((caught) =>
-      console.warn(`[crew] could not read the unpushed commits of ${taskId}:`, caught),
-    );
+  background.start(
+    "sync-task-clone",
+    syncTaskClone(tasks.get(taskId)?.worktreeDir ?? "")
+      .then((apart) => {
+        if (task && apart && task.branchApartAt !== apart.tip) {
+          const words = said("crewmateCloneBranchApart", { branch: apart.branch });
+          core.unsaved.attempt(taskId, "branch-line", () =>
+            tasks.note(taskId, words, { news: true }),
+          );
+        }
+        if (task) task.branchApartAt = apart?.tip;
+      })
+      .catch((caught) =>
+        console.warn(`[crew] the commits of ${taskId}'s clone did not come home:`, caught),
+      )
+      .then(() =>
+        recordUnpushedUnwatched(tasks, taskId, (record) => core.watch.readsPushed(record)),
+      )
+      .catch((caught) =>
+        console.warn(`[crew] could not read the unpushed commits of ${taskId}:`, caught),
+      ),
+  );
 }

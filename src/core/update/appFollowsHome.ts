@@ -2,6 +2,7 @@ import type { AppFollowReport } from "@shared/appFollow";
 import * as m from "@shared/i18n/messages.generated.ts";
 import { isNewerVersion, isStableVersion } from "@shared/semver";
 import { updateWorded } from "@shared/updateWords";
+import { background } from "../background";
 import type { UpdateChecker } from "./updateChecker";
 
 /**
@@ -258,14 +259,17 @@ export class AppFollowsHome {
     }
     this.tell({ version: home, step: "getting", percent: 0 });
     const stop = (this.options.every ?? every)(PROGRESS_EVERY_MS, () => {
-      void updates.getStatus().then((status) => {
-        if (
-          status.phase === "downloading" &&
-          status.percent !== undefined &&
-          this.current(connection)
-        )
-          this.tell({ version: home, step: "getting", percent: Math.floor(status.percent) });
-      });
+      background.start(
+        "note-app-download",
+        updates.getStatus().then((status) => {
+          if (
+            status.phase === "downloading" &&
+            status.percent !== undefined &&
+            this.current(connection)
+          )
+            this.tell({ version: home, step: "getting", percent: Math.floor(status.percent) });
+        }),
+      );
     });
     const ready = await updates.follow(home).finally(stop);
     if (!this.current(connection)) return;

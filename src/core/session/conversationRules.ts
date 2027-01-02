@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { background } from "../background";
 import type { JobExit } from "../jobs/jobManager";
 import type { ClientBackgroundTask, ClientTaskEnd } from "./session";
 
@@ -132,7 +133,9 @@ export function memoryJobRows(): JobRowStore {
   const rows = new Map<string, JobRow>();
   return {
     rows: () => [...rows.values()],
-    keep: (row) => void rows.set(row.id, row),
+    keep: (row) => {
+      rows.set(row.id, row);
+    },
     forget: (id, _ownerId, startedAt) => {
       if (startedAt === undefined || rows.get(id)?.startedAt === startedAt) rows.delete(id);
     },
@@ -529,17 +532,20 @@ export class JobEnds {
     };
     const told = store.atomically ? store.atomically(run) : run();
     if (typeof told === "string") return;
-    void told.then(
-      (outcome) => {
-        if (outcome !== "later") this.letGo(row);
-      },
-      (error: unknown) => {
-        // Its row stays, so the next start tells it again.
-        // i18n-exempt: a line in the app's own log, for a developer.
-        this.options.log?.(
-          `the end of job ${row.id} was not told: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      },
+    background.start(
+      "let-go-told-row",
+      told.then(
+        (outcome) => {
+          if (outcome !== "later") this.letGo(row);
+        },
+        (error: unknown) => {
+          // Its row stays, so the next start tells it again.
+          // i18n-exempt: a line in the app's own log, for a developer.
+          this.options.log?.(
+            `the end of job ${row.id} was not told: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        },
+      ),
     );
   }
 }

@@ -27,6 +27,7 @@ import type { BundledRef, OwnEarlierAt, ReadableRef } from "@shared/workCopies";
 import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
 import { z } from "zod";
 import { SaidError } from "../../shared/i18n/saidError";
+import { background } from "../background";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
 import { runtimeRefusal } from "../environments/runtimeFacts";
 import { holdsNoFiles } from "../files/holdsNoFiles";
@@ -499,8 +500,14 @@ export class WorkingCopies {
   sweep(): void {
     this.workspace.sweepPool();
     this.workspace.sweepTrash();
-    void rm(this.artifactsDir, { recursive: true, force: true }).catch(() => undefined);
-    void this.findLeftovers().catch(() => undefined);
+    background.start(
+      "rm",
+      rm(this.artifactsDir, { recursive: true, force: true }).catch(() => undefined),
+    );
+    background.start(
+      "find-leftovers",
+      this.findLeftovers().catch(() => undefined),
+    );
   }
 
   /**
@@ -848,7 +855,10 @@ export class WorkingCopies {
       });
     const run = this.cloneOnce(origin, join(this.reposDir, key));
     this.cloning.set(key, run);
-    run.catch(() => this.cloning.delete(key));
+    background.start(
+      "forget-failed-clone",
+      run.catch(() => this.cloning.delete(key)),
+    );
     return run;
   }
 

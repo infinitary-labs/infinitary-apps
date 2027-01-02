@@ -1,5 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
+import { background } from "./background";
 import type { BatchNames } from "./batches/batchNames";
 import type { CoreEventSink } from "./events";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
@@ -76,9 +77,12 @@ export function startHomeProjects({
       if (outcome === "failed") return say();
       // The card's press answered before this choice was saved, so its own wait does not cover it
       // (docs/architecture.md, "An answer waits for the disk").
-      void onDisk()
-        .catch(() => emit("inf:save:unconfirmed", {}))
-        .then(say);
+      background.start(
+        "on-disk",
+        onDisk()
+          .catch(() => emit("inf:save:unconfirmed", {}))
+          .then(say),
+      );
     },
   });
   const projectSetups = new ProjectSetups({
@@ -95,12 +99,15 @@ export function startHomeProjects({
   });
   supervisor.hostOps.setProjectSetup({
     add: (offer, answers) => {
-      void projectSetups.add(offer, answers).catch((error: unknown) => {
-        broadcastEvent({
-          type: "firstmate_note",
-          text: `Could not add the project: ${error instanceof Error ? error.message : String(error)}`,
-        });
-      });
+      background.start(
+        "add",
+        projectSetups.add(offer, answers).catch((error: unknown) => {
+          broadcastEvent({
+            type: "firstmate_note",
+            text: `Could not add the project: ${error instanceof Error ? error.message : String(error)}`,
+          });
+        }),
+      );
     },
     decline: (offer) => projectSetups.decline(offer),
   });
@@ -134,8 +141,9 @@ export function startHomeProjects({
   });
   supervisor.hostOps.setProjectChange({
     apply: (arg) => {
-      if (ProjectContributions.ownsOffer(arg)) void projectContributions.answer(arg);
-      else void projectChanges.apply(arg);
+      if (ProjectContributions.ownsOffer(arg))
+        background.start("answer-project-contributions", projectContributions.answer(arg));
+      else background.start("apply-project-changes", projectChanges.apply(arg));
     },
     decline: (arg) => {
       if (ProjectContributions.ownsOffer(arg)) projectContributions.decline(arg);
@@ -147,7 +155,7 @@ export function startHomeProjects({
     for (const event of change.events) {
       if (event.kind !== "merged" && event.kind !== "landed") continue;
       const repoId = tasks.get(event.taskId)?.repoId;
-      if (repoId) void teamQueueLeft.look(repoId);
+      if (repoId) background.start("look-team-queue-left", teamQueueLeft.look(repoId));
     }
   });
   return { projectContributions, projectSetups, projectChanges, teamQueueLeft };

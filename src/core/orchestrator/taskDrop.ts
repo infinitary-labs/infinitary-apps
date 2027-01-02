@@ -7,6 +7,7 @@ import {
   sameDropReview,
 } from "@shared/recordDrop";
 import type { DropTaskReview } from "@shared/taskLifecycleOps";
+import { background } from "../background";
 import { recordsCopy } from "../computers/recordsCopy";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError } from "../connection/contractChanges";
@@ -243,7 +244,7 @@ export class TaskDrop {
       if (!written.ok) return { ok: false, text: written.text };
       this.host.cards.retireTaskCards(record.id, "obsolete");
       this.host.asksMoved?.();
-      void this.host.sweepGates(this.host.now());
+      background.start("sweep-gates", this.host.sweepGates(this.host.now()));
       return { ok: true, text: discardedText() };
     }
     await this.closing.closeTask(record.id, {

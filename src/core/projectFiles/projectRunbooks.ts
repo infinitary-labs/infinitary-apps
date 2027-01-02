@@ -17,6 +17,7 @@ import {
   type RunbookView,
 } from "@shared/runbooks";
 import { z } from "zod";
+import { background } from "../background";
 import type { RunbookPanelEntry } from "../personal/framedPanels";
 import { type ConsentPanel, runbookConsentBody } from "../plugins/consentWords";
 import { runbookAddedLine, runbookConsentTitle } from "../runbooks/words";
@@ -558,8 +559,11 @@ export class ProjectRunbooks {
         `removed ${gone.length === 1 ? "the runbook" : `${gone.length} runbooks`} from ${known ?? "a repository taken off the app"}`,
       );
     this.changed();
-    void Promise.resolve(this.options.clearData?.(repoId, [...shownIds])).catch((error: unknown) =>
-      console.warn(`[project-runbooks] could not clear the panel data of ${repoId}`, error),
+    background.start(
+      "clear-runbook-data",
+      Promise.resolve(this.options.clearData?.(repoId, [...shownIds])).catch((error: unknown) =>
+        console.warn(`[project-runbooks] could not clear the panel data of ${repoId}`, error),
+      ),
     );
   }
 

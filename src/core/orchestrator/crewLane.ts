@@ -1,4 +1,5 @@
 import { englishOf, said } from "@shared/i18n/said";
+import { background } from "../background";
 import type { InboxRow } from "../storage/inboxStore";
 import type { CrewCore } from "./crewCore";
 import { carriesWorkOn, mayCarryWorkOn } from "./crewFacts";
@@ -45,7 +46,7 @@ export class CrewLane {
     if (this.core.facts.deliverableRows(task.id, this.core.now()).length > 0)
       this.deliverPendingToTask(task);
     else if (!task.turn.busy && !task.turn.closing)
-      void this.core.turns.runTurn(task, CONTEXT_CONTINUE_TEXT);
+      background.start("run-turn", this.core.turns.runTurn(task, CONTEXT_CONTINUE_TEXT));
   }
 
   /** `carryOn` after a switch: a held lane takes no new turn, so the first one after the hold carries the work on. */
@@ -101,18 +102,21 @@ export class CrewLane {
     // goes there as its first turn.
     if (task.contextSpent) {
       if (announce) this.noteQueuedGuidance(task.id, true, []);
-      void this.renewals.recoverContext(task);
+      background.start("recover-context", this.renewals.recoverContext(task));
       return;
     }
     const ids = this.deliverRows(task.id, rows);
     const served = this.core.sessions.withStandingNow(task.id, rows);
     const text = laneTurnText(served);
     const lead = backlog ? BACKLOG_STEER_LINE : undefined;
-    void this.core.turns.runTurn(task, lead ? `${lead}\n\n${text}` : text, ids, pictures.images, {
-      announce,
-      rows: served,
-      ...(lead ? { lead } : {}),
-    });
+    background.start(
+      "run-turn",
+      this.core.turns.runTurn(task, lead ? `${lead}\n\n${text}` : text, ids, pictures.images, {
+        announce,
+        rows: served,
+        ...(lead ? { lead } : {}),
+      }),
+    );
   }
 
   /**

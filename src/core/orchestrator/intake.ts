@@ -15,6 +15,7 @@ import { tagExpressionRefusal } from "@shared/tagExpression";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { shortTaskTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import type { MessageFile } from "../overflow";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
 import { programShape } from "../program/programRunner";
@@ -628,7 +629,10 @@ export class TaskIntake {
     // the start reads the record once the attempt is closed.
     const superseded = escalation ? this.applyEscalation(escalation, taskId) : undefined;
     // A start refused at once throws past the await below, and a rejection nobody hears is unhandled.
-    superseded?.catch(() => {});
+    background.start(
+      "mark-superseded-handled",
+      superseded?.catch(() => {}),
+    );
     const started = this.host.startBehind(taskId, {
       requested: { by: "firstmate", spawned: true },
       message: { attachments: input.attachments ?? [], files: input.messageFiles ?? [] },
@@ -848,7 +852,7 @@ export class TaskIntake {
     const record = this.options.tasks.get(filed.id) ?? filed;
     this.announcePlanned([record]);
     // A when-ready plan with nothing in its way starts on this very sweep.
-    void this.host.sweepGates(this.host.now());
+    background.start("sweep-gates", this.host.sweepGates(this.host.now()));
     return record;
   }
 
@@ -1136,10 +1140,16 @@ export class TaskIntake {
           data: { escalated_to: continuesAs },
         }),
       );
-      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
+      background.start(
+        "retire-workspace",
+        this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true }),
+      );
       await this.host.settling.closing.closeOpenPullRequest(taskId);
     } else {
-      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
+      background.start(
+        "retire-workspace",
+        this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true }),
+      );
       this.options.inbox.purgeTask(taskId);
     }
     await this.clearSuperseded(record);
@@ -1151,7 +1161,7 @@ export class TaskIntake {
     this.host.cards.scheduleBroadcast();
     this.host.broadcastCrewCounts();
     await this.host.settling.closing.retireDeliveryChildren(id, title);
-    void this.host.sweepGates(this.host.now());
+    background.start("sweep-gates", this.host.sweepGates(this.host.now()));
   }
 
   resolveTaskRef(ref: string, param: string): TaskRecord {
@@ -1476,7 +1486,7 @@ export class TaskIntake {
   /** A graph or field change: counts move, and the ready query runs again. */
   graphChanged(): void {
     this.host.broadcastCrewCounts();
-    void this.host.sweepGates(this.host.now());
+    background.start("sweep-gates", this.host.sweepGates(this.host.now()));
   }
 
   /**
@@ -1568,16 +1578,19 @@ export class TaskIntake {
             ...this.options.tasks.graph.descendants(record.id).map((child) => child.id),
           ]),
         );
-        void (async () => {
-          for (const part of started)
-            await this.host.settling.closing.closeTask(part.id, {
-              status: "dropped",
-              reason: "superseded",
-              actor,
-              said: said("recordClosedProgramDropped"),
-            });
-          this.dropTask(record.id, { ...input, confirm: true });
-        })().catch((caught: unknown) => console.warn("[program] drop did not finish:", caught));
+        background.start(
+          "close-superseded-parts",
+          (async () => {
+            for (const part of started)
+              await this.host.settling.closing.closeTask(part.id, {
+                status: "dropped",
+                reason: "superseded",
+                actor,
+                said: said("recordClosedProgramDropped"),
+              });
+            this.dropTask(record.id, { ...input, confirm: true });
+          })().catch((caught: unknown) => console.warn("[program] drop did not finish:", caught)),
+        );
         const names = started.map((child) => child.key || child.id).join(", ");
         return `Dropping ${handle}: its program stopped, and its started ${started.length === 1 ? "part" : "parts"} ${names} close first, their work saved.${lost ? ` ${lost}` : ""}`;
       }

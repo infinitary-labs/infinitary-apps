@@ -159,7 +159,9 @@ async function printed(
   const chunks: Buffer[] = [];
   const code = await ask(environment, command, {
     ...given,
-    output: (one) => void chunks.push(one),
+    output: (one) => {
+      chunks.push(one);
+    },
   });
   return { code, output: Buffer.concat(chunks) };
 }

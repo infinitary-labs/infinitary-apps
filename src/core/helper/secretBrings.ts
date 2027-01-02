@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { PlacedSecretBringAnswer, PlacedSecretBringInput } from "@shared/workSecrets";
+import { runsWithTheApp } from "../background";
 import {
   boundFrom,
   fromPage,
@@ -198,36 +199,41 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
   private follow(id: string): void {
     if (this.following.has(id)) return;
     this.following.add(id);
-    void (async () => {
-      const ran = new Set<string>();
-      try {
-        for (;;) {
-          const answer = await this.options.home({ op: "next", id });
-          if ("over" in answer) return;
-          if (!("run" in answer) || ran.has(answer.run.run)) continue;
-          ran.add(answer.run.run);
+    runsWithTheApp(
+      "follow-secret-bring",
+      (async () => {
+        const ran = new Set<string>();
+        try {
+          for (;;) {
+            const answer = await this.options.home({ op: "next", id });
+            if ("over" in answer) return;
+            if (!("run" in answer) || ran.has(answer.run.run)) continue;
+            ran.add(answer.run.run);
+            const unlock = this.unlocks.get(id);
+            // A program bound for kept keys runs only with them, only for the
+            // card it was bound for, and nothing else runs for it.
+            const result: Delivered =
+              unlock || answer.run.keys
+                ? unlock &&
+                  answer.run.keys &&
+                  sameProgram(answer.run.source, unlock.recipient.facts)
+                  ? await this.runWithKeys(answer.run, answer.run.keys, unlock)
+                  : { ended: "changed" }
+                : await this.read(answer.run);
+            await this.options.home({ op: "deliver", id, run: answer.run.run, result });
+          }
+        } catch {
+          // The home was not reached: its press ends the bring when no delivery arrives.
+          // i18n-exempt: a log line, never shown
+          this.options.log?.("a Secrets bring could not reach the home");
+        } finally {
+          this.following.delete(id);
           const unlock = this.unlocks.get(id);
-          // A program bound for kept keys runs only with them, only for the
-          // card it was bound for, and nothing else runs for it.
-          const result: Delivered =
-            unlock || answer.run.keys
-              ? unlock && answer.run.keys && sameProgram(answer.run.source, unlock.recipient.facts)
-                ? await this.runWithKeys(answer.run, answer.run.keys, unlock)
-                : { ended: "changed" }
-              : await this.read(answer.run);
-          await this.options.home({ op: "deliver", id, run: answer.run.run, result });
+          this.unlocks.delete(id);
+          await unlock?.recipient.dispose().catch(() => undefined);
         }
-      } catch {
-        // The home was not reached: its press ends the bring when no delivery arrives.
-        // i18n-exempt: a log line, never shown
-        this.options.log?.("a Secrets bring could not reach the home");
-      } finally {
-        this.following.delete(id);
-        const unlock = this.unlocks.get(id);
-        this.unlocks.delete(id);
-        await unlock?.recipient.dispose().catch(() => undefined);
-      }
-    })();
+      })(),
+    );
   }
 
   /**

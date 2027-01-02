@@ -9,6 +9,7 @@ import {
 import { type AddressInfo, isIP, connect as netConnect, type Socket } from "node:net";
 import { type Duplex, pipeline } from "node:stream";
 import { settingFrom } from "@shared/envSettings";
+import { background } from "../background";
 import type { HostChildSpawner, HostSignInCheck } from "../host";
 import { type AddressKind, addressKind, neverReachable } from "./addresses";
 import { type CertificateAsker, CertificateAsks, HelloWatch } from "./certificateAsk";
@@ -517,69 +518,72 @@ export async function startConnectionGuard(
     const path = `${url.pathname}${url.search}`;
     const left = new AbortController();
     response.once("close", () => left.abort());
-    void (async () => {
-      const reached = await admit(host, port, left.signal);
-      if (!reached.ok) {
-        if (reached.refusal) {
-          options.onRefused(reached.refusal);
-          // Nothing listening on a registered port of this Mac reads as a
-          // failed request, as it does where the browser dials it itself.
-          if (reached.refusal.kind === "unreachable" && isLoopbackHost(written)) {
-            response.destroy();
-            return;
-          }
-          response.writeHead(reached.refusal.kind === "private" ? 403 : 502, {
-            connection: "close",
-          });
-          response.end();
-        } else response.destroy();
-        return;
-      }
-      if (allowed) {
-        // Return control that landed while this name was being dialed ends it here.
-        if (options.insecure?.(written, port) !== true) {
-          reached.upstream.destroy();
-          response.writeHead(403, { connection: "close" });
-          response.end();
+    background.start(
+      "forward-guarded-request",
+      (async () => {
+        const reached = await admit(host, port, left.signal);
+        if (!reached.ok) {
+          if (reached.refusal) {
+            options.onRefused(reached.refusal);
+            // Nothing listening on a registered port of this Mac reads as a
+            // failed request, as it does where the browser dials it itself.
+            if (reached.refusal.kind === "unreachable" && isLoopbackHost(written)) {
+              response.destroy();
+              return;
+            }
+            response.writeHead(reached.refusal.kind === "private" ? 403 : 502, {
+              connection: "close",
+            });
+            response.end();
+          } else response.destroy();
           return;
         }
-        byAllowance.set(reached.upstream, { host: written, port });
-        reached.upstream.once("close", () => byAllowance.delete(reached.upstream));
-      }
-      const headers: Record<string, string | string[]> = {};
-      for (const [name, value] of Object.entries(request.headers)) {
-        if (value === undefined || HOP_HEADERS.has(name)) continue;
-        headers[name] = value;
-      }
-      headers.connection = "close";
-      const upstream = reached.upstream;
-      const outgoing = httpRequest({
-        method: request.method ?? "GET",
-        path,
-        headers,
-        setHost: false,
-        createConnection: () => upstream as Socket,
-      });
-      outgoing.on("response", (incoming) => {
-        const back: string[] = [];
-        for (let index = 0; index < incoming.rawHeaders.length; index += 2) {
-          const name = incoming.rawHeaders[index] ?? "";
-          if (HOP_HEADERS.has(name.toLowerCase())) continue;
-          back.push(name, incoming.rawHeaders[index + 1] ?? "");
+        if (allowed) {
+          // Return control that landed while this name was being dialed ends it here.
+          if (options.insecure?.(written, port) !== true) {
+            reached.upstream.destroy();
+            response.writeHead(403, { connection: "close" });
+            response.end();
+            return;
+          }
+          byAllowance.set(reached.upstream, { host: written, port });
+          reached.upstream.once("close", () => byAllowance.delete(reached.upstream));
         }
-        response.writeHead(incoming.statusCode ?? 502, back);
-        // Either side ending ends the other, so neither waits on a gone peer.
-        pipeline(incoming, response, () => upstream.destroy());
-      });
-      // A server that drops the connection reaches the browser as a dropped
-      // connection, so the page reads a failed request, as it does where the
-      // browser dials the server itself, never an answer the server did not give.
-      outgoing.on("error", () => response.destroy());
-      response.on("close", () => upstream.destroy());
-      pipeline(request, outgoing, (error) => {
-        if (error) upstream.destroy();
-      });
-    })();
+        const headers: Record<string, string | string[]> = {};
+        for (const [name, value] of Object.entries(request.headers)) {
+          if (value === undefined || HOP_HEADERS.has(name)) continue;
+          headers[name] = value;
+        }
+        headers.connection = "close";
+        const upstream = reached.upstream;
+        const outgoing = httpRequest({
+          method: request.method ?? "GET",
+          path,
+          headers,
+          setHost: false,
+          createConnection: () => upstream as Socket,
+        });
+        outgoing.on("response", (incoming) => {
+          const back: string[] = [];
+          for (let index = 0; index < incoming.rawHeaders.length; index += 2) {
+            const name = incoming.rawHeaders[index] ?? "";
+            if (HOP_HEADERS.has(name.toLowerCase())) continue;
+            back.push(name, incoming.rawHeaders[index + 1] ?? "");
+          }
+          response.writeHead(incoming.statusCode ?? 502, back);
+          // Either side ending ends the other, so neither waits on a gone peer.
+          pipeline(incoming, response, () => upstream.destroy());
+        });
+        // A server that drops the connection reaches the browser as a dropped
+        // connection, so the page reads a failed request, as it does where the
+        // browser dials the server itself, never an answer the server did not give.
+        outgoing.on("error", () => response.destroy());
+        response.on("close", () => upstream.destroy());
+        pipeline(request, outgoing, (error) => {
+          if (error) upstream.destroy();
+        });
+      })(),
+    );
   };
 
   const server = createServer(forward);
@@ -592,69 +596,75 @@ export async function startConnectionGuard(
     const left = new AbortController();
     socket.once("end", () => left.abort());
     socket.once("close", () => left.abort());
-    void (async () => {
-      const challenges = challenged(request, targetOf(request)?.host);
-      if (challenges) {
-        answer(
-          socket,
-          "407 Proxy Authentication Required",
-          challenges.map((challenge) => `Proxy-Authenticate: ${challenge}`),
-        );
-        return;
-      }
-      const target = targetOf(request);
-      if (!target) {
-        answer(socket, "400 Bad Request");
-        return;
-      }
-      if (asksSignIn(target.host)) {
-        answer(socket, "204 No Content");
-        return;
-      }
-      asks.connecting(target);
-      const reached = await admit(target.host, target.port, left.signal);
-      if (!reached.ok) {
-        if (reached.refusal) {
-          options.onRefused(reached.refusal);
-          answer(socket, reached.refusal.kind === "private" ? "403 Forbidden" : "502 Bad Gateway");
-        } else socket.destroy();
-        return;
-      }
-      const upstream = reached.upstream;
-      const hello = new HelloWatch();
-      let over = false;
-      const serverEnded = (): void => {
-        over = true;
-      };
-      const browserEnded = (): void => {
-        if (over || closed) return;
-        over = true;
-        if (hello.asked) asks.dropped(target);
-      };
-      upstream.on("end", serverEnded);
-      upstream.on("error", () => {
-        serverEnded();
-        socket.destroy();
-      });
-      upstream.on("close", () => {
-        serverEnded();
-        socket.destroy();
-      });
-      socket.on("end", browserEnded);
-      socket.on("close", () => {
-        browserEnded();
-        upstream.destroy();
-      });
-      socket.on("data", (chunk: Buffer) => hello.sent(chunk));
-      upstream.on("data", (chunk: Buffer) => hello.answered(chunk));
-      socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
-      if (head.length > 0) {
-        hello.sent(head);
-        upstream.write(head);
-      }
-      upstream.pipe(socket);
-      socket.pipe(upstream);
-    })();
+    background.start(
+      "tunnel-guarded-connection",
+      (async () => {
+        const challenges = challenged(request, targetOf(request)?.host);
+        if (challenges) {
+          answer(
+            socket,
+            "407 Proxy Authentication Required",
+            challenges.map((challenge) => `Proxy-Authenticate: ${challenge}`),
+          );
+          return;
+        }
+        const target = targetOf(request);
+        if (!target) {
+          answer(socket, "400 Bad Request");
+          return;
+        }
+        if (asksSignIn(target.host)) {
+          answer(socket, "204 No Content");
+          return;
+        }
+        asks.connecting(target);
+        const reached = await admit(target.host, target.port, left.signal);
+        if (!reached.ok) {
+          if (reached.refusal) {
+            options.onRefused(reached.refusal);
+            answer(
+              socket,
+              reached.refusal.kind === "private" ? "403 Forbidden" : "502 Bad Gateway",
+            );
+          } else socket.destroy();
+          return;
+        }
+        const upstream = reached.upstream;
+        const hello = new HelloWatch();
+        let over = false;
+        const serverEnded = (): void => {
+          over = true;
+        };
+        const browserEnded = (): void => {
+          if (over || closed) return;
+          over = true;
+          if (hello.asked) asks.dropped(target);
+        };
+        upstream.on("end", serverEnded);
+        upstream.on("error", () => {
+          serverEnded();
+          socket.destroy();
+        });
+        upstream.on("close", () => {
+          serverEnded();
+          socket.destroy();
+        });
+        socket.on("end", browserEnded);
+        socket.on("close", () => {
+          browserEnded();
+          upstream.destroy();
+        });
+        socket.on("data", (chunk: Buffer) => hello.sent(chunk));
+        upstream.on("data", (chunk: Buffer) => hello.answered(chunk));
+        socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+        if (head.length > 0) {
+          hello.sent(head);
+          upstream.write(head);
+        }
+        upstream.pipe(socket);
+        socket.pipe(upstream);
+      })(),
+    );
   });
 
   await new Promise<void>((resolve, reject) => {

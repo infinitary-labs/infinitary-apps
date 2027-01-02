@@ -31,6 +31,7 @@ import {
   type WorkSourceAnswer,
   type WorkUpdateAnswer,
 } from "@shared/workUpdate";
+import { background } from "../background";
 import { DeviceOutOfReachError, type WorkDeviceVersion } from "../connection/connection";
 import { copyCount } from "./appArchive";
 import type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
@@ -576,30 +577,33 @@ export class ComputerConnectionUpdates {
         if (!settled) asking = setTimeout(ask, everyMs);
       };
       asking = setTimeout(ask, everyMs);
-      work
-        .ask(device.id, WORK_DOWNLOAD_ORDER, [published], { anyVersion: true })
-        .then((answered) => {
-          const answer = downloadOrders[WORK_DOWNLOAD_ORDER].response.parse(answered);
-          if ("updating" in answer) {
-            following = true;
-            return;
-          }
-          // Its last count, which the asking may not have caught.
-          count(answer);
-          settle(
-            "restarts" in answer ? { restarts: answer.restarts } : { fallback: answer.fallback },
-          );
-        })
-        .catch((caught: unknown) => {
-          if (caught instanceof DeviceOutOfReachError) {
-            following = true;
-            missing();
-            return;
-          }
-          // It answered, so nothing there changed: it is sent this Mac's copy.
-          console.warn(`[devices] ${label} could not download its update:`, caught);
-          settle({ fallback: "failed" });
-        });
+      background.start(
+        "ask-work-download",
+        work
+          .ask(device.id, WORK_DOWNLOAD_ORDER, [published], { anyVersion: true })
+          .then((answered) => {
+            const answer = downloadOrders[WORK_DOWNLOAD_ORDER].response.parse(answered);
+            if ("updating" in answer) {
+              following = true;
+              return;
+            }
+            // Its last count, which the asking may not have caught.
+            count(answer);
+            settle(
+              "restarts" in answer ? { restarts: answer.restarts } : { fallback: answer.fallback },
+            );
+          })
+          .catch((caught: unknown) => {
+            if (caught instanceof DeviceOutOfReachError) {
+              following = true;
+              missing();
+              return;
+            }
+            // It answered, so nothing there changed: it is sent this Mac's copy.
+            console.warn(`[devices] ${label} could not download its update:`, caught);
+            settle({ fallback: "failed" });
+          }),
+      );
     });
   }
 

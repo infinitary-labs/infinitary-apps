@@ -50,6 +50,7 @@ import {
   type RenewReason,
   servesModels,
 } from "../accounts/credentialHealth";
+import { background } from "../background";
 import type { AppPaths } from "../paths";
 import type {
   AccountCutOff,
@@ -400,7 +401,10 @@ export class AccountVault {
         if (settled) {
           const swept = settled.then(sweep, sweep);
           this.sweeping.add(swept);
-          void swept.finally(() => this.sweeping.delete(swept));
+          background.start(
+            "forget-swept-account",
+            swept.finally(() => this.sweeping.delete(swept)),
+          );
         }
       }
       throw caught;
@@ -985,7 +989,10 @@ export class AccountVault {
     account.enabled = enabled;
     pinOneActiveOnPause(this.registry, account.providerId, accountId, enabled);
     if (enabled && isCustomApiProvider(account.providerId))
-      void this.runtimeFor(accountId).catch(() => undefined);
+      background.start(
+        "runtime-for",
+        this.runtimeFor(accountId).catch(() => undefined),
+      );
     this.saveRegistry();
     this.cutOffs.cutOffChanged(accountId);
   }

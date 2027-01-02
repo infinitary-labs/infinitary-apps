@@ -1,4 +1,5 @@
 import { Worker } from "node:worker_threads";
+import { background } from "../background";
 import { gitFailure } from "./git";
 import {
   fetchTagCommits,
@@ -31,7 +32,7 @@ function matching(tags: readonly ProjectTag[], expression: string): Promise<Set<
     const worker = new Worker(MATCHER, { eval: true, workerData: { names, expression } });
     const done = () => {
       clearTimeout(timer);
-      void worker.terminate();
+      background.start("terminate-worker", worker.terminate());
     };
     const timer = setTimeout(() => {
       done();

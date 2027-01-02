@@ -5,6 +5,7 @@ import {
   type TailscaleStatus,
   tailscaleCommandSchema,
 } from "@shared/tailscale";
+import { background } from "../background";
 import { readBody } from "../connection/requestBody";
 import type { CoreDispatch } from "../dispatcher";
 import type { ShellGroups } from "../placed/shellGroups";
@@ -33,10 +34,13 @@ export function tailscaleDoor(
     ...(groups ? { crewShell: (group: number) => groups.of(group) } : {}),
   };
   return (request, response) => {
-    void answer(core.dispatch, callers, request).then((said) => {
-      response.writeHead(200, { "content-type": "application/json", Connection: "close" });
-      response.end(JSON.stringify(said));
-    });
+    background.start(
+      "answer-tailscale-door",
+      answer(core.dispatch, callers, request).then((said) => {
+        response.writeHead(200, { "content-type": "application/json", Connection: "close" });
+        response.end(JSON.stringify(said));
+      }),
+    );
   };
 }
 

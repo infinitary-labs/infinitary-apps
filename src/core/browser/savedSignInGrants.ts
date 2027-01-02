@@ -10,6 +10,7 @@ import {
   type TaskBrowserFact,
   type TaskBrowserHandle,
 } from "@shared/taskBrowser";
+import { background } from "../background";
 import { FORM_RESEND, type HostLoadOutcome } from "../host";
 import {
   addressOf,
@@ -277,7 +278,10 @@ export class SavedSignInGrants {
    */
   keptMayOpen(taskId: string, browser: Browser, url: string): boolean {
     if (this.allows(browser, url)) return true;
-    void this.core.serial(taskId, () => this.leaveKept(taskId, browser, url));
+    background.start(
+      "leave-kept-sign-in",
+      this.core.serial(taskId, () => this.leaveKept(taskId, browser, url)),
+    );
     return false;
   }
 

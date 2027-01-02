@@ -29,6 +29,7 @@ import {
 import { SSH_MESSAGE_VERSION, sshConnectionWords, sshMessageLine } from "@shared/sshConnection";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { UPDATE_RETURN_MS } from "@shared/workUpdate";
+import { background } from "../background";
 import { thisDeviceSystem } from "../platform";
 import { githubTwin } from "../update/updateSource";
 import { AddressSignIn } from "./addressSignIn";
@@ -589,7 +590,7 @@ export class RemoteLogin {
                     // must never retry an update that may already have started.
                     activity.end();
                     start();
-                    void replacing().finally(install);
+                    background.start("replace-remote-login", replacing().finally(install));
                     return true;
                   }
                   return observe(line);
@@ -940,7 +941,7 @@ export class RemoteLogin {
           clearBackstop();
           backstop = setTimeout(() => {
             timedOut = true;
-            void opened.stop();
+            background.start("stop-opened", opened.stop());
           }, backstopMs);
           backstop.unref();
         };

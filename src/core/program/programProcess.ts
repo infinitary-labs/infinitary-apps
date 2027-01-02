@@ -1,4 +1,5 @@
 import { createContext, Script } from "node:vm";
+import { runsWithTheApp } from "../background";
 import type { ProgramChildMessage, ProgramOp, ProgramParentMessage } from "./programProtocol";
 
 /**
@@ -137,7 +138,7 @@ port.listen((message) => {
   if (message.type === "run") {
     if (started) return;
     started = true;
-    void run(message.script, message.args);
+    runsWithTheApp("run-program-process", run(message.script, message.args));
     return;
   }
   const resolve = waiting.get(message.id);

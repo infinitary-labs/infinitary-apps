@@ -1,4 +1,5 @@
 import { saidLine } from "@shared/i18n/said";
+import { background } from "../background";
 import { AutoSavedResets, type SavedResetModels } from "../codex/autoSavedResets";
 import {
   lateSavedResetCalls,
@@ -89,7 +90,7 @@ export function startHomeCredits(options: {
         deviceSignIns.setUseSavedResets(deviceId, accountId, on, signIn),
     },
     note: (fact) => broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
-    recheck: () => void quota.refresh("demand"),
+    recheck: () => background.start("refresh-quota", quota.refresh("demand")),
     used: (accountId, deviceId) =>
       cards.withdrawHostCard(creditsOfferCardId(accountId, deviceId), "saved-reset-used"),
   });
@@ -114,12 +115,13 @@ export function startHomeCredits(options: {
   const onSpentAt = (piProviders: string[], deviceId?: string, accountId?: string) => {
     creditsCards.spentAt(piProviders, deviceId, accountId);
     // i18n-exempt: a fact served to the decision model, not shown to a person
-    void autoSavedResets.spentAt(piProviders, "crew task", deviceId);
+    background.start("spent-at", autoSavedResets.spentAt(piProviders, "crew task", deviceId));
   };
   const onCreditsAt = (piProviders: string[], deviceId?: string) =>
     // i18n-exempt: a fact served to the decision model, not shown to a person
-    void autoSavedResets.spentAt(piProviders, "crew task", deviceId);
-  const savedResetsSpent = (accountId: string) => void autoSavedResets.spentHere(accountId);
+    background.start("spent-at", autoSavedResets.spentAt(piProviders, "crew task", deviceId));
+  const savedResetsSpent = (accountId: string) =>
+    background.start("spent-here", autoSavedResets.spentHere(accountId));
   const onDeviceCredits = (deviceId: string) => {
     creditsCards.readThere(deviceId);
     autoSavedResets.read(deviceId);

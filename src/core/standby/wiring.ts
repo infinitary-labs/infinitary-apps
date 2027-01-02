@@ -24,6 +24,7 @@ import {
   standbyPeersOrders,
 } from "@shared/standbyPeers";
 import { unreadNames } from "@shared/standbyUnread";
+import { background } from "../background";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import type { CoreServices } from "../coreServices";
 import { dialHome } from "../devices/dial";
@@ -153,7 +154,7 @@ export function standbyCopies(
     },
     inReach: (deviceId) => workDevices.inReach(deviceId),
     addressesChanged: () => {
-      void workDevices.tellRoutes();
+      background.start("tell-routes", workDevices.tellRoutes());
       emit("inf:standby:views", views());
     },
     speaksCopy: (deviceId) => speaks(deviceId, STANDBY_CHANGE),
@@ -216,7 +217,7 @@ export function standbyCopies(
       const found = computer(deviceId);
       if (!found || (kindsKnown && !found.runsWork)) stream.forget(deviceId);
     }
-    void secrets.sweep();
+    background.start("sweep-secrets", secrets.sweep());
   };
   const views = (): StandbyViews => {
     const second = watch.twoHomes();
@@ -281,7 +282,10 @@ export function standbyCopies(
   };
   // A first mate started from a copy takes the secrets sealed to this
   // computer's own lock first, before any sealing of its own.
-  void secrets.adopt().then(() => sweep());
+  background.start(
+    "adopt",
+    secrets.adopt().then(() => sweep()),
+  );
   keepWayBack();
   stream.start();
   watch.start();
@@ -292,7 +296,7 @@ export function standbyCopies(
   services.settledBeforeAct.follow(() => stream.settled());
   const stopHearing = subscribe((channel) => {
     if (channel === "inf:devices") sweep();
-    if (channel === "inf:secrets:changed") void secrets.seal();
+    if (channel === "inf:secrets:changed") background.start("seal", secrets.seal());
   });
   const missingSignIns = async (deviceId: string) => {
     const there = await services.deviceSignIns.signInsOf(deviceId).catch(() => null);
@@ -340,7 +344,7 @@ export function standbyCopies(
       stream.name(deviceId, on);
       keepWayBack();
       if (!on) {
-        void secrets.sweep();
+        background.start("sweep-secrets", secrets.sweep());
         return { ok: true, text: STANDBY_WORDS.stopped(name) };
       }
       // Its own sign-ins are made once, from this window (decision of the plan).

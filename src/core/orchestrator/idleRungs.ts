@@ -1,6 +1,7 @@
 import { type CardPlace, keepsCaptainTurn, shownToCaptain } from "@shared/cardPlace";
 import { cardWord } from "@shared/cards";
 import type { WorkWait } from "@shared/recovery";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmateAsk, TaskRecord } from "../storage/taskRecords";
@@ -384,11 +385,14 @@ export class IdleRungs {
         : `idle with nothing running, nothing queued and ${note ? "only a note" : "no card"} up; nudged the crewmate.`,
       "idle-nudge",
       () => {
-        void this.host.steer(record.id, nudge).catch((caught: unknown) => {
-          // The nudge could not go (no conversation to resume): the ladder
-          // climbs to the Firstmate on its own clock regardless.
-          console.warn("[crew] idle nudge not delivered:", caught);
-        });
+        background.start(
+          "steer",
+          this.host.steer(record.id, nudge).catch((caught: unknown) => {
+            // The nudge could not go (no conversation to resume): the ladder
+            // climbs to the Firstmate on its own clock regardless.
+            console.warn("[crew] idle nudge not delivered:", caught);
+          }),
+        );
       },
     );
   }

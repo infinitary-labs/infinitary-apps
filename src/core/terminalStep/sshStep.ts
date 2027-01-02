@@ -10,6 +10,7 @@ import {
   singlePassword,
 } from "@shared/adminStep";
 import { REMOTE_LOGIN_TIME_LIMIT_MS } from "@shared/remoteLogin";
+import { background } from "../background";
 import { hostTrustSshOptions, knownHostsLine } from "../devices/hostTrust";
 import { type OwnKey, ownKeySshOptions } from "../devices/ownKey";
 import { runSsh, SSH_FAILED, SSH_OPTIONS, type SshProgram, type SshResult } from "../devices/ssh";
@@ -162,7 +163,7 @@ export async function sshStep(
             }
             if (asked && !typed) {
               typed = true;
-              void writeSecret(secret, sink).catch(close);
+              background.start("write-secret", writeSecret(secret, sink).catch(close));
               return;
             }
           }
@@ -176,7 +177,7 @@ export async function sshStep(
           // i18n-exempt: sudo-rs's C-locale password prompt, never displayed
           if (line !== prompt && line !== `[sudo: ${prompt}] Password: `) return;
           sent = true;
-          void writeSecret(secret, sink).catch(close);
+          background.start("write-secret", writeSecret(secret, sink).catch(close));
           secret.fill(0);
         },
         onLine: (line, activity) => {
@@ -186,18 +187,21 @@ export async function sshStep(
             activity.end();
             ready = true;
             secret.fill(0);
-            void authorize()
-              .then((ok) => {
-                if (!ok) changed = true;
-                else if (sink?.writable) {
-                  permitted = true;
-                  sink.write(`run:${id}\n`);
-                }
-              })
-              .catch(() => {
-                changed = true;
-              })
-              .finally(close);
+            background.start(
+              "authorize",
+              authorize()
+                .then((ok) => {
+                  if (!ok) changed = true;
+                  else if (sink?.writable) {
+                    permitted = true;
+                    sink.write(`run:${id}\n`);
+                  }
+                })
+                .catch(() => {
+                  changed = true;
+                })
+                .finally(close),
+            );
           }
           return false;
         },

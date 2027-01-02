@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { UnremovedMounts } from "@shared/folderMounts";
 import type { KeptFilesKeep } from "@shared/keptFiles";
+import { background } from "../background";
 import { removeStaging } from "../session/stagingFolders";
 import type { KeptWorkingFiles } from "./keptWorkingFiles";
 import { keptLeftoversNote } from "./keptWorkingFiles";
@@ -149,7 +150,7 @@ export class ClosedTaskFiles {
           (record.closedAt ?? 0) >= this.lastPassAt
         );
       });
-      if (closedSince) void this.requestPass();
+      if (closedSince) background.start("request-pass", this.requestPass());
     });
   }
 

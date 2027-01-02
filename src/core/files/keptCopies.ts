@@ -7,6 +7,7 @@ import {
   cardFileStoredName,
   cardFileTask,
 } from "@shared/cardFiles";
+import { background } from "../background";
 import { openFound } from "./noFollow";
 
 /** The bytes of one piece of a kept copy of `size` bytes, from `offset`. */
@@ -81,9 +82,12 @@ export class KeptCopies {
     if (held?.stamp === stamp) return held.sha256;
     const fresh = { stamp, sha256: sha256Of(handle) };
     this.hashed.set(copy, fresh);
-    fresh.sha256.catch(() => {
-      if (this.hashed.get(copy) === fresh) this.hashed.delete(copy);
-    });
+    background.start(
+      "forget-failed-copy-hash",
+      fresh.sha256.catch(() => {
+        if (this.hashed.get(copy) === fresh) this.hashed.delete(copy);
+      }),
+    );
     return fresh.sha256;
   }
 }

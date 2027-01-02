@@ -1,6 +1,7 @@
 import type { CutOffClass } from "@shared/authFailure";
 import type { AccountBudget } from "@shared/budget";
 import type { GatewayRefusal } from "@shared/claudeAccess";
+import { background } from "../background";
 import type { AccountStop } from "../quota/accountStops";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { IdleLadderHost } from "./idleLadder";
@@ -465,16 +466,19 @@ export class AccountHolds {
         }
       }),
     );
-    void moves
-      .then((found) => {
-        this.reading.delete(once);
-        if (this.host.disposed?.()) return;
-        this.spentMoves.set(once, new Map([...read, ...found]));
-        this.checkCutOffs();
-        // The wake took them; a cut-off that ended meanwhile sends none.
-        if (!this.reading.has(once)) this.spentMoves.delete(once);
-      })
-      .catch((caught) => console.warn("[crew] a cut-off's wake could not be sent:", caught));
+    background.start(
+      "after-moves-read",
+      moves
+        .then((found) => {
+          this.reading.delete(once);
+          if (this.host.disposed?.()) return;
+          this.spentMoves.set(once, new Map([...read, ...found]));
+          this.checkCutOffs();
+          // The wake took them; a cut-off that ended meanwhile sends none.
+          if (!this.reading.has(once)) this.spentMoves.delete(once);
+        })
+        .catch((caught) => console.warn("[crew] a cut-off's wake could not be sent:", caught)),
+    );
     return undefined;
   }
 

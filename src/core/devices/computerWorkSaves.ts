@@ -1,6 +1,7 @@
 import { type DeviceView, deviceLabel, wordedDeviceLabel } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
+import { background } from "../background";
 import { QUIT_SETTLE_MS } from "../orchestrator/crewRuntime";
 import type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
 
@@ -108,7 +109,10 @@ export class ComputerWorkSaves {
       if (outcome === "saved") return "saved";
       if (outcome === "withdrawn") return "later";
       if (how.atLimit === "go-on") {
-        saving.catch(() => {});
+        background.start(
+          "mark-work-save-handled",
+          saving.catch(() => {}),
+        );
         return "saved";
       }
       // The cut turns end within a quit's settle time; one whose end never
@@ -123,7 +127,10 @@ export class ComputerWorkSaves {
         return "saved";
       } finally {
         stopSettle();
-        saving.catch(() => {});
+        background.start(
+          "mark-work-save-handled",
+          saving.catch(() => {}),
+        );
         own.controller.abort();
       }
     } catch (caught) {

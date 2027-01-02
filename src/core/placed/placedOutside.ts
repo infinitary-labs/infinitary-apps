@@ -1,6 +1,7 @@
 import { OUTSIDE_FILES_STAY_CHANGE } from "@shared/savedOutsideData";
 import { type WorkOrderResponse, workOrders } from "@shared/work";
 import { crewStore, removeStore, standsStore } from "../antigravity/antigravityHomes";
+import { background } from "../background";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import {
@@ -172,7 +173,10 @@ export async function deleteOutside(
   // Let go of there or not known: this Mac opens it again, routed; words given back then go. One
   // that changed no file of its record stands: only what was saved beside it changed.
   else if (session && (!answer || answer.reopen || answer.files.length > 0))
-    void reach.reopen(placed, session, deviceId).then(() => reach.host()?.caughtUp([placed.task]));
+    background.start(
+      "reopen",
+      reach.reopen(placed, session, deviceId).then(() => reach.host()?.caughtUp([placed.task])),
+    );
   if (placed.reopening === held) placed.reopening = before;
   cleaned(session && answer?.storeWent ? false : (placed.reopening ?? true));
   // A wait for that computer's update ends: what it holds is refused now.

@@ -9,6 +9,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import { keepsOneAccount } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
+import { background } from "../background";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { processRoots } from "../placed/processRoots";
@@ -442,7 +443,7 @@ export class AntigravitySession implements ModelSession {
       };
       this.turn = turn;
       this.deps.onTurn?.(true);
-      void this.run(turn, text, images);
+      background.start("run-antigravity-session", this.run(turn, text, images));
     });
   }
 
@@ -489,7 +490,8 @@ export class AntigravitySession implements ModelSession {
     live.acp.notify("session/cancel", { sessionId: live.sessionId });
     const timer = setTimeout(() => {
       // The program did not end the turn: stop it, and its exit ends the turn.
-      if (this.turn === turn && this.live === live) void live.acp.close(500);
+      if (this.turn === turn && this.live === live)
+        background.start("close-acp", live.acp.close(500));
     }, this.deps.cancelGraceMs ?? CANCEL_GRACE_MS);
     timer.unref?.();
   }
@@ -510,11 +512,14 @@ export class AntigravitySession implements ModelSession {
     this.live = undefined;
     this.staging?.release();
     this.shells.close();
-    void (async () => {
-      await this.attaching?.catch(() => undefined);
-      await Promise.all([live?.acp.close(), this.live?.acp.close(), this.toolServer.stop()]);
-      this.retirement.resolve();
-    })();
+    background.start(
+      "dispose-antigravity-session",
+      (async () => {
+        await this.attaching?.catch(() => undefined);
+        await Promise.all([live?.acp.close(), this.live?.acp.close(), this.toolServer.stop()]);
+        this.retirement.resolve();
+      })(),
+    );
   }
 
   closed(): Promise<void> {
@@ -1031,7 +1036,10 @@ export class AntigravitySession implements ModelSession {
               ? undefined
               : agyNotEnabled(result, this.own, CLAUDE_SEAT_TOOL_SERVER);
           if (cut) {
-            void this.abort(ANTIGRAVITY_WORDS.toolCut(cut));
+            background.start(
+              "abort-antigravity-session",
+              this.abort(ANTIGRAVITY_WORDS.toolCut(cut)),
+            );
             return;
           }
           // The model's next request follows the tool's answer.
@@ -1060,7 +1068,7 @@ export class AntigravitySession implements ModelSession {
     turn.streamed = 0;
     const cap = this.spec.bounds?.request?.maxModelTurns;
     if (cap !== undefined && cap > 0 && turn.requests > cap) {
-      void this.abort(modelTurnsErrorMessage(cap));
+      background.start("abort-antigravity-session", this.abort(modelTurnsErrorMessage(cap)));
       return false;
     }
     return true;
@@ -1071,7 +1079,7 @@ export class AntigravitySession implements ModelSession {
     turn.streamed += text.length;
     const cap = this.spec.bounds?.request?.maxOutputTokens;
     if (cap !== undefined && cap > 0 && turn.streamed > cap * CHARS_PER_OUTPUT_TOKEN) {
-      void this.abort(outputCapErrorMessage(cap));
+      background.start("abort-antigravity-session", this.abort(outputCapErrorMessage(cap)));
     }
   }
 
@@ -1099,7 +1107,7 @@ export class AntigravitySession implements ModelSession {
       this.finish(turn, { error: antigravityModelRefusal(known) });
     }
     this.live = undefined;
-    void live.acp.close(500);
+    background.start("close-acp", live.acp.close(500));
   }
 
   // ---- a turn -----------------------------------------------------------------

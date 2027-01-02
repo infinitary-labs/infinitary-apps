@@ -12,6 +12,7 @@ import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
 import { savedRunsIn } from "@shared/runsIn";
 import type { StayActor } from "@shared/stayDoors";
 import type { MoveOptions, TaskView } from "@shared/tasks";
+import { background } from "../background";
 import { computerBehind } from "../connection/contractChanges";
 import { notEntered } from "../environments/runtimeFacts";
 import { hostPlatform } from "../platform";
@@ -453,7 +454,7 @@ export class TaskMoves {
       this.carrying.delete(taskId);
       return { ok: false, text: stopped.text || noSwitchWaiting(handle) };
     }
-    void this.runWaitingSwitch(taskId);
+    background.start("run-waiting-switch", this.runWaitingSwitch(taskId));
     return ok;
   }
 
@@ -570,7 +571,7 @@ export class TaskMoves {
     const ended = () => {
       if (this.carriedOn.get(taskId) === run) this.carriedOn.delete(taskId);
     };
-    run.then(ended, ended);
+    background.start("end-carried-move", run.then(ended, ended));
     return run;
   }
 
@@ -752,7 +753,7 @@ export class TaskMoves {
       this.waitForTurn(taskId, ask, offeringKey(choice));
       return { ok: true, text: `${handle} moves to ${to} once its crewmate's turn ends.` };
     }
-    void this.runMove(taskId, ask);
+    background.start("run-move", this.runMove(taskId, ask));
     return {
       ok: true,
       text: `Moving ${handle} to ${to}; it keeps its key, branch and working copy.`,
@@ -956,7 +957,7 @@ export class TaskMoves {
       if (this.switches.get(taskId)?.run === run) this.switches.delete(taskId);
       this.host.broadcastCrewCounts();
     };
-    run.then(ended, ended);
+    background.start("end-task-move", run.then(ended, ended));
     this.host.broadcastCrewCounts();
     return run;
   }

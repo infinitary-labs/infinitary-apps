@@ -1,4 +1,5 @@
 import type { Said } from "@shared/i18n/said";
+import { background } from "../background";
 
 /**
  * Crew work on a Claude account that ran out moves by itself
@@ -64,10 +65,13 @@ export class ClaudeRunoutMoves {
         const to = this.options.target(task.id, account.id);
         if (!to) continue;
         this.inFlight.add(task.id);
-        void this.options
-          .move(task.id, to, { fromLabel: account.label })
-          .catch((error) => this.options.failed(task.id, account.label, error))
-          .finally(() => this.inFlight.delete(task.id));
+        background.start(
+          "move-claude-task",
+          this.options
+            .move(task.id, to, { fromLabel: account.label })
+            .catch((error) => this.options.failed(task.id, account.label, error))
+            .finally(() => this.inFlight.delete(task.id)),
+        );
       }
     }
   }

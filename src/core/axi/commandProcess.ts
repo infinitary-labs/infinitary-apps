@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import type {
   AxiCallMessage,
@@ -101,9 +102,12 @@ export class CommandProcess {
     if (!command) return;
     if (message.type === "call") {
       const { run, id } = message;
-      void command.call(message).then((reply) => {
-        if (its.commands.has(run)) this.post(its, { type: "result", run, id, reply });
-      });
+      background.start(
+        "run-called-command",
+        command.call(message).then((reply) => {
+          if (its.commands.has(run)) this.post(its, { type: "result", run, id, reply });
+        }),
+      );
       return;
     }
     its.commands.delete(message.run);

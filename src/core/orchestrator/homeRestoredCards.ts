@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { background } from "../background";
 import type { Inbox } from "../integrations/providers/inbox";
 import { tellMemoryStop } from "../memoryStop";
 import type { RunNote } from "../runNote";
@@ -33,11 +34,14 @@ export function settleRestoredCards({
   // old news, and only cards born after this moment ping.
   notifier.observe(supervisor.cards.ended.stack());
   // Why the run before this one ended, when Linux stopped it for memory (docs/helper/memory-guard.md).
-  void tellMemoryStop({
-    previous: runNote.previous,
-    computer: homeName,
-    addNote: (...note) => supervisor.cards.hostCards.addSystemNoteCard(...note),
-  });
+  background.start(
+    "tell-memory-stop",
+    tellMemoryStop({
+      previous: runNote.previous,
+      computer: homeName,
+      addNote: (...note) => supervisor.cards.hostCards.addSystemNoteCard(...note),
+    }),
+  );
   // The old name's warning card, once per folder (docs/integrations.md, "The inbox").
   integrationInbox.warnOldNameThrough((card) => supervisor.cards.hostCards.raiseHostCard(card));
 }

@@ -37,6 +37,7 @@ import { NamedSignIns } from "../accounts/namedSignIns";
 import { SignInFlows } from "../accounts/signInFlows";
 import { oneAntigravityRow } from "../antigravity/oneAccount";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
+import { background } from "../background";
 import { accountWords } from "../codex/savedResets";
 import type { ComputerSignInsSide } from "../computers/computers";
 import { FORGE_ACCOUNTS, FORGE_COMMIT_IDENTITY } from "../connection/cardCompatibility";
@@ -278,7 +279,7 @@ export class DeviceSignIns {
   read(): DeviceSignInsView[] {
     for (const device of this.computers())
       if (!this.said.has(device.id) && this.options.work.inReach(device.id))
-        void this.ask(device.id);
+        background.start("ask-device-sign-ins", this.ask(device.id));
     return this.view();
   }
 
@@ -695,9 +696,12 @@ export class DeviceSignIns {
         () => {},
       );
       this.customChecks.set(deviceId, settled);
-      void settled.then(() => {
-        if (this.customChecks.get(deviceId) === settled) this.customChecks.delete(deviceId);
-      });
+      background.start(
+        "forget-custom-check",
+        settled.then(() => {
+          if (this.customChecks.get(deviceId) === settled) this.customChecks.delete(deviceId);
+        }),
+      );
       return turn;
     }
     return this.send(deviceId, channel, args, who);
@@ -1110,13 +1114,16 @@ export class DeviceSignIns {
       if (this.customSent.get(deviceId) === key) continue;
       this.customSent.set(deviceId, key);
       this.customSending.add(deviceId);
-      void this.options.work
-        .ask(deviceId, "inf:sign-ins:custom-definitions", [share])
-        .catch(() => undefined)
-        .finally(() => {
-          this.customSending.delete(deviceId);
-          this.sendCustomDefinitions();
-        });
+      background.start(
+        "ask-work",
+        this.options.work
+          .ask(deviceId, "inf:sign-ins:custom-definitions", [share])
+          .catch(() => undefined)
+          .finally(() => {
+            this.customSending.delete(deviceId);
+            this.sendCustomDefinitions();
+          }),
+      );
     }
   }
 
@@ -1488,12 +1495,15 @@ export class DeviceSignIns {
               : `${this.who(contact.deviceId)} reconnected, so the earlier sign-in stopped. Try signing in again.`,
         });
       if (contact.contact === "in-reach")
-        void this.options.work
-          .ask(contact.deviceId, "inf:sign-ins:cancel", [{ signInId }])
-          .catch(() => {});
+        background.start(
+          "ask-work",
+          this.options.work
+            .ask(contact.deviceId, "inf:sign-ins:cancel", [{ signInId }])
+            .catch(() => {}),
+        );
     }
     if (contact.contact === "in-reach" && this.said.has(contact.deviceId))
-      void this.ask(contact.deviceId);
+      background.start("ask-device-sign-ins", this.ask(contact.deviceId));
     this.push();
   }
 
@@ -1554,7 +1564,7 @@ export class DeviceSignIns {
           ? previous.accountId === flow.accountId && previous.phase === "ended"
           : !this.uses.has(id)
       )
-        void this.cancel(id);
+        background.start("cancel-device-sign-ins", this.cancel(id));
     }
     this.running.set(flow.signInId, flow);
     this.push();

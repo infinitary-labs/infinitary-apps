@@ -1,6 +1,7 @@
 import { type CoreInvokeChannel, parseInvokeRequest } from "@shared/ipc";
 import type { CallLive } from "@shared/liveVoice";
 import type { TaskBrowserFrame, TaskBrowserSize, TaskBrowserWatch } from "@shared/taskBrowser";
+import { background } from "../background";
 import {
   type BrowserWatchWants,
   type PagePicture,
@@ -160,7 +161,7 @@ export class BrowserViews {
     const watch: Watch = {
       sink: (picture, paced) => {
         if (paced) pace.push(picture);
-        else void viewer.show({ taskId, ...picture });
+        else background.start("show-viewer", viewer.show({ taskId, ...picture }));
       },
       unwatch: () => undefined,
       pace,

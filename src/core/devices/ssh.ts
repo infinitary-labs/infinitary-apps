@@ -3,6 +3,7 @@ import { chmodSync, mkdtempSync, rmSync } from "node:fs";
 import { join, win32 } from "node:path";
 import type { Writable } from "node:stream";
 import { cutTextEnd } from "@shared/textCut";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { findOnPath } from "../userBin";
@@ -227,7 +228,10 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
       if (idle) clearTimeout(idle);
       if (force) clearTimeout(force);
       child.stdin?.destroy();
-      void input.finally(() => resolve({ code, stdout, stderr, ...(stopped ? { stopped } : {}) }));
+      background.start(
+        "resolve-ssh-run",
+        input.finally(() => resolve({ code, stdout, stderr, ...(stopped ? { stopped } : {}) })),
+      );
     };
     child.once("error", (error) => {
       stderr += `\n${error.message}`;
@@ -460,9 +464,12 @@ function within(promise: Promise<unknown>, ms: number): Promise<boolean> {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(false), ms);
     timer.unref?.();
-    void promise.then(() => {
-      clearTimeout(timer);
-      resolve(true);
-    });
+    background.start(
+      "await-ssh-exit",
+      promise.then(() => {
+        clearTimeout(timer);
+        resolve(true);
+      }),
+    );
   });
 }

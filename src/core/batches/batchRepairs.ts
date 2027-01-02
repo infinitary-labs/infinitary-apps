@@ -7,6 +7,7 @@ import type {
 } from "@shared/batches";
 import { englishOf, type Said, wordSaid } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
+import { background } from "../background";
 import type { BatchFailureLog } from "./failureLog";
 import {
   answerHeldBatch,
@@ -55,9 +56,10 @@ export abstract class BatchRepairs {
   protected abstract label(repo: RepoView, open: OpenBatch): string;
 
   protected startRun(repoId: string, start: () => Promise<void>): void {
-    void this.turns
-      .job(repoId, start)
-      .catch((caught: unknown) => this.failures.run(repoId, caught));
+    background.start(
+      "run-batch-repair",
+      this.turns.job(repoId, start).catch((caught: unknown) => this.failures.run(repoId, caught)),
+    );
   }
 
   /** What the held batch does with `taskId`'s declared fix as it stands (`declaredRun`). */
@@ -111,8 +113,11 @@ export abstract class BatchRepairs {
   markRepair(repoId: string, taskId: string): string | undefined {
     const refused = fileRepair(this.repairAnswers, repoId, taskId);
     if (refused === undefined)
-      void this.serial(repoId, "write", async () => {}).catch((caught: unknown) =>
-        this.failures.turn(repoId, caught),
+      background.start(
+        "mark-batch-repair",
+        this.serial(repoId, "write", async () => {}).catch((caught: unknown) =>
+          this.failures.turn(repoId, caught),
+        ),
       );
     return refused;
   }

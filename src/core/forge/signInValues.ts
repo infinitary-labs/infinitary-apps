@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
+import { background } from "../background";
 import type { IntegrationKeys } from "../integrations/secrets";
 import type { SecretBroker } from "../secrets/brokers";
 import type { CustodyRead, SecretCustody } from "../secrets/custody";
@@ -216,7 +217,7 @@ export function startHomeSignIns(
     return;
   }
   signIns.keepValuesIn(home);
-  if (!paused) void signIns.move();
+  if (!paused) background.start("move-sign-ins", signIns.move());
 }
 
 /** The one custody slot the sealing key lives in, beside the standby lock's. */

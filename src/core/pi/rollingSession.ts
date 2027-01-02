@@ -908,12 +908,15 @@ export class PiRollingSession implements ModelSession {
       if (!stop.cut) end("withdrawn");
     };
     signal?.addEventListener("abort", withdraw, { once: true });
-    void Promise.all(finishes)
-      .then(() => this.session.waitForIdle())
-      .then(
-        () => end("stopped"),
-        () => end("stopped"),
-      );
+    background.start(
+      "stop-pi-safely",
+      Promise.all(finishes)
+        .then(() => this.session.waitForIdle())
+        .then(
+          () => end("stopped"),
+          () => end("stopped"),
+        ),
+    );
     this.checkStop();
     return promise;
   }
@@ -930,7 +933,10 @@ export class PiRollingSession implements ModelSession {
     stop.cut = true;
     stop.options.waiting?.([]);
     this.keptSteers.push(...this.session.clearQueue().steering);
-    void this.abort().catch(() => {});
+    background.start(
+      "abort-rolling-session",
+      this.abort().catch(() => {}),
+    );
   }
 
   /** Nothing is held between turns: an in-process session has no client to let go of. */
@@ -963,7 +969,10 @@ export class PiRollingSession implements ModelSession {
     if (this.letGo) return;
     this.letGo = true;
     this.asking?.abort();
-    void this.session.abort().catch(() => {});
+    background.start(
+      "abort-session",
+      this.session.abort().catch(() => {}),
+    );
     this.release();
   }
 
@@ -988,7 +997,10 @@ export class PiRollingSession implements ModelSession {
     if (type === "tool_execution_start" || type === "tool_execution_end") this.noteShell(event);
     // A run Pi began after the safe stop's cut is cut too.
     if (this.stop?.cut && (type === "agent_start" || type === "turn_start"))
-      void this.session.abort().catch(() => {});
+      background.start(
+        "abort-session",
+        this.session.abort().catch(() => {}),
+      );
     if (type === "tool_execution_start") this.inToolBatch = true;
     if (type === "compaction_start")
       this.summaryFrom = (sentRequests.get(this.session)?.at(-1)?.seq ?? -1) + 1;
@@ -1095,7 +1107,8 @@ export class PiRollingSession implements ModelSession {
     if (cap <= 0 || stopReason === "error" || stopReason === "aborted") return;
     this.modelTurns += 1;
     const toolsRan = Array.isArray(turn.toolResults) && turn.toolResults.length > 0;
-    if (this.modelTurns >= cap && toolsRan) void this.abort(modelTurnsErrorMessage(cap));
+    if (this.modelTurns >= cap && toolsRan)
+      background.start("abort-rolling-session", this.abort(modelTurnsErrorMessage(cap)));
   }
 
   /**

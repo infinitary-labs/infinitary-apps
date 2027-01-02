@@ -27,6 +27,7 @@ import {
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
+import { background } from "../background";
 import type { HandedWrite } from "../orchestrator/keptWriteThrough";
 import type { LegacyCalls } from "../storage/outsideDataScrub";
 import {
@@ -1170,13 +1171,16 @@ Do not repeat this call; read ${name} to check what happened first.`
     // without waiting for it.
     this.removedCalls.push(...called);
     if (label && this.options.deleteOutside)
-      this.options
-        .deleteOutside(label)
-        .catch((error: unknown) =>
-          console.warn(
-            `[integrations] what agents read through ${id} could not be deleted: ${error instanceof Error ? error.message : String(error)}`,
+      background.start(
+        "delete-outside",
+        this.options
+          .deleteOutside(label)
+          .catch((error: unknown) =>
+            console.warn(
+              `[integrations] what agents read through ${id} could not be deleted: ${error instanceof Error ? error.message : String(error)}`,
+            ),
           ),
-        );
+      );
     return this.changed();
   }
 

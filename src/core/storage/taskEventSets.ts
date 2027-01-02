@@ -1,4 +1,5 @@
 import { performance } from "node:perf_hooks";
+import { background } from "../background";
 import type { AppDatabase } from "./db";
 import { outsideMarkIn } from "./outsideDataScrub";
 import { prepared } from "./statements";
@@ -295,7 +296,7 @@ export function scheduleTaskEventSets(options: ScheduleTaskEventSetsOptions): ()
   let lastFailure: string | undefined;
   const later = (ms: number) => {
     if (cancelled) return;
-    timer = setTimeout(() => void turn(), ms);
+    timer = setTimeout(() => background.start("turn", turn()), ms);
     timer.unref?.();
   };
   const turn = async () => {

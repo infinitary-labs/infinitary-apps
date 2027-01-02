@@ -1,5 +1,6 @@
 import type { ActionActor, ActionName } from "@shared/actions";
 import type { CoreInvokeChannel } from "@shared/ipc";
+import { background } from "../background";
 import { sayHold } from "../orchestrator/commandHolds";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { ChangeTurn, duringChange } from "../storage/changeTurns";
@@ -101,9 +102,12 @@ export class ChangeLines {
       free = resolve;
     });
     this.ends.set(line, freed);
-    void freed.then(() => {
-      if (this.ends.get(line) === freed) this.ends.delete(line);
-    });
+    background.start(
+      "forget-ended-change-line",
+      freed.then(() => {
+        if (this.ends.get(line) === freed) this.ends.delete(line);
+      }),
+    );
     if (signal) sayHold(signal, () => this.behind(line));
     return new Promise<T>((resolve, reject) => {
       let dropped = false;
@@ -118,11 +122,17 @@ export class ChangeLines {
       };
       if (signal?.aborted) drop();
       else signal?.addEventListener("abort", drop, { once: true });
-      void before.then(() => {
-        signal?.removeEventListener("abort", drop);
-        if (dropped) return free();
-        this.start(line, change, work, free).then(resolve, reject);
-      });
+      background.start(
+        "run-after-change-line",
+        before.then(() => {
+          signal?.removeEventListener("abort", drop);
+          if (dropped) return free();
+          background.start(
+            "start-change-lines",
+            this.start(line, change, work, free).then(resolve, reject),
+          );
+        }),
+      );
     });
   }
 

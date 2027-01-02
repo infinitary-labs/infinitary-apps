@@ -1,4 +1,5 @@
 import { isMainThread, parentPort, Worker } from "node:worker_threads";
+import { background } from "../background";
 import { type CommandThread, commandThreads } from "./commandThreads";
 import type { AxiChildMessage, AxiParentMessage } from "./protocol";
 
@@ -58,7 +59,7 @@ function commandThread(): CommandThread {
     postMessage: (message) => thread.postMessage(message),
     onMessage: (listener) => thread.on("message", listener),
     onEnd: (listener) => thread.once("exit", listener),
-    end: () => void thread.terminate(),
+    end: () => background.start("terminate-thread", thread.terminate()),
   };
 }
 

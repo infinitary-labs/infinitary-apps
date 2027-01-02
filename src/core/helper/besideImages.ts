@@ -4,6 +4,7 @@ import type { ImageAccount, ImageGenerationChoice } from "@shared/imageGeneratio
 import { CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { PlacedSpec } from "@shared/work";
+import { background } from "../background";
 import {
   type GenerateImageInput,
   generateImage,
@@ -116,9 +117,12 @@ export function conversationImages(
         model: () => model,
         onPlanRefused: (account) => refusals.mark(account),
         recordUsage: ({ taskId: _task, ...spent }: { taskId: string } & SpentPicture) => {
-          void input.ask("inf:work:image-usage", { ...spent }).catch((error: unknown) =>
-            // i18n-exempt: a line in this computer's own log, read in English like its others
-            input.log(`a picture's usage could not be booked: ${messageOf(error)}`),
+          background.start(
+            "ask-input",
+            input.ask("inf:work:image-usage", { ...spent }).catch((error: unknown) =>
+              // i18n-exempt: a line in this computer's own log, read in English like its others
+              input.log(`a picture's usage could not be booked: ${messageOf(error)}`),
+            ),
           );
         },
       },

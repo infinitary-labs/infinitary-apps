@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { background } from "../background";
 import { hostPlatform } from "../platform";
 import { CuaDriver } from "./cuaDriver";
 import { readMacApps } from "./macApps";
@@ -31,10 +32,13 @@ export function startComputerUse(
     ownPids: [process.pid, process.ppid],
   });
   const tend = () =>
-    void owner.tend().catch((error: unknown) => {
-      // i18n-exempt: a line in the app's log
-      console.warn(`[computer-use] the watch failed and looks again: ${String(error)}`);
-    });
+    background.start(
+      "tend",
+      owner.tend().catch((error: unknown) => {
+        // i18n-exempt: a line in the app's log
+        console.warn(`[computer-use] the watch failed and looks again: ${String(error)}`);
+      }),
+    );
   tend();
   options.onPolicy(tend);
   const timer = setInterval(tend, TEND_MS);

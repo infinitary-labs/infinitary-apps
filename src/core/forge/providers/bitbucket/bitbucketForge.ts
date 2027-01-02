@@ -5,6 +5,7 @@ import type { ForgeProject } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PresentationDestination } from "@shared/presentationDestination";
 import { type PullReviewer, reviewHolds } from "@shared/pullReview";
+import { background } from "../../../background";
 import type { ForgeApi } from "../../api";
 import type { ForgeComment, ForgePullComment } from "../../forge";
 import {
@@ -1113,9 +1114,12 @@ export class BitbucketForge implements Forge {
         return user.account_id;
       },
     );
-    this.viewer.catch(() => {
-      this.viewer = undefined;
-    });
+    background.start(
+      "forget-failed-viewer",
+      this.viewer.catch(() => {
+        this.viewer = undefined;
+      }),
+    );
     return this.viewer;
   }
 

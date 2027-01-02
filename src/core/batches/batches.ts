@@ -22,6 +22,7 @@ import {
 import { checkSnapshotSummary, checksThatRan } from "@shared/checkSnapshot";
 import { englishOf, type Said, wordSaid } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
+import { background } from "../background";
 import {
   type Forge,
   type ForgeChange,
@@ -423,7 +424,7 @@ export class Batches extends BatchRepairs {
         this.ahead.send(repo, tipHead(tip));
         this.stories.sendAhead(repo, membersOf(tip), this.options.forgeFor(repo));
       },
-      tried: ({ id }) => this.outsideAsks(() => void this.pass(id)),
+      tried: ({ id }) => this.outsideAsks(() => background.start("pass-batches", this.pass(id))),
       runFailed: (repoId, caught) => this.failures.practice(repoId, caught),
       kept: (repo) => this.ahead.kept(repo),
     });
@@ -431,7 +432,8 @@ export class Batches extends BatchRepairs {
       ...besideThePass,
       options,
       label: (repo, open) => this.label(repo, open),
-      written: (repoId) => this.outsideAsks(() => void this.pass(repoId)),
+      written: (repoId) =>
+        this.outsideAsks(() => background.start("pass-batches", this.pass(repoId))),
     });
     this.merges = new BatchMerges({
       options,
@@ -606,7 +608,7 @@ export class Batches extends BatchRepairs {
       return enqueue(record, candidate);
     });
     this.practice.endEarly(repoId, change);
-    void this.pass(repoId);
+    background.start("pass-batches", this.pass(repoId));
   }
 
   /**
@@ -617,8 +619,11 @@ export class Batches extends BatchRepairs {
   tryEarly(repoId: string, change: BatchChange): void {
     const repo = this.options.repos.get(repoId);
     if (!repo || !this.options.practice) return;
-    void outsideTurn(() => this.practice.tryEarly(repo, change)).catch((caught: unknown) =>
-      this.failures.practice(repoId, caught),
+    background.start(
+      "try-batch-early",
+      outsideTurn(() => this.practice.tryEarly(repo, change)).catch((caught: unknown) =>
+        this.failures.practice(repoId, caught),
+      ),
     );
   }
 
@@ -644,7 +649,7 @@ export class Batches extends BatchRepairs {
       return JSON.stringify(next) === JSON.stringify(record) ? record : next;
     });
     if (left) this.options.leftLine?.(left);
-    if (changed) void this.pass(repoId);
+    if (changed) background.start("pass-batches", this.pass(repoId));
   }
 
   /**
@@ -710,7 +715,7 @@ export class Batches extends BatchRepairs {
     const told = fix ? confirmedRun(this.trials, repoId, fix, sameFiles) : {};
     // A held batch's declared fix starts the batch's own checks with it (`startTrial`).
     if (fix) this.startRun(repoId, () => startTrial(this.trials, repoId, fix));
-    if (changed || member) void this.pass(repoId);
+    if (changed || member) background.start("pass-batches", this.pass(repoId));
     return { ...told, ...(restarts ? { restartsChecks: true as const } : {}) };
   }
 
@@ -760,7 +765,11 @@ export class Batches extends BatchRepairs {
       newBranch: (repo, name) => this.newBranch(repo, name),
       opensBatch: (repo, record, result, push, forge) =>
         this.pushedBatch(repo, record, result, push, forge, { opensOnly: true }),
-      goesOn: (repoId) => void this.outsideAsks(() => this.pass(repoId)),
+      goesOn: (repoId) =>
+        background.start(
+          "outside-asks",
+          this.outsideAsks(() => this.pass(repoId)),
+        ),
     };
   }
 
@@ -969,8 +978,11 @@ export class Batches extends BatchRepairs {
     lap("excluded");
     // The tip tries each waiting change, on the open batch's version too, outside this turn.
     if (this.options.practice)
-      void outsideTurn(() => this.practice.run(repo)).catch((caught: unknown) =>
-        this.failures.practice(repoId, caught),
+      background.start(
+        "run-batch-practice",
+        outsideTurn(() => this.practice.run(repo)).catch((caught: unknown) =>
+          this.failures.practice(repoId, caught),
+        ),
       );
     else await this.rebuilds.tryLine(repo);
     this.clashesEnded(repoId);

@@ -7,6 +7,7 @@ import {
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
+import { background } from "../background";
 import type { IntegrationKeys } from "../integrations/secrets";
 import type { SecretBroker } from "../secrets/brokers";
 import { canonical, sha256 } from "../secrets/custody";
@@ -69,7 +70,11 @@ export function startCustomApiKeys(deps: CustomApiKeysDeps): void {
       }
     },
     // One refused now is left unnamed: Secrets forgets it when it next opens.
-    forget: (ref) => void keys.forgetHidden(ref).catch(() => false),
+    forget: (ref) =>
+      background.start(
+        "forget-hidden",
+        keys.forgetHidden(ref).catch(() => false),
+      ),
   });
 }
 

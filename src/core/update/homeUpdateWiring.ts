@@ -4,6 +4,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { OWN_WINDOW_WORDS, type OwnWindowAsk } from "@shared/ownWindow";
 import type { UpdateChannel, UpdateStatus } from "@shared/update";
 import { askingView } from "../askedFromAView";
+import { background } from "../background";
 import type { CoreServices } from "../coreServices";
 import type { CoreDispatcherOptions } from "../dispatcher";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
@@ -50,18 +51,21 @@ function followWindowUpdates(
     if (asking || !ownWindow.open()) return;
     asking = true;
     askedAt = now;
-    void askWindow(
-      services,
-      ownWindow,
-      { kind: "update", step: "status" },
-      { ms: WINDOW_STATUS_ANSWER_MS, words: OWN_WINDOW_WORDS.windowLeft },
-    )
-      .catch(() => {
-        // It left or gave no answer: the next pass asks the window open then.
-      })
-      .finally(() => {
-        asking = false;
-      });
+    background.start(
+      "ask-window",
+      askWindow(
+        services,
+        ownWindow,
+        { kind: "update", step: "status" },
+        { ms: WINDOW_STATUS_ANSWER_MS, words: OWN_WINDOW_WORDS.windowLeft },
+      )
+        .catch(() => {
+          // It left or gave no answer: the next pass asks the window open then.
+        })
+        .finally(() => {
+          asking = false;
+        }),
+    );
   };
   ownWindow.onHere = () => ask(services.ticker.now());
   services.ticker.register("window-update-status", TICK_PERIOD_MS, (now) => {

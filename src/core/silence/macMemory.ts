@@ -1,5 +1,6 @@
 import { statfs } from "node:fs/promises";
 import koffi from "koffi";
+import { background } from "../background";
 import type { Program, ProgramKey } from "./memoryRule";
 
 /**
@@ -161,13 +162,16 @@ function freeDiskAsked(): () => number | null {
     answer = null;
     if (!asking) {
       asking = true;
-      void freeOn(SWAP_VOLUME)
-        .catch(() => freeOn("/"))
-        .catch(() => null)
-        .then((bytes) => {
-          answer = bytes;
-          asking = false;
-        });
+      background.start(
+        "free-on",
+        freeOn(SWAP_VOLUME)
+          .catch(() => freeOn("/"))
+          .catch(() => null)
+          .then((bytes) => {
+            answer = bytes;
+            asking = false;
+          }),
+      );
     }
     return free;
   };

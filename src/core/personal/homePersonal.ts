@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { knownPanels } from "@shared/panelArrangement";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import { isProjectPanelSliceOf } from "@shared/projectPanels";
+import { background } from "../background";
 import type { CoreEventSink } from "../events";
 import { protectedPlaces } from "../files/fileReach";
 import type { HostCapabilities } from "../host";
@@ -277,11 +278,11 @@ export async function startHomePersonal(options: {
   });
   options.offerPanels(personal.offering);
   // A switch, a copy, an add or a removal can change which runbook panels show.
-  runbooks.subscribe(() => void personal.refresh());
-  options.projectPanels?.subscribe(() => void personal.refresh());
+  runbooks.subscribe(() => background.start("refresh-personal", personal.refresh()));
+  options.projectPanels?.subscribe(() => background.start("refresh-personal", personal.refresh()));
   // A project's panel is set to its own project on its first turn-on; a removed repository's leave with their data.
   const place = (shownId: string, projectId: string) =>
-    void preferences.setPanelProjects(shownId, [projectId]);
+    background.start("set-panel-projects", preferences.setPanelProjects(shownId, [projectId]));
   const clearData = async (repoId: string, shownIds: string[]) => {
     await personal.refresh();
     await personal.clearSlices((slice) => isProjectPanelSliceOf(slice, repoId));
@@ -299,7 +300,7 @@ export async function startHomePersonal(options: {
   // The switch has one follower in the core (Step 5): every write of the
   // `panels` row reaches the host, which unmounts or remounts in one tick.
   preferences.subscribe((value) => {
-    void personal.setEnabled(value.panels.enabled);
+    background.start("set-enabled", personal.setEnabled(value.panels.enabled));
   });
   // The live build loop's seam (Step 4): the personal workspace as a repo
   // registered on first need, the surfaces for the brief and the context

@@ -1,3 +1,5 @@
+import { background } from "../background";
+
 type Sharer<T> = { resolve: (answer: T) => void; reject: (reason: unknown) => void };
 type Shared<T> = { sharers: Set<Sharer<T>> };
 
@@ -43,19 +45,22 @@ export class CustodyLine {
     });
     if (!joined) {
       this.waiting.set(slot, shared as unknown as Shared<never>);
-      void this.next(async () => {
-        if (this.waiting.get(slot) === (shared as unknown)) this.waiting.delete(slot);
-        if (!shared.sharers.size) return;
-        await work().then(
-          (read) => {
-            for (const sharer of take(shared)) sharer.resolve(copyOf(read));
-            read.bytes?.fill(0);
-          },
-          (error: unknown) => {
-            for (const sharer of take(shared)) sharer.reject(error);
-          },
-        );
-      });
+      background.start(
+        "read-custody-line",
+        this.next(async () => {
+          if (this.waiting.get(slot) === (shared as unknown)) this.waiting.delete(slot);
+          if (!shared.sharers.size) return;
+          await work().then(
+            (read) => {
+              for (const sharer of take(shared)) sharer.resolve(copyOf(read));
+              read.bytes?.fill(0);
+            },
+            (error: unknown) => {
+              for (const sharer of take(shared)) sharer.reject(error);
+            },
+          );
+        }),
+      );
     }
     return answer;
   }

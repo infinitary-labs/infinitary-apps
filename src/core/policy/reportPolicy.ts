@@ -1,4 +1,5 @@
 import { type ManagedPolicy, policyForOlderHome } from "@shared/managedPolicy";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { ManagedPolicyOwner } from "./managedPolicy";
 
@@ -34,7 +35,11 @@ export function reportPolicy(
   link: PolicyLink,
 ): { reached: () => void; stop: () => void } {
   const say = (policy: ManagedPolicy) => {
-    if (link.heard()) void link.say(policy).catch(() => undefined);
+    if (link.heard())
+      background.start(
+        "say",
+        link.say(policy).catch(() => undefined),
+      );
   };
   const stop = owner.subscribe(say);
   return { reached: () => say(owner.current()), stop };

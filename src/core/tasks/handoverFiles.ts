@@ -4,6 +4,7 @@ import { chmod, copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promi
 import { basename, extname, isAbsolute, join } from "node:path";
 import { Worker } from "node:worker_threads";
 import { HANDOVER_FILE_NAME, type HandoverFile } from "@shared/work";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { FOLDER_READ_LIMIT_MS } from "../workspace/heldReads";
@@ -236,7 +237,7 @@ function keepThread(fsModule: string): Worker {
 /** Keep a thread for the next keep, or end it when one already waits. */
 function rest(fsModule: string, thread: Worker): void {
   if (idleThreads.has(fsModule)) {
-    void thread.terminate();
+    background.start("terminate-thread", thread.terminate());
     return;
   }
   idleThreads.set(fsModule, thread);
@@ -286,15 +287,18 @@ function keepOnThread(
         const held = paths[Atomics.load(moved, 1)] ?? dir;
         settle(() => {
           thread.removeAllListeners("message");
-          void thread.terminate();
+          background.start("terminate-thread", thread.terminate());
           const removeParts = () =>
             Promise.all(
               paths.map((_, index) => rm(join(dir, `${part}-${index}.part`), { force: true })),
             );
           // The copies go before the refusal, and again once the thread ends: a thread held
           // in a system call stops only when the call returns, and may never.
-          thread.once("exit", () => void removeParts());
-          void removeParts().finally(() => reject(new Error(heldFileWords(held, stallMs))));
+          thread.once("exit", () => background.start("remove-parts", removeParts()));
+          background.start(
+            "remove-parts",
+            removeParts().finally(() => reject(new Error(heldFileWords(held, stallMs)))),
+          );
         });
       },
       Math.max(10, stallMs / 8),

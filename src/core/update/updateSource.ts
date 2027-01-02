@@ -1,3 +1,4 @@
+import { background } from "../background";
 import { PUBLIC_RELEASE_NAMES, releaseSource } from "./releaseSource";
 
 /**
@@ -156,17 +157,21 @@ function watchSpeed(options: {
     const speed = (bytes - (looks[0] ?? bytes)) / CRAWL_SECONDS;
     if (speed >= CRAWL_BYTES_PER_SECOND) return;
     testing = true;
-    void options.test(stopped.signal).then((otherSpeed) => {
-      if (stopped.signal.aborted) return;
-      testing = false;
-      testAgainAt = performance.now() + TEST_AGAIN_SECONDS * 1000;
-      const received = options.received();
-      // A download that picked up during the test is judged by its better speed.
-      const during = (received.bytes - bytes) / Math.max((performance.now() - now) / 1000, 1);
-      const here = { speed: Math.max(speed, during), received };
-      if (worthMoving({ ...here, otherSpeed })) options.move();
-      else if (worthMoving({ ...here, otherSpeed: HOME_COPY_BYTES_PER_SECOND })) options.leave?.();
-    });
+    background.start(
+      "test-download-speed",
+      options.test(stopped.signal).then((otherSpeed) => {
+        if (stopped.signal.aborted) return;
+        testing = false;
+        testAgainAt = performance.now() + TEST_AGAIN_SECONDS * 1000;
+        const received = options.received();
+        // A download that picked up during the test is judged by its better speed.
+        const during = (received.bytes - bytes) / Math.max((performance.now() - now) / 1000, 1);
+        const here = { speed: Math.max(speed, during), received };
+        if (worthMoving({ ...here, otherSpeed })) options.move();
+        else if (worthMoving({ ...here, otherSpeed: HOME_COPY_BYTES_PER_SECOND }))
+          options.leave?.();
+      }),
+    );
   }, 1000);
   return () => {
     clearInterval(timer);

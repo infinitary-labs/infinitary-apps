@@ -5,6 +5,7 @@ import { fileSizeWords } from "@shared/attachments";
 import { said } from "@shared/i18n/said";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import { crewStore, removeStore } from "../antigravity/antigravityHomes";
+import { background } from "../background";
 import { folderMounts } from "../folderMounts";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import { lstat, mkdir, readdir, readFile, rm } from "../plainFs";
@@ -275,7 +276,7 @@ export class TaskTempFiles {
           (record.closedAt ?? 0) >= this.lastPassAt
         );
       });
-      if (closedSince) void this.sweep();
+      if (closedSince) background.start("sweep-task-temp", this.sweep());
     });
   }
 

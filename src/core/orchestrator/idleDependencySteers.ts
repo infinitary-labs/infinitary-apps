@@ -1,4 +1,5 @@
 import type { BatchRecord } from "@shared/batches";
+import { background } from "../background";
 import { rebuiltOnCarrier } from "../batches/line";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -75,21 +76,24 @@ export class DependencySteers {
       ended.kind === "blocks"
         ? this.movedFrom(taskId, ended.task.id).map((task) => task.key || task.id)
         : [];
-    void this.host
-      .steer(
-        taskId,
-        dependencyClosedWake(
-          { ...ended.task, ...(pullRequest ? { pullRequest } : {}) },
-          ended.kind,
-          carried,
-          ended.task.shape?.program !== undefined &&
-            this.host.tasks.crewFilingOrigin(ended.task.id)?.id === taskId,
-        ),
-      )
-      .catch((caught: unknown) => {
-        // No conversation to resume: the ladder reads the task on its own clock.
-        console.warn("[crew] a closed dependency's steer not delivered:", caught);
-      });
+    background.start(
+      "steer",
+      this.host
+        .steer(
+          taskId,
+          dependencyClosedWake(
+            { ...ended.task, ...(pullRequest ? { pullRequest } : {}) },
+            ended.kind,
+            carried,
+            ended.task.shape?.program !== undefined &&
+              this.host.tasks.crewFilingOrigin(ended.task.id)?.id === taskId,
+          ),
+        )
+        .catch((caught: unknown) => {
+          // No conversation to resume: the ladder reads the task on its own clock.
+          console.warn("[crew] a closed dependency's steer not delivered:", caught);
+        }),
+    );
   }
 
   /**
@@ -176,9 +180,12 @@ export class DependencySteers {
     if (this.reviewAnswers.has(key)) return this.reviewAnswers.get(key);
     if (this.reviewReads.has(key)) return undefined;
     this.reviewReads.add(key);
-    void answerHoldsNoPart(question)
-      .then((off) => this.reviewAnswers.set(key, off))
-      .finally(() => this.reviewReads.delete(key));
+    background.start(
+      "answer-holds-no-part",
+      answerHoldsNoPart(question)
+        .then((off) => this.reviewAnswers.set(key, off))
+        .finally(() => this.reviewReads.delete(key)),
+    );
     return undefined;
   }
 
@@ -189,10 +196,13 @@ export class DependencySteers {
     if (this.resumesTried.has(tried) || this.host.inbox.woken(taskId, once)) return;
     this.resumesTried.add(tried);
     this.host.tasks.turns.endIdle(taskId);
-    void this.host.steer(taskId, wake).catch((caught: unknown) => {
-      // No conversation to resume: the ladder reads the task on its own clock.
-      console.warn("[crew] a steer about the part under a task not delivered:", caught);
-    });
+    background.start(
+      "steer",
+      this.host.steer(taskId, wake).catch((caught: unknown) => {
+        // No conversation to resume: the ladder reads the task on its own clock.
+        console.warn("[crew] a steer about the part under a task not delivered:", caught);
+      }),
+    );
   }
 
   /**
@@ -278,10 +288,13 @@ export class DependencySteers {
       return;
     }
     this.host.tasks.turns.endIdle(record.id);
-    void this.host.steer(record.id, wake).catch((caught: unknown) => {
-      // No conversation to resume: the line still holds the ladder quiet.
-      console.warn("[crew] a kept merge's line steer not delivered:", caught);
-    });
+    background.start(
+      "steer",
+      this.host.steer(record.id, wake).catch((caught: unknown) => {
+        // No conversation to resume: the line still holds the ladder quiet.
+        console.warn("[crew] a kept merge's line steer not delivered:", caught);
+      }),
+    );
   }
 
   /** One steer naming the task that carries the work a dropped wait was on (INF-1826). */
@@ -291,11 +304,14 @@ export class DependencySteers {
     if (this.resumesTried.has(tried)) return;
     this.resumesTried.add(tried);
     this.host.tasks.turns.endIdle(taskId);
-    void this.host
-      .steer(taskId, waitMovedWake(moved.replaced, moved.carrier))
-      .catch((caught: unknown) => {
-        // No conversation to resume: the ladder reads the task on its own clock.
-        console.warn("[crew] a moved wait's steer not delivered:", caught);
-      });
+    background.start(
+      "steer",
+      this.host
+        .steer(taskId, waitMovedWake(moved.replaced, moved.carrier))
+        .catch((caught: unknown) => {
+          // No conversation to resume: the ladder reads the task on its own clock.
+          console.warn("[crew] a moved wait's steer not delivered:", caught);
+        }),
+    );
   }
 }

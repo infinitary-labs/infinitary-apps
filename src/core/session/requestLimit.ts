@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { HOME } from "@shared/deviceNames";
 import { workRequests } from "@shared/work";
+import { background } from "../background";
 import { CHANGE_RECOVERY, changeRecoveryCheck } from "./workRecovery";
 
 /** A work request one of the app's own crewmate tools sends its home. */
@@ -194,7 +195,10 @@ export class RequestsToTheirEnd<T> {
     const limited = new Promise<never>((_resolve, reject) => {
       giveUp = reject;
     });
-    limited.catch(() => undefined);
+    background.start(
+      "mark-request-limit-handled",
+      limited.catch(() => undefined),
+    );
     let last = request.running.step;
     const cancel = scheduleTimeout(WORK_END_MS, () => {
       // i18n-exempt: an answer served to the crewmate's tool, not shown to a person
@@ -225,9 +229,12 @@ export class RequestsToTheirEnd<T> {
       this.going.delete(key);
       if ([...asking].every((one) => one.signal.aborted)) late(how);
     };
-    end.then(
-      (value) => ended({ value }),
-      (error: unknown) => ended({ error }),
+    background.start(
+      "note-request-end",
+      end.then(
+        (value) => ended({ value }),
+        (error: unknown) => ended({ error }),
+      ),
     );
     return end;
   }
@@ -281,7 +288,10 @@ export class RequestLimit {
       fail = reject;
     });
     // Raced only while the request runs; an untaken rejection is not a crash.
-    limited.catch(() => undefined);
+    background.start(
+      "mark-request-limit-handled",
+      limited.catch(() => undefined),
+    );
     const running: Running = { tool, step: FIRST_STEP, since, touched: since, limited };
     const tasks = this.open.get(taskId) ?? new Set<Running>();
     tasks.add(running);

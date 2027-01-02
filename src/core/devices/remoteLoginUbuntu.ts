@@ -18,6 +18,7 @@ import {
   readWorkOutcome,
   remoteLoginSaid,
 } from "@shared/remoteLogin";
+import { background } from "../background";
 import { copyCount } from "./appArchive";
 import type { FarBuild, FarBuilds } from "./farBuilds";
 import { farSystemOf, onHomeMacWord } from "./farSystems";
@@ -355,14 +356,17 @@ export class UbuntuInstaller {
     });
     // Whatever the outcome, a folder root's step could not confirm it removed is logged on its own:
     // once root made it, a session that ended with no word from root leaves its removal unknown.
-    void ran.then((after) => {
-      const kept = after.stdout.split("\n").includes(STAGE_KEPT_LINE);
-      const unknown =
-        (staging && (after.stopped || lost(after))) ||
-        (lettingGoSeen && after.code !== LET_GO_EXIT);
-      if (kept || unknown)
-        console.warn(`[devices] could not confirm the package sent to ${at.name} was removed.`);
-    });
+    background.start(
+      "finish-ubuntu-install",
+      ran.then((after) => {
+        const kept = after.stdout.split("\n").includes(STAGE_KEPT_LINE);
+        const unknown =
+          (staging && (after.stopped || lost(after))) ||
+          (lettingGoSeen && after.code !== LET_GO_EXIT);
+        if (kept || unknown)
+          console.warn(`[devices] could not confirm the package sent to ${at.name} was removed.`);
+      }),
+    );
     const ended = await Promise.race([ran, lettingGo]);
     if ("letGo" in ended) return ended;
     if (!installing) {

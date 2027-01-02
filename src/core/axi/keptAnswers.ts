@@ -1,3 +1,4 @@
+import { runsWithTheApp } from "../background";
 import type { AxiCallMessage } from "./protocol";
 
 export const TIMEOUT = Symbol("timeout");
@@ -123,10 +124,13 @@ export class KeptAnswers<Answer> {
       // Another later command may have taken this one while both waited.
       if (answer === READ || one.reader || !this.kept.includes(one)) continue;
       one.reader = reader;
-      void reader.printed.then((printed) => {
-        if (printed) this.drop(one);
-        else delete one.reader;
-      });
+      runsWithTheApp(
+        "read-back-kept-answer",
+        reader.printed.then((printed) => {
+          if (printed) this.drop(one);
+          else delete one.reader;
+        }),
+      );
       return { one, answer };
     }
   }

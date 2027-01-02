@@ -1,4 +1,5 @@
 import { UPDATE_RETURN_MS } from "@shared/workUpdate";
+import { background } from "../background";
 import type { ModelSession } from "../session/session";
 import { UpdateStops } from "../session/updateStops";
 import type { PlacedTaskState } from "./placedTasks";
@@ -128,7 +129,7 @@ export class UpdateSaves<H extends SavedConversation> {
         if (this.updateSave !== own) return;
         // i18n-exempt: this computer's own log.
         this.host.log("its home did not update it after saving its work, so it carries on");
-        void this.releaseUpdate();
+        background.start("release-update", this.releaseUpdate());
       }, this.host.updateReturnMs ?? UPDATE_RETURN_MS);
       own.timer.unref?.();
     }

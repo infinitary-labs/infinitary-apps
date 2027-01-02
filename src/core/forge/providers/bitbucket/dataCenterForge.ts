@@ -5,6 +5,7 @@ import type { ForgeProject } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PresentationDestination } from "@shared/presentationDestination";
 import type { PullReviewer } from "@shared/pullReview";
+import { background } from "../../../background";
 import type { ForgeApi } from "../../api";
 import {
   checkTimes,
@@ -858,9 +859,12 @@ export class DataCenterForge implements Forge {
       (await this.client.request("GET", "/rest/api/latest/application-properties")).user ??
       (await this.client.signedInUser()))();
     // A failed reading is read again next time.
-    this.viewer.catch(() => {
-      this.viewer = undefined;
-    });
+    background.start(
+      "forget-failed-viewer",
+      this.viewer.catch(() => {
+        this.viewer = undefined;
+      }),
+    );
     return this.viewer;
   }
 

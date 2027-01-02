@@ -13,6 +13,7 @@ import {
 } from "@shared/browsers";
 import type { FrameMountAnswer, FrameMountRequest } from "@shared/plugins/frameDocument";
 import { TAILSCALE_CONSOLE_ACCESS_URL, TAILSCALE_CONSOLE_DNS_URL } from "@shared/tailscale";
+import { background } from "../background";
 import { AnyDeviceSwitch } from "./anyDeviceSwitch";
 import { listenThroughApp } from "./appAnyDevice";
 import { BrowserPairing } from "./browserPairing";
@@ -187,8 +188,14 @@ export class HomeBrowserDoor {
     });
     this.latestRead = this.read();
     this.timers = [
-      setInterval(() => void this.read(), options.readMs ?? TAILSCALE_READ_MS),
-      setInterval(() => void this.readForSetup(), options.setupReadMs ?? TAILSCALE_SETUP_READ_MS),
+      setInterval(
+        () => background.start("read-home-browser-door", this.read()),
+        options.readMs ?? TAILSCALE_READ_MS,
+      ),
+      setInterval(
+        () => background.start("read-for-setup", this.readForSetup()),
+        options.setupReadMs ?? TAILSCALE_SETUP_READ_MS,
+      ),
     ];
     for (const timer of this.timers) timer.unref?.();
   }
@@ -322,8 +329,10 @@ export class HomeBrowserDoor {
   attachBuiltIn(device: BuiltInTailscale): void {
     this.builtIn = device;
     this.stopBuiltIn?.();
-    this.stopBuiltIn = device.subscribe(() => void this.readBuiltIn());
-    void this.readBuiltIn();
+    this.stopBuiltIn = device.subscribe(() =>
+      background.start("read-built-in", this.readBuiltIn()),
+    );
+    background.start("read-built-in", this.readBuiltIn());
   }
 
   /** The name links and Settings use: the built-in device's while it is on with one, else the app's. */

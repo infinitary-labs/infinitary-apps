@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
+import { background } from "../background";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
 import { appendOverflow, capWithOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
@@ -464,7 +465,7 @@ export class JobManager {
       const abandon = () => {
         if (becameJob || exited) return;
         if (timer) clearTimeout(timer);
-        void this.endInLimit(job);
+        background.start("end-in-limit", this.endInLimit(job));
       };
 
       const becomeJob = () => {
@@ -776,7 +777,7 @@ export class JobManager {
     for (const { job } of this.limited.values()) {
       if (job.ownerId !== ownerId) continue;
       job.stoppedBy = "owner";
-      if (also?.inLimit) void this.endInLimit(job);
+      if (also?.inLimit) background.start("end-in-limit", this.endInLimit(job));
     }
     for (const job of this.jobs.values()) {
       if (job.ownerId !== ownerId) continue;

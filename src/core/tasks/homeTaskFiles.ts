@@ -10,6 +10,7 @@ import {
   type KeptFilesView,
 } from "@shared/keptFiles";
 import type { WorkOrderResponse } from "@shared/work";
+import { background } from "../background";
 import type { Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
 import type { PlacedSessions } from "../placed/placedSessions";
@@ -151,7 +152,7 @@ export function startHomeTaskFiles(
     deleteInBackground: (dir) => workspace.deleteInBackground(dir),
     now: ticker.now,
   });
-  void kept.sweep();
+  background.start("sweep-kept", kept.sweep());
   ticker.register("kept-working-files", 60 * 60 * 1000, () => kept.sweep());
   // The same files kept on each computer that runs work end on this
   // computer's clock too: pass now, at each renewed contact and hourly.
@@ -173,9 +174,9 @@ export function startHomeTaskFiles(
     tasks,
     now: ticker.now,
   });
-  void elsewhere.sweep();
+  background.start("sweep-elsewhere", elsewhere.sweep());
   workDevices.onWorkDevice((contact) => {
-    if (contact.contact === "in-reach") void elsewhere.sweep();
+    if (contact.contact === "in-reach") background.start("sweep-elsewhere", elsewhere.sweep());
   });
   ticker.register("kept-working-files-elsewhere", 60 * 60 * 1000, () => elsewhere.sweep());
   const keepsThere = (deviceId: string) => elsewhere.keepsThere(deviceId);
@@ -193,7 +194,8 @@ export function startHomeTaskFiles(
       remove: async (record, keep) => {
         const result = await placed.removeClosedTaskFiles(record, keep);
         // The row counts what that computer keeps from its answer to the next pass.
-        if (keep && result.keptFiles?.length) void elsewhere.sweep();
+        if (keep && result.keptFiles?.length)
+          background.start("sweep-elsewhere", elsewhere.sweep());
         return result;
       },
     },
@@ -202,9 +204,10 @@ export function startHomeTaskFiles(
     keep: kept,
   });
   closedTaskFiles.watch();
-  void closedTaskFiles.sweep();
+  background.start("sweep-closed-task-files", closedTaskFiles.sweep());
   workDevices.onWorkDevice((contact) => {
-    if (contact.contact === "in-reach") void closedTaskFiles.sweep();
+    if (contact.contact === "in-reach")
+      background.start("sweep-closed-task-files", closedTaskFiles.sweep());
   });
   ticker.register("closed-task-files", 60 * 60 * 1000, () => closedTaskFiles.sweep());
   // A provisioned temporary folder goes at the close, not after a week, and
@@ -215,7 +218,7 @@ export function startHomeTaskFiles(
     keepsThere,
     removePlaced: async (record, keep) => {
       const result = tempRemovalOf(await placed.removeClosedTaskTemp(record, keep));
-      if (result.status === "kept") void elsewhere.sweep();
+      if (result.status === "kept") background.start("sweep-elsewhere", elsewhere.sweep());
       return result;
     },
     awayCopies,
@@ -225,9 +228,10 @@ export function startHomeTaskFiles(
     keep: kept,
   });
   taskTempFiles.watch();
-  void taskTempFiles.sweep();
+  background.start("sweep-task-temp-files", taskTempFiles.sweep());
   workDevices.onWorkDevice((contact) => {
-    if (contact.contact === "in-reach") void taskTempFiles.sweep();
+    if (contact.contact === "in-reach")
+      background.start("sweep-task-temp-files", taskTempFiles.sweep());
   });
   ticker.register("task-temp-files", 60 * 60 * 1000, () => taskTempFiles.sweep());
   const restingTaskFiles = new RestingTaskFiles({
@@ -240,7 +244,7 @@ export function startHomeTaskFiles(
     now: ticker.now,
     staysMounted: (id, mounts) => noteMounts(tasks, id, "cacheMounts", mounts),
   });
-  void restingTaskFiles.settle();
+  background.start("settle-resting-task-files", restingTaskFiles.settle());
   ticker.register("resting-task-files", RESTING_PASS_MS, () => restingTaskFiles.sweep());
   // The row's counts of what each length would delete include the files
   // kept on other computers, so a shorter choice says all that goes.

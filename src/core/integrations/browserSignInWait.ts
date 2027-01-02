@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import { type IntegrationsView, SIGN_IN_WAIT_MS } from "@shared/integrations";
+import { background } from "../background";
 import type { IntegrationSignInPage } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
 
@@ -105,7 +106,7 @@ export class BrowserSignInWait {
         },
       },
       settle,
-      done: () => void settle(),
+      done: () => background.start("settle-browser-sign-in", settle()),
     };
   }
 

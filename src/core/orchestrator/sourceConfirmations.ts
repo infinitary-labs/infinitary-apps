@@ -2,6 +2,7 @@ import { englishOf, said } from "@shared/i18n/said";
 import type { ComputerMove, MoveCancel } from "@shared/placement";
 import { CLOUD, ITS_SANDBOX } from "@shared/runsIn";
 import type { MoveEnding } from "@shared/workStay";
+import { background } from "../background";
 import { movePlace } from "../placed/hoursEnd";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -54,7 +55,10 @@ export class SourceConfirmations {
       if (!this.confirmMove(taskId, at)) this.look(taskId);
       return true;
     }
-    void line.applied.then(() => this.confirmMove(taskId, at));
+    background.start(
+      "after-move",
+      line.applied.then(() => this.confirmMove(taskId, at)),
+    );
     return (await line.confirmed.catch(() => false)) && this.settledMove(taskId, at);
   }
 
@@ -116,7 +120,11 @@ export class SourceConfirmations {
     }
     this.askedCancels.add(`${taskId}:${cancel.at}`);
     const line = this.options.moveChangedLine?.(cancel.from);
-    if (line) void line.applied.then(() => this.endCancel(taskId, cancel));
+    if (line)
+      background.start(
+        "end-source-cancel",
+        line.applied.then(() => this.endCancel(taskId, cancel)),
+      );
     if (!line || (await line.confirmed.catch(() => false))) this.endCancel(taskId, cancel);
     if (this.confirmedCancels.has(`${taskId}:${cancel.at}`)) return "confirmed";
     return this.options.tasks.get(taskId)?.shape?.move_cancel?.at === cancel.at
@@ -136,10 +144,10 @@ export class SourceConfirmations {
       move.unconfirmed &&
       !this.askedMoves.has(`${record.id}:${move.at}`)
     )
-      void this.move(record.id, move.from, move.at);
+      background.start("move-source-confirmations", this.move(record.id, move.from, move.at));
     const cancel = record.shape?.move_cancel;
     if (cancel && !this.askedCancels.has(`${record.id}:${cancel.at}`))
-      void this.cancel(record.id, cancel);
+      background.start("cancel-source-confirmations", this.cancel(record.id, cancel));
   }
 
   /** Whether the move `at` names is still the task's and was this call's to confirm; it then looks. */

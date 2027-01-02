@@ -1,5 +1,6 @@
 import { workOrders } from "@shared/work";
 import { UPDATE_RETURN_MS, WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
+import { background } from "../background";
 import { WORK_UPDATE_SAVE_PAST_LET_GO, WORK_UPDATE_SAVING } from "../connection/cardCompatibility";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { listsChange } from "../connection/contractChanges";
@@ -93,7 +94,10 @@ export function saveThereFor(
 export function askSaveAgain(work: SaveLink, deviceId: string): void {
   if (!work.inReach(deviceId) || !listsChange(work.version(deviceId)?.changes, WORK_UPDATE_SAVING))
     return;
-  void work.ask(deviceId, WORK_SAVE_ORDER, []).catch(() => undefined);
+  background.start(
+    "ask-work",
+    work.ask(deviceId, WORK_SAVE_ORDER, []).catch(() => undefined),
+  );
 }
 
 /**
@@ -133,15 +137,18 @@ function abortable<T>(asked: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const aborted = () => reject(signal.reason);
     signal.addEventListener("abort", aborted, { once: true });
-    asked.then(
-      (value) => {
-        signal.removeEventListener("abort", aborted);
-        resolve(value);
-      },
-      (error: unknown) => {
-        signal.removeEventListener("abort", aborted);
-        reject(error);
-      },
+    background.start(
+      "await-save-there",
+      asked.then(
+        (value) => {
+          signal.removeEventListener("abort", aborted);
+          resolve(value);
+        },
+        (error: unknown) => {
+          signal.removeEventListener("abort", aborted);
+          reject(error);
+        },
+      ),
     );
   });
 }

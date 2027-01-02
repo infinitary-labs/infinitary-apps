@@ -22,6 +22,7 @@ import {
   type SharingPreview,
   type SharingView,
 } from "@shared/sharing";
+import { background } from "../background";
 import type { CoreEventSink } from "../events";
 import { redactDeep } from "../observe/redact";
 import type { SettingsStore } from "../storage/settingsStore";
@@ -403,7 +404,7 @@ export class SharingService {
 
   /** Counts one finished add, at once or never: nothing of it waits. */
   countAdd(id: string): void {
-    if (this.countsAdds()) void this.addCounter?.(id);
+    if (this.countsAdds()) background.start("add-counter", this.addCounter?.(id));
   }
 
   /**
@@ -489,21 +490,24 @@ export class SharingService {
       return;
     }
     this.sending = true;
-    void this.raw.send(record.body).then((accepted) => {
-      this.sending = false;
-      if (!accepted) return;
-      this.sentDiagnostics = [...this.sentDiagnostics, record].slice(-DIAGNOSTICS_SENT_KEEP);
-      const latest = this.state();
-      // Off (or off and on) while it flew: the row's list is already empty.
-      const pending = [...latest.diagnostics.pending];
-      const index = pending.findIndex(
-        (waiting) =>
-          waiting.at === entry.at && waiting.name === entry.name && waiting.phone === entry.phone,
-      );
-      if (index >= 0) pending.splice(index, 1);
-      this.write(this.withDiagnostics(latest, { pending, sentAt: entry.at }));
-      this.flushDiagnostics();
-    });
+    background.start(
+      "send-raw",
+      this.raw.send(record.body).then((accepted) => {
+        this.sending = false;
+        if (!accepted) return;
+        this.sentDiagnostics = [...this.sentDiagnostics, record].slice(-DIAGNOSTICS_SENT_KEEP);
+        const latest = this.state();
+        // Off (or off and on) while it flew: the row's list is already empty.
+        const pending = [...latest.diagnostics.pending];
+        const index = pending.findIndex(
+          (waiting) =>
+            waiting.at === entry.at && waiting.name === entry.name && waiting.phone === entry.phone,
+        );
+        if (index >= 0) pending.splice(index, 1);
+        this.write(this.withDiagnostics(latest, { pending, sentAt: entry.at }));
+        this.flushDiagnostics();
+      }),
+    );
   }
 
   /** The body a waiting event goes as, with this install's ID; null when the policy refuses it. */
@@ -556,10 +560,13 @@ export class SharingService {
       .map((event) => redactDeep(contributionRecord(event)));
     if (records.length === 0) return;
     const sentAt = this.now();
-    void sender(records).then(() => {
-      const latest = this.state();
-      this.write({ ...latest, contribution: { ...latest.contribution, sentAt } });
-    });
+    background.start(
+      "sender",
+      sender(records).then(() => {
+        const latest = this.state();
+        this.write({ ...latest, contribution: { ...latest.contribution, sentAt } });
+      }),
+    );
   }
 
   private state(): Sharing {

@@ -4,6 +4,7 @@ import type {
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
 import { PROCESS_BOUND_MS } from "../axi/processBound";
+import { background } from "../background";
 import { secretAllowsWhere } from "./approvalCard";
 import { SecretHandoffs } from "./handoffs";
 import type { ProtectedSecrets } from "./protected";
@@ -240,10 +241,13 @@ export class SecretUsesElsewhere {
       this.formerlyOf.set(request, placed);
       this.handoffs.gone(request);
       if (this.host.owner()?.requests.status(request)?.state === "waiting")
-        void this.host
-          .owner()
-          ?.requests.cancel(request)
-          .catch(() => undefined);
+        background.start(
+          "cancel-requests",
+          this.host
+            .owner()
+            ?.requests.cancel(request)
+            .catch(() => undefined),
+        );
       this.handoffs.wake(request);
     }
   }

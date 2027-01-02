@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CrewMemoryEvent } from "@shared/load";
+import { background } from "../background";
 import {
   type CrewGroups,
   type CrewProgram,
@@ -199,7 +200,10 @@ export class CrewMemory {
   }
 
   start(): () => void {
-    this.timer ??= setInterval(() => void this.look(), CREW_MEMORY_INTERVAL_MS);
+    this.timer ??= setInterval(
+      () => background.start("look-crew-memory", this.look()),
+      CREW_MEMORY_INTERVAL_MS,
+    );
     this.timer.unref?.();
     return () => {
       if (this.timer) clearInterval(this.timer);
@@ -228,7 +232,7 @@ export class CrewMemory {
     const now = this.now();
     if (now - this.lastRefresh >= RESERVE_REFRESH_MS) {
       this.lastRefresh = now;
-      void (this.options.refresh ?? refreshCrewCeiling)();
+      background.start("refresh-crew-ceiling", (this.options.refresh ?? refreshCrewCeiling)());
     }
     const { read } = this.files;
     const launched = (this.options.programs ?? crewPrograms)();
@@ -474,7 +478,7 @@ export class CrewMemory {
       this.easing = false;
     };
     this.easing = true;
-    void change.then(done, done);
+    background.start("finish-crew-ease", change.then(done, done));
   }
 
   private keep(event: Omit<CrewMemoryEvent, "id" | "agoMs">): void {

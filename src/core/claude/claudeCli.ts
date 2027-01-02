@@ -6,6 +6,7 @@ import { withoutAwsEnvironment } from "@shared/awsEnvironment";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { settingFrom } from "@shared/envSettings";
 import { returnsToLoopback } from "@shared/signIns";
+import { runsWithTheApp } from "../background";
 import { hostEnv, loginPathCapture } from "../hostEnv";
 import { unpackedAsarPath } from "../plainFs";
 import { hostPlatform, hostPlatformProfile } from "../platform";
@@ -577,19 +578,22 @@ export const runClaude: RunClaude = async (args, configDir, options = {}) => {
       child.stdin.end();
       return;
     }
-    paste.then(
-      (code) => {
-        if (settled) return;
-        child.stdin.write(`${code}\n`);
-        child.stdin.end();
-      },
-      (caught: unknown) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        child.kill("SIGTERM");
-        reject(caught instanceof Error ? caught : new Error(String(caught)));
-      },
+    runsWithTheApp(
+      "write-pasted-code",
+      paste.then(
+        (code) => {
+          if (settled) return;
+          child.stdin.write(`${code}\n`);
+          child.stdin.end();
+        },
+        (caught: unknown) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          child.kill("SIGTERM");
+          reject(caught instanceof Error ? caught : new Error(String(caught)));
+        },
+      ),
     );
   });
 };

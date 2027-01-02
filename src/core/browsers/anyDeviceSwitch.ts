@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
+import { background } from "../background";
 import { writePrivateFile } from "../secrets/custody";
 import { AnyDeviceNotAllowed } from "../tailscale/tailscaleService";
 
@@ -31,15 +32,18 @@ export class AnyDeviceSwitch {
     private readonly changed: () => void,
   ) {
     this.file = join(dir, "any-device.json");
-    void readFile(this.file, "utf8")
-      .then((text) => savedSchema.parse(JSON.parse(text)).name)
-      // No file, or one that cannot be read: off.
-      .catch(() => null)
-      .then((name) => {
-        if (this.pressed || name === null) return;
-        this.name = name;
-        turnedOn();
-      });
+    background.start(
+      "read-any-device-switch",
+      readFile(this.file, "utf8")
+        .then((text) => savedSchema.parse(JSON.parse(text)).name)
+        // No file, or one that cannot be read: off.
+        .catch(() => null)
+        .then((name) => {
+          if (this.pressed || name === null) return;
+          this.name = name;
+          turnedOn();
+        }),
+    );
   }
 
   isOn(name: string): boolean {

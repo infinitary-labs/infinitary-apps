@@ -1,4 +1,5 @@
 import type { TerminalStepOpened, TerminalStepResult, TerminalStepRun } from "@shared/terminalStep";
+import { runsWithTheApp } from "../background";
 
 /** Ended runs whose result waits for a first mate out of reach; the newest this many stay. */
 const KEPT = 50;
@@ -38,10 +39,13 @@ export class StepRuns {
     const end = this.open(run, opened).catch(() => ({ status: "unknown" }) as const);
     const kept: Kept = { opened: Promise.race([mark, end]), end, over: false };
     this.runs.set(run.runId, kept);
-    void end.then(() => {
-      kept.over = true;
-      this.forget();
-    });
+    runsWithTheApp(
+      "end-terminal-run",
+      end.then(() => {
+        kept.over = true;
+        this.forget();
+      }),
+    );
     return kept.opened;
   }
 

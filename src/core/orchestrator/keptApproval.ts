@@ -5,6 +5,7 @@ import { hasChangeRequests } from "@shared/forge";
 import { englishOf, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { deliveryForRecord, opensPullRequest, ownsBatches } from "@shared/repos";
+import { background } from "../background";
 import { forgeLocationOf } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import { answerAsks } from "../storage/decisionStore";
@@ -177,7 +178,10 @@ export class KeptApproval {
         mergeAuthorization: { ...top, queueRemovals: [...(top.queueRemovals ?? []), removal] },
       });
     }
-    void this.queueMarksSettled(taskId).catch(() => {});
+    background.start(
+      "queue-marks-settled",
+      this.queueMarksSettled(taskId).catch(() => {}),
+    );
   }
 
   /**
@@ -244,15 +248,18 @@ export class KeptApproval {
     const ended = () => {
       if (this.queueRemovals.get(taskId) === operation) this.queueRemovals.delete(taskId);
     };
-    void operation.then(ended, (error) => {
-      ended();
-      const line = said("recordNoteMergeQueuedRemovalFailed", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      const text = englishOf(line);
-      this.host.tasks.note(taskId, line, { news: true, feed: true });
-      this.host.mergeContinued?.(taskId, trying?.review, { ok: false, text });
-    });
+    background.start(
+      "end-queue-mark-operation",
+      operation.then(ended, (error) => {
+        ended();
+        const line = said("recordNoteMergeQueuedRemovalFailed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        const text = englishOf(line);
+        this.host.tasks.note(taskId, line, { news: true, feed: true });
+        this.host.mergeContinued?.(taskId, trying?.review, { ok: false, text });
+      }),
+    );
     return operation;
   }
 

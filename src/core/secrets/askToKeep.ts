@@ -9,6 +9,7 @@ import {
   type SecretKeepOffer,
 } from "@shared/secrets";
 import type { SecretsStillLocked, SecretsUnlock } from "@shared/secretsUnlock";
+import { background } from "../background";
 import { hostPlatform } from "../platform";
 import { secretAllowsWhere } from "./approvalCard";
 import { secretAskBody, secretAskCardId, secretAskTitle } from "./askCard";
@@ -249,7 +250,8 @@ export class SecretAsks {
 
   /** A restore or Start over replaced the home: what each waiting ask replaces is read again. */
   homeReplaced(): void {
-    for (const ask of this.asks.all()) void this.reaskAfterReplace(ask);
+    for (const ask of this.asks.all())
+      background.start("reask-after-replace", this.reaskAfterReplace(ask));
   }
 
   private askCardId(ask: WaitingSecretAsk): string {

@@ -1,5 +1,6 @@
 import { saidPart } from "@shared/i18n/said";
 import type { InterruptEventData } from "@shared/provenance";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { mergingClose } from "../storage/changeProjection";
 import { TaskService } from "../tasks/taskService";
@@ -127,7 +128,7 @@ export class CrewStops {
             this.core.facts.broadcastCrewCounts();
             // As `finish` does: the record may be what a queued row, or an
             // active task's wait (FI3-250), is waiting on.
-            void this.core.watch.sweepGates(this.core.now());
+            background.start("sweep-gates", this.core.watch.sweepGates(this.core.now()));
           };
           unsaved.saveOrHold(record.id, "close", () =>
             this.core.settling.closing.closeRecord(
@@ -406,7 +407,7 @@ export class CrewStops {
     });
     this.core.facts.broadcastCrewCounts();
     // A finished task may be the gate a queued row waits on (R1).
-    void this.core.watch.sweepGates(this.core.now());
+    background.start("sweep-gates", this.core.watch.sweepGates(this.core.now()));
   }
 
   stopRuntime(taskId: string): Promise<void> | undefined {

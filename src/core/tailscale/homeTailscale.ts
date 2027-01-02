@@ -1,4 +1,5 @@
 import { someRemoteAllowed } from "@shared/remoteAccess";
+import { background } from "../background";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
@@ -41,13 +42,13 @@ export function startHomeTailscale({
     emit("inf:devices:tailscale", status);
     devices.notifyAddressesChanged();
   });
-  void tailscale.start();
+  background.start("start-tailscale", tailscale.start());
   let wasRemoteOff = remoteAccessDisabled();
   const stopTailscalePolicy = policy.subscribe(() => {
     const off = remoteAccessDisabled();
     if (wasRemoteOff === off) return;
     wasRemoteOff = off;
-    void tailscale.policyChanged();
+    background.start("policy-changed", tailscale.policyChanged());
   });
   return { tailscale, stopTailscalePolicy };
 }

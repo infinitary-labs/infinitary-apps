@@ -7,6 +7,7 @@ import type { ProofAwaitingReader } from "@shared/liveValidation";
 import { answeringAgainSaid, isSpentAllowance, providerOutageFold } from "@shared/plainProblem";
 import type { KeptPutOff } from "@shared/putOff";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
+import { background } from "../background";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { gateFacts, liveGate, liveGates } from "../tasks/taskHolds";
@@ -587,7 +588,8 @@ export class IdleLadder {
     if (turn === "moving" && witnesses.timedWait) this.checkJobBound(record, now);
     // An approved change that rests ends its builder's conversation here, at the turn's end or the
     // first tick after the click (INF-10951); it ends synchronously when it ends at all.
-    if (turn === "moving" && witnesses.mergeInLine && runtime) void this.host.restBuilder?.(taskId);
+    if (turn === "moving" && witnesses.mergeInLine && runtime)
+      background.start("rest-builder", this.host.restBuilder?.(taskId));
     // Told when the nudge would have come, only while a conversation is still open: a quick line
     // costs its crewmate no turn, and a rested one hears nothing.
     if (

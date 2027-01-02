@@ -15,6 +15,7 @@ import type { ConversationWindowInput, ConversationWindowPage } from "@shared/re
 import { planOf } from "@shared/taskPlan";
 import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
 import { CARD_AXI_COMMAND, CHANGE_AXI_COMMAND, TASK_AXI_COMMAND } from "../axi/appToolRegistry";
+import { background } from "../background";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import { protectedPlaces } from "../files/fileReach";
 import type {
@@ -274,13 +275,16 @@ export class CrewToolHooks {
       "value" in end
         ? { answer: end.value }
         : { stopped: end.error instanceof Error ? end.error.message : String(end.error) };
-    void this.core.steer
-      .steerInternal(
-        taskId,
-        { facts: { kind: "repair-ended-late", from: fromHead, to: toHead, ...ended } },
-        SUPERVISOR_STEER,
-      )
-      .catch((caught: unknown) => console.warn("[crew] repair's end not delivered:", caught));
+    background.start(
+      "steer-internal",
+      this.core.steer
+        .steerInternal(
+          taskId,
+          { facts: { kind: "repair-ended-late", from: fromHead, to: toHead, ...ended } },
+          SUPERVISOR_STEER,
+        )
+        .catch((caught: unknown) => console.warn("[crew] repair's end not delivered:", caught)),
+    );
   }
 
   /** The task's folders on the computer that runs work it runs on; undefined when it runs here. */

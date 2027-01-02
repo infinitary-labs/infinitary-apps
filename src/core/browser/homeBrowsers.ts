@@ -1,5 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { browserRuleValues, strictestPolicy } from "@shared/managedPolicy";
+import { background } from "../background";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
@@ -80,7 +81,7 @@ export function startHomeBrowsers({
   browserData?.privateSites.onChange((sites) =>
     emit("inf:browser:private-sites", { available: true, sites }),
   );
-  void browserData?.ownChrome?.open();
+  background.start("open-own-chrome", browserData?.ownChrome?.open());
   const readBrowsers = () =>
     browserData && startTaskBrowsers({ ...browserOptions, stores: browserData });
   const refreshBrowserPolicy = (deviceId?: string) => {

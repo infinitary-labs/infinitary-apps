@@ -9,6 +9,7 @@ import {
 } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import { deviceRunsWork } from "@shared/devices";
+import { background } from "../background";
 import type { PairedDevice } from "./connection";
 
 /** What a home run from source sends of itself (`ConnectionOptions.source`). */
@@ -68,7 +69,10 @@ export async function answerSource(
     return refuseWith(415);
   if (Number(request.headers["content-length"] ?? 0) > PAIR_BODY_MAX_BYTES) return refuseWith(413);
   const text = await seams.readBody(request);
-  if (text === undefined) return void response.destroy();
+  if (text === undefined) {
+    response.destroy();
+    return;
+  }
   if (text === null) return refuseWith(413);
   let body: unknown;
   try {
@@ -89,14 +93,17 @@ export async function answerSource(
   if (!source || source.commit !== want.commit) return refused("none");
   if (response.destroyed) return;
   const { stream, ended, stop } = source.archive();
-  ended.catch((error: unknown) => {
-    seams.onProblem(
-      // i18n-exempt: a log line, never shown
-      `could not send this home's source: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    // An archive that fails part way cuts the answer short, so the computer never builds half a tree.
-    response.destroy();
-  });
+  background.start(
+    "report-unsent-source",
+    ended.catch((error: unknown) => {
+      seams.onProblem(
+        // i18n-exempt: a log line, never shown
+        `could not send this home's source: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      // An archive that fails part way cuts the answer short, so the computer never builds half a tree.
+      response.destroy();
+    }),
+  );
   response.writeHead(200, {
     "Content-Type": FETCH_APP_TYPES.bundle,
     "Cache-Control": "no-store",

@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
 import type { MemoryStopped } from "@shared/memoryStopped";
+import { background } from "../background";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import { crewPrograms } from "../placed/crewPrograms";
 import { MAC_NAME_LENGTH, MACHINE_HOSTS, MACHINE_PROGRAMS } from "../placed/machinePrograms";
@@ -159,7 +160,7 @@ export function startServerGuard(options: {
     };
     wait();
   };
-  if (host.ready) void host.ready.then(start);
+  if (host.ready) background.start("start-server-guard", host.ready.then(start));
   else start();
   const unbeat = memoryOnly ? () => {} : every(times.beat, beat);
   return {
@@ -174,7 +175,7 @@ export function startServerGuard(options: {
       unbeat();
       unfollow();
       clearTimeout(again);
-      void ticker?.terminate();
+      background.start("terminate-ticker", ticker?.terminate());
       child?.kill();
     },
   };
@@ -191,15 +192,18 @@ function untoldLines<Line extends { id: string }>(told: (id: string) => void) {
     for (const line of untold) {
       if (telling.has(line.id)) continue;
       telling.add(line.id);
-      void Promise.resolve()
-        .then(() => tell?.(line) ?? false)
-        .catch(() => false)
-        .then((kept) => {
-          telling.delete(line.id);
-          if (!kept) return;
-          untold = untold.filter((other) => other.id !== line.id);
-          told(line.id);
-        });
+      background.start(
+        "tell-guard-line",
+        Promise.resolve()
+          .then(() => tell?.(line) ?? false)
+          .catch(() => false)
+          .then((kept) => {
+            telling.delete(line.id);
+            if (!kept) return;
+            untold = untold.filter((other) => other.id !== line.id);
+            told(line.id);
+          }),
+      );
     }
   };
   return {

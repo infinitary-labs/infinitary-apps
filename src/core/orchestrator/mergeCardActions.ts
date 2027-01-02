@@ -25,6 +25,7 @@ import { offersReviewDraft, reviewHolds } from "@shared/pullReview";
 import { opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { MERGE_WORDS, mergeWordsFor, REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
+import { background } from "../background";
 import { currentChange } from "../storage/changeProjection";
 import { wordsCardFact } from "../storage/choiceLine";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -127,9 +128,10 @@ export class MergeCardActions {
       );
       // A task that merged or closed meanwhile takes no wake: its card goes with it.
       if (crewmate)
-        void this.core.steer
-          .steerInternal(record.id, wake, SUPERVISOR_STEER)
-          .catch(() => undefined);
+        background.start(
+          "steer-internal",
+          this.core.steer.steerInternal(record.id, wake, SUPERVISOR_STEER).catch(() => undefined),
+        );
       else this.core.hooks().notifyOp(wake, "agent", record.id);
     };
     const runtime = crewmate ? this.core.tasks.get(record.id) : undefined;
@@ -626,7 +628,7 @@ export class MergeCardActions {
       once,
     });
     if (this.core.tasks.get(taskId)?.turn.running)
-      void this.core.watch.sweepTaskLane(taskId, this.core.now());
+      background.start("sweep-task-lane", this.core.watch.sweepTaskLane(taskId, this.core.now()));
   }
 
   /**

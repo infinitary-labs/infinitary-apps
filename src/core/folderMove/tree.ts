@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { BigIntStats, Dirent, Stats } from "node:fs";
 import { isAbsolute, join, sep } from "node:path";
 import { isWordState } from "@shared/wordProfiles";
+import { background } from "../background";
 import { DISPLAY_KEY_FILE, isDisplayKeyPart } from "../displayKey";
 import { createReadStream, lstat, readdir, readlink } from "../plainFs";
 
@@ -230,22 +231,25 @@ async function walkFolders(
       while (active < FOLDERS_AT_ONCE && queue.length > 0) {
         const parts = queue.pop() as string[];
         active++;
-        Promise.resolve()
-          .then(() => {
-            signal?.throwIfAborted();
-            return visit(parts);
-          })
-          .then(
-            (inside) => {
-              active--;
-              queue.push(...inside);
-              pump();
-            },
-            (error: unknown) => {
-              failed = error;
-              reject(error);
-            },
-          );
+        background.start(
+          "visit-folder-tree",
+          Promise.resolve()
+            .then(() => {
+              signal?.throwIfAborted();
+              return visit(parts);
+            })
+            .then(
+              (inside) => {
+                active--;
+                queue.push(...inside);
+                pump();
+              },
+              (error: unknown) => {
+                failed = error;
+                reject(error);
+              },
+            ),
+        );
       }
     };
     pump();

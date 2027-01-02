@@ -1,5 +1,6 @@
 import { type DeviceView, isPhone } from "@shared/devices";
 import { type RemoteAllows, remoteMayConnect } from "@shared/remoteAccess";
+import { background } from "../background";
 import type { DnsSdRun } from "./dnsSd";
 
 /**
@@ -142,23 +143,26 @@ export class HomeAnnouncement {
         child?.stop();
       },
     };
-    void this.options.name().then(
-      (name) => {
-        if (stopped || turn !== this.turn) return;
-        child = run(this.options.args(name, this.options.port), {
-          line: () => {},
-          ended: () => {
-            if (turn !== this.turn) return;
-            this.running = null;
-            this.again();
-          },
-        });
-      },
-      () => {
-        if (turn !== this.turn) return;
-        this.running = null;
-        this.again();
-      },
+    background.start(
+      "read-computer-name",
+      this.options.name().then(
+        (name) => {
+          if (stopped || turn !== this.turn) return;
+          child = run(this.options.args(name, this.options.port), {
+            line: () => {},
+            ended: () => {
+              if (turn !== this.turn) return;
+              this.running = null;
+              this.again();
+            },
+          });
+        },
+        () => {
+          if (turn !== this.turn) return;
+          this.running = null;
+          this.again();
+        },
+      ),
     );
   }
 

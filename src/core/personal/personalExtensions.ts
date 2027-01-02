@@ -40,6 +40,7 @@ import { panelCardsProblem, withoutPanelCards } from "@shared/plugins/panelCards
 import { offerProblem } from "@shared/plugins/panelOffers";
 import { isPublishedView, sqlQuerySchema, sqlRefusal } from "@shared/sql";
 import { zodRefusal } from "@shared/zodRefusal";
+import { background } from "../background";
 import type { OfferingPanels, PanelCaller } from "../integrations";
 import {
   NO_PANEL_INTEGRATIONS,
@@ -398,7 +399,7 @@ export class PersonalExtensions {
             ? { skillsSourceDir: this.options.skillsSourceDir }
             : {}),
           log: this.log,
-          commitLater: (commit) => void this.serialWrite(commit),
+          commitLater: (commit) => background.start("serial-write", this.serialWrite(commit)),
         }),
       );
     } catch (error) {
@@ -512,7 +513,7 @@ export class PersonalExtensions {
    */
   beginLiveTask(taskId: string): void {
     this.liveTasks.add(taskId);
-    void this.refresh();
+    background.start("refresh-personal-extensions", this.refresh());
   }
 
   /**
@@ -524,7 +525,7 @@ export class PersonalExtensions {
     this.liveBuilds.forget(taskId);
     const unplaced = this.liveBuilds.unplace(taskId);
     if (!this.liveTasks.delete(taskId) && !unplaced) return;
-    void this.refresh();
+    background.start("refresh-personal-extensions", this.refresh());
   }
 
   touched(): Promise<string[]> {
@@ -1042,7 +1043,7 @@ export class PersonalExtensions {
     draft.server?.dispose();
     this.drafts.delete(id);
     this.options.store.clearExtension(draftSlice(id));
-    void this.options.keptFiles?.clear(draftSlice(id));
+    background.start("clear-kept-files", this.options.keptFiles?.clear(draftSlice(id)));
   }
 
   private async reconcile(): Promise<void> {

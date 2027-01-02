@@ -14,6 +14,7 @@ import type {
   WorkOrderChannel,
   WorkOrderResponse,
 } from "@shared/work";
+import { background } from "../background";
 import { claudeModelName } from "../claude/claudeModels";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { orderFrameBytes } from "../connection/orderFrame";
@@ -310,28 +311,31 @@ export class PlacedSession implements ModelSession {
         reject,
       };
       this.prompts.set(orderId, asked);
-      this.send("inf:session:prompt", this.promptArgs(orderId, text, images)).then(
-        ({ turn }) => {
-          if (this.prompts.get(orderId) !== asked) return;
-          asked.turn = turn;
-          // The turn ended before this answer came: asked again after a drop,
-          // the computer answered it as it was.
-          if (turn <= this.lastEnded && this.running?.turn !== turn) {
+      background.start(
+        "send-placed-session",
+        this.send("inf:session:prompt", this.promptArgs(orderId, text, images)).then(
+          ({ turn }) => {
+            if (this.prompts.get(orderId) !== asked) return;
+            asked.turn = turn;
+            // The turn ended before this answer came: asked again after a drop,
+            // the computer answered it as it was.
+            if (turn <= this.lastEnded && this.running?.turn !== turn) {
+              this.prompts.delete(orderId);
+              resolve(undefined);
+              return;
+            }
+            if (!this.running)
+              this.running = { turn, orderId, adopted: false, seen: false, answered: nextMark() };
+          },
+          (error: unknown) => {
+            if (this.prompts.get(orderId) !== asked) return;
             this.prompts.delete(orderId);
-            resolve(undefined);
-            return;
-          }
-          if (!this.running)
-            this.running = { turn, orderId, adopted: false, seen: false, answered: nextMark() };
-        },
-        (error: unknown) => {
-          if (this.prompts.get(orderId) !== asked) return;
-          this.prompts.delete(orderId);
-          // Refused with no turn begun there: no model read it, so a close hands its rows back.
-          this.unreadPrompt = asked.turn === undefined;
-          const refused = error instanceof Error ? error : new Error(String(error));
-          reject(noSpaceError(refused.message) ?? refused);
-        },
+            // Refused with no turn begun there: no model read it, so a close hands its rows back.
+            this.unreadPrompt = asked.turn === undefined;
+            const refused = error instanceof Error ? error : new Error(String(error));
+            reject(noSpaceError(refused.message) ?? refused);
+          },
+        ),
       );
     });
   }
@@ -407,12 +411,15 @@ export class PlacedSession implements ModelSession {
       return;
     }
     // The turn's end waits for a kept steer too, so its words are not lost to that end.
-    void asked
-      .catch(() => {
-        // Refused once back, after its caller stopped waiting: the turn's end gives the words back.
-        if (!this.disposed) this.undelivered.push(text);
-      })
-      .finally(() => this.steering.delete(asked));
+    background.start(
+      "keep-undelivered-steer",
+      asked
+        .catch(() => {
+          // Refused once back, after its caller stopped waiting: the turn's end gives the words back.
+          if (!this.disposed) this.undelivered.push(text);
+        })
+        .finally(() => this.steering.delete(asked)),
+    );
     throw new KeptUntilBack(this.link.task);
   }
 
@@ -473,7 +480,10 @@ export class PlacedSession implements ModelSession {
       ],
       keep,
     );
-    void asked.catch(() => undefined);
+    background.start(
+      "mark-abort-handled",
+      asked.catch(() => undefined),
+    );
     // Out of reach, it goes once the computer is back; nothing here waits for that, also when
     // the computer is found out of reach only after the stop was asked.
     if (!this.link.inReach()) return;
@@ -524,10 +534,13 @@ export class PlacedSession implements ModelSession {
     // Idle there, its client lets go too, and the record's copy takes its
     // last words. The computer reads its live session for that: a turn in
     // progress or carried on by itself is never stopped.
-    void this.detachThere(why === "move")
-      .then(() => (this.link.inReach() ? this.link.copy() : undefined))
-      .catch(() => undefined)
-      .finally(() => this.retire());
+    background.start(
+      "detach-there",
+      this.detachThere(why === "move")
+        .then(() => (this.link.inReach() ? this.link.copy() : undefined))
+        .catch(() => undefined)
+        .finally(() => this.retire()),
+    );
   }
 
   closed(): Promise<void> {
@@ -694,10 +707,13 @@ export class PlacedSession implements ModelSession {
   reached(): void {
     const waiting = this.waiting.splice(0);
     for (const order of waiting) {
-      this.link.order(order.channel, order.args).then(order.resolve, (error: unknown) => {
-        if (error instanceof DeviceOutOfReachError && !this.disposed) this.waiting.push(order);
-        else order.reject(error instanceof Error ? error : new Error(String(error)));
-      });
+      background.start(
+        "order",
+        this.link.order(order.channel, order.args).then(order.resolve, (error: unknown) => {
+          if (error instanceof DeviceOutOfReachError && !this.disposed) this.waiting.push(order);
+          else order.reject(error instanceof Error ? error : new Error(String(error)));
+        }),
+      );
     }
   }
 

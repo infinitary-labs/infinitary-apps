@@ -15,6 +15,7 @@ import { sqlRefusal } from "@shared/sql";
 import { PLACED_COPY_CHUNK_BYTES, placedCardAnswerSchema, placedSecretsSchema } from "@shared/work";
 import { toolTextSchema, WORK_TOOL_REQUESTS, type WorkToolChannel } from "@shared/workTools";
 import { appTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { ProtectedPlaces } from "../files/fileReach";
 import { filesAskedOfHome, type TaskFiles } from "../files/taskFiles";
@@ -393,11 +394,14 @@ export function toolCallbacks(
       ),
     onCardRefused: (refusal) => {
       // A refusal record is not the card's request, so the card's cancellation does not reach it.
-      void asks
-        .call("inf:work:card-refused", { callId: randomUUID(), refusal })
-        .catch((error: unknown) =>
-          asks.log(`a refused card was not recorded: ${messageOf(error)}`),
-        );
+      background.start(
+        "call",
+        asks
+          .call("inf:work:card-refused", { callId: randomUUID(), refusal })
+          .catch((error: unknown) =>
+            asks.log(`a refused card was not recorded: ${messageOf(error)}`),
+          ),
+      );
     },
     onReadTasks: (read, signal) =>
       listsChange(options.homeChanges?.() ?? null, READ_TASKS)

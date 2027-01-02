@@ -2,6 +2,7 @@ import type { CredentialKind } from "@shared/accounts";
 import { GROK_PROVIDER_ID } from "@shared/providers";
 import type { VideoGenerationChoice } from "@shared/videoGeneration";
 import type { PlacedSpec } from "@shared/work";
+import { background } from "../background";
 import type { PlanRefusals } from "../image/imageService";
 import type { MediaProbe } from "../pi/cardImages";
 import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
@@ -95,9 +96,12 @@ export function conversationVideos(
           }),
         onPlanRefused: (account) => here.refusals.mark(account),
         recordUsage: ({ taskId: _task, ...spent }) => {
-          void input.ask("inf:work:video-usage", { ...spent }).catch((error: unknown) =>
-            // i18n-exempt: a line in this computer's own log, read in English like its others
-            input.log(`a video's usage could not be booked: ${messageOf(error)}`),
+          background.start(
+            "ask-input",
+            input.ask("inf:work:video-usage", { ...spent }).catch((error: unknown) =>
+              // i18n-exempt: a line in this computer's own log, read in English like its others
+              input.log(`a video's usage could not be booked: ${messageOf(error)}`),
+            ),
           );
         },
       },

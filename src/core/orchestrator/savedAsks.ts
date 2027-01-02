@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Said } from "@shared/i18n/said";
 import { type AskEffect, hearingEffects } from "../askEffect";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import type { BoundTool, FirstStep, SavedAskKind, SavedStep, ToolOutput } from "../session/tools";
@@ -233,13 +234,16 @@ export class SavedAsks {
       .find((ask) => laneOf(ask.on) === lane);
     if (!next) return;
     this.carrying.add(lane);
-    this.carry(next).then(
-      () => {
-        this.carrying.delete(lane);
-        this.carryOn(lane);
-      },
-      // Its end could not be written: the lane waits for the next start rather than run it again.
-      (caught: unknown) => console.error(`[firstmate] ${next.command} could not end:`, caught),
+    background.start(
+      "carry",
+      this.carry(next).then(
+        () => {
+          this.carrying.delete(lane);
+          this.carryOn(lane);
+        },
+        // Its end could not be written: the lane waits for the next start rather than run it again.
+        (caught: unknown) => console.error(`[firstmate] ${next.command} could not end:`, caught),
+      ),
     );
   }
 

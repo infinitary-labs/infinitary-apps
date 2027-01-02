@@ -5,6 +5,7 @@ import { fromIni } from "@aws-sdk/credential-provider-ini";
 import type { ProviderAuthInteraction } from "@earendil-works/pi-ai";
 import { withoutAwsEnvironment } from "@shared/awsEnvironment";
 import { parseKnownFiles } from "@smithy/core/config";
+import { background } from "../background";
 import { hostEnv } from "../hostEnv";
 
 const run = promisify(execFile);
@@ -172,20 +173,23 @@ export async function signInBedrockProfile(
           url,
           instructions: "Finish your AWS sign-in in your browser.",
         });
-        void interaction
-          .prompt({ type: "manual_code", message: "Paste the code AWS shows in your browser." })
-          .then(
-            (code) => {
-              if (!/^[a-z0-9_-]+$/i.test(code.trim())) {
+        background.start(
+          "prompt",
+          interaction
+            .prompt({ type: "manual_code", message: "Paste the code AWS shows in your browser." })
+            .then(
+              (code) => {
+                if (!/^[a-z0-9_-]+$/i.test(code.trim())) {
+                  child.kill();
+                  reject(new Error("That does not look like the code from AWS."));
+                } else child.stdin.end(`${code.trim()}\n`);
+              },
+              (error: unknown) => {
                 child.kill();
-                reject(new Error("That does not look like the code from AWS."));
-              } else child.stdin.end(`${code.trim()}\n`);
-            },
-            (error: unknown) => {
-              child.kill();
-              reject(error);
-            },
-          );
+                reject(error);
+              },
+            ),
+        );
       }
     };
     child.stdout.on("data", (data: Buffer) => scan("stdout", data));

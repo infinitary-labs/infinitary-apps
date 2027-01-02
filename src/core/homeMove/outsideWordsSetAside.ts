@@ -3,6 +3,7 @@ import { basename, dirname, join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { SET_ASIDE_WORDS_ORDER, setAsideWordsOrders } from "@shared/outsideWordsSetAside";
 import { z } from "zod";
+import { background } from "../background";
 import { writePrivate } from "../devices/identity";
 import { kindAt } from "../files/noFollow";
 import {
@@ -292,7 +293,8 @@ export function setAsideWordsOnWork(
     ...client,
     firstMateHere: () => !cleansSetAside(workDir),
   });
-  if (cleansSetAside(workDir)) void removeLeftStores(homeData, log);
+  if (cleansSetAside(workDir))
+    background.start("remove-left-stores", removeLeftStores(homeData, log));
   return async (args) => {
     const [due] = setAsideWordsOrders[SET_ASIDE_WORDS_ORDER].request.parse(args);
     return { tasks: cleansSetAside(workDir) ? await words.delete(due) : [] };

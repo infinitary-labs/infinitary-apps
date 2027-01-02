@@ -6,6 +6,7 @@ import {
   type HomeFirewall,
   PAIRING_LINK_ALSO_MAX,
 } from "@shared/devices";
+import { background } from "../background";
 import { LOOPBACK_ADDRESS, offeredAddresses, privateAddresses } from "../connection/addresses";
 
 /**
@@ -177,7 +178,8 @@ export class PairingAddresses {
     door.subscribe(() => {
       // A look still running replaces what the last one saw, so the door is compared with it first.
       const latest = this.firewallLooking ?? this.firewallSeen;
-      if (door.portElsewhere() !== (latest?.door ?? null)) void this.checkFirewall();
+      if (door.portElsewhere() !== (latest?.door ?? null))
+        background.start("check-firewall", this.checkFirewall());
     });
   }
 

@@ -771,7 +771,7 @@ async function buildServices(
       counter: sharing,
     },
     addedChanged: () => emit("inf:settings:added:changed", {}),
-    listRead: () => void newVersions.refresh(),
+    listRead: () => background.start("refresh-new-versions", newVersions.refresh()),
   });
   shares.start(listings);
   startTimings.mark("crew-plugins");
@@ -1119,7 +1119,7 @@ async function buildServices(
     terminalSteps,
     terminals,
     startWork,
-    stopContainerAsks: () => void environments.questions.end(),
+    stopContainerAsks: () => background.start("end-questions", environments.questions.end()),
     stopGitRoute: () => {
       // Each container's relay carries to that endpoint, so it goes first.
       const asksEnded = environments.dispose();
@@ -1183,7 +1183,7 @@ async function buildServices(
     quota,
     // Settings refreshes each list in the background at most every ten ticks (10 min packaged).
     allowanceOpened: () => {
-      void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
+      background.start("read-stale", readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs));
       return antigravity.opened();
     },
     sharing,

@@ -1,4 +1,5 @@
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { background } from "../background";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CacheReading } from "../storage/usageStore";
@@ -303,9 +304,12 @@ export function sendQuietLooks(host: QuietLookHost): void {
       },
       once,
     };
-    void host.steer(record.id, wake).catch((caught: unknown) => {
-      // No conversation to resume: the next wake reads the cache or not, as before.
-      console.warn("[crew] quiet look not delivered:", caught);
-    });
+    background.start(
+      "steer",
+      host.steer(record.id, wake).catch((caught: unknown) => {
+        // No conversation to resume: the next wake reads the cache or not, as before.
+        console.warn("[crew] quiet look not delivered:", caught);
+      }),
+    );
   }
 }

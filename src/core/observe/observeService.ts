@@ -15,6 +15,7 @@ import {
   type ObserveUsageTotals,
 } from "@shared/observe";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
+import { background } from "../background";
 import type { AppDatabase } from "../storage/db";
 import { DecisionStore, type RoutingDecision } from "../storage/decisionStore";
 import { sessionDialectOf } from "../storage/sessionReader";
@@ -330,9 +331,12 @@ export class ObserveService {
       this.readFile(id, path, parser, summaryOnly),
     );
     this.pending.set(id, next);
-    void next.finally(() => {
-      if (this.pending.get(id) === next) this.pending.delete(id);
-    });
+    background.start(
+      "forget-pending-observation",
+      next.finally(() => {
+        if (this.pending.get(id) === next) this.pending.delete(id);
+      }),
+    );
     return next;
   }
 

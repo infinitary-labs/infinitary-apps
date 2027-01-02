@@ -5,6 +5,7 @@ import {
   type QuotaSnapshotView,
   quotaSnapshotViewSchema,
 } from "@shared/quota";
+import { background } from "../background";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { AppDatabase } from "../storage/db";
 import { QuotaSnapshotStore } from "../storage/quotaSnapshotStore";
@@ -142,9 +143,9 @@ export class QuotaService {
 
   start(): void {
     this.interval = setInterval(() => {
-      void this.refresh("interval");
+      background.start("refresh-quota-service", this.refresh("interval"));
     }, REFRESH_INTERVAL_MS);
-    void this.refresh("startup");
+    background.start("refresh-quota-service", this.refresh("startup"));
   }
 
   stop(): void {
@@ -154,7 +155,7 @@ export class QuotaService {
   onWindowFocus(): void {
     const age = this.latestSnapshot ? this.now() - this.latestSnapshot.fetchedAt : Infinity;
     if (age > FOCUS_STALENESS_MS) {
-      void this.refresh("focus");
+      background.start("refresh-quota-service", this.refresh("focus"));
     }
   }
 
@@ -164,7 +165,7 @@ export class QuotaService {
    * moment a reading is most likely to be both wrong and fixable.
    */
   onResumed(): void {
-    void this.refresh("resume");
+    background.start("refresh-quota-service", this.refresh("resume"));
   }
 
   /**

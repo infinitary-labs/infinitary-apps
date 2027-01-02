@@ -4,6 +4,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { ModelCheck, ModelCheckOutcome } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { AntigravityMoved } from "@shared/signIns";
+import { background } from "../background";
 import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
 import { quotaEntryForPiProvider } from "../quota/auth";
@@ -149,12 +150,17 @@ export class AntigravityHome {
       );
       return undefined;
     });
-    void this.settling.then((settled) => {
-      if (settled)
-        this.movedNow = { label: settled.label, removed: settled.removed, at: Date.now() };
-    });
+    background.start(
+      "note-moved-sign-in",
+      this.settling.then((settled) => {
+        if (settled)
+          this.movedNow = { label: settled.label, removed: settled.removed, at: Date.now() };
+      }),
+    );
     this.quota = quota;
-    quota.scheduledListeners?.push(() => void this.scheduled());
+    quota.scheduledListeners?.push(() =>
+      background.start("probe-connected-sign-in", this.scheduled()),
+    );
     this.noteCutOff = noteCutOff;
     this.allowance = new AntigravityAllowance({
       accounts: antigravityAccounts(
@@ -182,16 +188,19 @@ export class AntigravityHome {
         if (lowest !== undefined) vault.noteReading(accountId, lowest);
         if (groups) this.endRoomyHolds(accountId, groups);
       },
-      onWorkingRead: () => void quota.refresh("pushed"),
+      onWorkingRead: () => background.start("refresh-quota", quota.refresh("pushed")),
       // Built when laid, from the store: a press may have kept a newer
       // reading while the lay waited for the sensor.
       onIdleRead: (accountId) =>
-        void quota.lay?.((now) =>
-          readingRows({
-            account: vault.get(accountId),
-            windows: pushed.windowsFor(accountId),
-            now,
-          }),
+        background.start(
+          "lay-quota-reading",
+          quota.lay?.((now) =>
+            readingRows({
+              account: vault.get(accountId),
+              windows: pushed.windowsFor(accountId),
+              now,
+            }),
+          ),
         ),
       apartFromOfferChecks: (read) => this.apartFromOfferChecks(read),
       onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
@@ -202,7 +211,7 @@ export class AntigravityHome {
       if (vault.get(accountId)?.providerId !== ANTIGRAVITY_PROVIDER_ID) return;
       if (vault.cutOff(accountId)?.class === "no_headroom") {
         if (vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID) === accountId) {
-          void this.allowance?.onActiveRunOut(accountId);
+          background.start("note-active-run-out", this.allowance?.onActiveRunOut(accountId));
         }
       } else {
         this.allowance?.clearRunOut(accountId);
@@ -222,11 +231,12 @@ export class AntigravityHome {
       ...(this.standIns.home ? { home: this.standIns.home } : {}),
       log: (line) => console.warn(`[antigravity-session] ${line}`),
       onOffered: (accountId: string, models: readonly OfferedModel[]) => {
-        if (this.offers.note(accountId, models)) void served.refresh(accountId);
+        if (this.offers.note(accountId, models))
+          background.start("refresh-served", served.refresh(accountId));
       },
       onLevels: (accountId, modelId, capabilities) => {
         if (this.offers.noteLevels(accountId, modelId, capabilities))
-          void served.refresh(accountId);
+          background.start("refresh-served", served.refresh(accountId));
       },
       onTurn: (running) => this.allowance?.onTurn(running),
       spentUntil: async (accountId, model) => {
@@ -327,7 +337,7 @@ export class AntigravityHome {
    * the settled read's push.
    */
   async opened(): Promise<QuotaSnapshotView | undefined> {
-    void this.checkOffers({ staleOnly: true });
+    background.start("check-offers", this.checkOffers({ staleOnly: true }));
     if (!(await this.press())) return this.quota?.latest();
     return this.quota?.refresh("pushed");
   }

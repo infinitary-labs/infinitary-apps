@@ -1,5 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import { runsWithTheApp } from "../background";
 import { processRoots } from "../placed/processRoots";
 import { asTaskProgram } from "../taskPrograms";
 
@@ -40,9 +41,12 @@ export class ClaudeClientExit {
     const before = this.pending;
     const all = before ? Promise.all([before, exited]).then(() => undefined) : exited;
     this.pending = all;
-    void all.then(() => {
-      if (this.pending === all) this.pending = undefined;
-    });
+    runsWithTheApp(
+      "forget-ended-client-processes",
+      all.then(() => {
+        if (this.pending === all) this.pending = undefined;
+      }),
+    );
   }
 
   /** The shortage code of a client the system refused to start, if one was. */

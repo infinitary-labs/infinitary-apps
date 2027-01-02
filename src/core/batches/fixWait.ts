@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import { type BatchChange, type BatchRecord, type OpenBatch, repairTrialOf } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
+import { background } from "../background";
 import { type Forge, isSignInForgeFailure, isTransientForgeFailure } from "../forge";
 import { fetchFailure } from "../workspace/fetchFailure";
 import type { BatchesOptions } from "./batches";
@@ -240,7 +241,10 @@ export class FixWaits {
     if (effectUnknown(this.owner.record(repo.id))) this.tellQuiet(repo, wait, "unknown", { doing });
     else if (doing) this.tellQuiet(repo, wait, "running", { doing });
     else if (wait.idle === undefined)
-      this.readIdle(repo, wait).catch((caught: unknown) => this.unwatched(repo.id, caught));
+      background.start(
+        "read-idle",
+        this.readIdle(repo, wait).catch((caught: unknown) => this.unwatched(repo.id, caught)),
+      );
     else if (wait.idle !== "reading") this.tellQuiet(repo, wait, wait.idle.state, wait.idle);
   }
 
@@ -272,7 +276,7 @@ export class FixWaits {
     else {
       const ask = !wait.failure && this.owner.doing(repo.id) === undefined;
       wait.idle = { state: "idle", ...(ask ? { asked: true as const } : {}) };
-      if (ask) void this.owner.pass(repo.id);
+      if (ask) background.start("pass-owner", this.owner.pass(repo.id));
     }
     this.tellQuiet(current, wait, wait.idle.state, wait.idle);
   }
@@ -288,9 +292,12 @@ export class FixWaits {
         cancel();
         resolve(head);
       };
-      Promise.resolve()
-        .then(() => this.owner.pushedHead(options.forgeFor(repo), open.branch))
-        .then(done, () => done(undefined));
+      background.start(
+        "read-pushed-head",
+        Promise.resolve()
+          .then(() => this.owner.pushedHead(options.forgeFor(repo), open.branch))
+          .then(done, () => done(undefined)),
+      );
     });
   }
 

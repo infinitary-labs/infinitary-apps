@@ -1,5 +1,6 @@
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import { FULL_ACCESS } from "@shared/approvalMode";
+import { background } from "../background";
 import type { SessionSpec } from "../session/session";
 import { CLAUDE_BYPASS_TURNED_OFF_TEXT, CLAUDE_BYPASS_WITHHELD_TEXT } from "./claudeAccess";
 import {
@@ -132,7 +133,7 @@ export class ClaudeSessionMode {
       return;
     }
     permission.movedToAuto = true;
-    void this.moveToAuto();
+    background.start("move-to-auto", this.moveToAuto());
   }
 
   private async moveToAuto(): Promise<void> {

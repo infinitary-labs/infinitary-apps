@@ -10,6 +10,7 @@ import type { AntigravityMoved, LimitRefusal } from "@shared/signIns";
 import { createOwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
+import { background } from "../background";
 import { readClaudeBedrockSetup } from "../claude/claudeAccess";
 import { ClaudeAuthBackend } from "../claude/claudeAuth";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
@@ -299,7 +300,7 @@ export async function startComputerAccounts(
     // once a day after its last try, whether that try succeeded or failed;
     // the home reads its own on its catalog pass (docs/model-lists.md,
     // "Where served comes from").
-    void readStale(MODEL_LISTS_EVERY_MS);
+    background.start("read-stale", readStale(MODEL_LISTS_EVERY_MS));
     reading ??= fetch(reason)
       .then(({ snapshot }) => {
         latest = mergeStaleProviders(snapshot, latest ?? undefined, now());
@@ -331,10 +332,13 @@ export async function startComputerAccounts(
         ...latest,
         providers: latest.providers.filter((row) => row.accountId !== accountId),
       };
-    void readAllowance("account-changed");
+    background.start("read-allowance", readAllowance("account-changed"));
   });
   vault.onCustomLimitRefused((accountId) => {
-    void sensor.limitRefused(accountId, stamped).then(() => readAllowance("pushed"));
+    background.start(
+      "note-limit-refused",
+      sensor.limitRefused(accountId, stamped).then(() => readAllowance("pushed")),
+    );
   });
 
   const noteCutOff: ComputerAccounts["noteCutOff"] = (id, cutOff) =>
@@ -342,7 +346,7 @@ export async function startComputerAccounts(
       id,
       cutOff,
       stamped(),
-      words.refusal(() => void readAllowance("pushed")),
+      words.refusal(() => background.start("read-allowance", readAllowance("pushed"))),
     );
   antigravity.connect(
     vault,
@@ -361,26 +365,45 @@ export async function startComputerAccounts(
     { served, accountsDir },
   );
   // A move is news to the home, which raises its one card about it.
-  void antigravity.settled().then((settled) => {
-    if (settled) options.onModels?.();
-  });
+  background.start(
+    "settled",
+    antigravity.settled().then((settled) => {
+      if (settled) options.onModels?.();
+    }),
+  );
   const readAntigravity = antigravityAllowanceReader(antigravity, readAllowance);
   let timers: NodeJS.Timeout[] = [];
   if (options.clock !== false) {
-    void servedStarters.refresh();
+    background.start("refresh-served-starters", servedStarters.refresh());
     timers = [
-      setInterval(() => void readAntigravity("interval"), ALLOWANCE_EVERY_MS),
-      setInterval(() => void health.tick().catch(() => undefined), 60_000),
+      setInterval(
+        () => background.start("read-antigravity", readAntigravity("interval")),
+        ALLOWANCE_EVERY_MS,
+      ),
+      setInterval(
+        () =>
+          background.start(
+            "tick-health",
+            health.tick().catch(() => undefined),
+          ),
+        60_000,
+      ),
       // As the home's own, Claude's client lists included: a model published
       // since reaches these lists too.
-      setInterval(() => void refreshCatalogs(), CATALOG_REFRESH_EVERY_MS),
+      setInterval(
+        () => background.start("refresh-catalogs", refreshCatalogs()),
+        CATALOG_REFRESH_EVERY_MS,
+      ),
       // Hourly, as the home's ticker asks: the reader itself asks the feed once a day.
-      setInterval(() => void servedStarters.refresh(), 60 * 60 * 1000),
+      setInterval(
+        () => background.start("refresh-served-starters", servedStarters.refresh()),
+        60 * 60 * 1000,
+      ),
     ];
     for (const timer of timers) timer.unref();
   }
   await vault.warm().catch(() => undefined);
-  if (vault.list().length > 0) void readAntigravity("startup");
+  if (vault.list().length > 0) background.start("read-antigravity", readAntigravity("startup"));
   return {
     vault,
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
@@ -397,7 +420,9 @@ export async function startComputerAccounts(
     },
     noteCutOff,
     recordClaudeRateLimit: (accountId, reading) =>
-      words.rateLimit(accountId, reading, () => void readAllowance("pushed")),
+      words.rateLimit(accountId, reading, () =>
+        background.start("read-allowance", readAllowance("pushed")),
+      ),
     limitRefused: async (accountId) => {
       await sensor.limitRefused(accountId, stamped);
       await readAllowance("pushed");
@@ -409,7 +434,7 @@ export async function startComputerAccounts(
       sensor.forget(accountId);
       // As the home's: this account's reader runs at once and nothing
       // prompts; every other reading is taken as on an ordinary tick.
-      void readAllowance("account-changed");
+      background.start("read-allowance", readAllowance("account-changed"));
     },
     ...servedLists(served),
     providers,
@@ -433,7 +458,7 @@ export function antigravityAllowanceReader(
 ): (reason: string) => Promise<QuotaSnapshotView | null> {
   return async (reason) => {
     if (reason !== "pushed") {
-      void antigravity.checkOffers({ staleOnly: true });
+      background.start("check-offers", antigravity.checkOffers({ staleOnly: true }));
       if (reason === "sign-in" || reason === "demand") await antigravity.press();
       if (reason === "startup" || reason === "interval") antigravity.scheduled();
     }

@@ -1,4 +1,5 @@
 import type { Server as NetServer, Socket } from "node:net";
+import { runsWithTheApp } from "../background";
 import type { TailnetDoor } from "../browsers/builtInTailscale";
 import type { DoorCertificate } from "../browsers/tailscaleApp";
 
@@ -90,12 +91,15 @@ export class TailnetListener {
       const open: Open = { certificate: want.certificate, end, stop: listen.close };
       this.held = open;
       this.said = null;
-      void listen.ended.then(() => {
-        // Closed by the device, not by `drop`: the door serves this name again once it can.
-        if (this.held !== open) return;
-        this.drop(open);
-        this.retry();
-      });
+      runsWithTheApp(
+        "retry-tailnet-listener",
+        listen.ended.then(() => {
+          // Closed by the device, not by `drop`: the door serves this name again once it can.
+          if (this.held !== open) return;
+          this.drop(open);
+          this.retry();
+        }),
+      );
     } catch (error) {
       end();
       if (abort.signal.aborted) return;

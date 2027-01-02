@@ -5,6 +5,7 @@ import type {
   DecisionQuestion,
   DecisionState,
 } from "@shared/decisions";
+import { background } from "../background";
 import { classifyWithProvider } from "../pi/decisionModels";
 import type { ModelRuntime } from "../pi/types";
 import {
@@ -137,7 +138,10 @@ export class ProviderDecisionModel implements DecisionModel {
             ? await this.options.onRefused?.(accountId, status, call.refused).catch(() => undefined)
             : undefined;
         if ((status === 401 && !oversized) || refusal?.kind === "sign_in")
-          void this.options.onUnauthorized?.(accountId).catch(() => {});
+          background.start(
+            "on-unauthorized",
+            this.options.onUnauthorized?.(accountId).catch(() => {}),
+          );
         // `refused`: a 4xx about the request itself, such as a model that
         // answers yes/no alone; 401, 402, 403 and 429 are about the account,
         // and 408 is OpenRouter's request timeout, never a verdict on the model.

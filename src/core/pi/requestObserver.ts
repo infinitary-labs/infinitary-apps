@@ -7,6 +7,7 @@ import {
   customProtocolSchema,
   isCustomApiProvider,
 } from "@shared/customApi";
+import { background } from "../background";
 import { customCacheRetention } from "./customCompaction";
 import type { ObservedRequest } from "./piEvents";
 import { type RefusalSignals, readRefusal, readRefusalSignals } from "./requestRefusal";
@@ -122,30 +123,33 @@ export function observeRequests(
     });
     // Registered before Pi awaits the result, so the request is complete when
     // Pi's own continuation (a turn's end, a summary's next call) runs.
-    void source.result().then(
-      (message) => {
-        request.endedAt = Date.now();
-        if (failedOutOfTime(message, request.endedAt - sentAt, options?.timeoutMs))
-          request.timedOut = true;
-        if (failedTooLarge(message)) request.overflowed = true;
-        else if (readRefusal(message, signals)) request.refused = true;
-        // A stream the app owns (a custom connection, a local model) states its
-        // own counts; a provider that forwards no raw events leaves Pi's usage as reported.
-        const reported = reportedCountsOf(message) ?? (forwarded ? counts : undefined);
-        if (reported) rememberReportedCounts(message, reported);
-        // Only what the ledger reads, never the reply's content.
-        const kept = {
-          role: message.role,
-          provider: message.provider,
-          timestamp: message.timestamp,
-          stopReason: message.stopReason,
-          usage: message.usage,
-          ...(message.diagnostics ? { diagnostics: message.diagnostics } : {}),
-        };
-        if (reported) rememberReportedCounts(kept, reported);
-        request.message = kept;
-      },
-      () => {},
+    background.start(
+      "observe-pi-request",
+      source.result().then(
+        (message) => {
+          request.endedAt = Date.now();
+          if (failedOutOfTime(message, request.endedAt - sentAt, options?.timeoutMs))
+            request.timedOut = true;
+          if (failedTooLarge(message)) request.overflowed = true;
+          else if (readRefusal(message, signals)) request.refused = true;
+          // A stream the app owns (a custom connection, a local model) states its
+          // own counts; a provider that forwards no raw events leaves Pi's usage as reported.
+          const reported = reportedCountsOf(message) ?? (forwarded ? counts : undefined);
+          if (reported) rememberReportedCounts(message, reported);
+          // Only what the ledger reads, never the reply's content.
+          const kept = {
+            role: message.role,
+            provider: message.provider,
+            timestamp: message.timestamp,
+            stopReason: message.stopReason,
+            usage: message.usage,
+            ...(message.diagnostics ? { diagnostics: message.diagnostics } : {}),
+          };
+          if (reported) rememberReportedCounts(kept, reported);
+          request.message = kept;
+        },
+        () => {},
+      ),
     );
     return { source, request };
   };

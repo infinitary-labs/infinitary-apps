@@ -2,6 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { TranscriptDialect } from "@shared/observe";
 import type { BackendId } from "@shared/providers";
+import { background } from "../background";
 import { clientTranscriptAt, locateClaudeTranscriptAsync } from "../claude/claudeTranscript";
 import { recordNameOf } from "../session/session";
 import { tokenFileName } from "../session/tokenFile";
@@ -109,9 +110,12 @@ export function createCrewmateTranscriptResolver(deps: {
     if (!search.walked) {
       search.walked = true;
       const started = search;
-      void locateClaudeTranscriptAsync({ configDir, cwd, sessionId }).then((path) => {
-        started.found = path;
-      });
+      background.start(
+        "locate-claude-transcript-async",
+        locateClaudeTranscriptAsync({ configDir, cwd, sessionId }).then((path) => {
+          started.found = path;
+        }),
+      );
     }
     return null;
   }

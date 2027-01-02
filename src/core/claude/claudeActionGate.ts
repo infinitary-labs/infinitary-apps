@@ -1,5 +1,6 @@
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import type { CrewApproval } from "@shared/approvalMode";
+import { runsWithTheApp } from "../background";
 import {
   afterCall,
   afterWords,
@@ -162,12 +163,15 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       { signal: options.signal },
     );
     if (ran.fail)
-      void input
-        .ask?.({
-          ...action(hookInput.tool_name, hookInput.tool_input, false),
-          hook: hookAction("fail-result", ran.fail),
-        })
-        .catch(() => {});
+      runsWithTheApp(
+        "ask-claude-action",
+        input
+          .ask?.({
+            ...action(hookInput.tool_name, hookInput.tool_input, false),
+            hook: hookAction("fail-result", ran.fail),
+          })
+          .catch(() => {}),
+      );
     const words = afterWords(ran);
     if (!words) return {};
     // A failed result's words go once, as the block's reason; other words join the result.

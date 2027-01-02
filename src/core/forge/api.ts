@@ -6,6 +6,7 @@ import {
   serverFactsAt,
 } from "@shared/forgeKinds";
 import { sentForgePath } from "@shared/liveValidation";
+import { background } from "../background";
 import { waitingOn } from "../waitedOn";
 import { ForgeError } from "./forge";
 import type { HostCallShare } from "./hostCalls";
@@ -305,13 +306,19 @@ export function fetchWithin(
     failHeaders?.(late);
     body?.error(late);
     abort.abort(late);
-    inner?.cancel(late).catch(() => {});
+    background.start(
+      "cancel-inner",
+      inner?.cancel(late).catch(() => {}),
+    );
   };
   deadline.addEventListener("abort", onLate, { once: true });
   const release = () => deadline.removeEventListener("abort", onLate);
   const sent = waitingOn(place, () => fetcher(input, { ...init, signal }));
   // A request answered after its limit settles with nobody waiting.
-  sent.catch(() => {});
+  background.start(
+    "mark-forge-request-handled",
+    sent.catch(() => {}),
+  );
   const headers = new Promise<never>((_, reject) => {
     failHeaders = reject;
   });
@@ -343,7 +350,10 @@ export function fetchWithin(
         cancel(reason) {
           release();
           // Never awaited: a copy's cancel can wait on a read that never comes.
-          reader.cancel(reason).catch(() => {});
+          background.start(
+            "cancel-forge-reader",
+            reader.cancel(reason).catch(() => {}),
+          );
         },
       });
       return new Response(limited, {

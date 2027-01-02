@@ -26,6 +26,7 @@ import {
   type MovedProject,
 } from "@shared/homeMove";
 import type { z } from "zod";
+import { background } from "../background";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { removeTreeSync } from "../removeWhole";
 import { isHalfKey, isLockKey } from "../standby/sealedSecrets";
@@ -791,9 +792,12 @@ export class OutgoingHomeMove {
     };
     this.running = running;
     this.last = takeEnded(this.host.stagingDir).then(() => null);
-    void this.run(running).finally(() => {
-      if (this.running === running) this.running = null;
-    });
+    background.start(
+      "run-outgoing",
+      this.run(running).finally(() => {
+        if (this.running === running) this.running = null;
+      }),
+    );
     return { ok: true, text: startedWords(running, this.shownOf(running.to, running.name)) };
   }
 
@@ -1043,11 +1047,14 @@ export class OutgoingHomeMove {
       // one to take, where the destination keeps it; a Cancel drops it, and
       // what earlier unfinished moves left there with it.
       if (!running.remoteSignal?.aborted && (cancelled || running.frozen || !running.resumes))
-        void this.host
-          .ask(running.to, HOME_ABANDON_ORDER, [
-            { move: running.move, ...(cancelled && running.resumes ? { cancelled } : {}) },
-          ])
-          .catch(() => {});
+        background.start(
+          "ask-outgoing",
+          this.host
+            .ask(running.to, HOME_ABANDON_ORDER, [
+              { move: running.move, ...(cancelled && running.resumes ? { cancelled } : {}) },
+            ])
+            .catch(() => {}),
+        );
       if (movedHome) this.takeBackMovedHome(movedHome.deviceId);
       removeTreeSync(join(this.host.stagingDir, running.move));
       // A cancel before the stop ends the pass too, which nothing sealed with yet.
@@ -1090,9 +1097,12 @@ export class OutgoingHomeMove {
     this.running = running;
     this.host.hold(HOME_MOVE_WORDS.holding(running.name));
     await this.host.quiesce();
-    void this.commit(running, pending).finally(() => {
-      if (this.running === running) this.running = null;
-    });
+    background.start(
+      "commit",
+      this.commit(running, pending).finally(() => {
+        if (this.running === running) this.running = null;
+      }),
+    );
     return true;
   }
 

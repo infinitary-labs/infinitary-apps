@@ -70,6 +70,7 @@ import {
   WORK_UPDATE_ORDER,
 } from "@shared/workUpdate";
 import { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
+import { background } from "../background.ts";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -256,10 +257,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // here stopped in order, which the conversations tell the home with a turn
   // that run left running (docs/inbox.md, "A turn the app stops under twice").
   const runNote = beginRunNote(dataDir, { log });
-  void startedAfterUpdate(dataDir).catch((error: unknown) => {
-    // i18n-exempt: a line of the work log, never shown
-    log(`could not clear the note of an update's stop: ${String(error)}`);
-  });
+  background.start(
+    "started-after-update",
+    startedAfterUpdate(dataDir).catch((error: unknown) => {
+      // i18n-exempt: a line of the work log, never shown
+      log(`could not clear the note of an update's stop: ${String(error)}`);
+    }),
+  );
   step("silence-guard");
   const guard = options.silenceGuard
     ? startServerGuard({
@@ -285,16 +289,22 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     log(`the sign-ins a first mate left here stay where they are: ${String(error)}`);
   }
   // The kept working files it left, in the background (docs/task-retention.md, "Kept files on a computer a first mate leaves").
-  void takeKeptFilesLeftHere({ workDir: dataDir, homeKey: joined.grant.homeKey, log }).catch(
-    (error: unknown) =>
-      // i18n-exempt: a line of the work log, never shown
-      log(`the kept files a first mate left here stay where they are: ${String(error)}`),
+  background.start(
+    "take-kept-files-left-here",
+    takeKeptFilesLeftHere({ workDir: dataDir, homeKey: joined.grant.homeKey, log }).catch(
+      (error: unknown) =>
+        // i18n-exempt: a line of the work log, never shown
+        log(`the kept files a first mate left here stay where they are: ${String(error)}`),
+    ),
   );
   step("left-copies");
   // With the folder held, an agent or copy a move left behind goes.
   if (options.background)
-    void retireStrays(options.background.context).catch((error) =>
-      log(`could not take away what a move left: ${String(error)}`),
+    background.start(
+      "retire-strays",
+      retireStrays(options.background.context).catch((error) =>
+        log(`could not take away what a move left: ${String(error)}`),
+      ),
     );
   // A Windows PC's own copies: the ones an update replaced go, or a trial
   // whose watcher a sign-out ended is watched again.
@@ -306,7 +316,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       // i18n-exempt: a line in this computer's own log, read in English like its others
       log(`could not settle this PC's own copies: ${String(error)}`),
     );
-  void settleCopies();
+  background.start("settle-copies", settleCopies());
   step("home-address");
   let place = homePlace(joined.grant, options.interfaces);
   step("updates");
@@ -532,18 +542,21 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       })
     : undefined;
   const projectAccounts = new ProjectAccounts(() => computerKnownHosts(dataDir));
-  gitRoute
-    ?.then((route) =>
-      // Until the conversations load and attach their own reads, no task has a branch here.
-      route.attach({
-        ownedBranches: () => [],
-        accountFor: (_owner, host, repository) => projectAccounts.at(host, repository),
-      }),
-    )
-    .catch((error: unknown) =>
-      // i18n-exempt: a line of the work log, never shown
-      log(`the git endpoint did not open: ${String(error)}`),
-    );
+  background.start(
+    "attach-git-route",
+    gitRoute
+      ?.then((route) =>
+        // Until the conversations load and attach their own reads, no task has a branch here.
+        route.attach({
+          ownedBranches: () => [],
+          accountFor: (_owner, host, repository) => projectAccounts.at(host, repository),
+        }),
+      )
+      .catch((error: unknown) =>
+        // i18n-exempt: a line of the work log, never shown
+        log(`the git endpoint did not open: ${String(error)}`),
+      ),
+  );
   // This computer's own files, as the home reads them for a crewmate on
   // another computer (docs/files.md), with only declared working data
   // readable inside the work folder and its enclosing app data folder.
@@ -579,12 +592,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     (() => holdsPrivateNetwork(options.interfaces?.()));
   // Its home hears its own private network beside the status once it lists the change.
   const sayTailscale = (status: TailscaleStatus) => {
-    void link
-      .invoke(
-        "inf:work:tailscale",
-        tailscaleReport(status, link.state().homeChanges, privateNetwork),
-      )
-      .catch(() => undefined);
+    background.start(
+      "invoke",
+      link
+        .invoke(
+          "inf:work:tailscale",
+          tailscaleReport(status, link.state().homeChanges, privateNetwork),
+        )
+        .catch(() => undefined),
+    );
   };
   // A home on this Mac is dialed at loopback from now on, so a change of
   // this Mac's network address never strands it. A home that says this
@@ -630,7 +646,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const handOverEnd = new HandOverEnd({
     workDir: dataDir,
     inReach: () => link.state().contact === "in-reach",
-    end: () => void end("stopped"),
+    end: () => background.start("end-run", end("stopped")),
   });
   const signingIn = (): Promise<HeldSignIns> => {
     // A stop closes only what loaded before it; loaded after, the sign-ins
@@ -735,7 +751,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(moveFirewall ? { firewall: moveFirewall } : {}),
     log,
   });
-  void clearArrivingSignIns(dataDir, log);
+  background.start("clear-arriving-sign-ins", clearArrivingSignIns(dataDir, log));
   // The first mate itself, when its home moves here (docs/devices.md,
   // "Moving the first mate"): its record lands in the app's own data folder,
   // beside this work folder.
@@ -870,7 +886,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         taskKeyOf = (task) => held.host.taskKeyOf(task);
         if (stopped) {
           held.host.stopping();
-          void held.containerAsks?.end();
+          background.start("end-container-asks", held.containerAsks?.end());
         } else if (link.state().contact === "in-reach") held.host.reached();
         return held;
       });
@@ -893,7 +909,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   let maintainedAs: "updated" | "restarted" | undefined;
   const endAfterAnswer = (how: "updated" | "restarted") => {
     maintainedAs = how;
-    setImmediate(() => void end(how));
+    setImmediate(() => background.start("end-run", end(how)));
   };
   let ending: Promise<void> | undefined;
   const end = (how: HelperEnded, managed = false): Promise<void> => {
@@ -909,12 +925,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // still waiting on the home is refused. The conversations hear the stop
     // first, so they read those refusals as the stop's, not the home's.
     conversationsHeld?.host.stopping();
-    void conversationsHeld?.containerAsks?.end();
+    background.start("end-container-asks", conversationsHeld?.containerAsks?.end());
     link.close(remoteSignal.aborted);
     policyReport?.stop();
     stopFollowingPolicy?.();
     if (!options.managedPolicy)
-      void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
+      background.start(
+        "stop-policy-owner",
+        policyOwner.then((owner) => owner.stop()).catch(() => undefined),
+      );
     orgTelemetry?.stop();
     stopLocalYes();
     clearInterval(alive);
@@ -929,7 +948,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     captureWatch?.stop();
     questionWatch?.stop();
     peers.stop();
-    void options.tailscale?.close(remoteSignal?.aborted);
+    background.start("close-tailscale", options.tailscale?.close(remoteSignal?.aborted));
     if (!managed) updates.abort();
     // Every conversation lets go and writes what it holds, and a download or
     // update stopped part way takes what it fetched away, before the folder
@@ -1007,11 +1026,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
    * live to keep renewed, and the home to tell.
    */
   function loadOwnWork(): void {
-    if (placedTasks.list().length > 0) void holding().catch(() => undefined);
+    if (placedTasks.list().length > 0)
+      background.start(
+        "holding",
+        holding().catch(() => undefined),
+      );
     if (existsSync(join(dataDir, "accounts", "registry.json")) || holdsForgeSignIn(dataDir))
-      void signingIn().catch((error: unknown) =>
-        // i18n-exempt: a line of the work log, never shown
-        log(`this computer's sign-ins did not load: ${String(error)}`),
+      background.start(
+        "signing-in",
+        signingIn().catch((error: unknown) =>
+          // i18n-exempt: a line of the work log, never shown
+          log(`this computer's sign-ins did not load: ${String(error)}`),
+        ),
       );
   }
   /**
@@ -1136,8 +1162,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // with no change of contact here - so what it has not kept goes again,
     // and it hears this computer's sign-ins whole.
     onCaughtUp: () => {
-      void conversations?.then((held) => held.host.reached());
-      void signIns?.then((held) => held.host.reached());
+      background.start(
+        "note-home-reached",
+        conversations?.then((held) => held.host.reached()),
+      );
+      background.start(
+        "note-home-reached",
+        signIns?.then((held) => held.host.reached()),
+      );
       policyReport?.reached();
       guard?.deliver();
       if (options.tailscale) sayTailscale(options.tailscale.status());
@@ -1157,7 +1189,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         },
       });
       // Its home is still there: a saved update's wait for it starts over.
-      void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
+      background.start(
+        "note-home-asked",
+        conversations?.then((held) => held.host.homeAsked()).catch(() => undefined),
+      );
       if (channel === WORK_PACKAGE_COPY_CHECK) {
         packageCopyCheck.request.parse(args);
         return canKeepCopy();
@@ -1300,15 +1335,21 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           options.cleanUp ? [] : undefined,
         );
         say(helperWords.removed(place, name));
-        void end("removed");
+        background.start("end-run", end("removed"));
         return;
       }
       const before = said;
       said = state;
       // Nobody can answer a sign-in running here now, or watch a browser.
       if (state.contact !== "in-reach" && before?.contact === "in-reach") {
-        void signIns?.then((held) => held.host.dropped());
-        void conversations?.then((held) => held.browsers?.dropped()).catch(() => undefined);
+        background.start(
+          "drop-home-sign-ins",
+          signIns?.then((held) => held.host.dropped()),
+        );
+        background.start(
+          "drop-home-browsers",
+          conversations?.then((held) => held.browsers?.dropped()).catch(() => undefined),
+        );
       }
       // The copy an update kept reached the home: the one it replaced goes
       // (docs/helper.md, "A copy that does not start"). A run that kept a
@@ -1323,7 +1364,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           // A package restarted before its unit switched cannot accept the AppImage's trial.
           if (!packageKind() && endTrial(dataDir)) {
             log("this copy reached the home, so the previous copy went");
-            void settleCopies();
+            background.start("settle-copies", settleCopies());
           }
           // The home heard, at this hello, any copy this one went back from.
           forgetWentBack(dataDir);
@@ -1332,14 +1373,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         }
         // A copy kept before its launcher could go back to its package gets that way now.
         if (!packageKind() && options.background)
-          void giveWayBackToPackage(options.background, options.packageProgram).then(
-            (given) => {
-              if (!given) return;
+          background.start(
+            "give-way-back-to-package",
+            giveWayBackToPackage(options.background, options.packageProgram).then(
+              (given) => {
+                if (!given) return;
+                // i18n-exempt: a log line, never shown
+                log("this kept copy can now go back to its package if it loses its sandbox");
+              },
               // i18n-exempt: a log line, never shown
-              log("this kept copy can now go back to its package if it loses its sandbox");
-            },
-            // i18n-exempt: a log line, never shown
-            (error) => log(`could not give the kept copy its way back: ${String(error)}`),
+              (error) => log(`could not give the kept copy its way back: ${String(error)}`),
+            ),
           );
       }
       if (state.contact === "in-reach") homeSlept = false;
@@ -1413,45 +1457,48 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // One a restart cut short earlier, whose old home may never ask after it.
   homeMove.watchUndos();
   step("last-update-and-policy");
-  void Promise.all([checkingRollback, policyOwner]).then(
-    ([, owner]) => {
-      if (stopped) return;
-      const followAccess = () => {
-        heldPolicy = owner.current();
-        const kinds = workKindsOf(joinedHome.read()?.grant, options.interfaces);
-        localYes.policyChanged();
-        if (someRemoteAllowed(heldPolicy.effective, kinds)) return false;
-        void end("stopped", true);
-        return true;
-      };
-      remoteSignal = owner.remoteAccessSignal(
-        workKindsOf(joinedHome.read()?.grant, options.interfaces),
-      );
-      stopFollowingPolicy = owner.subscribe(followAccess);
-      if (followAccess()) return;
-      peers.start();
-      takeOver?.start();
-      void options.tailscale?.startIfEnabled();
-      void orgTelemetry?.start();
-      policyReport = reportPolicy(owner, {
-        say: (policy) =>
-          link.invoke("inf:work:policy", [policyForHome(link.state().homeChanges, policy)]),
-        heard: () =>
-          !stopped &&
-          link.state().contact === "in-reach" &&
-          listsChange(link.state().homeChanges, MANAGED_POLICY),
-      });
-      guard?.tells(tellsHome(link));
-      guard?.tellsStops(tellsHomeOfStops(link));
-      step("dialing-home");
-      link.start(remoteSignal);
-    },
-    (error: unknown) => {
-      // Without its policy this computer cannot tell what its administrator
-      // turned off, so it does not reach its home; the log says why.
-      // i18n-exempt: a line in that computer's own log, never shown
-      log(`could not read this computer's administrator policy: ${String(error)}`);
-    },
+  background.start(
+    "note-helper-policy",
+    Promise.all([checkingRollback, policyOwner]).then(
+      ([, owner]) => {
+        if (stopped) return;
+        const followAccess = () => {
+          heldPolicy = owner.current();
+          const kinds = workKindsOf(joinedHome.read()?.grant, options.interfaces);
+          localYes.policyChanged();
+          if (someRemoteAllowed(heldPolicy.effective, kinds)) return false;
+          background.start("end-run", end("stopped", true));
+          return true;
+        };
+        remoteSignal = owner.remoteAccessSignal(
+          workKindsOf(joinedHome.read()?.grant, options.interfaces),
+        );
+        stopFollowingPolicy = owner.subscribe(followAccess);
+        if (followAccess()) return;
+        peers.start();
+        takeOver?.start();
+        background.start("start-if-enabled", options.tailscale?.startIfEnabled());
+        background.start("start-org-telemetry", orgTelemetry?.start());
+        policyReport = reportPolicy(owner, {
+          say: (policy) =>
+            link.invoke("inf:work:policy", [policyForHome(link.state().homeChanges, policy)]),
+          heard: () =>
+            !stopped &&
+            link.state().contact === "in-reach" &&
+            listsChange(link.state().homeChanges, MANAGED_POLICY),
+        });
+        guard?.tells(tellsHome(link));
+        guard?.tellsStops(tellsHomeOfStops(link));
+        step("dialing-home");
+        link.start(remoteSignal);
+      },
+      (error: unknown) => {
+        // Without its policy this computer cannot tell what its administrator
+        // turned off, so it does not reach its home; the log says why.
+        // i18n-exempt: a line in that computer's own log, never shown
+        log(`could not read this computer's administrator policy: ${String(error)}`);
+      },
+    ),
   );
   const unsubTailscale = options.tailscale?.subscribe((status) => {
     if (!stopped && link.state().contact === "in-reach") sayTailscale(status);

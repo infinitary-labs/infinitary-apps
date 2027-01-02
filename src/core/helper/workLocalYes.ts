@@ -1,5 +1,6 @@
 import { COMPUTER } from "@shared/deviceNames";
 import { UNKNOWN_VERSION } from "@shared/localYes";
+import { background } from "../background";
 import { computerName } from "../devices/computerName";
 import type { HostNotifications } from "../host";
 import { ShellGroups } from "../placed/shellGroups";
@@ -33,11 +34,14 @@ export function startWorkLocalYes(options: WorkLocalYesOptions): {
   stop: () => void;
 } {
   let ownName: string = COMPUTER.One;
-  void computerName()
-    .then((named) => {
-      ownName = named;
-    })
-    .catch(() => undefined);
+  background.start(
+    "computer-name",
+    computerName()
+      .then((named) => {
+        ownName = named;
+      })
+      .catch(() => undefined),
+  );
   const yes = createLocalYes({
     folder: options.dataDir,
     required: options.required,
@@ -65,12 +69,15 @@ export function startWorkLocalYes(options: WorkLocalYesOptions): {
       });
     },
   });
-  void door
-    .open()
-    // i18n-exempt: a line in that computer's own log, never shown
-    .catch((error) =>
-      options.log(`could not open the door to this computer's yes: ${String(error)}`),
-    );
+  background.start(
+    "open-door",
+    door
+      .open()
+      // i18n-exempt: a line in that computer's own log, never shown
+      .catch((error) =>
+        options.log(`could not open the door to this computer's yes: ${String(error)}`),
+      ),
+  );
   return {
     yes,
     shellGroups,

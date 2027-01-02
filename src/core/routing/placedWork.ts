@@ -7,6 +7,7 @@ import {
   type SpendBand,
   spendBand,
 } from "@shared/quotaSignals";
+import { background } from "../background";
 import { accountOnKey } from "../placed/accountKeys";
 import {
   allowanceRowProviderOf,
@@ -171,8 +172,11 @@ export class PlacedWorkScores {
   observe(source: string, snapshot: QuotaSnapshotView): void {
     if (this.background) {
       this.observations.set(source, snapshot);
-      void this.prepare([]).catch((error) =>
-        console.warn("[routing] a quota reading could not be scored:", error),
+      background.start(
+        "score-placed-work",
+        this.prepare([]).catch((error) =>
+          console.warn("[routing] a quota reading could not be scored:", error),
+        ),
       );
       return;
     }

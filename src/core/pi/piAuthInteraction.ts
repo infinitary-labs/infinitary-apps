@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AuthNotice } from "@shared/providers";
+import { background, runsWithTheApp } from "../background";
 import type { AuthInteractionBridge } from "./piAuth";
 
 export type AuthInteractionOptions = {
@@ -56,9 +57,12 @@ export function buildAuthInteraction(
       return new Promise<string>((resolve, reject) => {
         const onAbort = () => reject(new Error("Sign in cancelled"));
         prompt.signal?.addEventListener("abort", onAbort, { once: true });
-        void reply.then(resolve, reject).finally(() => {
-          prompt.signal?.removeEventListener("abort", onAbort);
-        });
+        runsWithTheApp(
+          "answer-auth-prompt",
+          reply.then(resolve, reject).finally(() => {
+            prompt.signal?.removeEventListener("abort", onAbort);
+          }),
+        );
       });
     },
     notify: (event) => {
@@ -75,9 +79,12 @@ export function buildAuthInteraction(
         bridge.notify(notice);
         // Keep the login alive when the browser fails to open so the person can
         // copy the address and finish (or cancel and switch to device code).
-        void opening.catch(() => {
-          bridge.notify({ ...notice, openFailed: true });
-        });
+        background.start(
+          "report-unopened-sign-in-page",
+          opening.catch(() => {
+            bridge.notify({ ...notice, openFailed: true });
+          }),
+        );
         return;
       }
       if (event.type === "device_code") {

@@ -7,6 +7,7 @@ import type {
   TaskBrowserCommandResult,
   TaskBrowserHandle,
 } from "@shared/taskBrowser";
+import { background } from "../background";
 import {
   type HostBrowserOpen,
   type HostBrowserPage,
@@ -335,7 +336,9 @@ export class OwnChromeUse {
   private async joined(): Promise<void> {
     for (let waited = 0; waited < JOIN_MS; waited += JOIN_LOOK_MS) {
       if (this.core.options.host.own?.ready()) return;
-      await new Promise<void>((done) => void this.core.timer(JOIN_LOOK_MS, done));
+      await new Promise<void>((done) =>
+        background.start("end-join-look", this.core.timer(JOIN_LOOK_MS, done)),
+      );
     }
   }
 
@@ -453,11 +456,13 @@ export class OwnChromeUse {
     const { browsers, control, session } = this.core;
     const browser = browsers.get(taskId);
     if (!browser?.own) return;
-    void (
-      browser.control === "captain"
+    background.start(
+      "return-browser-control",
+      (browser.control === "captain"
         ? control.returnControl(taskId, { session, generation: browser.generation })
         : control.takeControl(taskId)
-    ).catch(() => undefined);
+      ).catch(() => undefined),
+    );
   }
 
   /** Told once, until the answer is another one. */
@@ -500,14 +505,17 @@ export class OwnChromeUse {
   }
 
   private leaveFor(taskId: string, browser: Browser, url: string): void {
-    void this.core.serial(taskId, async () => {
-      if (this.core.browsers.get(taskId) !== browser || !browser.own) return;
-      await this.core.moveProfile(taskId, browser, "fresh", url);
-      if (this.core.browsers.get(taskId) !== browser) return;
-      // A page that could not reopen is not left where it may not be.
-      if (browser.own) this.end(taskId);
-      else this.say(browser, moved(url));
-    });
+    background.start(
+      "say-browser-moved",
+      this.core.serial(taskId, async () => {
+        if (this.core.browsers.get(taskId) !== browser || !browser.own) return;
+        await this.core.moveProfile(taskId, browser, "fresh", url);
+        if (this.core.browsers.get(taskId) !== browser) return;
+        // A page that could not reopen is not left where it may not be.
+        if (browser.own) this.end(taskId);
+        else this.say(browser, moved(url));
+      }),
+    );
   }
 
   /**

@@ -14,6 +14,7 @@ import type {
 import { FSEVENTSD_NOTICE_BYTES, memoryHeld, taskResourceWords } from "@shared/resources";
 import type { TaskActivity, TaskStatus } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
+import { background } from "../background";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { LeftBehindFacts } from "./leftBehindNotices";
 
@@ -287,14 +288,17 @@ export class ResourcePressure {
       emit(recordedLeftovers);
       return;
     }
-    void listing
-      .catch(() => undefined)
-      .then((leftBehind) =>
-        emit(
-          leftBehind ? (this.options.leftovers?.(computerId) ?? []) : recordedLeftovers,
-          leftBehind,
+    background.start(
+      "tell-resource-pressure",
+      listing
+        .catch(() => undefined)
+        .then((leftBehind) =>
+          emit(
+            leftBehind ? (this.options.leftovers?.(computerId) ?? []) : recordedLeftovers,
+            leftBehind,
+          ),
         ),
-      );
+    );
   }
 }
 

@@ -4,6 +4,7 @@
  * answering a hold with Try again or send-back, and recording stop-rule
  * refusals when a held batch cannot carry an approved fix or held member.
  */
+
 import { AsyncResource } from "node:async_hooks";
 import {
   type BatchAnswer,
@@ -19,6 +20,7 @@ import {
 import type { Said } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { effectTook } from "../askEffect";
+import { background } from "../background";
 import type { Forge } from "../forge";
 import { waitingOn } from "../waitedOn";
 import { repairFiled, repairSettled } from "./asks";
@@ -170,7 +172,7 @@ export async function declareFixAnswer(
     return after;
   });
   if (wrote && told) tellLaterRepair(owner, repoId, told.before, told.after);
-  if (!refused) void owner.pass(repoId);
+  if (!refused) background.start("pass-owner", owner.pass(repoId));
   return refused;
 }
 
@@ -241,7 +243,7 @@ export async function withdrawFixAnswer(
     owner.save(repoId, done.record);
     owner.settle([taskId]);
   });
-  if (!refused) void owner.pass(repoId);
+  if (!refused) background.start("pass-owner", owner.pass(repoId));
   return refused;
 }
 
@@ -351,7 +353,7 @@ export async function declarePassedAnswer(
     tellLaterRepair(owner, repoId, before, owner.save(repoId, done.record));
     owner.settle([withdrawFix]);
   });
-  if (!refused) void owner.pass(repoId);
+  if (!refused) background.start("pass-owner", owner.pass(repoId));
   return refused;
 }
 
@@ -526,7 +528,7 @@ export async function answerHeldBatch(
     }),
   );
   if (refused) return refused;
-  if (declareFix) void owner.pass(repoId);
+  if (declareFix) background.start("pass-owner", owner.pass(repoId));
   if (!goesUp) return undefined;
   // The answer is saved with what goes up, so the combine needs no turn of the answer's own:
   // it offers its turn while it reads, and the answer waits for it to end.

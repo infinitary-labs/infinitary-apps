@@ -1,6 +1,7 @@
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import { type PanelEventEntry, panelEventKey } from "@shared/personal/manifest";
 import { PERSONAL_STORE_VALUE_MAX_BYTES } from "@shared/personal/storeRequest";
+import { background } from "../background";
 import type { PanelIntegrationsReach } from "../integrations";
 import { errorText } from "./errorText";
 
@@ -59,8 +60,8 @@ export class PanelEvents {
 
   start(tickMs = PANEL_EVENT_TICK_MS): void {
     if (this.timer) return;
-    void this.tick();
-    this.timer = setInterval(() => void this.tick(), tickMs);
+    background.start("tick-panel-events", this.tick());
+    this.timer = setInterval(() => background.start("tick-panel-events", this.tick()), tickMs);
     this.timer.unref?.();
   }
 

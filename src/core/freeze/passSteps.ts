@@ -32,6 +32,7 @@
 
 import { sourceIdentitySchema } from "@shared/selfSource";
 import { z } from "zod";
+import { background } from "../background";
 
 /** What the watchdog tags a stall with: the step running and the steps whose work is unsettled. */
 export type StepMark = { running: string | null; triggers?: string[]; unsettled: string[] };
@@ -270,10 +271,13 @@ export class PassSteps {
       this.marked();
     };
     // The rejection goes on, unhandled, as it did before the step was timed.
-    void Promise.resolve(work).then(settled, (error: unknown) => {
-      settled();
-      throw error;
-    });
+    background.start(
+      "end-pass-step",
+      Promise.resolve(work).then(settled, (error: unknown) => {
+        settled();
+        throw error;
+      }),
+    );
   }
 
   private marked(): void {

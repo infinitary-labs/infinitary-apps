@@ -1,3 +1,4 @@
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { isNoSpace } from "../session/noSpace";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -101,7 +102,7 @@ export class UnsavedWrites {
       if (refusedWrite(caught))
         this.hold(taskId, {
           what,
-          write: () => void this.attemptLater(taskId, what, write),
+          write: () => background.start("attempt-later", this.attemptLater(taskId, what, write)),
           place,
         });
     }

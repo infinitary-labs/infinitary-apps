@@ -59,6 +59,7 @@ import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { WebSocket, WebSocketServer } from "ws";
+import { background } from "../background";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
@@ -468,7 +469,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes);
-    void reconcile();
+    background.start("reconcile-connection", reconcile());
   });
   // A yes ended or ran out, or the policy began to ask: each window it no longer covers is cut.
   // A browser whose pairing went is cut in the same call that removed it.
@@ -493,9 +494,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         client.ws.terminate();
       }
     }
-    void reconcile();
+    background.start("reconcile-connection", reconcile());
   });
-  void reconcile();
+  background.start("reconcile-connection", reconcile());
 
   async function start(listed: Listening): Promise<Run | null> {
     // The home's own key, read only once devices are listened for: pairing
@@ -726,7 +727,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           written();
           if (client.pictures.get(frame.taskId) !== slot) return;
           client.pictures.delete(frame.taskId);
-          if (slot.next) void showLive(client, slot.next);
+          if (slot.next) background.start("show-live", showLive(client, slot.next));
         });
       });
     };
@@ -1173,7 +1174,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           else if (frame.refusal) waiting.reject(new LocalYesRefusal(frame.refusal));
           else if (frame.notOpen) waiting.reject(new ConversationNotOpenError());
           else waiting.reject(new Error(frame.error));
-        } else void answer(client, frame);
+        } else background.start("answer-connection", answer(client, frame));
       });
     };
 
@@ -1298,13 +1299,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             command(request, response, door, options.command);
           else if (door && path === TAILSCALE_COMMAND_PATH && options.tailscale)
             command(request, response, door, options.tailscale);
-          else if (!door && path === PAIR_PATH) void pair(request, response);
-          else if (!door && path === FETCH_APP_PATH) void fetchApp(request, response);
-          else if (!door && path === FETCH_SOURCE_PATH) void fetchSource(request, response);
+          else if (!door && path === PAIR_PATH) background.start("pair", pair(request, response));
+          else if (!door && path === FETCH_APP_PATH)
+            background.start("fetch-app", fetchApp(request, response));
+          else if (!door && path === FETCH_SOURCE_PATH)
+            background.start("fetch-source", fetchSource(request, response));
           else
             response.writeHead(path === CONNECTION_PATH ? 426 : 404, { Connection: "close" }).end();
         },
-        upgrade: (request, socket, head) => void upgrade(request, socket, head, door),
+        upgrade: (request, socket, head) =>
+          background.start("upgrade", upgrade(request, socket, head, door)),
       });
 
     // The local door: a loopback port the system chooses, so two accounts

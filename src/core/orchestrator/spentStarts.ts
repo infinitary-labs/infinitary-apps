@@ -15,6 +15,7 @@ import {
   type SpentStartView,
 } from "@shared/spentStartAnswer";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import type { PreparedRouteOptions, RoutePreview, RouteResult, Router } from "../routing/router";
 import type { SpentAllowance } from "../routing/spentAllowance";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -445,7 +446,8 @@ export class SpentStarts {
     if (model) {
       group.model = model;
       const fits = (taskId: string) => group.rooms.get(taskId)?.has(model) === true;
-      for (const taskId of group.tasks.filter(fits)) void this.startOn(taskId, model);
+      for (const taskId of group.tasks.filter(fits))
+        background.start("start-on", this.startOn(taskId, model));
       group.tasks = group.tasks.filter((taskId) => !fits(taskId));
       this.tellNotOn(group, model);
     } else group.left = true;

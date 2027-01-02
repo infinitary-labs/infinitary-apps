@@ -46,6 +46,7 @@ import type { PhoneStandby } from "@shared/standbyPhone";
 import { type PhoneTailscale, tailscaleCallerLabel } from "@shared/tailscale";
 import type { WorkHours } from "@shared/workHours";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import {
   isThisMachine,
   LOOPBACK_ADDRESS,
@@ -393,7 +394,7 @@ export class DevicePairing implements PairedDevices {
     });
     this.timers.add(cancel);
     this.changed();
-    void this.checkFirewall();
+    background.start("check-firewall", this.checkFirewall());
     const targets =
       request.command === "another-user" || options.via
         ? [`${LOOPBACK_ADDRESS}:${this.port}`]

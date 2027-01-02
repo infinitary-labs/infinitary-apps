@@ -29,6 +29,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLEANUP_LOOK_OFFER } from "@shared/runbooks";
 import { STANDBY_SECRETS_HYBRID_CHANGE } from "@shared/standby";
 import { askingView, askingViewLists } from "../askedFromAView";
+import { background } from "../background";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
@@ -78,7 +79,7 @@ async function quiesce(services: CoreServices, stopCopies: () => void): Promise<
   const placedCopies = services.placed.stopCopies();
   (services.browserData ?? services.browsers)?.closeAll();
   services.taskCommands?.close();
-  void services.integrations.dispose();
+  background.start("dispose-integrations", services.integrations.dispose());
   services.taskProtocol.dispose();
   services.quota.stop();
   const usageSent = services.stopLivenessSweep();
@@ -232,12 +233,18 @@ export function taskMovesOf({
     },
     moveTask: (taskId, to) => supervisor.moves.requestComputerMove(taskId, to, "captain"),
     lookAgain: (taskId) => {
-      void supervisor.moves.runComputerMove(taskId).catch((caught: unknown) => {
-        console.warn(`[home-move] could not look at a task's move again: ${String(caught)}`);
-      });
+      background.start(
+        "run-computer-move",
+        supervisor.moves.runComputerMove(taskId).catch((caught: unknown) => {
+          console.warn(`[home-move] could not look at a task's move again: ${String(caught)}`);
+        }),
+      );
     },
     cancelTask: (taskId) => {
-      void supervisor.moves.cancelComputerMove(taskId, "captain");
+      background.start(
+        "cancel-computer-move",
+        supervisor.moves.cancelComputerMove(taskId, "captain"),
+      );
     },
   };
 }

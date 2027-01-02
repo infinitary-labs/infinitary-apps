@@ -25,6 +25,7 @@ import type { LimitRefusal } from "@shared/signIns";
 import { claudeFolderOf, type OwnAccounts } from "../accounts/ownAccounts";
 import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
 import { inSeatCommands } from "../axi/appToolWords";
+import { background } from "../background";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
@@ -344,7 +345,7 @@ export function startHomeQuota(options: {
     // The held account's row reads as spent at once. With no row yet, as
     // before the first priced reply, only a refresh gives it one.
     if (budgetRowOf(home)) quota.restamp();
-    else void quota.refresh("pushed");
+    else background.start("refresh-quota", quota.refresh("pushed"));
   };
   // A pay-per-use account's models join the catalog only while its
   // allowance is read - a custom connection's reader, or a budget - and
@@ -549,7 +550,7 @@ export function startHomeQuota(options: {
     }
     if (!spentHeld.delete(accountId) || !vault.goesByAnswers(accountId)) return;
     endRefusedReadings(accountId);
-    void quota.refresh("pushed");
+    background.start("refresh-quota", quota.refresh("pushed"));
   });
   const allowanceComputers = (): AllowanceAt[] => [
     {
@@ -565,23 +566,28 @@ export function startHomeQuota(options: {
     pushed: pushedQuota,
     catalogModels,
     recordClaudeRateLimit: (accountId, pushed) =>
-      words.rateLimit(accountId, pushed, () => void quota.refresh("pushed")),
+      words.rateLimit(accountId, pushed, () =>
+        background.start("refresh-quota", quota.refresh("pushed")),
+      ),
     noteCutOff: (accountId, cutOff) =>
       allowance.noteCutOff(
         accountId,
         cutOff,
         quota.latest(),
-        words.refusal(() => void quota.refresh("pushed")),
+        words.refusal(() => background.start("refresh-quota", quota.refresh("pushed"))),
       ),
     recheckCredits: () => allowance.recheckCredits(),
     noteServedPaid: (accountId, startedAt) => {
       if (allowance.noteServedPaid(accountId, startedAt, quota.latest())) quota.restamp();
     },
     limitRefused: (accountId) => {
-      void allowance.limitRefused(accountId, () => quota.latest(), {
-        refuse: () => {},
-        refresh: () => void quota.refresh("pushed"),
-      });
+      background.start(
+        "limit-refused",
+        allowance.limitRefused(accountId, () => quota.latest(), {
+          refuse: () => {},
+          refresh: () => background.start("refresh-quota", quota.refresh("pushed")),
+        }),
+      );
     },
     refusedForLimit: () => allowance.refusedForLimit(),
     setAllowanceReader: async (accountId, command) => {
@@ -623,7 +629,7 @@ export function startHomeQuota(options: {
     readerChanged: (accountId) => {
       allowance.forget(accountId);
       quota.forgetAccount(accountId);
-      void quota.refresh("account-changed");
+      background.start("refresh-quota", quota.refresh("account-changed"));
     },
     noteCredits: (snapshot) => {
       const { lines, ended } = allowance.noteCredits(snapshot);
@@ -639,7 +645,7 @@ export function startHomeQuota(options: {
       pushedQuota.forget(accountId);
       allowance.forget(accountId);
       quota.forgetAccount(accountId);
-      void quota.refresh("account-changed");
+      background.start("refresh-quota", quota.refresh("account-changed"));
     },
   };
 }

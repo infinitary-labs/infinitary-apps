@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { background } from "../background";
 
 /**
  * What one crewmate call read of a working copy, kept for the rest of that
@@ -55,9 +56,12 @@ export function copyReading<T>(taskId: string, what: string, read: () => Promise
   const drop = () => {
     if (kept.get(what) === reading) kept.delete(what);
   };
-  reading.then((answer) => {
-    if (answer === null) drop();
-  }, drop);
+  background.start(
+    "drop-failed-copy-reading",
+    reading.then((answer) => {
+      if (answer === null) drop();
+    }, drop),
+  );
   return reading;
 }
 

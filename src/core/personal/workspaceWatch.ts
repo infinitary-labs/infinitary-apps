@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { background } from "../background";
 import type { FolderWatcher } from "../folderWatch";
 import { watchTree } from "../treeWatch";
 import { errorText } from "./errorText";
@@ -47,7 +48,7 @@ export class WorkspaceWatch {
 
   windowFocused(): void {
     if (!this.watcher) return;
-    void this.pollWorkspace();
+    background.start("poll-workspace", this.pollWorkspace());
   }
 
   stopWatching(): void {
@@ -95,7 +96,7 @@ export class WorkspaceWatch {
     if (this.settle) clearInterval(this.settle);
     this.settle = null;
     if (this.poll || pollMs <= 0 || this.host.disposed) return;
-    this.poll = setInterval(() => void this.pollWorkspace(), pollMs);
+    this.poll = setInterval(() => background.start("poll-workspace", this.pollWorkspace()), pollMs);
     this.poll.unref?.();
   }
 
@@ -108,7 +109,7 @@ export class WorkspaceWatch {
     if (this.settle) return;
     this.settle = setInterval(() => {
       if (Date.now() < this.settleUntil) {
-        void this.pollWorkspace();
+        background.start("poll-workspace", this.pollWorkspace());
         return;
       }
       if (this.settle) clearInterval(this.settle);
@@ -121,7 +122,7 @@ export class WorkspaceWatch {
     if (this.debounce) clearTimeout(this.debounce);
     this.debounce = setTimeout(() => {
       this.debounce = null;
-      void this.host.refresh();
+      background.start("refresh-workspace-watch", this.host.refresh());
     }, this.host.options.debounceMs ?? DEBOUNCE_MS);
     this.debounce.unref?.();
   }
@@ -131,7 +132,7 @@ export class WorkspaceWatch {
     const fingerprint = await this.workspaceFingerprint();
     if (fingerprint === this.lastFingerprint) return;
     this.lookAgain();
-    void this.host.refresh();
+    background.start("refresh-workspace-watch", this.host.refresh());
   }
 
   /** mtime+size of every non-hidden file under each loaded extension. */

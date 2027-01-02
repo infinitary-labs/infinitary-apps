@@ -3,6 +3,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { FmUsage } from "@shared/events";
 import { backendForProvider } from "@shared/providers";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
+import { background } from "../background";
 import type { ModelRuntime } from "../pi/types";
 import { orderCandidates } from "../routing/candidates";
 import type { ModelCapabilityLookup } from "../routing/capability";
@@ -162,7 +163,10 @@ export class QuestionTurns {
     const end = (reason: string) => {
       ended ||= reason;
       stop();
-      void session?.abort().catch(() => {});
+      background.start(
+        "abort-session",
+        session?.abort().catch(() => {}),
+      );
     };
     const timer = setTimeout(() => end("timeout"), input.timeoutMs ?? QUESTION_TIMEOUT_MS);
     const onAbort = () => end(stopReason(signal));
@@ -187,9 +191,12 @@ export class QuestionTurns {
       session = await Promise.race([creating, stopped]);
       if (!session) {
         // A session that arrives after the bound is let go of at once.
-        void creating.then(
-          (late) => late.dispose(),
-          () => {},
+        background.start(
+          "dispose-late-session",
+          creating.then(
+            (late) => late.dispose(),
+            () => {},
+          ),
         );
         return { failed: ended, source };
       }
@@ -229,7 +236,10 @@ export class QuestionTurns {
       const prompting = session.prompt(input.text);
       // A session whose abort does not settle its turn still cannot hold the
       // caller past the bound.
-      prompting.catch(() => {});
+      background.start(
+        "mark-question-prompt-handled",
+        prompting.catch(() => {}),
+      );
       await Promise.race([prompting, stopped]);
       if (ended) return { failed: ended, source, ...wrap(burned, observed) };
       if (failure) return { failed: failure, source, ...wrap(burned, observed) };

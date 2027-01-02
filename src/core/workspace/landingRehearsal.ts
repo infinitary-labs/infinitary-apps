@@ -1,6 +1,7 @@
 import { statfsSync } from "node:fs";
 import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
 import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
+import { background } from "../background";
 import type { TaskRecord } from "../storage/taskRecords";
 import { commitOf } from "./bundles";
 import { isAncestor, resolveCommit } from "./changeReading";
@@ -51,9 +52,12 @@ export function workNeedBytes(repoDir: string | undefined, now = Date.now()): Pr
   const entry = { at: now, bytes: bytes.catch(() => 0) };
   sizes.set(repoDir, entry);
   // A folder that could not be read is read again for the next move.
-  bytes.catch(() => {
-    if (sizes.get(repoDir) === entry) sizes.delete(repoDir);
-  });
+  background.start(
+    "forget-failed-size",
+    bytes.catch(() => {
+      if (sizes.get(repoDir) === entry) sizes.delete(repoDir);
+    }),
+  );
   return entry.bytes;
 }
 

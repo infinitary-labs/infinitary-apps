@@ -41,6 +41,7 @@ import {
   type RecordFile,
 } from "@shared/homeMove";
 import type { z } from "zod";
+import { background } from "../background";
 import { readLocalDoor } from "../connection/localDoor";
 import { HOME_NUMBER_FILE, readHomeNumber, writeHomeNumber } from "../devices/homeNumber";
 import { writePrivate } from "../devices/identity";
@@ -493,7 +494,8 @@ export class IncomingHomeMove {
     const abandoned = this.abandonOnce(move, signal)
       .then((answer) => {
         // The captain cancelled: what earlier unfinished moves left goes too.
-        if (!signal?.aborted && answer.dropped && cancelled) void this.dropUnfinished(move);
+        if (!signal?.aborted && answer.dropped && cancelled)
+          background.start("drop-unfinished", this.dropUnfinished(move));
         return answer;
       })
       .finally(() => {
@@ -530,7 +532,10 @@ export class IncomingHomeMove {
     if (this.drained || this.undoTimer || !this.owed().length) return;
     this.undoTimer = setTimeout(() => {
       this.undoTimer = undefined;
-      void this.undoOwed().finally(() => this.watchUndos());
+      background.start(
+        "undo-owed",
+        this.undoOwed().finally(() => this.watchUndos()),
+      );
     }, this.options.undoAgainMs ?? UNDO_AGAIN_MS);
     this.undoTimer.unref();
   }
@@ -674,7 +679,7 @@ export class IncomingHomeMove {
     for (const suffix of ["", "-wal", "-shm"])
       rmSync(join(dir, `${RECEIVED_FILE}${suffix}`), { force: true });
     // The move arrived: what earlier unfinished moves left can serve no other.
-    void this.dropUnfinished(move);
+    background.start("drop-unfinished", this.dropUnfinished(move));
     if (handedOver && oldHome === null) this.finishHandOver(move);
     return arrived;
   }
@@ -1068,7 +1073,7 @@ export class IncomingHomeMove {
       return "some";
     }
     if (state.login) {
-      void this.setAtLogin(state.login.was);
+      background.start("set-at-login", this.setAtLogin(state.login.was));
       forgetMoved(homeData);
     }
     if (state.left) await forgetLeft(homeData);

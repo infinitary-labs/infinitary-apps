@@ -1,3 +1,4 @@
+import { background } from "../background";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
@@ -136,7 +137,7 @@ export function startCorrections(options: {
     cases.sweep();
     return drained;
   });
-  void consumer.drain();
+  background.start("drain-consumer", consumer.drain());
   return {
     cases,
     consumer,

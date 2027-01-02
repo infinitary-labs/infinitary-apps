@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { TLSSocket } from "node:tls";
 import { readWorkOutcome } from "@shared/remoteLogin";
 import type { BuildFlavor } from "@shared/userDataFolders";
+import { background } from "../background";
 import type { PairedDevice, PairedDevices } from "../connection/connection";
 import {
   RESET_REMOVAL_MS,
@@ -302,25 +303,28 @@ export class ResetFarewells {
       return;
     }
     entry.busy = true;
-    void removeThere(found.reset, { ...found.computer, ssh })
-      .catch(() => "failed" as const)
-      .then((outcome) => {
-        entry.busy = false;
-        if (!this.running) return;
-        if (outcome === "done") {
-          this.tries.delete(id);
-          if (this.findById(id)) this.drop(id, "removed");
-          return;
-        }
-        const waits = this.options.retryMs ?? RESET_SSH_RETRY_MS;
-        const wait = waits[Math.min(entry.count, waits.length - 1)] ?? 30 * 60_000;
-        entry.count += 1;
-        entry.timer = setTimeout(() => {
-          entry.timer = null;
-          this.tryThere(id, true);
-        }, wait);
-        entry.timer.unref?.();
-      });
+    background.start(
+      "remove-reset-computer",
+      removeThere(found.reset, { ...found.computer, ssh })
+        .catch(() => "failed" as const)
+        .then((outcome) => {
+          entry.busy = false;
+          if (!this.running) return;
+          if (outcome === "done") {
+            this.tries.delete(id);
+            if (this.findById(id)) this.drop(id, "removed");
+            return;
+          }
+          const waits = this.options.retryMs ?? RESET_SSH_RETRY_MS;
+          const wait = waits[Math.min(entry.count, waits.length - 1)] ?? 30 * 60_000;
+          entry.count += 1;
+          entry.timer = setTimeout(() => {
+            entry.timer = null;
+            this.tryThere(id, true);
+          }, wait);
+          entry.timer.unref?.();
+        }),
+    );
   }
 
   private newest(): ResetRemoval | undefined {

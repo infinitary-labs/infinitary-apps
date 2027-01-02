@@ -1,5 +1,6 @@
 import type { RepoView } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
+import { background } from "../background";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { branchProjectMergesInto, type HostDefaultBranch } from "./projectBranch";
 
@@ -64,12 +65,15 @@ export class ChangeBase {
     const at = this.now();
     if (!last || at - last.at >= REREAD_MS) {
       this.projects.set(key, { ...last, at });
-      void branchProjectMergesInto(repo, local, this.hostDefault).then(
-        (name) => {
-          this.projects.set(key, { name, at });
-          if (name !== last?.name) this.redraw?.();
-        },
-        () => {},
+      background.start(
+        "branch-project-merges-into",
+        branchProjectMergesInto(repo, local, this.hostDefault).then(
+          (name) => {
+            this.projects.set(key, { name, at });
+            if (name !== last?.name) this.redraw?.();
+          },
+          () => {},
+        ),
       );
     }
     return last?.name;

@@ -1,5 +1,6 @@
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { background } from "../background";
 import type { Held } from "./loadRunCalls";
 import { LoadStoreFailure, stopCauseOf } from "./loadStopped";
 
@@ -94,13 +95,20 @@ export class LoadSaves {
     this.unsaved.set(file, text);
     this.more = true;
     // Whoever needs the outcome asks `landed`.
-    this.start().catch(() => {});
+    background.start(
+      "start-load-saves",
+      this.start().catch(() => {}),
+    );
   }
 
   private start(): Promise<void> {
     this.round ??= this.write().finally(() => {
       this.round = undefined;
-      if (this.more) this.start().catch(() => {});
+      if (this.more)
+        background.start(
+          "start-load-saves",
+          this.start().catch(() => {}),
+        );
     });
     return this.round;
   }

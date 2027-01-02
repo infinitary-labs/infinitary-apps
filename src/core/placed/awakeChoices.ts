@@ -6,6 +6,7 @@ import {
   awakeLineOf,
   USUAL_AWAKE_RULE,
 } from "@shared/awake";
+import { background } from "../background";
 import { type AwakeAnswer, askAwake } from "./awakeChoice";
 import type { ComputerChoiceModels } from "./computerChoice";
 import type { AwakeHold } from "./stayAwake";
@@ -64,7 +65,7 @@ export class AwakeChoices {
     if (working) this.working.add(computerId);
     else this.working.delete(computerId);
     if (computerId === null) this.options.here?.setWorking(working);
-    if (working) void this.refresh(computerId);
+    if (working) background.start("refresh-awake-choices", this.refresh(computerId));
     this.scheduleQuarter();
   }
 
@@ -159,7 +160,8 @@ export class AwakeChoices {
     const next = (Math.floor(now / AWAKE_QUARTER_MS) + 1) * AWAKE_QUARTER_MS;
     this.cancelQuarter = this.options.later(next - now, () => {
       this.cancelQuarter = undefined;
-      for (const computerId of this.working) void this.refresh(computerId);
+      for (const computerId of this.working)
+        background.start("refresh-awake-choices", this.refresh(computerId));
       this.scheduleQuarter();
     });
   }

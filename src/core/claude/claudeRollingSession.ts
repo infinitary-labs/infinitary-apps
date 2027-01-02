@@ -209,7 +209,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private copy: { from: string; sent: Steer[]; failedBefore?: true } | undefined;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
   private readonly record: ClaudeSessionRecord;
-  private readonly safeStop = new ClaudeSafeStop(() => void this.interrupt());
+  private readonly safeStop = new ClaudeSafeStop(() =>
+    background.start("interrupt-claude-turn", this.interrupt()),
+  );
   private readonly background = new ClaudeBackgroundWork();
   private readonly fold: ClaudeFoldProgress;
   private readonly model: ClaudeServedModel;
@@ -243,7 +245,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       reopen: () => {
         this.reopen = true;
       },
-      interrupt: (failure, withheld) => void this.interrupt(failure, withheld),
+      interrupt: (failure, withheld) =>
+        background.start("interrupt", this.interrupt(failure, withheld)),
       withheld: () => this.deps.onBypassWithheld?.(this.config.accountId),
       note: (line) => this.note(line),
     });
@@ -315,7 +318,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return new Promise<void>((resolve, reject) => {
       const mine: Starting = { kind: "starting", completion: { resolve, reject }, early: [] };
       this.turn = mine;
-      void this.start(mine, text, images, order);
+      background.start("start-claude-rolling-session", this.start(mine, text, images, order));
     });
   }
 
@@ -327,7 +330,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (this.afterJoined)
       return new Promise((resolve, reject) => {
         this.afterJoined?.push(() => {
-          void this.promptOrJoin(text, images, order).then(resolve, reject);
+          background.start(
+            "prompt-or-join",
+            this.promptOrJoin(text, images, order).then(resolve, reject),
+          );
         });
       });
     const turn = this.turn;
@@ -391,8 +397,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (mine.stopAsked) {
       // A bound watches from its request; a plain stop watches from send.
       if (mine.stopAsked.cut !== undefined) running.interrupt = mine.stopAsked;
-      void this.interrupt();
-    } else void this.readAhead();
+      background.start("interrupt", this.interrupt());
+    } else background.start("read-ahead", this.readAhead());
   }
 
   /** A seat's record is read ahead of its turns' ends (`ClaudeSessionRecord.readAhead`); a coding session's owner never asks. */
@@ -431,8 +437,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.instructions = instructions;
     this.reopen = true;
     this.renewIfChanged();
-    void this.stampContract().catch((error: unknown) =>
-      this.note(`the contract stamp was not written: ${String(error)}`),
+    background.start(
+      "stamp-contract",
+      this.stampContract().catch((error: unknown) =>
+        this.note(`the contract stamp was not written: ${String(error)}`),
+      ),
     );
   }
 
@@ -506,7 +515,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (copy.failedBefore) return false;
     const mine: Starting = { kind: "starting", completion: turn.completion, early };
     this.turn = mine;
-    void this.start(mine, prompt.text, prompt.images, prompt.order);
+    background.start(
+      "start-claude-rolling-session",
+      this.start(mine, prompt.text, prompt.images, prompt.order),
+    );
     return true;
   }
 
@@ -700,7 +712,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     };
     if (this.isStreaming()) {
       this.afterSettle.push(finish);
-      void this.interrupt();
+      background.start("interrupt", this.interrupt());
     } else {
       finish();
     }
@@ -855,7 +867,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // Every exit before the connection holds the lease hands it back: a
     // resume reads its transcript copy here, and that read can fail.
     const release = () => {
-      void flags?.remove();
+      background.start("remove-flags", flags?.remove());
       lease();
     };
     const input = new MessageQueue();
@@ -1071,7 +1083,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       connection.closedAt = this.config.clock.now();
       const running = this.connection === connection && !hard ? this.background.running : [];
       if (running.length === 0) connection.input.close();
-      else void this.stopTasks(connection.query, running).finally(() => connection.input.close());
+      else
+        background.start(
+          "stop-claude-tasks",
+          this.stopTasks(connection.query, running).finally(() => connection.input.close()),
+        );
     }
     if (hard) connection.query.close();
   }
@@ -1455,7 +1471,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         // boundary and its events must follow that settlement, not replace it.
         this.afterJoined = [];
         setImmediate(() => {
-          void this.settleJoined(joined);
+          background.start("settle-joined", this.settleJoined(joined));
         });
       }
     } else {

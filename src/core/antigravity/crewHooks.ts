@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { background, runsWithTheApp } from "../background";
 import {
   afterCall,
   afterWords,
@@ -195,12 +196,15 @@ export class CrewGate {
     const words = afterWords(ran);
     if (words) this.stopped.push(words);
     if (ran.fail)
-      void spec
-        .actionGate?.({
-          ...this.actionOf(call, tool),
-          hook: hookAction("fail-result", ran.fail),
-        })
-        .catch(() => {});
+      runsWithTheApp(
+        "gate-hooked-action",
+        spec
+          .actionGate?.({
+            ...this.actionOf(call, tool),
+            hook: hookAction("fail-result", ran.fail),
+          })
+          .catch(() => {}),
+      );
     return { fails: ran.fail !== undefined };
   }
 
@@ -217,9 +221,12 @@ export class CrewGate {
     const call = this.calls.get(id);
     this.calls.delete(id);
     if (call)
-      void this.after(call, result).then(({ fails }) => {
-        if (fails) fail();
-      });
+      background.start(
+        "check-hooked-result",
+        this.after(call, result).then(({ fails }) => {
+          if (fails) fail();
+        }),
+      );
   }
 
   /**

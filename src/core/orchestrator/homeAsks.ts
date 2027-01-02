@@ -1,6 +1,7 @@
 import { type DeviceView, deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { background } from "../background";
 import { starterBuild } from "../devices/sourceArchive";
 import type { WorkDevices } from "../placed/workDevices";
 import { readSelfSourceIdentity } from "../selfSource/resolve";
@@ -76,7 +77,7 @@ export function startHomeAsks(options: {
         }),
       };
     },
-    changed: () => void board.refresh(),
+    changed: () => background.start("refresh-board", board.refresh()),
   });
   const board: AskBoard = new AskBoard({
     tasks: options.tasks,

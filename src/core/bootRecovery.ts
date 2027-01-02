@@ -1,5 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { cutText } from "@shared/textCut";
+import { background } from "./background";
 import { type JobExit, jobExitWake } from "./jobs/jobManager";
 import type { CostLimits } from "./orchestrator/costLimits";
 import type { CrewSteer } from "./orchestrator/crewSteer";
@@ -91,16 +92,19 @@ export function sweepAtBoot({
 }): void {
   // The boot sweep (R1): overdue parked decisions return, and time gates
   // that passed while the app was closed dispatch once, now.
-  void supervisor.watch.sweepGates(now());
+  background.start("sweep-gates", supervisor.watch.sweepGates(now()));
   // A hold that waited for this Mac's app update ends once it is installed (INF-5578).
   supervisor.holdRules.appRan(null, version);
   // Fleet hygiene (interaction P0, WI-7): closed rows still holding a
   // worktree, and worktree directories no record explains, retire it with
   // their unlanded work saved first; leftover task branches are reported
   // as one feed line - never deleted.
-  void supervisor.watch.reconcileFleetHygiene().catch((caught) => {
-    console.warn("[fleet] reconciliation failed:", caught);
-  });
+  background.start(
+    "reconcile-fleet-hygiene",
+    supervisor.watch.reconcileFleetHygiene().catch((caught) => {
+      console.warn("[fleet] reconciliation failed:", caught);
+    }),
+  );
   // Warm pool: returns a quit interrupted finish, and idle trees past the
   // pool's budget or age are retired (into the trash swept next).
   workspace.sweepPool();
@@ -174,7 +178,7 @@ export async function recoverAtBoot(options: {
   // stops under twice").
   supervisor.turns.tellCrashHolds();
   options.tellUnaskedStop?.();
-  void supervisor.watch.sweepInbox(now());
+  background.start("sweep-inbox", supervisor.watch.sweepInbox(now()));
   // Wakes a previous version parked on the retired supervision lane still
   // name real work: hand them to the Firstmate rather than leaving them to
   // rot on a lane with no reader (S7c).

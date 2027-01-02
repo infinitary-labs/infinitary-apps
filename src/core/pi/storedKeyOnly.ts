@@ -25,7 +25,6 @@ export function storedKeyOnly(
   const apiKey = stock.auth.apiKey;
   if (!apiKey) return stock;
   const { check: _check, ...rest } = apiKey;
-  void _check;
   return {
     ...stock,
     auth: {

@@ -330,17 +330,20 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     );
   // Said once, on the first start after a takeover that could not bring everything; read beside the start too.
   if (!paused)
-    void leftToTell(host.app.userDataDir)
-      .then(async (left) => {
-        if (!left.length) return;
-        for (const each of left)
-          services.broadcastEvent({ type: "firstmate_note", ...saidLine(each) });
-        await forgetLeft(host.app.userDataDir);
-      })
-      .catch((error: unknown) =>
-        // i18n-exempt: a line of the app's own log, never shown
-        console.warn(`[core] could not tell what a takeover left: ${String(error)}`),
-      );
+    background.start(
+      "left-to-tell",
+      leftToTell(host.app.userDataDir)
+        .then(async (left) => {
+          if (!left.length) return;
+          for (const each of left)
+            services.broadcastEvent({ type: "firstmate_note", ...saidLine(each) });
+          await forgetLeft(host.app.userDataDir);
+        })
+        .catch((error: unknown) =>
+          // i18n-exempt: a line of the app's own log, never shown
+          console.warn(`[core] could not tell what a takeover left: ${String(error)}`),
+        ),
+    );
   // The connection file (docs/custom-api.md, "Connection file").
   const customApiFile = followCustomApiFile(services.settings, services.vault, () => {
     services.slots.reconcile();
@@ -583,7 +586,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // And every computer use tool the app started.
       const computerUse = services.computerUse?.close();
       // Every MCP server program the app started stops with it.
-      void services.integrations.dispose();
+      background.start("dispose-integrations", services.integrations.dispose());
       services.taskProtocol.dispose();
       services.quota.stop();
       const usageSent = services.stopLivenessSweep();
@@ -613,7 +616,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // A clean quit is not a crash, however early it comes (Step 5).
       services.launchWatch.dispose();
       // Stop the Diagnostics retry and let an event already on the wire finish.
-      void services.sharing.close(1_000);
+      background.start("close-sharing", services.sharing.close(1_000));
       customApiFile.close();
       // A custom connection's catalog fetch stops, so no late write puts its store back.
       const catalog = services.vault.closeCustomCatalog();

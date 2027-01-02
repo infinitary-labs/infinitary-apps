@@ -1,4 +1,5 @@
 import { saidPart } from "@shared/i18n/said";
+import { background } from "../background";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
 import { onConversationTurn } from "../session/conversationTurns";
@@ -132,7 +133,7 @@ export class CrewSessionPlacement {
     this.core.tasks.delete(taskId);
     this.core.facts.broadcastCrewCounts();
     // Words its turn gave back unspent go to the conversation the task opens next.
-    void this.core.watch.sweepTaskLane(taskId, this.core.now());
+    background.start("sweep-task-lane", this.core.watch.sweepTaskLane(taskId, this.core.now()));
   }
 
   /**
@@ -186,7 +187,7 @@ export class CrewSessionPlacement {
    * branch from it (`heldForSourceHome`).
    */
   placedWorkHome(): void {
-    void this.core.watch.sweepGates(this.core.now());
+    background.start("sweep-gates", this.core.watch.sweepGates(this.core.now()));
   }
 
   /**
@@ -210,22 +211,29 @@ export class CrewSessionPlacement {
       // Before any lane waits its turn: a steer sent meanwhile puts rows in
       // flight that no turn holds yet, and they are not stranded.
       this.core.options.inbox.reparkUndelivered(stranded);
-      void onConversationTurn(taskId, async () => this.placedSettled(taskId));
+      background.start(
+        "on-conversation-turn",
+        onConversationTurn(taskId, async () => this.placedSettled(taskId)),
+      );
     }
     if (ahead) return;
-    void this.core.watch.sweepGates(this.core.now());
+    background.start("sweep-gates", this.core.watch.sweepGates(this.core.now()));
     this.core.facts.broadcastCrewCounts();
   }
 
   /** One task's conversation finished opening while its computer is caught up (`PlacedHost.settled`). */
   placedSettled(taskId: string): void {
     if (this.core.disposed() || this.core.options.tasks.get(taskId)?.status !== "active") return;
-    void this.core.watch.sweepTaskLane(taskId, this.core.now());
+    background.start("sweep-task-lane", this.core.watch.sweepTaskLane(taskId, this.core.now()));
     // Its review's lane may have waited for this one (`ReviewReads.awaitsBuilder`).
     const review = this.core.openReviewOf(taskId);
     if (review?.status === "active")
-      void onConversationTurn(review.id, async () => {
-        if (!this.core.disposed()) await this.core.watch.sweepTaskLane(review.id, this.core.now());
-      });
+      background.start(
+        "on-conversation-turn",
+        onConversationTurn(review.id, async () => {
+          if (!this.core.disposed())
+            await this.core.watch.sweepTaskLane(review.id, this.core.now());
+        }),
+      );
   }
 }

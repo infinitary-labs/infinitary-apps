@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { clearCrewSignIn, crewStore } from "../antigravity/antigravityHomes";
+import { background } from "../background";
 import type { AppPaths } from "../paths";
 import type { TaskService } from "../tasks/taskService";
 import { ARRIVING_FILES, HOME_ARRIVING_DIR } from "./record";
@@ -68,7 +69,10 @@ export async function clearHomeSignIns(
   tasks: Pick<TaskService, "listLive">,
 ): Promise<void> {
   const log = (line: string) => console.warn(`[infinitary] ${line}`);
-  void clearArrivingSignIns(join(paths.userData, "work"), log);
+  background.start(
+    "clear-arriving-sign-ins",
+    clearArrivingSignIns(join(paths.userData, "work"), log),
+  );
   await clearTaskSignIns(
     paths.crewmatesDir,
     tasks.listLive().map((task) => task.id),

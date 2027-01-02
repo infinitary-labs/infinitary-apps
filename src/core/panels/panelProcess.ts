@@ -1,3 +1,4 @@
+import { background as backgroundWork } from "../background";
 import type {
   PanelAskOp,
   PanelChildMessage,
@@ -252,8 +253,9 @@ async function load(message: Extract<PanelParentMessage, { type: "load" }>): Pro
         running = false;
       }
     };
-    setInterval(() => void tick(), everyMs);
-    if (task.runOnStart !== false) starts.push(() => void tick());
+    setInterval(() => backgroundWork.start("tick-panel-process", tick()), everyMs);
+    if (task.runOnStart !== false)
+      starts.push(() => backgroundWork.start("tick-panel-process", tick()));
   }
   loaded = true;
   port.send({ type: "loaded", actions: [...actions.keys()], background });
@@ -293,11 +295,14 @@ port.listen((message) => {
   if (message.type === "load") {
     if (currentId) return;
     currentId = message.id;
-    void load(message);
+    backgroundWork.start("load-panel-process", load(message));
     return;
   }
   if (message.type === "invoke") {
-    void invoke(message.call, message.action, message.input);
+    backgroundWork.start(
+      "invoke-panel-action",
+      invoke(message.call, message.action, message.input),
+    );
     return;
   }
   if (message.type === "event") {

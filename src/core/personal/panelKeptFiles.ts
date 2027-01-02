@@ -23,6 +23,7 @@ import {
   withinViewLimit,
 } from "@shared/viewableFiles";
 import { z } from "zod";
+import { background } from "../background";
 import {
   isProtectedFile,
   type ProtectedPlaces,
@@ -240,9 +241,12 @@ export class PanelKeptFiles {
     const run = before.then(write, write);
     const settled = run.catch(() => {});
     this.writes.set(slice, settled);
-    void settled.then(() => {
-      if (this.writes.get(slice) === settled) this.writes.delete(slice);
-    });
+    background.start(
+      "forget-panel-write",
+      settled.then(() => {
+        if (this.writes.get(slice) === settled) this.writes.delete(slice);
+      }),
+    );
     return run;
   }
 

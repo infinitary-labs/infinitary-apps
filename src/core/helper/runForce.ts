@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
+import { background } from "../background";
 import { writePrivate } from "../devices/identity";
 import { type FolderWatcher, folderWatchProgram, watchFolder } from "../folderWatch";
 import { hostEnv } from "../hostEnv";
@@ -474,7 +475,7 @@ export function watchRunForce(
     ended = true;
     looking?.close();
     stopLooks();
-    void worker?.terminate();
+    background.start("terminate-worker", worker?.terminate());
     helper?.kill();
     if (held !== null) {
       // Only while this run's own pipe is still the one it held: a folder made again since keeps none of its own.

@@ -1,4 +1,5 @@
 import type { LoadSnapshot } from "@shared/load";
+import { background } from "../background";
 import { crewLineBytes, startCrewGroups } from "../crewGroups";
 import { hostPlatform } from "../platform";
 import { CrewMemory } from "./crewMemory";
@@ -29,7 +30,7 @@ export function startCrewWatch(options: {
   const none = { crew: () => undefined, ceiling: () => undefined, stop: () => undefined };
   if (options.isolated) return none;
   if (hostPlatform() === "win32") return startWindowsCrew(options.crewFile) ?? none;
-  void startCrewGroups();
+  background.start("start-crew-groups", startCrewGroups());
   const watch = new CrewMemory();
   const stop = watch.start();
   return { crew: () => watch.reading(), ceiling: crewLineBytes, stop };

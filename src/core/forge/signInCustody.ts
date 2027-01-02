@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { hostOfSignInKey } from "@shared/forgeAccounts";
 import * as m from "@shared/i18n/messages.generated";
+import { background } from "../background";
 import { noteStep, outsideRequest } from "../session/requestLimit";
 import {
   intoOf,
@@ -244,7 +245,7 @@ export class SignInCustody {
         const now = this.reach.usable(host);
         if (!now || !sameLasting(now, record)) return { outcome: "superseded" };
         const next = this.renewal(host, now);
-        void next.issued.then(waiting.issue);
+        background.start("issue-renewed-sign-in", next.issued.then(waiting.issue));
         return next.done;
       });
     return this.track(this.renewing, host, (own) => this.runRenewal(host, record, own));
@@ -568,12 +569,15 @@ export class SignInCustody {
     if (named) return;
     const values = this.values;
     const forgotten = values ? values.forget(kept).catch(() => false) : Promise.resolve(false);
-    void forgotten.then((gone) => {
-      if (gone) return;
-      const left = this.reach.options.store.forgetting();
-      if (!left.some((entry) => "secret" in entry && entry.secret === kept.secret))
-        this.writeForgetting([...left, kept]);
-    });
+    background.start(
+      "keep-unforgotten-sign-in",
+      forgotten.then((gone) => {
+        if (gone) return;
+        const left = this.reach.options.store.forgetting();
+        if (!left.some((entry) => "secret" in entry && entry.secret === kept.secret))
+          this.writeForgetting([...left, kept]);
+      }),
+    );
   }
 
   /**

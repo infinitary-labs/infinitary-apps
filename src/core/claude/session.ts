@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { background } from "../background";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import type { SessionClock } from "../session/bounds";
@@ -229,7 +230,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     if (recorded) {
       session.renewIfChanged();
       await session.renewPersonalIfChanged();
-      void session.readAhead();
+      background.start("read-ahead", session.readAhead());
     }
     await session.stampContract();
     track(clock, session);

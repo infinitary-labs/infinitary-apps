@@ -12,6 +12,7 @@ import {
 } from "@earendil-works/pi-ai";
 import { collapseSystemMessages, normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import { estimateTokens } from "@earendil-works/pi-coding-agent";
+import { background } from "../background";
 import type { LocalEndpoint, OllamaProfile } from "./ollamaProfile";
 import { rememberReportedCounts, reportedCounts } from "./usagePresence";
 
@@ -242,7 +243,7 @@ export function ollamaStream(
         stream.end();
       }
     };
-    void run();
+    background.start("run-ollama-stream", run());
     return stream;
   };
 }

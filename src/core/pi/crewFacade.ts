@@ -3,6 +3,7 @@ import {
   type AssistantMessageEvent,
   createAssistantMessageEventStream,
 } from "@earendil-works/pi-ai";
+import { background } from "../background";
 import type { ModelRuntime } from "./types";
 
 /** What one attempt of a request has seen so far. */
@@ -46,81 +47,84 @@ export function crewFacade(
     const opening = open(model, options);
     if (!opening) return runtime.streamSimple(model, context, options);
     const output = createAssistantMessageEventStream();
-    void (async () => {
-      const turn = await opening;
-      const run = async (): Promise<boolean> => {
-        const attempt: CrewAttempt = { refusal: false };
-        let emitted = false;
-        let start: AssistantMessageEvent | undefined;
-        const source = runtime.streamSimple(model, context, {
-          ...options,
-          onPayload: async (payload, at) => {
-            const changed = await options?.onPayload?.(payload, at);
-            const body = changed ?? payload;
-            return body && typeof body === "object" && !Array.isArray(body)
-              ? turn.rewrite(body as Record<string, unknown>)
-              : body;
-          },
-          onResponse: async (response, at) => {
-            attempt.status = response.status;
-            await options?.onResponse?.(response, at);
-          },
-          onProviderStreamEvent: async (data, at) => {
-            await options?.onProviderStreamEvent?.(data, at);
-            turn.observe?.(data, attempt);
-          },
-        });
-        for await (const event of source) {
-          if (event.type === "start") {
-            start = event;
-            continue;
+    background.start(
+      "stream-crew-turn",
+      (async () => {
+        const turn = await opening;
+        const run = async (): Promise<boolean> => {
+          const attempt: CrewAttempt = { refusal: false };
+          let emitted = false;
+          let start: AssistantMessageEvent | undefined;
+          const source = runtime.streamSimple(model, context, {
+            ...options,
+            onPayload: async (payload, at) => {
+              const changed = await options?.onPayload?.(payload, at);
+              const body = changed ?? payload;
+              return body && typeof body === "object" && !Array.isArray(body)
+                ? turn.rewrite(body as Record<string, unknown>)
+                : body;
+            },
+            onResponse: async (response, at) => {
+              attempt.status = response.status;
+              await options?.onResponse?.(response, at);
+            },
+            onProviderStreamEvent: async (data, at) => {
+              await options?.onProviderStreamEvent?.(data, at);
+              turn.observe?.(data, attempt);
+            },
+          });
+          for await (const event of source) {
+            if (event.type === "start") {
+              start = event;
+              continue;
+            }
+            if (
+              event.type === "error" &&
+              !emitted &&
+              !options?.signal?.aborted &&
+              turn.refused(event.error, attempt)
+            )
+              return false;
+            if (start) {
+              output.push(start);
+              start = undefined;
+            }
+            emitted = true;
+            turn.shown?.(event);
+            output.push(event);
           }
-          if (
-            event.type === "error" &&
-            !emitted &&
-            !options?.signal?.aborted &&
-            turn.refused(event.error, attempt)
-          )
-            return false;
-          if (start) {
-            output.push(start);
-            start = undefined;
-          }
-          emitted = true;
-          turn.shown?.(event);
-          output.push(event);
+          const result = await source.result();
+          turn.ended?.(result);
+          output.end(result);
+          return true;
+        };
+        if (!(await run())) {
+          turn.fallBack();
+          await run();
         }
-        const result = await source.result();
-        turn.ended?.(result);
-        output.end(result);
-        return true;
-      };
-      if (!(await run())) {
-        turn.fallBack();
-        await run();
-      }
-    })().catch((error: unknown) => {
-      const message: AssistantMessage = {
-        role: "assistant",
-        content: [],
-        api: model.api,
-        provider: model.provider,
-        model: model.id,
-        usage: {
-          input: 0,
-          output: 0,
-          cacheRead: 0,
-          cacheWrite: 0,
-          totalTokens: 0,
-          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
-        },
-        stopReason: "error",
-        errorMessage: error instanceof Error ? error.message : String(error),
-        timestamp: Date.now(),
-      };
-      output.push({ type: "error", reason: "error", error: message });
-      output.end(message);
-    });
+      })().catch((error: unknown) => {
+        const message: AssistantMessage = {
+          role: "assistant",
+          content: [],
+          api: model.api,
+          provider: model.provider,
+          model: model.id,
+          usage: {
+            input: 0,
+            output: 0,
+            cacheRead: 0,
+            cacheWrite: 0,
+            totalTokens: 0,
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+          },
+          stopReason: "error",
+          errorMessage: error instanceof Error ? error.message : String(error),
+          timestamp: Date.now(),
+        };
+        output.push({ type: "error", reason: "error", error: message });
+        output.end(message);
+      }),
+    );
     return output;
   };
   return new Proxy(runtime, {

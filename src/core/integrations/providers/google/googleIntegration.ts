@@ -7,6 +7,7 @@ import {
 } from "@shared/integrations";
 import type { McpPolicy } from "@shared/mcpPolicy";
 import { GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { background } from "../../../background";
 import { httpSecretBroker } from "../../../secrets/httpBroker";
 import type {
   IntegrationBinding,
@@ -509,7 +510,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         const { refused: _cleared, ...client } = own;
         account.clients.write(client);
         options.changed();
-        void account.check();
+        background.start("check-account", account.check());
       }
     },
   };
@@ -574,7 +575,10 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         return { keep: true };
       });
       if ("other" in result) {
-        const stop = schedule(() => void letHeldGo(), GOOGLE_OTHER_ACCOUNT_WAIT_MS);
+        const stop = schedule(
+          () => background.start("let-held-go", letHeldGo()),
+          GOOGLE_OTHER_ACCOUNT_WAIT_MS,
+        );
         held = { from: account.id, other: result.other, stop };
         options.changed();
       }
@@ -607,7 +611,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       if (account.place.slot) {
         removeGoogleSlot(options.root, account.place.slot);
         accounts.delete(account.id);
-        void account.close();
+        background.start("close-account", account.close());
       }
     },
     redact: (text) => {

@@ -2,6 +2,7 @@ import type { ReplyRefused } from "@shared/customReplyRules";
 import { englishOf, said } from "@shared/i18n/said";
 import { failureSaid } from "@shared/i18n/saidError";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { capWithOverflow } from "../overflow";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -202,7 +203,7 @@ export class CrewRenewals {
   /** Every crash hold the boot found, told once each (`tellCrashHeld`). */
   tellCrashHolds(): void {
     for (const { recipient } of this.core.options.inbox.holds.crashHolds())
-      void this.tellCrashHeld(recipient);
+      background.start("tell-crash-held", this.tellCrashHeld(recipient));
   }
 
   /**

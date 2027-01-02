@@ -21,6 +21,7 @@ import {
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { background } from "../background";
 import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
@@ -326,7 +327,7 @@ export class ComputerBrowsers {
         return;
       this.crossAudit(task, event);
     });
-    void this.ownChrome?.open();
+    background.start("open-own-chrome", this.ownChrome?.open());
   }
 
   /** One audit event this computer heard, crossed to the home for its own managed setup. */
@@ -345,7 +346,7 @@ export class ComputerBrowsers {
   private policyChanged(): void {
     if (this.disabled()) this.dropped();
     this.browsers.policyChanged();
-    void this.ownChrome?.policyChanged();
+    background.start("policy-changed", this.ownChrome?.policyChanged());
   }
 
   keepsBrowserEngine(): boolean {
@@ -599,9 +600,9 @@ export class ComputerBrowsers {
         const [{ disabled, ownChromeOff }] =
           request as BrowserOrderRequest<"inf:task-browser:policy">;
         this.setHomeDisabled(disabled);
-        void this.ownChrome?.homeSaid(ownChromeOff === true);
+        background.start("home-said", this.ownChrome?.homeSaid(ownChromeOff === true));
         this.policyChanged();
-        void this.homePolicyChanged();
+        background.start("home-policy-changed", this.homePolicyChanged());
         return { ok: true };
       }
       case "inf:task-browser:facts":
@@ -764,15 +765,18 @@ export class ComputerBrowsers {
     const state: { next?: PagePicture } = {};
     this.sending.set(slot, state);
     const send = (picture: PagePicture): void => {
-      void this.options
-        .tell("inf:work:browser-frame", [{ task, frame: picture, ...(paced ? { paced } : {}) }])
-        .catch(() => undefined)
-        .finally(() => {
-          const next = state.next;
-          state.next = undefined;
-          if (next && this.watching.has(task)) send(next);
-          else this.sending.delete(slot);
-        });
+      background.start(
+        "tell-browsers",
+        this.options
+          .tell("inf:work:browser-frame", [{ task, frame: picture, ...(paced ? { paced } : {}) }])
+          .catch(() => undefined)
+          .finally(() => {
+            const next = state.next;
+            state.next = undefined;
+            if (next && this.watching.has(task)) send(next);
+            else this.sending.delete(slot);
+          }),
+      );
     };
     send(frame);
   }
@@ -792,17 +796,20 @@ export class ComputerBrowsers {
     const state = { again: false };
     this.telling.set(task, state);
     const tell = (): void => {
-      void this.options
-        .tell("inf:work:browser", [
-          { task, fact: this.browsers.fact(task) ?? null, ...this.startFact(task) },
-        ])
-        .catch(() => undefined)
-        .finally(() => {
-          if (state.again && !this.closed) {
-            state.again = false;
-            tell();
-          } else this.telling.delete(task);
-        });
+      background.start(
+        "tell-browser-fact",
+        this.options
+          .tell("inf:work:browser", [
+            { task, fact: this.browsers.fact(task) ?? null, ...this.startFact(task) },
+          ])
+          .catch(() => undefined)
+          .finally(() => {
+            if (state.again && !this.closed) {
+              state.again = false;
+              tell();
+            } else this.telling.delete(task);
+          }),
+      );
     };
     tell();
   }
@@ -810,14 +817,17 @@ export class ComputerBrowsers {
   /** Something the home does once for a task's browser, or an audit event, asked until it answers. */
   private event(task: string | undefined, event: BrowserOrderEvent): void {
     if (!task) return;
-    void this.options
-      .ask("inf:work:browser-event", [{ task, callId: randomUUID(), event }])
-      .catch((error: unknown) =>
-        this.options.log(
-          // i18n-exempt: a log line, never shown to a person
-          `${event.kind === "audit" ? "an audit event" : `a browser's ${event.kind}`} did not reach the home: ${messageOf(error)}`,
+    background.start(
+      "ask-browsers",
+      this.options
+        .ask("inf:work:browser-event", [{ task, callId: randomUUID(), event }])
+        .catch((error: unknown) =>
+          this.options.log(
+            // i18n-exempt: a log line, never shown to a person
+            `${event.kind === "audit" ? "an audit event" : `a browser's ${event.kind}`} did not reach the home: ${messageOf(error)}`,
+          ),
         ),
-      );
+    );
   }
 }
 

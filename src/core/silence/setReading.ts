@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { background } from "../background";
 import type { MacMemory } from "./macMemory";
 
 /** Well inside the second between two of the guard's looks. */
@@ -19,7 +20,7 @@ export async function setReading(memory: MacMemory, path: string): Promise<MacMe
       .catch(() => now);
   };
   await read();
-  setInterval(() => void read(), READ_EVERY_MS).unref();
+  setInterval(() => background.start("read-set-reading", read()), READ_EVERY_MS).unref();
   return {
     ...memory,
     reading: () => {

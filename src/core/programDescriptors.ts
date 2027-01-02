@@ -1,6 +1,7 @@
 import childProcess from "node:child_process";
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import type { Worker } from "node:worker_threads";
+import { background } from "./background";
 import { closeKoffi, KOFFI_GATE_SOURCE, newKoffiGate } from "./freeze/koffiGate";
 import { koffiEntry } from "./koffiEntry";
 import { hostPlatform } from "./platform";
@@ -150,7 +151,8 @@ const KOFFI_LEAVE_WAIT_MS = 1_000;
 /** Holds the process's end until `thread` is out of koffi, where ending it would abort the process. */
 export function endAfterKoffi(thread: Worker, given: ThreadDescriptors | undefined): void {
   if (!given) return;
-  const leave = () => void closeKoffi(given.koffiGate, KOFFI_LEAVE_WAIT_MS);
+  const leave = () =>
+    background.start("close-koffi", closeKoffi(given.koffiGate, KOFFI_LEAVE_WAIT_MS));
   process.on("exit", leave);
   thread.once("exit", () => process.off("exit", leave));
 }

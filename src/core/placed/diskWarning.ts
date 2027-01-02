@@ -1,5 +1,6 @@
 import type { DiskObservation, DiskReceipt, DiskResources } from "@shared/diskResources";
 import type { ComputerResourcesView } from "@shared/resources";
+import { background } from "../background";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { LargestTasks } from "./lowDiskTasks";
 
@@ -261,17 +262,20 @@ export class DiskWarning {
       return;
     }
     warning.telling = true;
-    void this.options
-      .largestTasks(
-        computerId,
-        epoch,
-        volumes.map(({ id }) => id),
-      )
-      .catch(() => undefined)
-      .then((largest) => {
-        warning.telling = false;
-        tell(largest);
-      });
+    background.start(
+      "largest-tasks",
+      this.options
+        .largestTasks(
+          computerId,
+          epoch,
+          volumes.map(({ id }) => id),
+        )
+        .catch(() => undefined)
+        .then((largest) => {
+          warning.telling = false;
+          tell(largest);
+        }),
+    );
   }
 
   private laterWriter(

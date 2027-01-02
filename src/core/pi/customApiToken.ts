@@ -1,4 +1,5 @@
 import { CUSTOM_TOKEN_FAILURE } from "@shared/customApi";
+import { background } from "../background";
 import { runBoundedCommand } from "../jobs/boundedCommand";
 import { assertLiteralBearerKey, CustomApiError } from "./customApiPolicy";
 
@@ -100,15 +101,18 @@ export function customApiToken(settings: CustomTokenCommand) {
       };
       const cleanup = () => signal?.removeEventListener("abort", abort);
       signal?.addEventListener("abort", abort, { once: true });
-      void pending?.then(
-        (token) => {
-          cleanup();
-          resolve(token);
-        },
-        (error) => {
-          cleanup();
-          reject(error);
-        },
+      background.start(
+        "settle-custom-api-token",
+        pending?.then(
+          (token) => {
+            cleanup();
+            resolve(token);
+          },
+          (error) => {
+            cleanup();
+            reject(error);
+          },
+        ),
       );
     });
   }

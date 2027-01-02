@@ -3,6 +3,7 @@ import { accessSync, constants, statSync } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, join, posix, win32 } from "node:path";
+import { background } from "./background";
 import { CLAUDE_PRIVACY_KEYS } from "./claude/claudePrivacyKeys";
 import { hostPlatform, hostPlatformProfile } from "./platform";
 
@@ -137,16 +138,19 @@ export function keptProgramLookup(
     if (!checking && now() - kept.at >= PROGRAM_LOOKUP_KEPT_MS) {
       checking = true;
       const asked = now();
-      void findOnPathLater(name, env)
-        .then((found) => {
-          if (kept?.path !== path) return;
-          const before = kept.found;
-          kept = { path, found, at: asked };
-          if (found !== before) options.changed?.();
-        })
-        .finally(() => {
-          checking = false;
-        });
+      background.start(
+        "find-on-path-later",
+        findOnPathLater(name, env)
+          .then((found) => {
+            if (kept?.path !== path) return;
+            const before = kept.found;
+            kept = { path, found, at: asked };
+            if (found !== before) options.changed?.();
+          })
+          .finally(() => {
+            checking = false;
+          }),
+      );
     }
     return kept.found;
   };

@@ -1,3 +1,4 @@
+import { background } from "../background";
 import { DeclaredCloses } from "./declaredCloses";
 import { DoneClose } from "./doneClose";
 import { KeptApproval } from "./keptApproval";
@@ -49,9 +50,12 @@ export function createSettleOwners(host: SettleServiceHost): SettleOwners {
   const declared = new DeclaredCloses(host, closing);
   const done = new DoneClose(host, locks, closing, settle, declared);
   locks.runKept = (taskId) => {
-    void kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
-      console.warn("[settle] a kept merge approval could not run:", caught);
-    });
+    background.start(
+      "run-merge-authorization",
+      kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
+        console.warn("[settle] a kept merge approval could not run:", caught);
+      }),
+    );
   };
   return { locks, approvals, closing, drops, settle, kept, declared, done };
 }

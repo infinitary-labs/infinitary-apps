@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { RepoView } from "@shared/repos";
+import { background } from "../background";
 import type { NameTasks } from "../batches/batchNames";
 import { lackingFiles, type NameFilesOn } from "../batches/nameRules";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -40,7 +41,7 @@ export function batchNameTasks({
       actor: "host",
     });
     supervisor().facts.broadcastCrewCounts();
-    void supervisor().watch.sweepGates(now());
+    background.start("sweep-gates", supervisor().watch.sweepGates(now()));
     return { id: record.id, key: record.key };
   };
   return {
@@ -54,14 +55,17 @@ export function batchNameTasks({
         return file(repo, title, goal, into);
       tasks.updateFields(open.id, { title, goal }, "host");
       if (started(open))
-        void supervisor()
-          .steer.steerInternal(
-            open.id,
-            // i18n-exempt: served to the crewmate, a model, never shown
-            `The captain chose another batch branch name while you work: ${names.name}. It replaces the name you were adding; take that one out again wherever you put it. Your goal now reads:\n\n${goal}`,
-            SUPERVISOR_STEER,
-          )
-          .catch((caught: unknown) => console.warn("[batches] a new name's steer:", caught));
+        background.start(
+          "steer-internal",
+          supervisor()
+            .steer.steerInternal(
+              open.id,
+              // i18n-exempt: served to the crewmate, a model, never shown
+              `The captain chose another batch branch name while you work: ${names.name}. It replaces the name you were adding; take that one out again wherever you put it. Your goal now reads:\n\n${goal}`,
+              SUPERVISOR_STEER,
+            )
+            .catch((caught: unknown) => console.warn("[batches] a new name's steer:", caught)),
+        );
       return { id: open.id, key: open.key };
     },
     remove: (repo, names, files) =>
@@ -75,12 +79,15 @@ export function batchNameTasks({
       const record = tasks.get(taskId);
       if (!record || TaskService.isClosed(record)) return;
       // The captain's own choice in Settings ended it, so it passes the holds their Drop task passes.
-      void supervisor()
-        .settling.drops.drop(taskId, { actor: "captain", reason: "cancelled" })
-        .then((outcome) => {
-          if (!outcome.ok) console.warn(`[batches] ${taskId} was not withdrawn: ${outcome.text}`);
-        })
-        .catch((caught: unknown) => console.warn(`[batches] withdrawing ${taskId}:`, caught));
+      background.start(
+        "drop-drops",
+        supervisor()
+          .settling.drops.drop(taskId, { actor: "captain", reason: "cancelled" })
+          .then((outcome) => {
+            if (!outcome.ok) console.warn(`[batches] ${taskId} was not withdrawn: ${outcome.text}`);
+          })
+          .catch((caught: unknown) => console.warn(`[batches] withdrawing ${taskId}:`, caught)),
+      );
     },
     stands: (taskId) => {
       const record = tasks.get(taskId);

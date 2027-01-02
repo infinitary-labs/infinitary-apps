@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import type { Said } from "@shared/i18n/said";
 import { seatTool } from "../axi/appToolWords";
+import { background } from "../background";
 import { notInPlace } from "../computers/copyClose";
 import { errorText } from "../personal/errorText";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -113,7 +114,7 @@ export class RepositoryMoves {
         return { ok: false, text: `${key} closed while it was moving, so it stays closed.` };
       this.host.tasks.restartInRepository(taskId, target, actor);
       this.host.repoint(taskId);
-      void this.host.sweepGates(this.host.now());
+      background.start("sweep-gates", this.host.sweepGates(this.host.now()));
       return {
         ok: true,
         // i18n-exempt: a tool answer served to the first mate, not shown to a person

@@ -11,6 +11,7 @@ import {
 } from "@shared/i18n/said";
 import type { Slot } from "@shared/modelSlots";
 import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
+import { background } from "../background";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { SecondReadRun } from "../storage/taskRecordTypes";
 import { TaskService } from "../tasks/taskService";
@@ -295,14 +296,17 @@ export function pressSecondRead<Run extends SecondReadRun>(
     });
     unstarted({ notRun: "failed", why: kind.words.didNotStart });
   };
-  void Promise.resolve(picked)
-    .then(begin)
-    .catch((caught: unknown) =>
-      unstarted({
-        notRun: "failed",
-        why: caught instanceof Error ? caught.message : String(caught),
-      }),
-    );
+  background.start(
+    "start-second-read",
+    Promise.resolve(picked)
+      .then(begin)
+      .catch((caught: unknown) =>
+        unstarted({
+          notRun: "failed",
+          why: caught instanceof Error ? caught.message : String(caught),
+        }),
+      ),
+  );
 }
 
 /**
@@ -316,13 +320,16 @@ export function tellAuthor<Run extends SecondReadRun>(
   authorId: string,
   wake: Parameters<CrewCore["steer"]["steerInternal"]>[1],
 ): void {
-  void core.steer.steerInternal(authorId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
-    console.warn("[crew] a second read's verdict was not delivered:", caught);
-    const run = kind.run(core.options.tasks, at);
-    if (!run) return;
-    kind.write(core.options.tasks, at, { ...run, awayAt: undefined, toldAt: undefined });
-    redrawSecondRead(core.options.tasks, core.cards, kind, at);
-  });
+  background.start(
+    "steer-internal",
+    core.steer.steerInternal(authorId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+      console.warn("[crew] a second read's verdict was not delivered:", caught);
+      const run = kind.run(core.options.tasks, at);
+      if (!run) return;
+      kind.write(core.options.tasks, at, { ...run, awayAt: undefined, toldAt: undefined });
+      redrawSecondRead(core.options.tasks, core.cards, kind, at);
+    }),
+  );
 }
 
 /** Close a read once it reported. */

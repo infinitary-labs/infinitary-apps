@@ -24,6 +24,7 @@
  */
 
 import { settingFrom } from "@shared/envSettings";
+import { background } from "../background";
 import { FREEZE_THRESHOLD_MS } from "../freeze/freezeRecorder";
 import type { PassSteps } from "../freeze/passSteps";
 import { atOnce, inTurns, type Parts } from "../turnParts";
@@ -179,11 +180,14 @@ export class Ticker {
     this.handle = this.timers.repeat(() => {
       if (!this.betweenPasses) this.tick();
       else
-        void this.tickInTurns().catch((error: unknown) => {
-          queueMicrotask(() => {
-            throw error;
-          });
-        });
+        background.start(
+          "tick-in-turns",
+          this.tickInTurns().catch((error: unknown) => {
+            queueMicrotask(() => {
+              throw error;
+            });
+          }),
+        );
     }, this.periodMs);
   }
 
@@ -268,7 +272,11 @@ export class Ticker {
     try {
       await inTurns(whileItRuns(), {
         turn: (run) => this.timed(name, run),
-        nextTurn: (next) => void (this.betweenPasses?.() ?? Promise.resolve()).then(next),
+        nextTurn: (next) =>
+          background.start(
+            "run-next-tick",
+            (this.betweenPasses?.() ?? Promise.resolve()).then(next),
+          ),
       });
     } catch (error) {
       failures.push({ name, error });

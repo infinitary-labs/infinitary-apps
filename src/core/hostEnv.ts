@@ -2,6 +2,7 @@ import { delimiter, win32 } from "node:path";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { isPublicForgeHost } from "../shared/forge";
 import { addressRefusal, signedOutRefusal } from "../shared/gitRefusals";
+import { background } from "./background";
 import { hostPlatform } from "./platform";
 import type { TaskShell } from "./session/session";
 import { DEV_STARTER_SETTING } from "./update/devStarter";
@@ -161,7 +162,7 @@ async function runCapture(env: NodeJS.ProcessEnv): Promise<LoginPathCapture> {
   const first = await interactive;
   if ("entries" in first) {
     // The fallback's shell is still running; its answer is not needed.
-    void login;
+    background.start("read-login-shell-path", login);
     return { source: "interactive", entries: first.entries, claudeKeys: first.claudeKeys };
   }
   const second = await login;

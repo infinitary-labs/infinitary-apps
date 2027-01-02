@@ -7,6 +7,7 @@ import {
   repairTrialOf,
 } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
+import { background } from "../background";
 import { gitAtUsualPriority } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import { recordedVersions } from "./branchVersions";
@@ -420,14 +421,17 @@ export class BatchPractice {
     if (this.stackProbes.get(repo.id) === `checked:${key}`) return "recover";
     if (this.stackProbes.get(repo.id) !== key) {
       this.stackProbes.set(repo.id, key);
-      void serialize(async () => {
-        if (this.key(repo, this.host.record(repo.id)) === key) await this.run(repo);
-      })
-        .then(() => {
-          if (this.stackProbes.get(repo.id) === key)
-            this.stackProbes.set(repo.id, `checked:${key}`);
+      background.start(
+        "stack-batch-disposition",
+        serialize(async () => {
+          if (this.key(repo, this.host.record(repo.id)) === key) await this.run(repo);
         })
-        .catch((caught: unknown) => this.host.runFailed?.(repo.id, caught));
+          .then(() => {
+            if (this.stackProbes.get(repo.id) === key)
+              this.stackProbes.set(repo.id, `checked:${key}`);
+          })
+          .catch((caught: unknown) => this.host.runFailed?.(repo.id, caught)),
+      );
     }
     return "wait";
   }

@@ -12,6 +12,7 @@ import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationDiscordView } from "@shared/integrations";
 import { z } from "zod";
+import { background } from "../../../background";
 import type { CustomNetworkMode } from "../../../pi/customApiPolicy";
 import { httpSecretBroker } from "../../../secrets/httpBroker";
 import type { IntegrationBinding, IntegrationConnection, IntegrationKeyField } from "../../binding";
@@ -145,13 +146,16 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
     }
   })();
   // Apart from the first read, so a view push that throws leaves every later call able to run.
-  loaded
-    .then(() => {
-      if (kept.whole && kept.present) options.changed();
-    })
-    .catch((error: unknown) =>
-      console.warn("[integrations] could not show the saved Discord bots", error),
-    );
+  background.start(
+    "after-discord-integration",
+    loaded
+      .then(() => {
+        if (kept.whole && kept.present) options.changed();
+      })
+      .catch((error: unknown) =>
+        console.warn("[integrations] could not show the saved Discord bots", error),
+      ),
+  );
   /** Writes in the order they were made, so a later one never lands under an earlier one. */
   let saving: Promise<void> = Promise.resolve();
   const read = (): SavedBot[] => kept.bots;
@@ -298,8 +302,11 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
       const signOut = changeOne(connection, (bot) => ({ ...bot, signedOut: true }));
       kept = { ...kept, bots: signOut(kept.bots) };
       options.changed();
-      write(signOut).catch((error: unknown) =>
-        console.warn("[integrations] could not save a Discord bot's refused token", error),
+      background.start(
+        "write-discord-integration",
+        write(signOut).catch((error: unknown) =>
+          console.warn("[integrations] could not save a Discord bot's refused token", error),
+        ),
       );
     },
   };
@@ -555,11 +562,14 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
       for (const { id, token } of read()) {
         if (!refs.includes(token)) continue;
         holds.forget(id);
-        update(id, ({ signedOut: _out, ...bot }) => bot)
-          .then(() => check(id))
-          .catch((error: unknown) =>
-            console.warn("[integrations] could not check a Discord bot's replaced token", error),
-          );
+        background.start(
+          "update-discord-integration",
+          update(id, ({ signedOut: _out, ...bot }) => bot)
+            .then(() => check(id))
+            .catch((error: unknown) =>
+              console.warn("[integrations] could not check a Discord bot's replaced token", error),
+            ),
+        );
       }
     },
   };

@@ -13,6 +13,7 @@ import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { EffectiveTaskPolicies, TaskPolicyEdits } from "@shared/taskPolicies";
+import { background } from "../background";
 import { notInPlace } from "../computers/copyClose";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
@@ -657,12 +658,15 @@ export class CrewSupervisor {
       keptStopped: (taskId, wake) => {
         const still = this.options.tasks.get(taskId);
         if (!still || TaskService.isClosed(still)) return;
-        void this.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
-          console.warn("[crew] kept merge stop not delivered:", caught);
-        });
+        background.start(
+          "steer-internal",
+          this.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+            console.warn("[crew] kept merge stop not delivered:", caught);
+          }),
+        );
       },
       mergeContinued: (taskId, review, outcome, named) => {
-        if (outcome.ok) void this.watch.sweepGates(this.now());
+        if (outcome.ok) background.start("sweep-gates", this.watch.sweepGates(this.now()));
         const still = this.options.tasks.get(taskId);
         if (!still || TaskService.isClosed(still)) return;
         // The required actions the app now asks the captain for on its own
@@ -679,35 +683,38 @@ export class CrewSupervisor {
               )
           : [];
         // A host result is not new captain guidance about the kept approval.
-        void this.steer
-          .steerInternal(
-            taskId,
-            {
-              facts: {
-                kind: "merge-continued",
-                ok: outcome.ok,
-                ...(outcome.stop === "outcome" ? { unknown: true } : {}),
-                change: named
-                  ? named
-                  : review
-                    ? `#${review.number}`
-                    : still?.delivery?.prNumber !== undefined && outcome.stillOpen
-                      ? `#${still.delivery.prNumber}`
-                      : "the reviewed pull request",
-                ...(outcome.receipt?.head || review?.headSha
-                  ? { head: outcome.receipt?.head ?? review?.headSha }
-                  : {}),
-                ...(outcome.stillOpen ? { open: outcome.stillOpen } : {}),
-                ...(asked.length > 0 ? { asked } : {}),
-                text: outcome.text,
+        background.start(
+          "steer-internal",
+          this.steer
+            .steerInternal(
+              taskId,
+              {
+                facts: {
+                  kind: "merge-continued",
+                  ok: outcome.ok,
+                  ...(outcome.stop === "outcome" ? { unknown: true } : {}),
+                  change: named
+                    ? named
+                    : review
+                      ? `#${review.number}`
+                      : still?.delivery?.prNumber !== undefined && outcome.stillOpen
+                        ? `#${still.delivery.prNumber}`
+                        : "the reviewed pull request",
+                  ...(outcome.receipt?.head || review?.headSha
+                    ? { head: outcome.receipt?.head ?? review?.headSha }
+                    : {}),
+                  ...(outcome.stillOpen ? { open: outcome.stillOpen } : {}),
+                  ...(asked.length > 0 ? { asked } : {}),
+                  text: outcome.text,
+                },
+                ...(outcome.ok && review ? { once: `merge-continued:${review.id}` } : {}),
               },
-              ...(outcome.ok && review ? { once: `merge-continued:${review.id}` } : {}),
-            },
-            SUPERVISOR_STEER,
-          )
-          .catch((caught: unknown) => {
-            console.warn("[crew] merge continuation not delivered:", caught);
-          });
+              SUPERVISOR_STEER,
+            )
+            .catch((caught: unknown) => {
+              console.warn("[crew] merge continuation not delivered:", caught);
+            }),
+        );
       },
       ...(options.closePullRequest ? { closePullRequest: options.closePullRequest } : {}),
       ...(options.readPull ? { readPull: options.readPull } : {}),
@@ -950,7 +957,7 @@ export class CrewSupervisor {
     this.holdRules = new HoldRules({
       now: this.now,
       tasks: options.tasks,
-      sweep: () => void this.watch.sweepGates(this.now()),
+      sweep: () => background.start("sweep-gates", this.watch.sweepGates(this.now())),
       endHold: (taskId, ruleId, events) => this.ladder.endHoldOnEvent(taskId, ruleId, events),
       endUpdateHold: (taskId, installed) =>
         this.ladder.endHoldOnEvent(taskId, undefined, installed),
@@ -1124,14 +1131,17 @@ export class CrewSupervisor {
    * one the project's setting issued ends on a ban first read there.
    */
   private readDirectionsAhead(): void {
-    this.mergeDirections
-      ?.readAhead()
-      .then((read) => {
-        if (read && !this.disposed) this.settling.kept.directionsChanged();
-      })
-      .catch((caught) => {
-        console.warn("[crew] what directions say about merging could not be read ahead:", caught);
-      });
+    background.start(
+      "read-ahead",
+      this.mergeDirections
+        ?.readAhead()
+        .then((read) => {
+          if (read && !this.disposed) this.settling.kept.directionsChanged();
+        })
+        .catch((caught) => {
+          console.warn("[crew] what directions say about merging could not be read ahead:", caught);
+        }),
+    );
   }
 
   /**
@@ -1217,7 +1227,7 @@ export class CrewSupervisor {
         },
         !merges,
       );
-      void this.watch.sweepGates(this.now());
+      background.start("sweep-gates", this.watch.sweepGates(this.now()));
     }
     return id;
   }
@@ -1322,7 +1332,7 @@ export class CrewSupervisor {
         forget: (taskId) => this.hostOps.forgetPendingStart(taskId),
       },
       notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
-      sweepGates: () => void this.watch.sweepGates(this.now()),
+      sweepGates: () => background.start("sweep-gates", this.watch.sweepGates(this.now())),
       events: this.holdRules.planEvents,
       now: () => this.now(),
     };
@@ -1338,7 +1348,7 @@ export class CrewSupervisor {
       { cardId, offerId: card.offerId, actions: input.requiredActions },
       true,
     );
-    void this.watch.sweepGates(this.now());
+    background.start("sweep-gates", this.watch.sweepGates(this.now()));
   }
 
   /** An emitter withdraws its own card (close_card). */
@@ -1391,7 +1401,7 @@ export class CrewSupervisor {
       )
         this.cards.retireTaskCards(record.id, "answered");
     }
-    void this.watch.sweepGates(this.now());
+    background.start("sweep-gates", this.watch.sweepGates(this.now()));
   }
 
   flagDuplicate(input: { cardId: string; duplicateOf: string; note: string }): DuplicateResult {

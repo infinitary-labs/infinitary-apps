@@ -1,4 +1,5 @@
 import { Worker } from "node:worker_threads";
+import { background } from "../background";
 import { limitOnFreeTime } from "../heldTime";
 
 /**
@@ -114,7 +115,7 @@ class ProcThread {
         // A pass that does not end in time, such as one held by a program stuck in
         // the kernel, keeps its thread: the next pass starts on a new one.
         this.lost(this);
-        void this.worker.terminate();
+        background.start("terminate-worker", this.worker.terminate());
         resolve(undefined);
       });
       this.worker.ref();

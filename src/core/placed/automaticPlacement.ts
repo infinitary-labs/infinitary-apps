@@ -34,6 +34,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import { CLOUD } from "@shared/runsIn";
 import type { ComputerForges, ComputerSignIns } from "@shared/signIns";
 import type { WorkHours } from "@shared/workHours";
+import { background } from "../background";
 import {
   type AccountSelectors,
   choiceThere,
@@ -1493,19 +1494,22 @@ export class AutomaticPlacement {
     });
     const held = { result, startedFree: Infinity };
     this.reads.set(key, held);
-    void reading
-      .then(
-        (value) => {
-          const physical = value.facts.physicalComputerId;
-          if (physical) this.physicalIds.set(id ?? "", physical);
-          done(value);
-        },
-        () => without("failed"),
-      )
-      .finally(() => {
-        lift();
-        if (this.reads.get(key) === held) held.startedFree = startedFree;
-      });
+    background.start(
+      "note-computer-facts",
+      reading
+        .then(
+          (value) => {
+            const physical = value.facts.physicalComputerId;
+            if (physical) this.physicalIds.set(id ?? "", physical);
+            done(value);
+          },
+          () => without("failed"),
+        )
+        .finally(() => {
+          lift();
+          if (this.reads.get(key) === held) held.startedFree = startedFree;
+        }),
+    );
     return result;
   }
 

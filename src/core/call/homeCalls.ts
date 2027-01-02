@@ -3,6 +3,7 @@ import type { Card } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import { LIVE_VOICE_GROK_PROVIDER } from "@shared/liveVoice";
 import { BEDROCK_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
+import { background } from "../background";
 import type { IntegrationKeys } from "../integrations/secrets";
 import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -68,13 +69,21 @@ export function openHomeCalls(input: {
     secrets: input.keys,
     settings: input.settings,
     standIn: stand.liveVoiceOpenAiUrl,
-    given: () => void liveVoice.openAiKeyGiven().catch(() => undefined),
+    given: () =>
+      background.start(
+        "open-ai-key-given",
+        liveVoice.openAiKeyGiven().catch(() => undefined),
+      ),
   });
   const keys = liveVoiceKeys({
     secrets: input.keys,
     settings: input.settings,
     url: geminiUrl,
-    given: () => void liveVoice.keyGiven().catch(() => undefined),
+    given: () =>
+      background.start(
+        "key-given",
+        liveVoice.keyGiven().catch(() => undefined),
+      ),
     beside: [openAiKey.slot],
   });
   const accounts = (providerId: string) =>
@@ -144,7 +153,7 @@ export function openHomeCalls(input: {
     dir: voiceSamplesDir,
     recordUsage: input.recordUsage,
   });
-  void pruneCallTraces(tracesDir);
+  background.start("prune-call-traces", pruneCallTraces(tracesDir));
   const calls = new Calls({
     voices: liveVoice,
     firstMate: {

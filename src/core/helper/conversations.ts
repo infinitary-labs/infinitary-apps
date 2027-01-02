@@ -12,6 +12,7 @@ import type { PlacedSpec } from "@shared/work";
 import type { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
+import { background } from "../background.ts";
 import { computerSizeStandIn } from "../browser/browserLimit";
 import { ownChromeTitle } from "../browser/ownChromeHere";
 import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
@@ -236,11 +237,14 @@ function recordedWhenLoaded(
   log: (line: string) => void,
 ): OwnAccounts["noteCutOff"] {
   return (accountId, cutOff) => {
-    void accounts()
-      .then((loaded) => loaded?.noteCutOff(accountId, cutOff))
-      .catch((error: unknown) =>
-        log(`a cut-off on ${accountId} was not recorded: ${messageOf(error)}`),
-      );
+    background.start(
+      "accounts",
+      accounts()
+        .then((loaded) => loaded?.noteCutOff(accountId, cutOff))
+        .catch((error: unknown) =>
+          log(`a cut-off on ${accountId} was not recorded: ${messageOf(error)}`),
+        ),
+    );
   };
 }
 
@@ -463,7 +467,7 @@ export async function startConversations(options: {
     // i18n-exempt: a line in this computer's own log, read in English like its others
     log(`could not remove the command output an earlier version left: ${messageOf(error)}`),
   );
-  void tasks.removeClosedProgramStores(log);
+  background.start("remove-closed-program-stores", tasks.removeClosedProgramStores(log));
   const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
   const personal = new PersonalCopy(join(options.dataDir, "personal"));
   const droppingPersonal = options.policy
@@ -514,17 +518,23 @@ export async function startConversations(options: {
           return until !== undefined && until > Date.now();
         },
         onServedPaid: (accountId, startedAt) =>
-          void options
-            .signedIn?.()
-            ?.then((accounts) => accounts?.noteServedPaid?.(accountId, startedAt))
-            // What served is a display fact; losing one never fails the request.
-            .catch(() => undefined),
+          background.start(
+            "note-served-paid",
+            options
+              .signedIn?.()
+              ?.then((accounts) => accounts?.noteServedPaid?.(accountId, startedAt))
+              // What served is a display fact; losing one never fails the request.
+              .catch(() => undefined),
+          ),
         onServedSpeed: (accountId, id, speed) =>
-          void options
-            .signedIn?.()
-            ?.then((accounts) => accounts?.noteServedSpeed?.(accountId, id, speed))
-            // A served speed is a display fact; losing one never fails the request.
-            .catch(() => undefined),
+          background.start(
+            "note-served-speed",
+            options
+              .signedIn?.()
+              ?.then((accounts) => accounts?.noteServedSpeed?.(accountId, id, speed))
+              // A served speed is a display fact; losing one never fails the request.
+              .catch(() => undefined),
+          ),
       }),
       claude: createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
@@ -536,34 +546,46 @@ export async function startConversations(options: {
         onServed: (accountId) => {
           const loaded = options.signedIn?.();
           if (!loaded) return;
-          void loaded
-            .then((accounts) => accounts?.vault.noteAccepted(accountId))
-            .catch((error: unknown) =>
-              log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
-            );
+          background.start(
+            "note-account-accepted",
+            loaded
+              .then((accounts) => accounts?.vault.noteAccepted(accountId))
+              .catch((error: unknown) =>
+                log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
+              ),
+          );
         },
         onRateLimit: (accountId, reading) => {
-          void options
-            .signedIn?.()
-            ?.then((accounts) => accounts.recordClaudeRateLimit(accountId, reading));
+          background.start(
+            "record-claude-rate-limit",
+            options
+              .signedIn?.()
+              ?.then((accounts) => accounts.recordClaudeRateLimit(accountId, reading)),
+          );
         },
         // A 429 on Claude Code access asks this computer's allowance reader for the account.
         onLimitRefused: (accountId) => {
-          void options.signedIn?.()?.then((accounts) => accounts.limitRefused?.(accountId));
+          background.start(
+            "note-limit-refused",
+            options.signedIn?.()?.then((accounts) => accounts.limitRefused?.(accountId)),
+          );
         },
         onLoginMissing: (accountId) => {
           const loaded = options.signedIn?.();
           if (!loaded) return;
-          void loaded
-            .then((accounts) =>
-              checkMissingLogin(accounts.vault, accountId, (id, cutOff) =>
-                accounts.noteCutOff(id, cutOff),
+          background.start(
+            "check-missing-login",
+            loaded
+              .then((accounts) =>
+                checkMissingLogin(accounts.vault, accountId, (id, cutOff) =>
+                  accounts.noteCutOff(id, cutOff),
+                ),
+              )
+              .catch((error: unknown) =>
+                // i18n-exempt: a line in this computer's own log, read in English like its others
+                log(`a missing login on ${accountId} was not checked: ${messageOf(error)}`),
               ),
-            )
-            .catch((error: unknown) =>
-              // i18n-exempt: a line in this computer's own log, read in English like its others
-              log(`a missing login on ${accountId} was not checked: ${messageOf(error)}`),
-            );
+          );
         },
         log: (line) => log(`claude: ${line}`),
         ...claudePersonSetupDeps(),
@@ -658,11 +680,14 @@ export async function startConversations(options: {
       // i18n-exempt: this computer's own log
       log(`${task}'s marked caches stay: ${englishOf(mountsSaid(mounts))}`),
   });
-  void restingTaskFiles.settle();
+  background.start("settle-resting-task-files", restingTaskFiles.settle());
   // What a closed task's container left here, once the start's own work is done.
-  void environments
-    ?.sweep((task) => tasks.open().includes(task))
-    .catch((error: unknown) => log(`environments: ${messageOf(error)}`));
+  background.start(
+    "sweep-environments",
+    environments
+      ?.sweep((task) => tasks.open().includes(task))
+      .catch((error: unknown) => log(`environments: ${messageOf(error)}`)),
+  );
   ticker.register("resting-task-files", RESTING_PASS_MS, () => restingTaskFiles.sweep());
   return {
     host: held,

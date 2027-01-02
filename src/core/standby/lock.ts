@@ -1,4 +1,5 @@
 import { STANDBY_LOCK_ORDER, type StandbyLock, standbyOrders } from "@shared/standby";
+import { background } from "../background";
 import type { FreshAuthentication } from "../secrets/approvals";
 import type { SecretCustody } from "../secrets/custody";
 import {
@@ -52,16 +53,19 @@ export class StandbyLockKeeper {
       return { state: "unavailable", key: null };
     const entry = { request, state: { state: "asking", key: null } as StandbyLock };
     this.current = entry;
-    void this.confirm(host, hybrid === true).then(
-      (state) => {
-        if (this.current === entry) entry.state = state;
-      },
-      (error: unknown) => {
-        this.log(
-          `keeping secrets failed: ${error instanceof Error ? error.message : String(error)}`,
-        );
-        if (this.current === entry) entry.state = { state: "unavailable", key: null };
-      },
+    background.start(
+      "confirm",
+      this.confirm(host, hybrid === true).then(
+        (state) => {
+          if (this.current === entry) entry.state = state;
+        },
+        (error: unknown) => {
+          this.log(
+            `keeping secrets failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+          if (this.current === entry) entry.state = { state: "unavailable", key: null };
+        },
+      ),
     );
     return entry.state;
   }

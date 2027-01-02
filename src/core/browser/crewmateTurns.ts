@@ -1,3 +1,4 @@
+import { background } from "../background";
 /**
  * One command a task's crewmate asked of its browser, until it is answered.
  * `ends` marks one a stop may cut short, since it leaves nothing behind: an
@@ -92,7 +93,10 @@ export class CrewmateTurns {
         begun = true;
         const doing = run();
         // Cut short, its outcome has no one left to tell.
-        doing.catch(() => undefined);
+        background.start(
+          "mark-crewmate-turn-handled",
+          doing.catch(() => undefined),
+        );
         try {
           return await Promise.race([doing, released.then(() => cut(true))]);
         } finally {

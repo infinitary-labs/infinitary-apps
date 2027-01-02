@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { atDoor, STAY_ACTORS, type StayActor, type StayDoorAnswer } from "@shared/stayDoors";
 import type { StayHold, StayTaker } from "@shared/workStay";
+import { runsWithTheApp } from "../background";
 import { KeyedTurns } from "../keyedTurns";
 import { waitingOn } from "../waitedOn";
 import type { TaskPlacement } from "./taskPlacement";
@@ -125,6 +126,9 @@ export class StayHolder {
       release = resolve;
     });
     this.gates.set(taskId, release);
-    void this.turns.run(taskId, () => released);
+    runsWithTheApp(
+      "run-turns",
+      this.turns.run(taskId, () => released),
+    );
   }
 }

@@ -15,6 +15,7 @@ import {
   type UpdateStatus,
 } from "@shared/update";
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
+import { background } from "../background";
 import { PublishedBuilds } from "../devices/publishedBuilds";
 import { firstCopyOnTrial } from "../helper/firstCopyTrial";
 import type { HostAppInfo } from "../host";
@@ -675,9 +676,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Instal
     if (inFlight) return installOnce(asked);
     const run = installOnce(asked);
     inFlight = run;
-    void run.finally(() => {
-      if (inFlight === run) inFlight = undefined;
-    });
+    background.start(
+      "forget-update-run",
+      run.finally(() => {
+        if (inFlight === run) inFlight = undefined;
+      }),
+    );
     return run;
   }
 

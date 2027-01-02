@@ -1,6 +1,7 @@
 import type { ComputerLoadReading, LoadDemand, LoadRun } from "@shared/load";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourceReading, ComputerResourcesView } from "@shared/resources";
+import { background } from "../background";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { LargestTasks } from "./lowDiskTasks";
 import { pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
@@ -295,10 +296,13 @@ export class LineWait {
     const measured = disk
       ? this.options.largestTasks?.(computerId).catch(() => undefined)
       : undefined;
-    void Promise.all([moves, measured]).then(([checked, largestTasks]) => {
-      this.pending.delete(computer);
-      this.publish(computerId, new Map(checked), largestTasks);
-    });
+    background.start(
+      "tell-largest-tasks",
+      Promise.all([moves, measured]).then(([checked, largestTasks]) => {
+        this.pending.delete(computer);
+        this.publish(computerId, new Map(checked), largestTasks);
+      }),
+    );
   }
 
   /**

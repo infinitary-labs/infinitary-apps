@@ -1,5 +1,6 @@
 import { type BuildSide, compareBuilds } from "@shared/buildIdentity";
 import type { ReleaseFact } from "@shared/taskAsks";
+import { background } from "../background";
 import { git } from "../workspace/git";
 import { completeHistory, heldCommits, holds } from "../workspace/projectTags";
 import type { TagReader } from "../workspace/tagReader";
@@ -74,7 +75,8 @@ export class ReleaseFacts {
    */
   read(wants: readonly ReleaseWant[]): Map<string, ReadFact> {
     this.wanted = wants;
-    if (signatureOf(wants, this.options.builds()) !== this.readFor) void this.look();
+    if (signatureOf(wants, this.options.builds()) !== this.readFor)
+      background.start("look-release-facts", this.look());
     const known = new Map<string, ReadFact>();
     for (const want of wants) {
       const fact = this.facts.get(want.taskId);
@@ -207,7 +209,10 @@ export class ReleaseFacts {
         (listed) => new Set(listed.split("\n").map((line) => line.trim())),
       );
       this.histories.set(key, history);
-      history.catch(() => this.histories.delete(key));
+      background.start(
+        "forget-failed-history",
+        history.catch(() => this.histories.delete(key)),
+      );
       if (this.histories.size > HISTORIES_KEPT) {
         const oldest = this.histories.keys().next().value;
         if (oldest !== undefined) this.histories.delete(oldest);

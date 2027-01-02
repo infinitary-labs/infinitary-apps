@@ -7,6 +7,7 @@ import {
   nearbyMacNameSchema,
   nearbyUserSchema,
 } from "@shared/nearbyMacs";
+import { background } from "../background";
 import { AVAHI_BROWSE_ARGS, readAvahiLine } from "./avahi";
 import { POLICY_DENIED } from "./bonjourCodes";
 import { asDeviceName } from "./computerName";
@@ -217,17 +218,20 @@ export class NearbyMacs {
       return;
     }
     this.state = "looking";
-    void this.options.ownNames().then(
-      (names) => {
-        if (look !== this.look) return;
-        this.own = new Set(names.map((name) => name.toLowerCase()));
-        this.tell();
-      },
-      () => {
-        if (look !== this.look) return;
-        this.own = new Set();
-        this.tell();
-      },
+    background.start(
+      "read-own-network-names",
+      this.options.ownNames().then(
+        (names) => {
+          if (look !== this.look) return;
+          this.own = new Set(names.map((name) => name.toLowerCase()));
+          this.tell();
+        },
+        () => {
+          if (look !== this.look) return;
+          this.own = new Set();
+          this.tell();
+        },
+      ),
     );
     this.browseOnce(look);
     this.tell();

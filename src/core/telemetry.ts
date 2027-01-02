@@ -1,4 +1,5 @@
 import { settingFrom } from "@shared/envSettings";
+import { background } from "./background";
 // The Diagnostics wire (decision D-12, revised 2026-09-22; `docs/sharing.md`
 // is the one home). It carries only the events `src/shared/diagnostics.ts`
 // declares - each with its declared enum/boolean/number fields, the app
@@ -298,7 +299,10 @@ class HttpTelemetryClient implements TelemetryClient {
     }
     const request = this.fire(text);
     this.inFlight.add(request);
-    void request.finally(() => this.inFlight.delete(request));
+    background.start(
+      "forget-usage-send",
+      request.finally(() => this.inFlight.delete(request)),
+    );
     return request;
   }
 

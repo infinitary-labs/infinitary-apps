@@ -29,7 +29,10 @@ export async function answerPair(
     return refuseWith(415);
   if (Number(request.headers["content-length"] ?? 0) > PAIR_BODY_MAX_BYTES) return refuseWith(413);
   const text = await readBody(request);
-  if (text === undefined) return void response.destroy();
+  if (text === undefined) {
+    response.destroy();
+    return;
+  }
   if (text === null) return refuseWith(413);
   let body: unknown;
   try {

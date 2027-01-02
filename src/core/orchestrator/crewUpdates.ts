@@ -1,5 +1,6 @@
 import { type SaidPart, said, saidPart } from "@shared/i18n/said";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
+import { background } from "../background";
 import type { ComputerBehindError } from "../connection/contractChanges";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { UpdateStops, type UpdateStopsOutcome } from "../session/updateStops";
@@ -423,7 +424,7 @@ export class CrewUpdates {
   turnBegan(task: TaskRuntime): void {
     const update = this.updating.get(this.host.machineOf(task.id));
     if (update?.there) this.holdTurn(task, update);
-    else if (update) void this.pauseTurn(task, update);
+    else if (update) background.start("pause-turn", this.pauseTurn(task, update));
     if (this.localUpdate && this.heldForUpdate(task.id)) this.stopForUpdate(task, this.localUpdate);
   }
 
@@ -540,7 +541,10 @@ export class CrewUpdates {
       ]);
       if (signal.aborted) return "withdrawn";
       if (outcome !== "answered") {
-        answered.catch(() => {});
+        background.start(
+          "mark-update-answer-handled",
+          answered.catch(() => {}),
+        );
         asking.abort();
       }
       update.report();
@@ -566,10 +570,13 @@ export class CrewUpdates {
       .map(({ task }) => task)
       .filter((task) => task.turn.running);
     for (const task of running)
-      task.session?.abort().catch((caught: unknown) => {
-        // Its end comes with the update instead, and is read as the pause.
-        console.warn("[crew] a turn the update cut could not be stopped:", caught);
-      });
+      background.start(
+        "abort-session",
+        task.session?.abort().catch((caught: unknown) => {
+          // Its end comes with the update instead, and is read as the pause.
+          console.warn("[crew] a turn the update cut could not be stopped:", caught);
+        }),
+      );
     let timer: ReturnType<typeof setTimeout> | undefined;
     const bound = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, QUIT_SETTLE_MS);
@@ -607,7 +614,10 @@ export class CrewUpdates {
     if (isQuietTurn(task)) {
       task.turn.hold(pauseOfLook(update));
       update.turns.set(task.id, { task });
-      void this.host.untilTurnOver(task).then(() => update.report());
+      background.start(
+        "until-turn-over",
+        this.host.untilTurnOver(task).then(() => update.report()),
+      );
       return;
     }
     const kept = this.undelivered(update.turns.get(task.id)?.row);
@@ -623,7 +633,10 @@ export class CrewUpdates {
     });
     if (kept === undefined) this.notePaused(task, update);
     update.turns.set(task.id, { task, row });
-    void this.host.untilTurnOver(task).then(() => update.report());
+    background.start(
+      "until-turn-over",
+      this.host.untilTurnOver(task).then(() => update.report()),
+    );
   }
 
   /**
@@ -674,8 +687,9 @@ export class CrewUpdates {
     if (this.host.disposed()) return;
     const now = this.host.now();
     for (const taskId of this.options.inbox.recipientsWithRows())
-      if (this.host.machineOf(taskId) === deviceId) void this.host.sweepTaskLane(taskId, now);
-    void this.host.sweepGates(now);
+      if (this.host.machineOf(taskId) === deviceId)
+        background.start("sweep-task-lane", this.host.sweepTaskLane(taskId, now));
+    background.start("sweep-gates", this.host.sweepGates(now));
     this.host.broadcastCrewCounts();
   }
 
@@ -808,10 +822,13 @@ export class CrewUpdates {
    * `stopped`, so the lane row it already has carries it on after the restart.
    */
   private cutTurn(task: TaskRuntime): void {
-    task.session?.abort().catch((caught: unknown) => {
-      // Its end comes with the update instead, and is read as the pause.
-      console.warn("[crew] a turn the update cut could not be stopped:", caught);
-    });
+    background.start(
+      "abort-session",
+      task.session?.abort().catch((caught: unknown) => {
+        // Its end comes with the update instead, and is read as the pause.
+        console.warn("[crew] a turn the update cut could not be stopped:", caught);
+      }),
+    );
   }
 
   /**
@@ -886,8 +903,8 @@ export class CrewUpdates {
     const now = this.host.now();
     for (const taskId of this.options.inbox.recipientsWithRows())
       if (this.host.machineOf(taskId) === LOCAL_MACHINE_ID)
-        void this.host.sweepTaskLane(taskId, now);
-    void this.host.sweepGates(now);
+        background.start("sweep-task-lane", this.host.sweepTaskLane(taskId, now));
+    background.start("sweep-gates", this.host.sweepGates(now));
     this.host.broadcastCrewCounts();
   }
 

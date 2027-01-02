@@ -18,6 +18,7 @@ import {
   usageConnectionProtocolSchema,
 } from "@shared/usageConnection";
 import { z } from "zod";
+import { background } from "../background";
 import { claudeLoginEmail, defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { grpcCollector } from "../claude/otlpGrpc";
 import type { CoreServices } from "../coreServices";
@@ -329,7 +330,10 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
       if (Array.isArray(entries) && entries.length > 0) {
         waiting[signal] = [...(waiting[signal] ?? []), ...entries];
         if (!timer) {
-          timer = setTimeout(() => void send(), CONNECTION_SEND_MS);
+          timer = setTimeout(
+            () => background.start("send-usage-connection", send()),
+            CONNECTION_SEND_MS,
+          );
           timer.unref?.();
         }
       }
@@ -975,11 +979,14 @@ function claudeEmail(): { current(): string | undefined } {
   let readAt = Date.now();
   const reread = () => {
     const env = hostEnv();
-    void claudeLoginEmail(defaultClaudeConfigDir(env), env)
-      .then((found) => {
-        held = found;
-      })
-      .catch(() => undefined);
+    background.start(
+      "claude-login-email",
+      claudeLoginEmail(defaultClaudeConfigDir(env), env)
+        .then((found) => {
+          held = found;
+        })
+        .catch(() => undefined),
+    );
   };
   reread();
   return {

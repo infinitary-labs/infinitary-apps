@@ -11,6 +11,7 @@ import {
   ownChromeSettingSchema,
 } from "@shared/ownChrome/setting";
 import { z } from "zod";
+import { background } from "../background";
 import { writePrivate } from "../devices/identity";
 import { type HostOwnChrome, HostOwnChromeRefused } from "../host";
 import type { OwnChromeChoice } from "./ownChrome";
@@ -378,7 +379,10 @@ export class OwnChromeHere {
       this.options.log?.(`the way to the person's Chrome did not open: ${String(error)}`);
       if (!keyless(error)) return;
       clearTimeout(this.keyLook);
-      this.keyLook = setTimeout(() => void this.open(), this.options.keyLookMs ?? KEY_LOOK_MS);
+      this.keyLook = setTimeout(
+        () => background.start("open-own-chrome-here", this.open()),
+        this.options.keyLookMs ?? KEY_LOOK_MS,
+      );
       this.keyLook.unref();
     });
   }
@@ -409,6 +413,9 @@ export class OwnChromeHere {
   /** The app quits: the extension closes every tab a task has there. */
   close(): void {
     clearTimeout(this.keyLook);
-    void this.end(false).catch(() => undefined);
+    background.start(
+      "end-own-chrome-here",
+      this.end(false).catch(() => undefined),
+    );
   }
 }

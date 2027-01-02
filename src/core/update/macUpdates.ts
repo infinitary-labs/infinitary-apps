@@ -6,6 +6,7 @@ import { PolicyLocked } from "@shared/managedPolicy";
 import { isAlphaVersion, isNewerVersion, isStableVersion } from "@shared/semver";
 import { nothingNewerNotice, type UpdateChannel, type UpdateStatus } from "@shared/update";
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
+import { background } from "../background";
 import { appPathsFor } from "../paths";
 import type { ActiveMark, ActiveMarks } from "./activeMark";
 import { type ChannelPolicy, lockedChannel } from "./channelLock";
@@ -299,9 +300,12 @@ export function createMacUpdateChecker(options: {
       forget();
     readBefore = reading;
   });
-  void options.policy?.ready.then(() => {
-    readBefore = reads();
-  });
+  background.start(
+    "read-update-policy",
+    options.policy?.ready.then(() => {
+      readBefore = reads();
+    }),
+  );
 
   function isInstalling(): boolean {
     return download !== undefined || phase === "installing";
@@ -319,13 +323,16 @@ export function createMacUpdateChecker(options: {
     otherwise: string,
   ): string {
     const failure = macUpdateFailure(error, at.step === "download" && (percent ?? 0) > 0);
-    void failures.append({
-      at: new Date(now()).toISOString(),
-      from: options.currentVersion,
-      ...at,
-      ...failure,
-      error: cleanUpdateError(error instanceof Error ? error.message : String(error)),
-    });
+    background.start(
+      "append",
+      failures.append({
+        at: new Date(now()).toISOString(),
+        from: options.currentVersion,
+        ...at,
+        ...failure,
+        error: cleanUpdateError(error instanceof Error ? error.message : String(error)),
+      }),
+    );
     return macUpdateFailureWords(failure, otherwise);
   }
 
@@ -336,9 +343,12 @@ export function createMacUpdateChecker(options: {
     if (inFlight) return installOnce(stillWanted);
     const run = installOnce(stillWanted);
     inFlight = run;
-    void run.finally(() => {
-      if (inFlight === run) inFlight = undefined;
-    });
+    background.start(
+      "forget-update-run",
+      run.finally(() => {
+        if (inFlight === run) inFlight = undefined;
+      }),
+    );
     return run;
   }
 

@@ -12,6 +12,7 @@ import {
   secretProgramName,
   secretsNamedWords,
 } from "@shared/secrets";
+import { background } from "../background";
 import { answersForRows } from "./answersForRows";
 import { answersForUse } from "./answersForUse";
 import {
@@ -136,7 +137,8 @@ export class SecretUseOffers {
     const owner = this.host.owner();
     const waiting = owner ? left.rows.filter((one) => owner.requests.pending(one)) : [];
     if (owner && waiting.length > 0) {
-      if (!this.host.offers.deciding.has(group)) void this.drawCard(owner, left.card);
+      if (!this.host.offers.deciding.has(group))
+        background.start("draw-card", this.drawCard(owner, left.card));
       return;
     }
     this.takeDown(

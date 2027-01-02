@@ -242,3 +242,17 @@ export function withdrawnOutcome(why: LastLookRefusal): PrOutcome {
     ...(typeof why === "string" ? {} : { refusal: why }),
   };
 }
+
+/**
+ * The stop a guarded merge's failed request takes where the refusal's own
+ * reading (`ChangeMerges.refusalStop`) names none, for the task's own pull
+ * request and a reviewed one alike. A hiccup before the request went out
+ * waits as `transient`; one after it went out waits on `outcome`, since the
+ * merge may have gone in (docs/forge.md, the unconfirmed merges). A clear
+ * refusal the host answered takes none: the kept approval then waits on
+ * `refused` with the host's words, never on an outcome it already knows.
+ */
+export function unnamedFailureStop(transient: boolean, sent: boolean): MergeStop | undefined {
+  if (!transient) return undefined;
+  return sent ? "outcome" : "transient";
+}

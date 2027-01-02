@@ -79,6 +79,7 @@ import {
   type MergeStop,
   type PrOutcome,
   reasonOf,
+  unnamedFailureStop,
   withdrawnOutcome,
 } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest, mergeElsewhereWords } from "./otherBranch";
@@ -298,7 +299,7 @@ export class ChangeMerge {
     }
     const outcome = stripAttempt(attempt);
     if (guard && !outcome.ok && attempt.transient && !outcome.stop) {
-      return { ...outcome, stop: attempt.dispatched ? "outcome" : "transient" };
+      return { ...outcome, stop: unnamedFailureStop(true, attempt.dispatched !== undefined) };
     }
     return this.withSkip(taskId, guard, outcome, "current");
   }

@@ -319,6 +319,37 @@ describe("the captain's click on an ordinary review", () => {
     });
   });
 
+  // Intent (INF-20544): under a kept approval, GitHub's clear refusal of a sent
+  // merge takes the stop the task's own pull request takes, so the approval
+  // waits on refused with GitHub's words; only a send GitHub never answered
+  // waits on its outcome.
+  it("keeps a kept approval's sent merge that GitHub refused apart from one whose answer never came", async () => {
+    const guard: MergeGuard = {
+      head: HEAD,
+      prNumber: 23,
+      unattended: true,
+      beforeDispatch: () => undefined,
+    };
+    const refusing = await onGitHub();
+    const refused = await refusing.prepare();
+    const words =
+      "GitHub did not merge #23: Merge method squash is not allowed for this base branch";
+    refusing.forge.fail.putIn = new ForgeError("refused", words);
+    expect(await refusing.service.reviews.mergeReview(refusing.task.id, refused.id, guard)).toEqual(
+      { ok: false, text: `Cannot merge: ${words}`, problem: words, stop: undefined },
+    );
+
+    const lost = await onGitHub();
+    const unanswered = await lost.prepare();
+    lost.forge.fail.putIn = new ForgeError("transient", "could not reach GitHub: socket hang up");
+    expect(
+      await lost.service.reviews.mergeReview(lost.task.id, unanswered.id, guard),
+    ).toMatchObject({
+      ok: false,
+      stop: "outcome",
+    });
+  });
+
   it("holds a kept approval's click on the captain's newer words and on an approval that ended", async () => {
     const { service, task, prepare, forge } = await onGitHub();
     const review = await prepare();

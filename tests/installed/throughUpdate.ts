@@ -13,6 +13,7 @@ import {
 import { dirname, join } from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { holderRecordSchema, SERVICE_HOLDERS } from "../../src/core/terminals/holder/holderLine";
+import { shownEntry } from "../e2e/stack";
 import { pressKey, typeInto } from "../e2e/windowKeys";
 import { type InstalledApp, installedExecutable, launchInstalled } from "./installedApp";
 import { updateItself } from "./ownUpdate";
@@ -193,7 +194,7 @@ export async function terminalOutlivesInstalledApp(): Promise<void> {
       const places = app.page.locator("[data-terminal-places]");
       await expect(places.locator('[role="option"][aria-selected="true"]')).toBeVisible();
       await pressKey(places.locator("[data-terminal-places-keys]"), "Enter");
-      await expect(app.page.locator("[data-terminals]").getByRole("tab")).toHaveCount(2);
+      await expect(shownEntry(app.page).getByRole("tab")).toHaveCount(2);
       const shown = app.page.locator('[data-terminal-shown][data-terminal-state="open"]');
       await expect(shown).toBeVisible({ timeout: 30_000 });
       await typeInto(shown.getByRole("textbox"), "echo new-$((40+2))");

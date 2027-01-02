@@ -6,10 +6,10 @@ import { expect } from "@playwright/test";
 import type { BuildsFile } from "../../src/core/update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl } from "../../src/core/update/releaseSource";
 import { buildDownloadUrl, releasesPageFor } from "../../src/core/update/updateChannels";
-import { UPDATE_WORDS } from "../../src/shared/updateWords";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { pressKey } from "../e2e/windowKeys";
 import { type InstalledApp, installedExecutable } from "./installedApp";
-import { alive } from "./stepInCard";
+import { alive, part } from "./stepInCard";
 
 /**
  * Answers the release address on this machine with the installed AppImage
@@ -74,10 +74,16 @@ export async function updateItself(app: InstalledApp, service: number, keys: str
       latestVersion: feed.version,
       updateAvailable: true,
     });
-    await pressKey(app.page.getByRole("button", { name: "Settings", exact: true }), "Enter");
-    await pressKey(app.page.getByRole("tab", { name: "General", exact: true }), "Enter");
-    const row = app.page.locator('[data-setting="version"]').locator("..");
-    await pressKey(row.getByRole("button", { name: UPDATE_WORDS.restart, exact: true }), "Enter");
+    await part(app.page, "its person presses Install in Settings", async () => {
+      await pressKey(app.page.getByRole("button", { name: "Settings", exact: true }), "Enter");
+      await pressKey(app.page.getByRole("tab", { name: "General", exact: true }), "Enter");
+      // One press downloads it, replaces the file and restarts the app.
+      const row = app.page.locator('[data-setting="version"]');
+      await pressKey(
+        row.getByRole("button", { name: m.shellUpdateInstall(), exact: true }),
+        "Enter",
+      );
+    });
     await expect.poll(() => alive(service), { timeout: 120_000 }).toBe(false);
   } finally {
     feed.close();

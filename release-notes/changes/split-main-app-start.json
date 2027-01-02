@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-main-app-start",
+      "reason": "Internal: parts of the desktop app's start move into files of their own with their code unchanged, and nothing a person sees changes."
+    }
+  ]
+}

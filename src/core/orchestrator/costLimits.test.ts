@@ -835,10 +835,16 @@ describe("CostLimits", () => {
       id: "importer-plan",
       title: "Plan: build the importer",
       body: "<p>Build the importer.</p>",
-      actions: [
-        { id: "build", label: "Build it", default: true },
-        { id: "later", label: "Save and defer" },
+      planParts: [
+        {
+          id: "build-importer",
+          title: "Build the importer",
+          goal: "Build the importer.",
+          kind: "implement" as const,
+          needs: [],
+        },
       ],
+      actions: [],
     } as never);
     await endTurn(h.crewmate, taskId, "The plan is up.");
     await tick();

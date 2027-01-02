@@ -35,8 +35,10 @@ import { BROWSER_COMMANDS } from "./browserCommands";
 import {
   AXI_BASH_ENV,
   AxiChannel,
+  keyFileWrites,
   SHELL_CAP_ENV,
   SHELL_STARTED_ENV,
+  SPARE_KEYS,
   type TaskShell,
 } from "./channel";
 
@@ -191,36 +193,45 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     const first = await openChannel(keysDir);
     const stale = first.grant("task-a", { browser: standIn("Sign up") }).env
       .INFINITARY_AXI_KEY as string;
-    await first.written("task-a");
+    await keyFileWrites.begunSettled();
     // A run that was killed never closed its channel: the next one opens on what it left.
     const next = await openChannel(keysDir);
     expect(existsSync(stale)).toBe(false);
     expect(statSync(keysDir).mode & 0o777).toBe(0o700);
     next.grant("task-b", { browser: standIn("Sign up") });
-    await next.written("task-b");
-    expect(readdirSync(keysDir)).toHaveLength(1);
+    await keyFileWrites.begunSettled();
+    // The task's key, and those written ahead for the grants to come.
+    expect(readdirSync(keysDir)).toHaveLength(1 + SPARE_KEYS);
     next.close();
     expect(existsSync(keysDir)).toBe(false);
     first.close();
   });
 
   // Intent: a key file is written off the main thread, since a new file can wait on the disk for
-  // as long as the system holds it, and the open that needs it waits for it: a write that fails
-  // still fails that open, and its key opens nothing. The next grant writes a new one.
+  // as long as the system holds it. A grant takes one written ahead; with none left, the open that
+  // needs it waits for its write, a write that fails still fails that open, and its key opens
+  // nothing. The next grant writes a new one.
   it("fails the open waiting on a key file it could not write, and writes a new one at the next grant", async () => {
     const keysDir = join(scratchDir("infinitary-axi-keys-"), "task-channel");
     const channel = await openChannel(keysDir);
+    const ahead = channel.grant("task-ahead", { browser: standIn("Sign up") }).env
+      .INFINITARY_AXI_KEY as string;
+    expect(existsSync(ahead)).toBe(true);
+    await keyFileWrites.begunSettled();
     rmSync(keysDir, { recursive: true, force: true });
+    for (let spare = 0; spare < SPARE_KEYS; spare += 1)
+      channel.grant(`task-${spare}`, { browser: standIn("Sign up") });
     const lost = channel.grant("task-a", { browser: standIn("Sign up") }).env
       .INFINITARY_AXI_KEY as string;
     await expect(channel.written("task-a")).rejects.toThrow(/ENOENT/);
+    await keyFileWrites.begunSettled();
     mkdirSync(keysDir, { recursive: true, mode: 0o700 });
     const kept = channel.grant("task-a", { browser: standIn("Sign up") }).env
       .INFINITARY_AXI_KEY as string;
     await channel.written("task-a");
     expect(kept).not.toBe(lost);
     expect(statSync(kept).mode & 0o777).toBe(0o600);
-    expect(readdirSync(keysDir)).toEqual([basename(kept)]);
+    expect(readdirSync(keysDir)).toContain(basename(kept));
     channel.close();
   });
 

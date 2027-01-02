@@ -198,8 +198,8 @@ test("the installed package opens sandboxed, reports its version and runs a crew
     }
   });
 
-  // INF-25681: on a computer with no font the window drew no words, and
-  // opening Settings ended the whole app, its main process included.
+  // With no font on the computer the window draws no words, and opening
+  // Settings ends the whole app (docs/linux-packages.md, "A font").
   await test.step("it draws its words and stays open when Settings opens", async () => {
     const widest = await page.evaluate(() => {
       const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

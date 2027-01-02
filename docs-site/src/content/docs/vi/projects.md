@@ -285,6 +285,9 @@ Một lô chờ các kiểm tra mà pull request của chính nó chạy, kể c
 Khi một lô chờ hai giờ mà không có kiểm tra nào bắt đầu, thuyền phó của bạn được báo một lần và đưa ra một lối ra, chẳng hạn tắt **Yêu cầu các kiểm tra pull request** cho một dự án mà pull request không chạy kiểm tra nào.
 Khi các kiểm tra của một lô đã đạt, bảng **Lô** ghi **đang gộp** thay vì **đang kiểm tra**.
 Nếu việc gộp thất bại tại nơi lưu trữ dự án, chẳng hạn khi nơi đó gặp sự cố, Infinitary thử lại ở mỗi lần xem, và phần chi tiết của lô cho biết bao nhiêu lần thử đã thất bại cùng câu trả lời gần nhất nhận được.
+Khi một lô đã được gộp và tác vụ của một thay đổi đã đóng, Infinitary xóa nhánh của thay đổi đó tại nơi lưu trữ dự án, trong khoảng một giờ.
+Infinitary giữ lại nhánh có người đẩy lên sau khi gộp, nhánh của pull request mà thủy thủ đoàn của bạn chỉ xem xét, dù nằm trong bản fork hay trong chính dự án, và nhánh mà một pull request hoặc tác vụ đang mở vẫn cần.
+Nếu nơi lưu trữ từ chối, chẳng hạn với nhánh được bảo vệ, một dòng trong bảng tin báo một lần cho cả lô, và Infinitary ngừng thử sau một tuần.
 Khi một lô đã đạt kiểm tra mà nửa giờ sau vẫn chưa được gộp, thuyền phó của bạn được báo một lần và cho bạn biết lối ra phù hợp, chẳng hạn chờ, dừng lô rồi bắt đầu lại, hoặc tự gộp nó tại nơi lưu trữ dự án.
 Nếu pull request của một lô được gộp tại nơi lưu trữ dự án, bằng tay hoặc từ hàng đợi gộp, trong khi Infinitary đang kết hợp một phiên bản mới hơn, các thay đổi nó mang theo được ghi là đã gộp và phần còn lại quay lại hàng chờ cùng phê duyệt của chúng; khi Infinitary không biết phiên bản đã gộp, lô được tạm giữ và **Thử lại** đưa các thay đổi quay lại hàng chờ cho một pull request mới.
 Trong khi một tác vụ sửa chữa đang xử lý hoặc một bản sửa đang chờ bạn phê duyệt, bảng **Lô** chỉ hiển thị trạng thái (với **Xem bản sửa** hoặc **Mở thẻ** khi có một thẻ đang chờ bạn), và các thao tác can thiệp bằng tay vẫn nằm trong **Cài đặt → Dự án** dưới **Tự can thiệp**.

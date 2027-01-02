@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { ChangeRecord } from "@shared/change";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { sameRequestLink, withoutSignIn } from "@shared/forge";
+import { commitPageBeside, sameRequestLink, withoutSignIn } from "@shared/forge";
 import type { HeldAccount } from "@shared/forgeAccounts";
 import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
@@ -295,8 +295,10 @@ export class ChangeContext {
     if (!forge.branchHead) return null;
     try {
       const headSha = await forge.branchHead(branch);
-      const kept =
+      const saved =
         known?.prNumber === undefined && known?.changeLabel === branch ? known.prUrl : undefined;
+      // A merged version's page is its commit's (`linkedToMerge`), which a newer one is not on.
+      const kept = saved && commitPageBeside(saved, headSha) ? saved : undefined;
       // A page the host could not name leaves the branch unlinked, never unread.
       const url = kept ?? (await forge.branchPage?.(branch, into).catch(() => null)) ?? null;
       return { branch, headSha, url };

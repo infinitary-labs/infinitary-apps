@@ -98,6 +98,29 @@ export function branchComparePage(where: {
   return `${project}/${facts.comparePath}/${range}`;
 }
 
+/**
+ * The page of commit `sha` in the project whose `branchComparePage` is `page`, or undefined for
+ * any other address: a merged change with no request of its own is linked there, since its
+ * branch, which the compare page needs, is deleted after the merge.
+ */
+export function commitPageBeside(page: string, sha: string): string | undefined {
+  let found: { project: string; commitPath: string } | undefined;
+  // A server's own pages come first: they end as another kind's may begin.
+  const kinds = Object.values(CHANGE_REQUEST_HOSTS);
+  for (const { comparePath, commitPath } of [
+    ...kinds.flatMap(({ server }) => server ?? []),
+    ...kinds,
+  ]) {
+    const project = new RegExp(`^(https://[^/?]+(?:/[^/?]+){2,}?)/${comparePath}[/?]`).exec(
+      page,
+    )?.[1];
+    // A branch's own name may spell another kind's path further on.
+    if (project && (!found || project.length < found.project.length))
+      found = { project, commitPath };
+  }
+  return found && `${found.project}/${found.commitPath}/${sha}`;
+}
+
 /** A host on the person's own server the app knows, and the kind of host it runs. */
 export type KnownForgeHost = { host: string; kind: ForgeKind };
 

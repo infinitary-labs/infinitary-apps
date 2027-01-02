@@ -110,6 +110,10 @@ export class BatchHostForge extends FakeForge {
     this.calls.push(`changeFor ${branch}`);
     return this.batch?.state === "open" && this.batch.branch === branch ? this.batchChange() : null;
   }
+  async hasChangeInto(branch: string): Promise<boolean> {
+    this.calls.push(`hasChangeInto ${branch}`);
+    return false;
+  }
   override async openChange(input: { branch: string; title: string; body: string }) {
     this.calls.push(`openChange ${input.branch} ${input.title}`);
     this.batch = {
@@ -251,6 +255,7 @@ export function standInGit(
     | "branchCode"
     | "builtOnVersion"
     | "leftovers"
+    | "landedBranches"
     | "unnamedBase"
     | "workUnder"
   >
@@ -283,6 +288,8 @@ export function standInGit(
     branchCode: () => "3fa9c1d2",
     // Its real git is leftovers.test.ts.
     leftovers: async () => ({ removed: [], gone: [] }),
+    // Its real git is landedBranches.test.ts.
+    landedBranches: async () => ({ removed: [], dropped: [], refused: [] }),
   };
 }
 

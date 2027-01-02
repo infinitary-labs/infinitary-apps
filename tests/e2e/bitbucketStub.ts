@@ -354,12 +354,14 @@ export async function startBitbucketStub() {
       const branch = /source\.branch\.name="((?:[^"\\]|\\.)*)"/.exec(
         url.searchParams.get("q") ?? "",
       );
+      const into = /destination\.branch\.name="([^"]*)"/.exec(url.searchParams.get("q") ?? "")?.[1];
       send(200, {
         pagelen: 50,
         page: 1,
         values: [...pullRequests.values()]
           .filter(
             (request) =>
+              (!into || into === "main") &&
               (!state || request.state === state) &&
               (!branch || request.branch === branch[1]?.replace(/\\(.)/g, "$1")),
           )

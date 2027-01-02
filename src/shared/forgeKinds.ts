@@ -69,6 +69,8 @@ export type ChangeRequestHost = SignInHost & {
   requestPaths: readonly string[];
   /** The page comparing two branches, under the project's page. */
   comparePath: string;
+  /** One commit's page under the project's page, before its full id. */
+  commitPath: string;
   /**
    * How the compare page names the branch a change adds and the branch it
    * builds on, already spelled for a link: `base...branch` where absent.
@@ -103,6 +105,9 @@ export type ServerFacts = {
    * the project's page (`projectPage`), already spelled for a link.
    */
   comparePage: (base: string, branch: string) => string;
+  /** What `comparePage` begins with, and the server's own `commitPath`. */
+  comparePath: string;
+  commitPath: string;
   /** Whether a project on the server may choose batched pull requests. */
   batches: boolean;
   /**
@@ -129,6 +134,7 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
     requestPath: "pull",
     requestPaths: ["pull", "pulls"],
     comparePath: "compare",
+    commitPath: "commit",
     foldsNames: true,
     quickActions: false,
     holdsOnlyKnownHosts: false,
@@ -150,6 +156,7 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
     requestPath: "-/merge_requests",
     requestPaths: ["-/merge_requests"],
     comparePath: "-/compare",
+    commitPath: "-/commit",
     foldsNames: false,
     draftTitlePrefix: "Draft: ",
     quickActions: true,
@@ -178,6 +185,7 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
     requestPath: "pull-requests",
     requestPaths: ["pull-requests"],
     comparePath: "branches/compare",
+    commitPath: "commits",
     // Bitbucket names the branch first, then the branch it builds on, split by a carriage return.
     compareRange: (base, branch) => `${branch}%0D${base}`,
     // Bitbucket's workspace and repository names are lower case in every address.
@@ -209,6 +217,8 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
       projectPage: bitbucketServerProjectPage,
       comparePage: (base, branch) =>
         `compare/commits?sourceBranch=${encodeURIComponent(`refs/heads/${branch}`)}&targetBranch=${encodeURIComponent(`refs/heads/${base}`)}`,
+      comparePath: "compare/commits",
+      commitPath: "commits",
       batches: true,
       api: "bitbucket-data-center",
     },

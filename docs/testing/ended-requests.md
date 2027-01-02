@@ -19,6 +19,7 @@ It cancels each request that still waits on a task branch whose change `main` no
 - The change is what the branch adds over `main`, or over the batch or practice version it was rebuilt on.
   Files marked generated are left out, since a batch writes them again.
 - A branch it cannot match keeps its place in line: one built on another change's branch, one a batch's repair changed on the way in, and one that shares its version with another task branch.
+- It skips a branch that is gone, as a merged change's is once its task closed (`docs/forge.md`, "Branches of merged changes").
 - It leaves a run with a job at work, which the next push to `main` reads again, and a request made after the change merged.
 - It leaves every run on a `tmp/` branch, whose name says no task, on `main` and on a batch's branch.
 - It never reads a run of a release, an alpha, a batch or a push.

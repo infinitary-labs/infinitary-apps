@@ -125,6 +125,11 @@ export class TaskRecordReads {
     return this.writer.store.changes.handleForTask(taskId);
   }
 
+  /** The newest version of each task's own change, read without its facts (`ChangeStore.newestHeads`). */
+  newestHeads(taskIds: readonly string[]): ReadonlyMap<string, string> {
+    return this.writer.store.changes.newestHeads(taskIds);
+  }
+
   /** Every change a task names, its own first, then each other pull request (INF-2490). */
   changesFor(taskId: string): ChangeRecord[] {
     return this.writer.store.changes.allForTask(taskId);

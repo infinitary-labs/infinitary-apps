@@ -921,6 +921,8 @@ export function setup(
           ...(waiting.length ? { waiting } : {}),
         };
       },
+      // Its real git is landedBranches.test.ts.
+      landedBranches: async () => ({ removed: [], dropped: [], refused: [] }),
       // Its real git is leftovers.test.ts.
       leftovers: async (input) => {
         heard.leftoverLooks.push([...input.named]);

@@ -36,7 +36,10 @@ type Ask =
 
 export type OpenAiVoiceKeyDeps = {
   secrets: Pick<IntegrationKeys, "shown" | "keepTyped" | "forgetHidden" | "registerBroker" | "use">;
-  settings: Pick<SettingsStore, "getLiveVoiceOpenAiKey" | "setLiveVoiceOpenAiKey">;
+  settings: Pick<
+    SettingsStore,
+    "getLiveVoiceOpenAiKey" | "setLiveVoiceOpenAiKey" | "getForgottenKey" | "setForgottenKey"
+  >;
   /** A stand-in voice's address, as `ws://…/v1`, which a packaged app never has. */
   standIn?: string | undefined;
   fetch?: typeof fetch;
@@ -68,6 +71,11 @@ export function openAiVoiceKey(deps: OpenAiVoiceKeyDeps): OpenAiVoiceKey {
     url: apiUrl(deps),
     kept: () => deps.settings.getLiveVoiceOpenAiKey(),
     save: (ref) => deps.settings.setLiveVoiceOpenAiKey(ref),
+    forgotten: () => deps.settings.getForgottenKey("live-voice-openai-key"),
+    forget: (ref) => {
+      deps.settings.setLiveVoiceOpenAiKey(undefined);
+      deps.settings.setForgottenKey("live-voice-openai-key", ref);
+    },
     takes: async (key) => (await check(deps, key)).ok,
     given: deps.given,
     gone: () => {

@@ -419,6 +419,9 @@ async function renews(h: GiveHome, ref: string): Promise<void> {
   });
 }
 
+/** Places whose key is part of a sign-in: with it gone, their own rows ask the person to sign in again. */
+const SIGN_INS = ["google-client", "mcp-app", "code-host"];
+
 /** What the captain asked of every place, INF-17634, run against one. */
 export function placeCases(place: string, join: (h: GiveHome) => Promise<Joined>): void {
   it("tries it, keeps it with one Allow, and uses it with no further question", async () => {
@@ -518,5 +521,27 @@ export function placeCases(place: string, join: (h: GiveHome) => Promise<Joined>
     joined.takes(RENEWED);
     await renews(h, SECRET);
     expect(await joined.use()).toBe(true);
+  });
+
+  if (SIGN_INS.includes(place)) return;
+  it("says its key was forgotten with its secret, until it gets another", async () => {
+    const h = home();
+    await h.f.put(SECRET);
+    await h.f.put(OTHER);
+    const joined = await join(h);
+    await h.give(joined.to);
+    await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
+    await h.ended();
+    const view = () => h.f.settings.view();
+    const using = (await view()).entries.find(({ ref }) => ref === SECRET)?.usedBy ?? [];
+    expect(using).toHaveLength(1);
+    await h.f.owner().forgetSecret(SECRET);
+    expect((await view()).missingKeys).toEqual(using.map(({ id }) => ({ place, id })));
+    joined.takes(`invented-${OTHER}`);
+    await h.give(joined.saved ?? joined.to, "another", OTHER);
+    await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
+    await h.ended(2);
+    expect(h.heard[1]?.state).toBe("given");
+    expect((await view()).missingKeys).toEqual([]);
   });
 }

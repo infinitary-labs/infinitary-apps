@@ -46,7 +46,14 @@ export type LiveVoiceKeysDeps = {
     IntegrationKeys,
     "shown" | "keepTyped" | "forgetHidden" | "registerBroker" | "registerPlace" | "use"
   >;
-  settings: Pick<SettingsStore, "getLiveVoiceKey" | "readLiveVoiceKeys" | "setLiveVoiceKey">;
+  settings: Pick<
+    SettingsStore,
+    | "getLiveVoiceKey"
+    | "readLiveVoiceKeys"
+    | "setLiveVoiceKey"
+    | "getForgottenKey"
+    | "setForgottenKey"
+  >;
   /** Google's address, which the key is sent to alone. */
   url: string;
   fetch?: typeof fetch;
@@ -113,6 +120,11 @@ function geminiSlot(deps: LiveVoiceKeysDeps): VoiceKeySlot {
     url: deps.url,
     kept: () => deps.settings.getLiveVoiceKey(),
     save: (ref) => deps.settings.setLiveVoiceKey(ref),
+    forgotten: () => deps.settings.getForgottenKey("live-voice-key"),
+    forget: (ref) => {
+      deps.settings.setLiveVoiceKey(undefined);
+      deps.settings.setForgottenKey("live-voice-key", ref);
+    },
     takes: async (key) => (await run(deps, "models", key)).ok,
     given: deps.given,
   };

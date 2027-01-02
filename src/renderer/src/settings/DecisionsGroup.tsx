@@ -632,7 +632,7 @@ export function DecisionsGroup({
                   data={{ "data-decision-locked": "no-key" }}
                 />
               )}
-              {native.keyStored && <KeyLine use={keyUse(row.id)} />}
+              <KeyLine use={keyUse(row.id)} />
             </ChoiceProvider>
           );
         })}

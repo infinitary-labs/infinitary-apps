@@ -290,6 +290,13 @@ const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unk
 /** The `live-voice-key` row: the Gemini key's Secrets reference, never the key. */
 const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
 const LIVE_VOICE_KEY_ROWS = ["live-voice-key", "live-voice-openai-key"] as const;
+/**
+ * The `forgotten-keys` row: each setting whose key went with its forgotten
+ * secret, with the reference it had, until it gets another key or is removed.
+ * A row apart, so an older build reads the setting as one with no key.
+ */
+const forgottenKeysSchema = z.record(z.string(), z.string());
+type KeyedSetting = `decision-${DecisionModelId}` | (typeof LIVE_VOICE_KEY_ROWS)[number];
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
@@ -597,6 +604,23 @@ export class SettingsStore {
       ...(parsed.success ? parsed.data : {}),
       keys: ref ? { ...others, [id]: ref } : others,
     });
+    this.setForgottenKey(`decision-${id}`, undefined);
+  }
+
+  /** The reference a setting's key had before its secret was forgotten, while it has no other. */
+  getForgottenKey(setting: KeyedSetting): string | undefined {
+    return this.forgottenKeys()[setting];
+  }
+
+  /** Call once the setting's own reference is cleared, which clears this too. */
+  setForgottenKey(setting: KeyedSetting, ref: string | undefined): void {
+    const { [setting]: was, ...others } = this.forgottenKeys();
+    if (was !== ref) this.set("forgotten-keys", ref ? { ...others, [setting]: ref } : others);
+  }
+
+  private forgottenKeys(): Record<string, string> {
+    const parsed = forgottenKeysSchema.safeParse(this.get("forgotten-keys"));
+    return parsed.success ? parsed.data : {};
   }
 
   /**
@@ -628,6 +652,7 @@ export class SettingsStore {
   setLiveVoiceKey(ref: string | undefined): void {
     if (ref) this.set("live-voice-key", { ref });
     else this.remove("live-voice-key");
+    this.setForgottenKey("live-voice-key", undefined);
   }
 
   /** The Secrets reference of the OpenAI key kept for Live voice, when one is named. */
@@ -638,6 +663,7 @@ export class SettingsStore {
   setLiveVoiceOpenAiKey(ref: string | undefined): void {
     if (ref) this.set("live-voice-openai-key", { ref });
     else this.remove("live-voice-openai-key");
+    this.setForgottenKey("live-voice-openai-key", undefined);
   }
 
   private liveVoiceKeyIn(row: (typeof LIVE_VOICE_KEY_ROWS)[number]): string | undefined {

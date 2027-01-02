@@ -19,4 +19,9 @@ and Forget on a secret leaves its copies in use,
 as that build always did.
 The next newer build gives each such entry a visible secret at its opening,
 so a secret forgotten in an older build while a connection still used it is listed again.
+Forget clears a decision model's and a Live voice source's reference,
+and the settings row `forgotten-keys` keeps it by setting until that setting gets another key (`SettingsStore.setForgottenKey`),
+so its row goes on saying the key was forgotten.
+An older build ignores that row and shows a setting with no key;
+a missing or unreadable one only leaves that line unsaid.
 No database migration or saved-data format revision is needed.

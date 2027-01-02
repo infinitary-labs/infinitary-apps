@@ -50,6 +50,8 @@ export function startHomeDecisions(options: {
     | "getDecisionKeys"
     | "readDecisionKeys"
     | "setDecisionKey"
+    | "getForgottenKey"
+    | "setForgottenKey"
   >;
   /** Secrets, where the user's own keys for native models live. */
   secrets: DecisionKeysDeps["secrets"];

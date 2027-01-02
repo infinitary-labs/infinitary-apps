@@ -235,11 +235,9 @@ test("Replace updates the connection and names it, and Forget names the connecti
   const line = h.page.locator(`[data-key-in-secrets="${id}"]`);
   await expect(line).toContainText(SECRET.label);
   await pressKey(line.locator("[data-key-open]"), "Enter");
+  await expect(row.locator("details")).toHaveAttribute("open", "");
 
-  await expect(row.locator("summary")).toBeVisible();
-  const forget = row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true });
-  if (!(await forget.isVisible())) await pressKey(row.locator("summary"), "Enter");
-  await pressKey(forget, "Enter");
+  await pressKey(row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true }), "Enter");
   await expect(row).toContainText(SECRET_GIVE_WORDS.forgetHolds([NAME]));
   await pressKey(
     row.getByRole("button", { name: SECRET_QUESTION_WORDS.forget, exact: true }),

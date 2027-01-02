@@ -9,3 +9,4 @@ reviewed ru/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b
 reviewed vi/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
 reviewed zh-hans/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
 reviewed zh-hant/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed pt-pt/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab

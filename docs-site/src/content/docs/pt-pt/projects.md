@@ -217,6 +217,8 @@ Os modelos do Antigravity não podem trabalhar lá e, a partir de um computador 
 Com dois ou mais projetos, a barra superior mostra um botão com o projeto.
 Prima-o, ou prima ⇧⌘P (Ctrl+Shift+P no Linux e no Windows), para abrir uma linha com os seus projetos.
 Cada botão conta as tarefas à sua espera, a tripulação que está a trabalhar e as tarefas paradas em “Em curso”, como uma que aguarda as suas verificações.
+Primeiro vêm os projetos com tarefas à sua espera ou com tripulação a trabalhar, depois os restantes pela ordem em que os adicionou.
+A ordem só muda quando volta a abrir a linha, por isso nenhum botão se move quando vai premi-lo.
 Escolha um projeto para focar a janela nele.
 
 Enquanto um projeto está em foco:

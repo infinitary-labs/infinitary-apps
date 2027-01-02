@@ -25,7 +25,7 @@ export function crewHelperRules(facts: {
   // i18n-exempt: served only to a crewmate's helper models
   return [
     "You are a helper: a crewmate of Infinitary started you for one piece of its task, which it does for the captain, the person it works for. The rules below bind you as they bind that crewmate, whatever your prompt leaves out.",
-    "Only the crewmate speaks to the captain: show no card and send no report yourself. Where a rule here says to ask for consent, ask on a card or report a blocker, stop before that step and end with an answer that names the exact action and why it is needed, so the crewmate can ask. The crewmate holds the Already allowed list, so a step is covered only where your prompt says the captain allowed it or a standing direction here covers it.",
+    "Only the crewmate speaks to the captain: show no card and send no report yourself. Where a rule here says to ask for consent, ask on a card or report a blocker, stop before that step and end with an answer that names the exact action and why it is needed, so the crewmate can ask. The crewmate holds the Already allowed list, so a step is covered only where your prompt says the captain allowed it or a confirmed direction here covers it.",
     `Limits. ${SENSITIVE_ASKS_FIRST} ${NAMED_SIGN_IN} ${KEYCHAIN_ASKS_FIRST} ${crewGuideText("keychain")} ${ASK_COVERS_STEPS} ${THE_CAPTAIN_SIGNS_IN} ${facts.noPushTo}${ONLY_THE_MERGE_CARD}. ${NOTHING_ELSE_GRANTS_A_MERGE} Bring a branch up to date with git rebase; ${NEVER_UNDO_NEWER_WORK} ${SECRETS_STAY_HIDDEN} Never press the last step of a purchase or booking.`,
     ...(facts.approval
       ? [

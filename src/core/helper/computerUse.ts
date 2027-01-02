@@ -5,7 +5,7 @@ import { z } from "zod";
 import { startComputerUse } from "../computerUse/computerUseHere";
 import type { TaskComputer } from "../computerUse/owner";
 import { type ComputerUsePermission, NOTHING_ALLOWED } from "../computerUse/permission";
-import { writeKept } from "../computerUse/record";
+import { writePrivate } from "../devices/identity";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { taskCloneAt } from "../workspace/taskCloneFile";
 import type { PlacedTasks } from "./placedTasks";
@@ -40,55 +40,16 @@ const homeWordSchema = z.object({
 });
 
 /**
- * The home's last word on its own `disableComputerUse`, kept for the grant
- * this computer joined with, so it holds while the home is out of reach and
- * after a restart; another home's word never counts.
+ * The home's last word on its own `disableComputerUse`, kept under the grant
+ * this computer joined with: undefined until this home has said it once, for
+ * another home's word never counts.
  */
-class HomeWord {
-  /** Undefined until this home has said it once. */
-  private held: boolean | undefined;
-  private onDisk: boolean | undefined;
-  /** The newest word heard, so an older one still being written never replaces it. */
-  private newest: object | undefined;
-  private writing: Promise<unknown> = Promise.resolve();
-
-  private constructor(
-    private readonly file: string,
-    private readonly device: string,
-  ) {}
-
-  static async open(file: string, device: string): Promise<HomeWord> {
-    const word = new HomeWord(file, device);
-    try {
-      const kept = homeWordSchema.parse(JSON.parse(await readFile(file, "utf8")));
-      if (kept.device === device) word.held = word.onDisk = kept.disabled;
-    } catch {
-      // Nothing it can read: this home has said nothing yet.
-    }
-    return word;
-  }
-
-  get disabled(): boolean | undefined {
-    return this.held;
-  }
-
-  /** Off holds at once; on only once it is on the disk. Throws when it is not, so the home says it again. */
-  async hear(disabled: boolean): Promise<void> {
-    const word = {};
-    this.newest = word;
-    if (disabled) this.held = true;
-    const written = this.writing.then(async () => {
-      if (this.onDisk === disabled) return;
-      await writeKept(this.file, {
-        version: 1,
-        device: this.device,
-        disabled,
-      } satisfies z.infer<typeof homeWordSchema>);
-      this.onDisk = disabled;
-    });
-    this.writing = written.catch(() => undefined);
-    await written;
-    if (this.newest === word) this.held = disabled;
+async function keptWord(file: string, device: string): Promise<boolean | undefined> {
+  try {
+    const kept = homeWordSchema.parse(JSON.parse(await readFile(file, "utf8")));
+    return kept.device === device ? kept.disabled : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -100,7 +61,7 @@ export async function startWorkComputerUse({
   permission = NOTHING_ALLOWED,
   tool,
 }: {
-  /** The work folder, whose `computer-use/` this keeps. */
+  /** The work folder, where this keeps `computer-use/` and the home's last word. */
   dataDir: string;
   /** The grant's device id this computer joined its home with. */
   homeDevice: string;
@@ -111,17 +72,23 @@ export async function startWorkComputerUse({
   /** The tool and the apps a test stands in. */
   tool?: Parameters<typeof startComputerUse>[0]["tool"];
 }): Promise<WorkComputerUse> {
-  const dir = join(dataDir, "computer-use");
-  const home = await HomeWord.open(join(dir, "home-policy.json"), homeDevice);
-  const off = () =>
-    policy.current().effective.disableComputerUse === true || home.disabled === true;
+  const wordFile = join(dataDir, "home-computer-use.json");
+  let homeOff = await keptWord(wordFile, homeDevice);
+  /** Off holds at once, on only once it is saved; throws when it is not, so the home says it again. */
+  const hear = (disabled: boolean) => {
+    if (disabled) homeOff = true;
+    const word: z.infer<typeof homeWordSchema> = { version: 1, device: homeDevice, disabled };
+    writePrivate(wordFile, JSON.stringify(word));
+    homeOff = disabled;
+  };
+  const off = () => policy.current().effective.disableComputerUse === true || homeOff === true;
   const listeners = new Set<() => void>();
   const changed = () => {
     for (const listener of listeners) listener();
   };
   const unsubscribe = policy.subscribe(changed);
   const started = startComputerUse({
-    dir,
+    dir: join(dataDir, "computer-use"),
     policyOff: off,
     onPolicy: (listener) => listeners.add(listener),
     permission,
@@ -138,7 +105,7 @@ export async function startWorkComputerUse({
       return {
         // Until this home has said its policy once, no command here reaches the owner.
         run: async (op, input) =>
-          home.disabled === undefined
+          homeOff === undefined
             ? { text: HOME_NOT_HEARD, refused: "refused" }
             : computer.run(op, input),
       };
@@ -153,11 +120,11 @@ export async function startWorkComputerUse({
       const [{ disabled }] = computerUseOrders[channel].request.parse(args);
       // Where no tool is supported there is nothing the policy could end.
       if (!started) return { ok: true };
-      const heard = home.hear(disabled);
-      // Once as it lands, so what runs under a new policy ends at once, and once when it is kept.
-      changed();
-      await heard;
-      changed();
+      try {
+        hear(disabled);
+      } finally {
+        changed();
+      }
       return { ok: true };
     },
     close: async () => {

@@ -453,7 +453,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).
   const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
-  // Started with the run, so an app an earlier run was using is let go at once.
+  // Started with the run: a tool program an earlier run left ends at once, and a task that may no
+  // longer hold an app lets it go. An open task the person still allows keeps its app.
   const computerUse = policyOwner.then((policy) =>
     startWorkComputerUse({
       ...options.computerUse,

@@ -18,14 +18,6 @@ const useSchema = z.object({
 });
 const recordSchema = z.object({ version: z.literal(1), uses: z.record(z.string(), useSchema) });
 
-/** Puts a small file of computer use's folder in place whole; its caller makes one write at a time. */
-export async function writeKept(file: string, value: unknown): Promise<void> {
-  await mkdir(dirname(file), { recursive: true, mode: 0o700 });
-  const fresh = `${file}.next`;
-  await writeFile(fresh, JSON.stringify(value), { mode: 0o600 });
-  await rename(fresh, file);
-}
-
 export type KeptUse = z.infer<typeof useSchema>;
 
 export class ComputerUseRecord {
@@ -102,9 +94,14 @@ export class ComputerUseRecord {
 
   /** One write at a time, each of everything as it is when its turn comes. */
   private write(): Promise<void> {
-    const next = this.writing.then(() =>
-      writeKept(this.file, { version: 1, uses: Object.fromEntries(this.uses) }),
-    );
+    const next = this.writing.then(async () => {
+      await mkdir(dirname(this.file), { recursive: true, mode: 0o700 });
+      const fresh = `${this.file}.next`;
+      await writeFile(fresh, JSON.stringify({ version: 1, uses: Object.fromEntries(this.uses) }), {
+        mode: 0o600,
+      });
+      await rename(fresh, this.file);
+    });
     this.writing = next.catch(() => undefined);
     return next;
   }

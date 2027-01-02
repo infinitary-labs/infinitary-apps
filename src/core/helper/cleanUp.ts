@@ -136,7 +136,7 @@ const ALWAYS = [
   "worktree-seeds",
   "worktree-trash",
   "task-channel",
-  // The computer use tool's copy, what it was doing and the home's word on it.
+  // The computer use tool's copy and what it was doing.
   "computer-use",
   // The branches the home named for each task, which only this computer's git endpoint reads.
   "task-branches",
@@ -151,10 +151,10 @@ const CLONES = ["repos", "default-workspace"] as const;
 /**
  * What a finished removal also takes, beside the route the home's SSH
  * connection published: the logs, the `logs/` folder's records, Electron's own files, the
- * display's key with any part file a start left beside it (`isDisplayKeyPart`), what a push into a
- * folder is received with, with any draft of it (`receiverSettings`), and the
- * `launch-fact.json` protocol 9.0 kept, which nothing reads now. None of it
- * is the person's.
+ * display's key with any part file a start left beside it (`isDisplayKeyPart`), the
+ * home's word on computer use, what a push into a folder is received with, with any
+ * draft of it (`receiverSettings`), and the `launch-fact.json` protocol 9.0 kept, which
+ * nothing reads now. None of it is the person's.
  */
 const LEFTOVERS = [
   "work.log",
@@ -163,6 +163,7 @@ const LEFTOVERS = [
   "chromium",
   DISPLAY_KEY_FILE,
   RECEIVER_SETTINGS_FILE,
+  "home-computer-use.json",
   "launch-fact.json",
 ] as const;
 

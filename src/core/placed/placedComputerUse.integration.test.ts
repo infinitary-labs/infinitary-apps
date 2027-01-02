@@ -1,4 +1,4 @@
-import { readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMPUTER_COMMAND } from "@shared/computerUse";
 import { beforeAll, expect, it, vi } from "vitest";
@@ -82,9 +82,16 @@ it("lets a task use one app there, until the home stops it or either computer's 
       changes: () => devices.version(at.deviceId)?.changes,
       ask: (channel, args) => devices.ask(at.deviceId, channel, args),
     });
+    // Stopped in the middle of an action, which never gets its answer.
+    const [ref] = /g\d+:e\d+/.exec((await run("snapshot")).stdout) ?? [];
+    tool.before = ({ tool: call }) => (call === "act" ? new Promise(() => undefined) : undefined);
+    const clicked = run("click", `@${ref}`);
+    await expect.poll(() => tool.acts().length, { timeout: 5_000 }).toBe(1);
     expect(await there.stop(TASK)).toBe(true);
     expect(running()).toBe(0);
+    expect((await clicked).stdout).toContain("OUTCOME_UNKNOWN");
     expect((await run("windows")).stdout).toContain("no app open");
+    expect(tool.acts()).toHaveLength(1);
 
     await open();
     expect(running()).toBe(1);
@@ -109,6 +116,40 @@ it("lets a task use one app there, until the home stops it or either computer's 
   }
 });
 
+it("ends the app there as the task's conversation closes, and as the computer's work stops", async () => {
+  const tool = new ScriptedComputer([scriptedApp("com.example.notes", "Notes", 10, 1)]);
+  const at = await world(undefined, {
+    taskChannel: entry,
+    computerUse: {
+      permission: { available: () => true, app: () => true, pointer: () => false },
+      tool: { adapter: tool, apps: async () => tool.apps },
+    },
+  });
+  const turns = [gate(), gate()];
+  model(turns.map(({ held }) => ({ text: "Done.", held })));
+  const running = () => tool.sessions.filter(({ over }) => !over).length;
+  const openIn = async (task: string) => {
+    await at.start(task);
+    await expect.poll(() => at.shellOf(task)).toBeDefined();
+    const words = ["open", "Notes", "--reason", "the task is about it"];
+    expect((await shell(at.shellOf(task), words, {}, COMPUTER_COMMAND)).exitCode).toBe(0);
+    expect(running()).toBe(1);
+  };
+  try {
+    const { devices } = at.home();
+    await devices.ask(at.deviceId, "inf:computer-use:policy", [{ disabled: false }]);
+    // Read at once after each: the watch, every five seconds, would end it too.
+    await openIn(TASK);
+    await devices.ask(at.deviceId, "inf:session:close", [{ orderId: "close-app", task: TASK }]);
+    expect(running()).toBe(0);
+    await openIn("t-app-next");
+    await at.stopComputer();
+    expect(running()).toBe(0);
+  } finally {
+    for (const turn of turns) turn.open();
+  }
+});
+
 it("gives a task there no command as the app ships, and keeps no tool", async () => {
   const at = await world(undefined, { taskChannel: entry });
   const turn = gate();
@@ -121,7 +162,7 @@ it("gives a task there no command as the app ships, and keeps no tool", async ()
     const answer = await shell(at.shellOf(TASK), ["apps"], {}, COMPUTER_COMMAND);
     expect(answer.exitCode).toBe(1);
     expect(answer.stdout).toContain("NO_TOOL");
-    expect(readdirSync(join(at.dataDir, "computer-use"))).toEqual(["home-policy.json"]);
+    expect(existsSync(join(at.dataDir, "computer-use"))).toBe(false);
   } finally {
     turn.open();
   }

@@ -134,7 +134,7 @@ The first mate's computer sends two orders (`src/shared/workComputerUse.ts`), fr
 - `inf:computer-use:stop` ends computer use for one task at once, as the task's own `stop` does, and answers whether the task was using an app.
   A new `open` then needs the person's yes as any `open` does.
 
-The computer keeps the last word of the home it joined in `computer-use/home-policy.json`, so the word holds while that home is out of reach and after a restart.
+The computer keeps the last word of the home it joined in `home-computer-use.json` in its work folder, so the word holds while that home is out of reach and after a restart.
 A word that turns computer use off holds from the moment it arrives; one that turns it on holds once it is on the disk.
 Until this home has said its policy once, every command is refused, so computer use stays off under a home on an older Infinitary.
 A policy turned on while the computer is out of reach reaches it when it is back; its own policy and its own person's permission hold there meanwhile.
@@ -145,6 +145,7 @@ Nothing in the app calls the two yet.
 
 A Mac that keeps a first mate and also runs work for another one has two owners, each with its own record and copy.
 Each keeps its own tasks to one app each, and neither knows which app the other's task holds.
+So one task of each can hold the same app, or the pointer and keyboard, at once.
 
 `src/core/helper/computerUse.bounded.test.ts` runs every order of events up to its bound through the real work side and the real sender:
 no order reaches an app while either policy has it off,

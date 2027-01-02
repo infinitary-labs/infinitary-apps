@@ -140,6 +140,7 @@ So under an administrator's `disableRepositorySkills` key the factory starts no 
 
 The app keeps its own record of each conversation in the Pi session dialect (`antigravityRecord.ts`), so every reader of a rolling session reads it through `src/core/storage/sessionReader.ts` with nothing of its own.
 It never reads the program's own conversation store, nor edits it: words from outside in it go only with the whole folder (`docs/task-retention.md`, "The Antigravity program's own conversations").
+The record is saved off the main thread, and a turn ends for its owner once the record holds it (`docs/architecture.md`, "Saving an open conversation").
 The task keeps the conversation's id as its resume token, `antigravity:<id>`, so a Claude conversation's id never reopens as an Antigravity one.
 The record file is named by the id without its prefix, `<id>.jsonl` in the task's sessions folder, and the task names that file (`recordNameOf`, `src/core/session/session.ts`).
 

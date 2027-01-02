@@ -1,7 +1,12 @@
 import { randomBytes } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { ContractStamp, SessionImage } from "../session/session";
+import {
+  type RefusedUndo,
+  type SessionSaveOutcome,
+  sessionSaveThread,
+} from "../storage/sessionSaveThread";
 
 /**
  * The app's own record of an Antigravity conversation, written as it
@@ -16,6 +21,12 @@ import type { ContractStamp, SessionImage } from "../session/session";
  * the prompt as sent, each assistant message's words, thinking and tool
  * calls, and each call's result as a `toolResult` message. The program's
  * own models are labelled under `PROVIDER`.
+ *
+ * Its entries are saved off the main thread, in order, one save at a time
+ * (`sessionSaveThread`). The program goes on whatever the disk does, so
+ * entries a save could not write wait and go with the next one, which first
+ * takes back what the disk kept of them, and the file never holds an entry
+ * before the one it follows.
  */
 
 type Entry = Record<string, unknown>;
@@ -38,6 +49,12 @@ export class AntigravityRecord {
   /** Each call of the open message and the ones written: its name, for its result. */
   private readonly calls = new Map<string, string>();
   private stamped: string | null = null;
+  /** The lines the save thread was not given yet, oldest first. */
+  private unsaved = "";
+  /** What a refused save left in the file, for the next one to take back first. */
+  private undo: RefusedUndo | undefined;
+  private saving: Promise<void> | undefined;
+  private saveFailed = false;
 
   constructor(
     readonly path: string,
@@ -171,7 +188,48 @@ export class AntigravityRecord {
   }
 
   private append(entry: Entry): void {
-    appendFileSync(this.path, `${JSON.stringify(entry)}\n`);
+    this.unsaved += `${JSON.stringify(entry)}\n`;
+    this.save();
+  }
+
+  /**
+   * Resolves once the file holds every entry so far, or a save of them
+   * failed, trying again first what an earlier save could not write;
+   * undefined when the file holds them all.
+   */
+  saved(): Promise<void> | undefined {
+    this.save();
+    return this.saving;
+  }
+
+  private save(): void {
+    if (this.saving || this.unsaved === "") return;
+    const text = this.unsaved;
+    this.unsaved = "";
+    let done!: (next?: Promise<void>) => void;
+    this.saving = new Promise((resolve) => {
+      done = resolve;
+    });
+    const settled = (outcome: SessionSaveOutcome) => {
+      this.saving = undefined;
+      const failed = "error" in outcome;
+      this.undo = failed ? outcome.undo : undefined;
+      if (failed) {
+        this.unsaved = text + this.unsaved;
+        if (!this.saveFailed)
+          console.error(`[antigravity] a conversation's record waits: ${outcome.error.message}`);
+      } else this.save();
+      this.saveFailed = failed;
+      done(this.saving);
+    };
+    try {
+      sessionSaveThread().save({ file: this.path, text, undo: this.undo }, settled);
+    } catch (error) {
+      settled({
+        error: error instanceof Error ? error : new Error(String(error)),
+        undo: this.undo,
+      });
+    }
   }
 
   private iso(): string {

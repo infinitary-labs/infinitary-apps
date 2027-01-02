@@ -16,6 +16,7 @@ import {
   type ReadToolInput,
   SessionManager,
   SettingsManager,
+  saveMessagesWith,
   type ToolDefinition,
   type WriteToolInput,
 } from "@earendil-works/pi-coding-agent";
@@ -36,6 +37,7 @@ import {
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import { leaveSavedEntry } from "../storage/savedPictures";
+import { sessionSaveThread } from "../storage/sessionSaveThread";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { type PersistentState, persistentRuntime } from "./crewPersistent";
@@ -75,6 +77,8 @@ export { FIRSTMATE_CONTRACT_ENTRY, NO_HISTORY_ROOM_TEXT, PAST_WINDOW_TEXT } from
 
 /** Every session's pictures stay in its file (docs/architecture.md, "Pictures in an open conversation"). */
 onSavedEntry(leaveSavedEntry);
+/** A turn's messages are saved off the main thread (docs/architecture.md, "Saving an open conversation"). */
+saveMessagesWith((save, settled) => sessionSaveThread().save(save, settled));
 
 /**
  * Pi's implementation of the one session contract (`src/core/session/`):
@@ -259,6 +263,8 @@ async function recordedSession(
   cwd: string,
 ): Promise<SessionManager> {
   const sessionFile = record.resume?.backend === "pi" ? record.resume.sessionFile : undefined;
+  // A session let go while its last message was still being saved leaves it to the thread.
+  if (sessionFile) await sessionSaveThread().settling(sessionFile);
   const saved =
     sessionFile !== undefined &&
     (await access(sessionFile).then(

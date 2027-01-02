@@ -229,6 +229,7 @@ export const APPLICATION_SUITES = [
   "runs-in.spec.ts",
   "runs-on.spec.ts",
   "saved-data-refusal.spec.ts",
+  "session-save-held.spec.ts",
   "multiline-composer.spec.ts",
   "needs-reauth.spec.ts",
   "notes.spec.ts",

@@ -147,6 +147,7 @@ and the journeys' `projectSeed.ts`,
 `knowledgeSeed.ts`,
 `usage.ts` and `savePoints.ts` under `tests/e2e/`),
 or that starts a real `sshd` and `ssh` (`tests/helpers/sshServer.ts` and `remoteLoginHome.ts`),
+or a real shell that holds a file's writes (`tests/helpers/heldFile.ts`),
 and a new helper of that kind joins that list.
 A unit test seeds a project row with `seedProject` (`src/core/workspace/seedProject.ts`), which saves the row the registry saves and runs no git, never with `RepoRegistry.setup`, which does.
 A type-only import is not a dependency and passes, and so does `vi.mock` of any of them (faking a spawn is how a unit test avoids one).
@@ -230,7 +231,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | File | Depends on | Budget |
 | --- | --- | --- |
 | `src/core/freeze/freezeRecorder.integration.test.ts` | a worker thread watching the test's own main thread on the real clock, which the test holds busy and waiting, once after loading 30 MB of source; a Node child with 32 MB of heap adding a pass to a 38 MB record, and one writing a stall to a full record | 10 s (Mac fastest per case 1.1 s, 1.4 s with the source) |
-| `src/core/storage/storageThreads.integration.test.ts` | a Node process of its own per case that loads the database thread or the transcript copy thread, built once for the file (`tests/helpers/runAlone.ts`), and must end on its own once its last answer is printed | 5 s default (Mac slowest case 0.38 s) |
+| `src/core/storage/storageThreads.integration.test.ts` | a Node process of its own per case that loads the database thread, the transcript copy thread or the session save thread, built once for the file (`tests/helpers/runAlone.ts`), and must end on its own once its last answer is printed | 5 s default (Mac slowest case 0.38 s) |
 | `tests/scale-check.test.ts` | independent records seeded through the app's writers (3,400 and 13,600 closed tasks, then 1,487 live beside 3,400 closed) and the repeated reads over them | 300 s (Linux 37 s for the file alone on a branch check; Mac fastest 28 s with `tests/statement-check.test.ts`, on a loaded host) |
 | `tests/browser-fresh-home.test.ts` | the browser layer's fresh and seeded homes: a real core booted three times on throwaway folders, which asks a login shell for its search path and runs git, and a headless Chromium | 20 s (Linux fastest 3.5 s for its slowest case) |
 | `tests/frame-lib.test.ts` | a Vite build of the frame realm's library under `NODE_ENV=development`, as `pnpm dev` starts it | 10 s (Mac fastest 2.0 s) |
@@ -330,7 +331,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/antigravity/antigravityAccount.integration.test.ts` | a scripted stand-in for the Antigravity program's sign-in, its protocol for the sign-in check and its usage report, run as a real child process | 5 s default; 10 s on the two sign-in cases and the usage read (Linux fastest 1.6 s for the slowest) and on the silent check case (Mac fastest 1.06 s); 255 s on the check's property test (Linux fastest 50.2 s) |
 | `src/core/antigravity/antigravityHelper.integration.test.ts` | the real helper and session host with a scripted ACP subprocess: fresh admission, reattachment, and event replay after a downgrade | 10 s (Linux fastest 1.6 s for its slowest case) |
 | `src/core/antigravity/antigravityPlaced.integration.test.ts` | the placed session contract using a scripted ACP subprocess, with real process and session records | 10 s (Linux fastest 1.1 s for its slowest case) |
-| `src/core/antigravity/antigravitySession.integration.test.ts` | a scripted stand-in for the Antigravity program run as a real child process, which calls the app's tool server over loopback HTTP | 5 s default (Mac slowest case 0.45 s) |
+| `src/core/antigravity/antigravitySession.integration.test.ts` | a scripted stand-in for the Antigravity program run as a real child process, which calls the app's tool server over loopback HTTP; a real shell holding the record's file on a named pipe (`tests/helpers/heldFile.ts`) | 5 s default (Mac slowest case 0.45 s) |
 | `src/core/antigravity/antigravityHome.integration.test.ts` | a scripted stand-in for the Antigravity program run as a real child process, opened through the app's own account vault, routing and session binder for a restored account and a new account's first turn | 5 s default (Mac slowest case 0.53 s) |
 | `src/core/routing/workComputerModels.integration.test.ts` | a scripted stand-in for the Antigravity program on the home and on a work computer, each run as a real child process through the app's own account stores, the home's catalog, the work computer's sign-in report and the Models board's record, while the home's account is paused and removed | 10 s (Mac fastest 1.1 s) |
 | `src/core/browser/pageStarts.integration.test.ts` | a page's saved start run through a real shell: a loopback server that answers, a start that exits first, a wait that runs out, and the stop of its process group | 15 s (Mac whole file 4.1 s, 3.5 s of it the wait that proves a stopped start never answers) |

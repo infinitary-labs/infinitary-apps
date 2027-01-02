@@ -825,6 +825,7 @@ describe("ObserveService", () => {
       record.user("Fix the footer.");
       record.text("Fixed the footer.");
       record.end("stop", { provider: ANTIGRAVITY_PROVIDER_ID, id: "gemini-3.8-flash" });
+      await record.saved();
       seedTask(
         tasks,
         taskRow({

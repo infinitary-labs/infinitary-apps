@@ -1,20 +1,45 @@
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
+import { fileURLToPath } from "node:url";
+import threads from "node:worker_threads";
 
-/**
- * A disk with little room, under one folder's `.jsonl` files only: a write takes the bytes that
- * still fit and is then refused with the system's own answer, as a real full volume does, and
- * what is cut off or removed gives its room back. Every byte lands in a real file. `keepsHalf`
- * also refuses to give anything back until there is room, as a volume that copies on write can.
- */
-export function smallDisk(folder: string) {
+// One disk for every thread. A thread has a `node:fs` of its own, so once this file is loaded, each
+// thread started from a program's text runs `replaceFiles` first, on memory all of them share.
+// A thread that already runs stays on the real disk: a test file that shares its worker with others
+// belongs on the isolated list (`isolatedUnit`, vitest.config.ts).
+const SHARED = "small-disk";
+const FOLDER_AT = 16;
+const known = threads.getEnvironmentData(SHARED) as SharedArrayBuffer | undefined;
+const memory = known ?? new SharedArrayBuffer(FOLDER_AT + 4_096);
+/** The bytes left, and 1 while nothing is given back. */
+const space = new Float64Array(memory, 0, 2);
+/** The folder the disk is under, ended by a zero; empty while there is no small disk. */
+const under = Buffer.from(memory, FOLDER_AT);
+
+if (!known) {
+  threads.setEnvironmentData(SHARED, memory);
+  const first = `require(${JSON.stringify(fileURLToPath(import.meta.url))}).replaceFiles();`;
+  const Started = threads.Worker;
+  Object.assign(threads, {
+    Worker: class extends Started {
+      constructor(program: string | URL, options: threads.WorkerOptions = {}) {
+        super(options.eval ? `${first}${program}` : program, options);
+      }
+    },
+  });
+  syncBuiltinESMExports();
+}
+
+/** Puts the disk under this thread's `node:fs`, and returns what takes it away again. */
+export function replaceFiles(): () => void {
   const { openSync, closeSync, writeFileSync, appendFileSync, truncateSync, rmSync } = fs;
   const real = { openSync, closeSync, writeFileSync, appendFileSync, truncateSync, rmSync };
   const opened = new Map<number, string>();
-  let room = Number.POSITIVE_INFINITY;
-  let keepsHalf = false;
   const ours = (path: unknown): path is string =>
-    typeof path === "string" && path.startsWith(folder) && path.endsWith(".jsonl");
+    typeof path === "string" &&
+    under[0] !== 0 &&
+    path.startsWith(under.toString("utf8", 0, under.indexOf(0))) &&
+    path.endsWith(".jsonl");
   const refusal = (syscall: string) =>
     Object.assign(new Error(`ENOSPC: no space left on device, ${syscall}`), {
       errno: -28,
@@ -23,9 +48,9 @@ export function smallDisk(folder: string) {
     });
   const take = (data: unknown, write: (bytes: Buffer) => void) => {
     const bytes = Buffer.from(data as string);
-    const fits = bytes.subarray(0, Math.min(bytes.length, room));
+    const fits = bytes.subarray(0, Math.min(bytes.length, space[0] as number));
     write(fits);
-    room -= fits.length;
+    space[0] = (space[0] as number) - fits.length;
     if (fits.length < bytes.length) throw refusal("write");
   };
   // Not through Node's own `appendFileSync`, which calls the replaced `writeFileSync` and would take the room twice.
@@ -38,10 +63,10 @@ export function smallDisk(folder: string) {
     }
   };
   const giveBack = (path: string, syscall: string, change: () => void) => {
-    if (keepsHalf) throw refusal(syscall);
+    if (space[1] === 1) throw refusal(syscall);
     const before = fs.statSync(path).size;
     change();
-    room += before - (fs.existsSync(path) ? fs.statSync(path).size : 0);
+    space[0] = (space[0] as number) + before - (fs.existsSync(path) ? fs.statSync(path).size : 0);
   };
   Object.assign(fs, {
     openSync: (...args: Parameters<typeof fs.openSync>) => {
@@ -74,19 +99,35 @@ export function smallDisk(folder: string) {
     },
   });
   syncBuiltinESMExports();
+  return () => {
+    Object.assign(fs, real);
+    syncBuiltinESMExports();
+  };
+}
+
+/**
+ * A disk with little room, under one folder's `.jsonl` files only: a write takes the bytes that
+ * still fit and is then refused with the system's own answer, as a real full volume does, and
+ * what is cut off or removed gives its room back. Every byte lands in a real file. `keepsHalf`
+ * also refuses to give anything back until there is room, as a volume that copies on write can.
+ */
+export function smallDisk(folder: string) {
+  const free = () => {
+    space.set([Number.POSITIVE_INFINITY, 0]);
+  };
+  free();
+  under.fill(0);
+  under.write(folder);
+  const putBack = replaceFiles();
   return {
     /** Leaves `bytes` free. */
     fill(bytes: number, options: { keepsHalf?: boolean } = {}) {
-      room = bytes;
-      keepsHalf = options.keepsHalf === true;
+      space.set([bytes, options.keepsHalf === true ? 1 : 0]);
     },
-    free() {
-      room = Number.POSITIVE_INFINITY;
-      keepsHalf = false;
-    },
+    free,
     restore() {
-      Object.assign(fs, real);
-      syncBuiltinESMExports();
+      under.fill(0);
+      putBack();
     },
   };
 }

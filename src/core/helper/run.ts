@@ -135,6 +135,7 @@ import { StandbyLockKeeper } from "../standby/lock";
 import { readCopyPeers, StandbyPeers } from "../standby/peers";
 import { askTakeOver, phoneOffer, TakeOverHere, writeHomeReach } from "../standby/takeOver";
 import { readStandIns } from "../standIns";
+import { sessionSaveThread } from "../storage/sessionSaveThread";
 import { FIRSTMATE_USAGE_TASK_ID } from "../storage/usageStore";
 import {
   followPrivateNetwork,
@@ -952,6 +953,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
                 log(`could not stop the conversations here safely: ${String(error)}`);
               });
             await held.close();
+            // A conversation let go at its limit may still have its last message on the way to disk.
+            await sessionSaveThread().settling();
           })
           .catch(() => undefined),
         signIns?.then((held) => held.close()).catch(() => undefined),

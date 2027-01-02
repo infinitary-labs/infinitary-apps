@@ -24,6 +24,7 @@ const piMocks = vi.hoisted(() => {
       entries.push({ type: "custom", customType, data });
       return `entry-${entries.length}`;
     }),
+    whenSaved: () => undefined,
   });
   const agentSession = {
     sessionId: "fm-session-1",

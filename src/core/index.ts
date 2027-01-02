@@ -42,6 +42,7 @@ import { type Standbys, standbyCopies } from "./standby/wiring";
 import { giveCacheBackAtRest } from "./storage/cacheAtRest";
 import { foldLogOffThread } from "./storage/logFold";
 import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
+import { sessionSaveThread } from "./storage/sessionSaveThread";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { scheduleTaskEventSets } from "./storage/taskEventSets";
 import { scheduleTaskSearchIndex } from "./storage/taskSearchIndex";
@@ -617,6 +618,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       customApiFile.close();
       // A custom connection's catalog fetch stops, so no late write puts its store back.
       const catalog = services.vault.closeCustomCatalog();
+      // A conversation let go at its limit may still have its last message on the way to disk.
+      const saved = () => sessionSaveThread().settling();
       return Promise.all([
         firstmate,
         crew,
@@ -632,6 +635,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         freezeStopped,
         computerUse,
       ])
+        .then(saved)
         .then(() => services.placed.answersWritten())
         .then(() => services.stopGitRoute());
     },

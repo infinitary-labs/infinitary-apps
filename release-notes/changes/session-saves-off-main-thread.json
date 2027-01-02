@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "session-saves-off-main-thread",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A busy disk no longer freezes the app while it saves a conversation",
+      "body": "The app saves each message of an open conversation as it is said. While other programs kept the disk busy, one of those saves could freeze the whole app for seconds. The app now saves them in the background, so your window keeps answering. A conversation still waits for its own message to be saved before it goes on, except on Antigravity, whose program goes on by itself. Quitting the app waits until the messages are saved, but a crash can still lose what was being saved. Other saves, such as the app's log and its database, can still hold the app on a busy disk.",
+      "noPicture": "Nothing on screen changes; the same messages are saved without making the app wait.",
+      "noDocsSite": "No docs site page describes how a conversation is saved, and every view shows the same as before.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

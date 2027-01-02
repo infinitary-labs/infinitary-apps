@@ -32,9 +32,9 @@ function withoutConversation(error: unknown): string {
 
 /**
  * Observe the complete durable source on the computer running the session,
- * never the display events or a remote copy. Pi persists after its display
- * notification, so one microtask reads that appended suffix. Claude refreshes
- * its incremental copy before reading. A failed delivery stays in the outbox.
+ * never the display events or a remote copy. Pi asks for its save right after
+ * its display notification, so a refresh one microtask later waits for that
+ * suffix. Claude refreshes its incremental copy before reading. A failed delivery stays in the outbox.
  * A conversation that cannot be read on holds up none of the task's others:
  * each pass tries it again, and its place is logged once
  * (docs/tool-repetition.md, "A stuck conversation").

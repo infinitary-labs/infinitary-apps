@@ -7,12 +7,13 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 // INF-15295: the phone check's parts that ran a crewmate passed their tests
 // and then never ended, until their deadline ended them, because the
 // database thread and the transcript copy thread each kept their plain Node
-// process alive. A process that used either thread ends on its own once its
+// process alive. A process that used a storage thread ends on its own once its
 // last ask is answered, and not before: its answer is printed first.
 
 const runAlone = await builtToRunAlone(
   "src/core/storage/sqliteThread.ts",
   "src/core/storage/sessionCopyThread.ts",
+  "src/core/storage/sessionSaveThread.ts",
 );
 
 /** The completion journal's outbox, as `src/core/storage/sqliteThread.test.ts` opens it. */
@@ -81,5 +82,27 @@ console.log(JSON.stringify(await database.all(handle, "SELECT stream, sequence, 
     });
     expect(ran.output).toBe(`{"kind":"copied","bytes":${Buffer.byteLength(transcript)}}\n`);
     expect(readFileSync(copy, "utf8")).toBe(transcript);
+  });
+
+  it("ends on its own once the save thread answered its last save, though nobody waits for it", async () => {
+    const session = join(scratchDir("infinitary-save-thread-end-"), "crew.jsonl");
+    const said = `${JSON.stringify({
+      type: "message",
+      id: "a1b2c3d4",
+      parentId: null,
+      timestamp: "2026-12-28T09:41:07.312Z",
+      message: { role: "user", content: [{ type: "text", text: "Rebase the footer fix." }] },
+    })}\n`;
+    const ran = runAlone(
+      "src/core/storage/sessionSaveThread.ts",
+      `thread.sessionSaveThread().save(${JSON.stringify({ file: session, text: said, first: true })}, (outcome) => console.log(JSON.stringify(outcome)));`,
+    );
+    await vi.waitFor(() => expect(ran.ended, "the process never ended on its own").toBeDefined());
+    expect({ ended: ran.ended, errors: ran.errors }).toEqual({
+      ended: { code: 0, signal: null },
+      errors: "",
+    });
+    expect(ran.output).toBe(`{"offset":0}\n`);
+    expect(readFileSync(session, "utf8")).toBe(said);
   });
 });

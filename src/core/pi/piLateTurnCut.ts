@@ -85,7 +85,7 @@ export async function cutPiConversation(
     undoPiCut(session);
     return false;
   }
-  showBranch(session);
+  session.refreshContext();
   return true;
 }
 
@@ -131,11 +131,7 @@ export function undoPiCut(session: AgentSession, resent?: object): void {
   manager.appendCustomEntry(CUT_UNDONE_ENTRY);
   const from = tail.findIndex((entry) => entry.type === "message" && entry.message === resent);
   writeAgain(manager, from < 0 ? tail : tail.slice(0, from));
-  showBranch(session);
-}
-
-function showBranch(session: AgentSession): void {
-  session.agent.state.messages = session.sessionManager.buildSessionProjection().messages;
+  session.refreshContext();
 }
 
 /**

@@ -599,7 +599,12 @@ it(`keeps the late turn's cut to its rules over ${CASES} Pi conversations`, asyn
     const original = readFileSync(file, "utf8");
     const messages = manager.buildSessionProjection().messages;
     const state = { messages };
-    const session = { sessionManager: manager, agent: { state } } as unknown as AgentSession;
+    const session = {
+      sessionManager: manager,
+      refreshContext: () => {
+        state.messages = manager.buildSessionProjection().messages;
+      },
+    } as unknown as AgentSession;
     const cut = await cutPiConversation(session, () => true);
     if (cut) cuts++;
     checkCase(run, "Pi", w, piRows(state.messages), cut);

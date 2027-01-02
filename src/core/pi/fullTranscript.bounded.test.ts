@@ -132,6 +132,54 @@ describe("a conversation's line the disk refuses partway", () => {
       }
     expect(wrong).toEqual([]);
   });
+
+  // A running turn's messages are saved on a thread of their own and every other entry on this one.
+  // Whichever writes next takes back first what the disk kept of a refused line: two refusals and the
+  // write that goes in, each on either.
+  it.each([0, 1, 2, 3])("is taken back on whichever thread writes next, at line %i", async (at) => {
+    const folder = scratchDir("infinitary-full-transcript-");
+    disk = smallDisk(folder);
+    const held = (file: string) => (existsSync(file) ? readFileSync(file) : undefined);
+    const size = (count: number) => held(conversation(folder, count).file)?.length ?? 0;
+    const length = size(at + 1) - size(at);
+    const orders = Array.from({ length: 8 }, (_, n) => [n & 1, n & 2, n & 4].map(Boolean));
+    const wrong: string[] = [];
+    for (const keepsHalf of [false, true])
+      for (const cut of [0, 1, length >> 1, length - 1])
+        for (const [first, second, third] of orders) {
+          const { session, file } = conversation(folder, at);
+          const before = held(file);
+          const write = async (line: ReturnType<typeof lines>[number], onThread?: boolean) => {
+            try {
+              session.appendMessage(line, onThread);
+              await session.whenSaved();
+              return "taken";
+            } catch (caught) {
+              return (caught as NodeJS.ErrnoException).code;
+            }
+          };
+          const say = lines()[at] as ReturnType<typeof lines>[number];
+          try {
+            for (const onThread of [first, second]) {
+              disk.fill(cut, { keepsHalf });
+              expect(await write(say, onThread)).toBe("ENOSPC");
+              if (!keepsHalf) expect(held(file)).toEqual(before);
+            }
+            disk.free();
+            for (const line of lines().slice(at)) expect(await write(line, third)).toBe("taken");
+            const said = read(SessionManager.open(file, folder, folder));
+            expect(said.slice(1)).toEqual(JSON.parse(JSON.stringify(lines())));
+            expect(said[0]).toMatchObject({ content: setup() });
+            expect(read(session)).toEqual(said);
+          } catch (caught) {
+            wrong.push(
+              `${cut} of ${length} bytes, keepsHalf ${keepsHalf}, on the thread ${[first, second, third]}: ${String(caught).slice(0, 300)}`,
+            );
+          }
+          disk.free();
+        }
+    expect(wrong).toEqual([]);
+  });
 });
 
 // Pi notes a refused line as the turn's failed reply. That short note can fit where the line did

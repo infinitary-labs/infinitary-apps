@@ -1,3 +1,47 @@
+diff --git a/dist/core/agent-session.js b/dist/core/agent-session.js
+index 38d008107175bdd3b508b9972bd4117fc0434f2d..5c39f14b7aab94d6f3cd67e508106cbf32cd9b3d 100644
+--- a/dist/core/agent-session.js
++++ b/dist/core/agent-session.js	
+@@ -830,17 +830,28 @@ export class AgentSession {
+         // Handle session persistence
+         if (event.type === "message_end") {
+             let entryId;
+-            // Check if this is a custom message from extensions
+-            if (event.message.role === "custom") {
+-                // Persist as CustomMessageEntry
+-                entryId = this.sessionManager.appendCustomMessageEntry(event.message.customType, event.message.content, event.message.display, event.message.details);
+-            }
+-            else if (event.message.role === "system" ||
+-                event.message.role === "user" ||
+-                event.message.role === "assistant" ||
+-                event.message.role === "toolResult") {
+-                // Regular LLM message - persist as SessionMessageEntry
+-                entryId = this.sessionManager.appendMessage(event.message);
++            try {
++                // Check if this is a custom message from extensions
++                if (event.message.role === "custom") {
++                    // Persist as CustomMessageEntry
++                    entryId = this.sessionManager.appendCustomMessageEntry(event.message.customType, event.message.content, event.message.display, event.message.details);
++                }
++                else if (event.message.role === "system" ||
++                    event.message.role === "user" ||
++                    event.message.role === "assistant" ||
++                    event.message.role === "toolResult") {
++                    // Regular LLM message - persist as SessionMessageEntry
++                    entryId = this.sessionManager.appendMessage(event.message, true);
++                    // The turn goes on once the file holds its message, and fails when it cannot.
++                    const saved = this.sessionManager.whenSaved();
++                    if (saved)
++                        await saved;
++                }
++            }
++            catch (error) {
++                // The agent took the message in before this: it keeps only what the file holds.
++                this._refreshFinalizedContext();
++                throw error;
+             }
+             if (entryId)
+                 this._entryIdsByMessage.set(event.message, entryId);
 diff --git a/dist/core/extensions/runner.js b/dist/core/extensions/runner.js
 index f1396e2920bbb72ac8e8f07bf3206a43916973b0..e18e613a14491e12a90d91474135a82a37e3e81f 100644
 --- a/dist/core/extensions/runner.js
@@ -80,10 +124,10 @@ index e10d046adfa26f0bfe696bebe409565a5fa3523a..b551a5e170321e310ffb9eade6a257f4
      }
      registerProvider(providerId, config) {
 diff --git a/dist/core/session-manager.d.ts b/dist/core/session-manager.d.ts
-index 36dd4d1f6dbf758f241c0a95d676c4418be7e9ab..fb5a77b647b1abaa7edc982153e2e8e6fbbd642e 100644
+index 36dd4d1f6dbf758f241c0a95d676c4418be7e9ab..49df996f7150423f63f462b62a5eded332028818 100644
 --- a/dist/core/session-manager.d.ts
 +++ b/dist/core/session-manager.d.ts	
-@@ -215,6 +215,15 @@ export declare function findMostRecentSession(sessionDir: string, cwd?: string):
+@@ -215,6 +215,40 @@ export declare function findMostRecentSession(sessionDir: string, cwd?: string):
  export type SessionListProgress = (loaded: number, total: number, 
  /** Sessions loaded so far, sorted by activity. Present on periodic updates. */
  partialSessions?: readonly SessionInfo[]) => void;
@@ -96,22 +140,65 @@ index 36dd4d1f6dbf758f241c0a95d676c4418be7e9ab..fb5a77b647b1abaa7edc982153e2e8e6
 +}
 +/** Hears of each entry once its session file holds it, loaded or appended. */
 +export declare function onSavedEntry(listener: ((saved: SavedEntry) => void) | undefined): void;
++/** What a refused write left in `file`, still to be taken back: all of it when `first`, else what follows `offset`. */
++export type RefusedUndo = {
++    file: string;
++    first: boolean;
++    offset: number;
++};
++/**
++ * Takes back `undo`, then adds `text` to the end of `file`, a new file when `first`. An outcome's `undo` is what the
++ * disk refused to take back, for the next save. `wait` holds the caller until `settled` was called.
++ */
++export type MessageSaver = (save: {
++    file: string;
++    text: string;
++    first: boolean;
++    undo?: RefusedUndo;
++}, settled: (outcome: {
++    offset: number;
++} | {
++    error: Error;
++    undo?: RefusedUndo;
++}) => void) => {
++    wait(): void;
++};
++/** Saves a running turn's messages through `saver`, so this thread goes on while one waits on the disk. */
++export declare function saveMessagesWith(saver: MessageSaver | undefined): void;
  /**
   * Manages conversation sessions as append-only trees stored in JSONL files.
   *
+@@ -269,6 +303,8 @@ export declare class SessionManager {
+      */
+     private _hasConversation;
+     _persist(entry: SessionEntry): void;
++    /** Settles with the save of a message appended `aside`; undefined when the file holds every message. */
++    whenSaved(): Promise<void> | undefined;
+     private _appendEntry;
+     /** Append a message as child of current leaf, then advance leaf. Returns entry id.
+      * Does not allow writing CompactionSummaryMessage and BranchSummaryMessage directly.
+@@ -276,7 +312,7 @@ export declare class SessionManager {
+      * so it is easier to find them.
+      * These need to be appended via appendCompaction() and appendBranchSummary() methods.
+      */
+-    appendMessage(message: Message | CustomMessage | BashExecutionMessage): string;
++    appendMessage(message: Message | CustomMessage | BashExecutionMessage, aside?: boolean): string;
+     /** Append a thinking level change as child of current leaf, then advance leaf. Returns entry id. */
+     appendThinkingLevelChange(thinkingLevel: string): string;
+     /** Append a model change as child of current leaf, then advance leaf. Returns entry id. */
 diff --git a/dist/core/session-manager.js b/dist/core/session-manager.js
-index af9485d5f5c231c3e685695e58bfbef852b8bb66..f48c86cf65dbf3d597d1601ea9c35ac2a0f3c205 100644
+index af9485d5f5c231c3e685695e58bfbef852b8bb66..21a3104fd2b0a9c8e2bd1b60540f5aa071b8d506 100644
 --- a/dist/core/session-manager.js
 +++ b/dist/core/session-manager.js	
 @@ -1,6 +1,6 @@
  import { getCurrentSystemMessage, uuidv7, } from "@earendil-works/pi-ai";
  import { randomUUID } from "crypto";
 -import { appendFileSync, closeSync, createReadStream, existsSync, mkdirSync, openSync, readdirSync, readSync, statSync, writeFileSync, } from "fs";
-+import { appendFileSync, closeSync, createReadStream, existsSync, mkdirSync, openSync, readdirSync, readSync, rmSync, statSync, truncateSync, writeFileSync, } from "fs";
++import { appendFileSync, closeSync, createReadStream, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readSync, rmSync, statSync, truncateSync, writeFileSync, } from "fs";
  import { readdir, stat } from "fs/promises";
  import { basename, dirname, join } from "path";
  import { createInterface } from "readline";
-@@ -313,6 +313,16 @@ class SessionHeaderScanLimitError extends Error {
+@@ -313,6 +313,30 @@ class SessionHeaderScanLimitError extends Error {
          this.name = "SessionHeaderScanLimitError";
      }
  }
@@ -125,10 +212,24 @@ index af9485d5f5c231c3e685695e58bfbef852b8bb66..f48c86cf65dbf3d597d1601ea9c35ac2
 +export function onSavedEntry(listener) {
 +    savedEntryListener = listener;
 +}
++let messageSaver;
++/**
++ * Saves a running turn's messages somewhere that may wait on the disk while this thread goes on. `saver` is given
++ * `{ file, text, first, undo }`, adds `text` to the end of `file` - a new file when `first` - and calls `settled` once,
++ * after it returned, with the byte the text starts at as `{ offset }`, or with `{ error }` when the file does not hold it.
++ * `undo` is what an earlier refused write left in its file, `{ file, first, offset }`: the saver takes it back before it
++ * writes, a new file whole and any other down to `offset`. What it cannot take back, of that or of its own refused
++ * write, goes with the error as `{ error, undo }` and comes with the next save.
++ * It returns `{ wait() }`, which holds the caller until `settled` was called.
++ * The turn waits for each of its messages; every other entry is saved in place, as all are without a saver.
++ */
++export function saveMessagesWith(saver) {
++    messageSaver = saver;
++}
  function parseSessionEntryLine(line) {
      if (!line.trim())
          return null;
-@@ -330,33 +340,42 @@ export function loadEntriesFromFile(filePath) {
+@@ -330,33 +354,42 @@ export function loadEntriesFromFile(filePath) {
      if (!existsSync(resolvedFilePath))
          return [];
      const entries = [];
@@ -187,7 +288,7 @@ index af9485d5f5c231c3e685695e58bfbef852b8bb66..f48c86cf65dbf3d597d1601ea9c35ac2
      }
      finally {
          closeSync(fd);
-@@ -368,7 +387,7 @@ export function loadEntriesFromFile(filePath) {
+@@ -368,7 +401,7 @@ export function loadEntriesFromFile(filePath) {
      if (header.type !== "session" || typeof header.id !== "string") {
          return [];
      }
@@ -196,16 +297,18 @@ index af9485d5f5c231c3e685695e58bfbef852b8bb66..f48c86cf65dbf3d597d1601ea9c35ac2
          appendFileSync(resolvedFilePath, "\n");
      return entries;
  }
-@@ -651,6 +670,8 @@ export class SessionManager {
+@@ -651,6 +684,10 @@ export class SessionManager {
      cwd;
      persist;
      flushed = false;
-+    /** Takes back what a refused write left in the file; it waits while the disk refuses that too. */
++    /** What a refused write left in its file, `{ file, first, offset }`, while the disk refuses to take that back too. */
 +    undoRefused;
++    /** The message being saved aside: its promise, and a wait that holds the caller for it. */
++    _saving;
      fileEntries = [];
      byId = new Map();
      labelsById = new Map();
-@@ -823,25 +844,67 @@ export class SessionManager {
+@@ -823,39 +860,145 @@ export class SessionManager {
      _persist(entry) {
          if (!this.persist || !this.sessionFile)
              return;
@@ -238,7 +341,7 @@ index af9485d5f5c231c3e685695e58bfbef852b8bb66..f48c86cf65dbf3d597d1601ea9c35ac2
 +                finally {
 +                    closeSync(fd);
 +                }
-+            }, () => rmSync(file, { force: true }));
++            }, { file, first: true, offset: 0 });
              this.flushed = true;
 +            // Only now: a listener may leave parts of an entry in the file, which a refused line takes away again.
 +            for (const one of saved)
@@ -248,14 +351,21 @@ index af9485d5f5c231c3e685695e58bfbef852b8bb66..f48c86cf65dbf3d597d1601ea9c35ac2
 -            appendFileSync(this.sessionFile, `${JSON.stringify(entry)}\n`);
 +            const file = this.sessionFile;
 +            const line = `${JSON.stringify(entry)}\n`;
-+            const offset = existsSync(file) ? statSync(file).size : 0;
-+            this._writeWhole(() => appendFileSync(file, line), () => {
-+                if (existsSync(file))
-+                    truncateSync(file, offset);
-+            });
++            // Opened first: a refusal here wrote nothing, so there is nothing to take back from what stands there.
++            const fd = openSync(file, "a");
++            const offset = fstatSync(fd).size;
++            this._writeWhole(() => {
++                try {
++                    writeFileSync(fd, line);
++                }
++                finally {
++                    closeSync(fd);
++                }
++            }, { file, first: false, offset });
 +            savedEntryListener?.({ entry, file, line, offset });
          }
      }
+-    _appendEntry(entry) {
 +    /**
 +     * A full disk can take part of a write before it refuses it. A new file left behind would refuse the next
 +     * try as already there, and half a line would swallow the line after it and cut off the history before it.
@@ -276,14 +386,112 @@ index af9485d5f5c231c3e685695e58bfbef852b8bb66..f48c86cf65dbf3d597d1601ea9c35ac2
 +        }
 +    }
 +    _undoRefused() {
-+        this.undoRefused?.();
++        const undo = this.undoRefused;
++        if (undo?.first)
++            rmSync(undo.file, { force: true });
++        else if (undo && existsSync(undo.file))
++            truncateSync(undo.file, undo.offset);
 +        this.undoRefused = undefined;
 +    }
-     _appendEntry(entry) {
++    /** Hands `entry` to the message saver; `whenSaved` answers for it until the file holds it. */
++    _persistAside(entry, takeBack) {
++        if (!this.persist || !this.sessionFile || (!this.flushed && !this._hasConversation()))
++            return;
++        const file = this.sessionFile;
++        const first = !this.flushed;
++        const lines = (first ? [...this.fileEntries] : [entry]).map((e) => ({ entry: e, line: `${JSON.stringify(e)}\n` }));
++        let resolve;
++        let reject;
++        const saved = new Promise((done, failed) => {
++            resolve = done;
++            reject = failed;
++        });
++        const { wait } = messageSaver({ file, text: lines.map(({ line }) => line).join(""), first, undo: this.undoRefused }, (outcome) => {
++            this._saving = undefined;
++            this.undoRefused = outcome.undo;
++            try {
++                if (outcome.error)
++                    throw outcome.error;
++                if (this.sessionFile === file)
++                    this.flushed = true;
++                let offset = outcome.offset;
++                for (const { entry, line } of lines) {
++                    savedEntryListener?.({ entry, file, line, offset });
++                    offset += Buffer.byteLength(line);
++                }
++                resolve();
++            }
++            catch (error) {
++                takeBack();
++                reject(error);
++            }
++        });
++        this._saving = { saved, wait };
++    }
++    /** Settles with the save of a message appended `aside`; undefined when the file holds every message. */
++    whenSaved() {
++        return this._saving?.saved;
++    }
++    _appendEntry(entry, aside = false) {
++        if (this._saving) {
++            this._saving.wait();
++            // The message it follows was taken back when its save failed.
++            if (entry.parentId && !this.byId.has(entry.parentId))
++                entry.parentId = this.leafId;
++        }
          const previousLeafId = this.leafId;
          this.fileEntries.push(entry);
+         this.byId.set(entry.id, entry);
+         this.leafId = entry.id;
++        // Keep memory in line with the file: an entry that was not written must not become the
++        // parent of later entries, or the file would hold entries pointing to a missing parent.
++        const takeBack = () => {
++            const at = this.fileEntries.lastIndexOf(entry);
++            if (at !== -1)
++                this.fileEntries.splice(at, 1);
++            this.byId.delete(entry.id);
++            if (this.leafId === entry.id)
++                this.leafId = previousLeafId;
++        };
+         try {
+-            this._persist(entry);
++            if (aside && messageSaver)
++                this._persistAside(entry, takeBack);
++            else
++                this._persist(entry);
+         }
+         catch (error) {
+-            // Keep memory in line with the file: an entry that was not written must not become the
+-            // parent of later entries, or the file would hold entries pointing to a missing parent.
+-            this.fileEntries.pop();
+-            this.byId.delete(entry.id);
+-            this.leafId = previousLeafId;
++            takeBack();
+             throw error;
+         }
+     }
+@@ -864,8 +1007,9 @@ export class SessionManager {
+      * Reason: we want these to be top-level entries in the session, not message session entries,
+      * so it is easier to find them.
+      * These need to be appended via appendCompaction() and appendBranchSummary() methods.
++     * With `aside`, the saver of `saveMessagesWith` writes it and the caller awaits `whenSaved()`.
+      */
+-    appendMessage(message) {
++    appendMessage(message, aside = false) {
+         const entry = {
+             type: "message",
+             id: generateId(this.byId),
+@@ -873,7 +1017,7 @@ export class SessionManager {
+             timestamp: new Date().toISOString(),
+             message,
+         };
+-        this._appendEntry(entry);
++        this._appendEntry(entry, aside);
+         return entry.id;
+     }
+     /** Append a thinking level change as child of current leaf, then advance leaf. Returns entry id. */
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index d5974722c7dad52f9ac83664a43dfc5f06848d3b..0ea83d50bc3218508fe2e110351251127edf6554 100644
+index d5974722c7dad52f9ac83664a43dfc5f06848d3b..1daf0e5681dc846dd85c07d05d2d3bf5d487fb95 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts	
 @@ -18,7 +18,7 @@ export { DefaultPackageManager } from "./core/package-manager.ts";
@@ -291,12 +499,12 @@ index d5974722c7dad52f9ac83664a43dfc5f06848d3b..0ea83d50bc3218508fe2e11035125112
  export { DefaultResourceLoader, loadProjectContextFiles } from "./core/resource-loader.ts";
  export { AgentSessionRuntime, type AgentSessionRuntimeDiagnostic, type AgentSessionServices, type CreateAgentSessionFromServicesOptions, type CreateAgentSessionOptions, type CreateAgentSessionResult, type CreateAgentSessionRuntimeFactory, type CreateAgentSessionRuntimeResult, type CreateAgentSessionServicesOptions, createAgentSession, createAgentSessionFromServices, createAgentSessionRuntime, createAgentSessionServices, createBashTool, createCodingTools, createEditTool, createFindTool, createGrepTool, createLsTool, createPowerShellTool, createReadOnlyTools, createReadTool, createWriteTool, type PromptTemplate, } from "./core/sdk.ts";
 -export { type BranchSummaryEntry, buildContextEntries, buildSessionContext, buildSessionProjection, type CompactionEntry, type ContextEditableContent, type ContextEditEntry, CURRENT_SESSION_VERSION, type CustomEntry, type CustomMessageEntry, type FileEntry, getLatestCompactionEntry, type ModelChangeEntry, migrateSessionEntries, type NewSessionOptions, type ProjectedSessionEntry, parseSessionEntries, type SessionContext, type SessionEntry, type SessionEntryBase, type SessionHeader, type SessionInfo, type SessionInfoEntry, SessionManager, type SessionMessageEntry, type SessionProjection, type SessionTreeNode, sessionEntryToContextMessages, type ThinkingLevelChangeEntry, } from "./core/session-manager.ts";
-+export { type BranchSummaryEntry, buildContextEntries, buildSessionContext, buildSessionProjection, type CompactionEntry, type ContextEditableContent, type ContextEditEntry, CURRENT_SESSION_VERSION, type CustomEntry, type CustomMessageEntry, type FileEntry, getLatestCompactionEntry, type ModelChangeEntry, migrateSessionEntries, type NewSessionOptions, onSavedEntry, type ProjectedSessionEntry, parseSessionEntries, type SessionContext, type SessionEntry, type SessionEntryBase, type SessionHeader, type SessionInfo, type SessionInfoEntry, SessionManager, type SessionMessageEntry, type SessionProjection, type SessionTreeNode, sessionEntryToContextMessages, type ThinkingLevelChangeEntry, } from "./core/session-manager.ts";
++export { type BranchSummaryEntry, buildContextEntries, buildSessionContext, buildSessionProjection, type CompactionEntry, type ContextEditableContent, type ContextEditEntry, CURRENT_SESSION_VERSION, type CustomEntry, type CustomMessageEntry, type FileEntry, getLatestCompactionEntry, type MessageSaver, type ModelChangeEntry, migrateSessionEntries, type NewSessionOptions, onSavedEntry, type ProjectedSessionEntry, parseSessionEntries, type SessionContext, type SessionEntry, type SessionEntryBase, type SessionHeader, type SessionInfo, type SessionInfoEntry, SessionManager, type SessionMessageEntry, type SessionProjection, type SessionTreeNode, saveMessagesWith, sessionEntryToContextMessages, type ThinkingLevelChangeEntry, } from "./core/session-manager.ts";
  export { type CacheWarmingMode, type CompactionModelOverride, type CompactionSettings, type DefaultProjectTrust, type FullscreenExitOutput, type ImageSettings, type PackageSource, type QuietStartup, type RetrySettings, SettingsManager, type SettingsManagerCreateOptions, type TuiMode, } from "./core/settings-manager.ts";
  export { formatSkillsForPrompt, type LoadSkillsFromDirOptions, type LoadSkillsResult, loadSkills, loadSkillsFromDir, type Skill, type SkillFrontmatter, } from "./core/skills.ts";
  export { createSyntheticSourceInfo } from "./core/source-info.ts";
 diff --git a/dist/index.js b/dist/index.js
-index 592c645290d721f2d9ac5b854a1c2b4e9db069eb..dd34f4629ede05c1526430605880b42c581ef9df 100644
+index 592c645290d721f2d9ac5b854a1c2b4e9db069eb..a3453b2ee2ee78cde68518de4aa9c6cffddfbfd6 100644
 --- a/dist/index.js
 +++ b/dist/index.js	
 @@ -20,7 +20,7 @@ export { AgentSessionRuntime,
@@ -304,7 +512,7 @@ index 592c645290d721f2d9ac5b854a1c2b4e9db069eb..dd34f4629ede05c1526430605880b42c
  // Tool factories (for custom cwd)
  createCodingTools, createEditTool, createFindTool, createGrepTool, createLsTool, createPowerShellTool, createReadOnlyTools, createReadTool, createWriteTool, } from "./core/sdk.js";
 -export { buildContextEntries, buildSessionContext, buildSessionProjection, CURRENT_SESSION_VERSION, getLatestCompactionEntry, migrateSessionEntries, parseSessionEntries, SessionManager, sessionEntryToContextMessages, } from "./core/session-manager.js";
-+export { buildContextEntries, buildSessionContext, buildSessionProjection, CURRENT_SESSION_VERSION, getLatestCompactionEntry, migrateSessionEntries, onSavedEntry, parseSessionEntries, SessionManager, sessionEntryToContextMessages, } from "./core/session-manager.js";
++export { buildContextEntries, buildSessionContext, buildSessionProjection, CURRENT_SESSION_VERSION, getLatestCompactionEntry, migrateSessionEntries, onSavedEntry, parseSessionEntries, SessionManager, saveMessagesWith, sessionEntryToContextMessages, } from "./core/session-manager.js";
  export { SettingsManager, } from "./core/settings-manager.js";
  // Skills
  export { formatSkillsForPrompt, loadSkills, loadSkillsFromDir, } from "./core/skills.js";

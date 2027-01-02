@@ -5,6 +5,8 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
+  rmdirSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -22,7 +24,9 @@ import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
+import { holdFile } from "../../../tests/helpers/heldFile";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { smallDisk } from "../../../tests/helpers/smallDisk";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { processRoots } from "../placed/processRoots";
 import { actionKey } from "../policy/actionOrder";
@@ -30,6 +34,7 @@ import type { ActionGateAsk } from "../policy/gateCall";
 import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../session/session";
 import { type BoundTool, bindTools, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
+import { sessionSaveThread } from "../storage/sessionSaveThread";
 import { TASK_OOM_SCORE_ADJ } from "../taskPrograms";
 import { AntigravityOffers } from "./antigravityModels";
 import { ANTIGRAVITY_WINDOWS_SHELL, ANTIGRAVITY_WORDS } from "./antigravitySession";
@@ -1235,3 +1240,156 @@ describe("an Antigravity crewmate", () => {
 async function until(condition: () => boolean): Promise<void> {
   while (!condition()) await new Promise((resolve) => setImmediate(resolve));
 }
+
+// #3070: a disk busy with other programs' writes holds one save for seconds,
+// and the app goes on meanwhile. The issue's terms: whoever waited for a turn
+// finds all of it in the record, and a save that failed is lost to nobody.
+describe("an Antigravity crewmate's record on a disk that holds or refuses a save", () => {
+  const TURNS: AgyScenario = {
+    turns: [[{ say: "Read." }], [{ say: "Rebased." }], [{ say: "Tested." }]],
+  };
+  const THREE_TURNS = [
+    "user: Read the brief.",
+    "assistant: Read.",
+    "user: Rebase the footer fix.",
+    "assistant: Rebased.",
+    "user: Run the tests.",
+    "assistant: Tested.",
+  ];
+  /** Each message's role and words, checking that every entry follows the one before it. */
+  const told = (text: string) => {
+    const [, ...entries] = text
+      .split("\n")
+      .filter(Boolean)
+      .map(
+        (line) =>
+          JSON.parse(line) as {
+            id: string;
+            parentId: string | null;
+            message?: { role: string; content: { text?: string }[] };
+          },
+      );
+    expect(entries.map((entry) => entry.parentId)).toEqual([
+      null,
+      ...entries.slice(0, -1).map((entry) => entry.id),
+    ]);
+    return entries.flatMap(({ message }) =>
+      message ? [`${message.role}: ${message.content.at(-1)?.text}`] : [],
+    );
+  };
+
+  it("goes on with the turn while a save is held, and ends the turn for its owner once the record holds it", async () => {
+    const run = setUp(TURNS);
+    const session = await run.start();
+    await session.prompt("Read the brief.");
+    const held = await holdFile(session.recordPath() as string);
+    try {
+      let ended = false;
+      const turn = session.prompt("Rebase the footer fix.").then(() => {
+        ended = true;
+      });
+      await until(() =>
+        run.events.some((event) => event.type === "turn_closed" && event.text === "Rebased."),
+      );
+      let refreshed = false;
+      const refreshing = Promise.resolve(session.recordPath({ refresh: true })).then(() => {
+        refreshed = true;
+      });
+      let detached = false;
+      const detaching = session.detach().then(() => {
+        detached = true;
+      });
+      for (let tick = 0; tick < 50; tick += 1) await new Promise((next) => setTimeout(next));
+      expect(ended, "the turn's owner waits for its record").toBe(false);
+      expect(refreshed, "a reader that asks for all of it waits").toBe(false);
+      expect(detached, "so does whoever lets go of it").toBe(false);
+      expect(session.isStreaming(), "the turn is not over").toBe(true);
+      await expect(session.prompt("Run the tests.")).rejects.toThrow(ANTIGRAVITY_WORDS.busy);
+      expect(await held.letGo(), "the main thread was free to let the file go").toBe("let go");
+      await Promise.all([turn, refreshing, detaching]);
+      expect(session.isStreaming()).toBe(false);
+      await expect
+        .poll(() => told(held.text()))
+        .toEqual([
+          "user: Read the brief.",
+          "assistant: Read.",
+          "user: Rebase the footer fix.",
+          "assistant: Rebased.",
+        ]);
+    } finally {
+      await held.putBack();
+    }
+  });
+
+  it("reopens a conversation only once the record holds what its last session left to save", async () => {
+    const run = setUp({ ...TURNS, resume: true });
+    const first = await run.start();
+    await first.prompt("Read the brief.");
+    // Another conversation's held save keeps the thread from this one's, whose record stays readable.
+    const other = join(run.recordDir, "other.jsonl");
+    writeFileSync(other, "");
+    const held = await holdFile(other);
+    try {
+      sessionSaveThread().save({ file: other, text: "{}\n" }, () => {});
+      const left = first.prompt("Rebase the footer fix.");
+      await until(() => run.events.filter((event) => event.type === "turn_closed").length === 2);
+      first.dispose();
+      let opened = false;
+      const opening = run.start(first.resume()).then((session) => {
+        opened = true;
+        return session;
+      });
+      await until(() => run.log().some((entry) => entry.method === "session/resume"));
+      for (let tick = 0; tick < 50; tick += 1) await new Promise((next) => setTimeout(next));
+      expect(opened, "the record is read only once all of it is there").toBe(false);
+      expect(await held.letGo()).toBe("let go");
+      const second = await opening;
+      await Promise.all([left, second.prompt("Run the tests.")]);
+      expect(told(readFileSync(second.recordPath() as string, "utf8"))).toHaveLength(6);
+    } finally {
+      await held.putBack();
+    }
+  });
+
+  it("keeps what a failed save could not write, and saves it in its place with the next turn", async () => {
+    const run = setUp(TURNS);
+    const session = await run.start();
+    await session.prompt("Read the brief.");
+    const file = session.recordPath() as string;
+    // No program can append to a folder, whoever it runs as.
+    renameSync(file, `${file}.aside`);
+    mkdirSync(file);
+    await session.prompt("Rebase the footer fix.");
+    rmdirSync(file);
+    renameSync(`${file}.aside`, file);
+    expect(told(readFileSync(file, "utf8"))).toHaveLength(2);
+    expect(run.events.filter((event) => event.type === "turn_failed")).toEqual([]);
+
+    await session.prompt("Run the tests.");
+    expect(told(readFileSync(file, "utf8"))).toEqual(THREE_TURNS);
+  });
+
+  it.each([
+    ["first", 0],
+    ["second", 1],
+  ])("takes back first what the disk kept of a %s turn it refused", async (_, refused) => {
+    const run = setUp(TURNS);
+    const disk = smallDisk(run.recordDir);
+    try {
+      let session: ModelSession | undefined;
+      for (const [turn, words] of [
+        "Read the brief.",
+        "Rebase the footer fix.",
+        "Run the tests.",
+      ].entries()) {
+        if (turn === refused) disk.fill(100, { keepsHalf: true });
+        session ??= await run.start();
+        await session.prompt(words);
+        disk.free();
+      }
+      expect(told(readFileSync(session?.recordPath() as string, "utf8"))).toEqual(THREE_TURNS);
+    } finally {
+      disk.restore();
+    }
+  });
+});

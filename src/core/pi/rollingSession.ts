@@ -71,6 +71,7 @@ import {
 import { SummaryRefusals } from "./summaryRefusals";
 import { summaryCrowded } from "./summaryRoom";
 import { typedWordsBlocks } from "./typedWordsBlocks";
+import { answerUnansweredCalls } from "./unansweredCalls";
 
 /** A rolling session's custom entry recording the contract that served it. */
 export const FIRSTMATE_CONTRACT_ENTRY = "fm-contract";
@@ -303,8 +304,17 @@ export class PiRollingSession implements ModelSession {
     return sessionFile ? { backend: "pi", sessionFile } : undefined;
   }
 
-  recordPath(): string | undefined {
-    return this.session.sessionFile;
+  recordPath(): string | undefined;
+  recordPath(options: { refresh?: boolean }): string | undefined | Promise<string | undefined>;
+  recordPath(options?: { refresh?: boolean }): string | undefined | Promise<string | undefined> {
+    const file = this.session.sessionFile;
+    const saving = options?.refresh ? this.session.sessionManager.whenSaved() : undefined;
+    return saving
+      ? saving.then(
+          () => file,
+          () => file,
+        )
+      : file;
   }
 
   isStreaming(): boolean {
@@ -438,6 +448,7 @@ export class PiRollingSession implements ModelSession {
   }
 
   private async send(text: string, parts: PromptParts): Promise<void> {
+    if (!this.session.isStreaming) this.answerLostCalls();
     const { reserve, roomless } = budgetCustomCompaction(
       this.session,
       compactionNow(this.options.compaction),
@@ -492,6 +503,34 @@ export class PiRollingSession implements ModelSession {
     await this.session.prompt(text, parts ? { source: "rpc", images: parts } : { source: "rpc" });
   }
 
+  /**
+   * Answers the calls whose results the disk refused (`answerUnansweredCalls`):
+   * the save that failed ended their turn with nothing said for them.
+   */
+  private answerLostCalls(): boolean {
+    if (answerUnansweredCalls(this.session.sessionManager) === 0) return false;
+    this.session.refreshContext();
+    // A digest of the messages before the answers says nothing of the ones after.
+    this.servedPrefix.release();
+    return true;
+  }
+
+  /**
+   * Pi goes on in the same prompt after a failed reply when a steer waits, so
+   * the answers go in ahead of that reply, which Pi saves after its listeners.
+   * A disk that refuses them too ends the prompt with its error, as a refused
+   * reply does: no request goes out with the call unanswered, a waiting steer
+   * stays the owner's, and the next prompt answers the call.
+   */
+  private answerBefore(reply: AssistantMessage): void {
+    try {
+      if (this.answerLostCalls()) this.session.agent.state.messages.push(reply);
+    } catch (error) {
+      this.session.refreshContext();
+      throw error;
+    }
+  }
+
   private lastReply(): AssistantMessage | undefined {
     return this.lastAssistant;
   }
@@ -521,6 +560,8 @@ export class PiRollingSession implements ModelSession {
   async cutForLateTurn(): Promise<boolean> {
     const open = () => !this.disposed && !this.promptOpen && !this.session.isStreaming;
     if (this.cut || !open()) return false;
+    // Pi's edits would otherwise stand between a lost call and its answer.
+    this.answerLostCalls();
     const cutting = cutPiConversation(this.session, open);
     // `dispose` waits for it, so nothing is written once the file is another session's.
     const finished = cutting.then(
@@ -972,7 +1013,11 @@ export class PiRollingSession implements ModelSession {
     this.servedPrefix.release();
     this.options.shellCalls?.close();
     this.session.dispose();
-    this.markClosed();
+    // A run let go of can leave its last message on the way to disk, and the store is free only after it.
+    const saving = this.session.sessionManager.whenSaved();
+    if (saving)
+      background.start("close-saved-session", saving.then(this.markClosed, this.markClosed));
+    else this.markClosed();
   }
 
   closed(): Promise<void> {
@@ -1012,6 +1057,8 @@ export class PiRollingSession implements ModelSession {
       this.noteServed(event);
       const message = (event as { message?: AssistantMessage }).message;
       if (message?.role === "assistant") {
+        if (message.stopReason === "error" || message.stopReason === "aborted")
+          this.answerBefore(message);
         this.lastAssistant = message;
         this.noteOrdinary(message);
         if (this.cut && message.stopReason !== "error" && message.stopReason !== "aborted") {
@@ -1126,7 +1173,7 @@ export class PiRollingSession implements ModelSession {
    * A user message reached the model's context. Agent state already holds
    * it and Pi persists it right after the listeners, so the tree's current
    * leaf is the entry it follows, and its read names the entry Pi saved it
-   * as once the listeners return. A save that failed stops the prompt
+   * as once the file holds that entry. A save that failed stops the prompt
    * before its model request, so it reads nothing: the input never
    * reached the model. The first
    * one of a prompt is the prompt itself; later ones are steers queued into
@@ -1156,14 +1203,23 @@ export class PiRollingSession implements ModelSession {
         .getEntries()
         .find((entry) => entry.type === "message" && entry.message === message);
       if (!saved) return;
-      for (const listener of this.readListeners) {
-        listener({
-          type: "input_read",
-          textSha256: item.textSha256,
-          entry: `id:${manager.getSessionId()}/${saved.id}`,
-          ...(order ? { order } : {}),
-        });
-      }
+      const tellRead = () => {
+        for (const listener of this.readListeners) {
+          listener({
+            type: "input_read",
+            textSha256: item.textSha256,
+            entry: `id:${manager.getSessionId()}/${saved.id}`,
+            ...(order ? { order } : {}),
+          });
+        }
+      };
+      const saving = manager.whenSaved();
+      if (saving)
+        background.start(
+          "tell-saved-input-read",
+          saving.then(tellRead, () => {}),
+        );
+      else tellRead();
     });
   }
 }

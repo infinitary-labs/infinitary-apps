@@ -87,7 +87,7 @@ import Testing
     @Test func aSettingsPressBehindAnotherWaitsItsTurnAndIsNeverSentAfterADrop() async throws {
         let computer = Computer(), session = try await joined(computer)
         defer { session.stop() }
-        let settings = PhoneSettings(session: session, script: nil)
+        let settings = PhoneSettings(session: session, words: nil)
         let first = Task { await settings.configure("phone-website", .object(["rigor": .string("reviewed")])) }
         try await wait("The first press never left") { computer.asked.count == 1 }
         let second = Task { await settings.configure("phone-website", .object(["autonomy": .bool(true)])) }
@@ -104,7 +104,7 @@ import Testing
     @Test func aSettingsPressMadeWhileReconnectingSaysWhyItWasRefused() async throws {
         let computer = Computer(), session = try await joined(computer)
         defer { session.stop() }
-        let settings = PhoneSettings(session: session, script: nil)
+        let settings = PhoneSettings(session: session, words: nil)
         computer.cancel(with: .goingAway, reason: nil)
         try await wait("The phone never saw the drop") { !session.canChange }
         await settings.setRule("rule-friday", "resume")

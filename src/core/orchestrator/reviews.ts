@@ -1060,7 +1060,7 @@ export class Reviews {
           needsFirstmate: ask,
           ...(reviewed ? { reviewed } : {}),
         },
-        builder.id,
+        builderTask.id,
       );
     // The typed review record on the turn's report is the verdict
     // (INF-1875). A report without one states nothing (captain ruling,

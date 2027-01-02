@@ -232,11 +232,11 @@ export const CLAUDE_SEAT_ENV = {
 } as const;
 
 /**
- * The client's own limits on a silent reply, five minutes by default, set past
- * the seat's request bound (`clientSilenceMs`): at its own the client sends the
- * request again, and the bound would start over with it. The first sets every
- * such limit of a current client, the second turns off an older one's limit on
- * the reply's body.
+ * The client's own limits on a silent reply, three to five minutes by default,
+ * set past the seat's request bound (`clientSilenceMs`): at its own the client
+ * sends the request again, and the bound would start over with it. The first
+ * sets every such limit of a current client, the second turns off an older
+ * one's limit on the reply's body.
  */
 function seatSilenceEnv(spec: SessionSpec): Record<string, string> {
   const ms = clientSilenceMs(spec.bounds);

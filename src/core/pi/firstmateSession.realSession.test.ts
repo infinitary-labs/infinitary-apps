@@ -217,7 +217,7 @@ describe("the Pi seat's production contract", () => {
         enabled: true,
         maxRetries: 2,
         // Past the last tick at which the watched bound cuts a silent request.
-        provider: { timeoutMs: FIRSTMATE_REQUEST_TIMEOUT_MS + 2 * TICK_PERIOD_MS },
+        provider: { timeoutMs: 420_000 },
       },
       defaultThinkingLevel: FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
     });

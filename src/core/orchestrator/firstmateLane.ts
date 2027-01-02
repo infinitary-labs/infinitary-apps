@@ -163,7 +163,8 @@ export class FirstmateLane {
    * The due rows one turn takes; a captain's live message carries the same
    * ones. Why the last turn stopped is the newest row and goes first, so the
    * turn's limit never leaves it for a later turn, when "your last turn" is
-   * another one.
+   * another one. The captain's own words are chosen before older wakes for
+   * the same reason, and read in the lane's order.
    */
   rowsForTurn(): InboxRow[] {
     // SQLite reads a negative limit as none: a row behind any number of waiting ones is found.
@@ -171,7 +172,15 @@ export class FirstmateLane {
       limit: -1,
     });
     const first = [...rows.filter(tellsLastStop), ...rows.filter((row) => !tellsLastStop(row))];
-    return turnRows(first, (row) => this.standing(row) === "waits", this.reportHold?.count);
+    const chosenFirst = (row: InboxRow) => tellsLastStop(row) || row.origin === "captain";
+    const taken = new Set(
+      turnRows(
+        [...first.filter(chosenFirst), ...first.filter((row) => !chosenFirst(row))],
+        (row) => this.standing(row) === "waits",
+        this.reportHold?.count,
+      ),
+    );
+    return first.filter((row) => taken.has(row));
   }
 
   /**

@@ -626,7 +626,7 @@ The rule is `src/core/orchestrator/routineWakes.ts`; `FirstmateLane` reads it fo
 - **At once means at once.**
   Each row is due on its own and the earliest wins (`laneDue`), so a waiting report never moves another row's time.
   The lane reads every pending row, and a turn takes at most twenty: when more wait, both sorts have a share (`turnRows`), so neither keeps the other out.
-  The line saying why the last turn stopped is taken first, however many wait.
+  The line saying why the last turn stopped and the captain's own words are taken first, however many wait.
 - **Restarts and retries.**
   The wait is kept nowhere but in the row's age and this process's own last turn.
   A row recorded before the app opened, or one a turn took and gave back, has had its wait and goes at once.

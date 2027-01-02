@@ -232,6 +232,23 @@ describe("the first mate's lane waits out an outage as one", () => {
     expect(t.computer.checks).toBe(after);
   });
 
+  it("sends a message kept through an outage with the first request, however many older wakes wait", async () => {
+    const t = triesInstall();
+    await t.say("one");
+    await t.fail(NO_CONNECTION);
+    for (let n = 1; n <= 25; n += 1) await t.wake(`older check ${n}.`);
+    t.computer.offline = true;
+    await t.awake(MIN);
+    await t.say("which harbor is next?");
+    expect(t.prompts()).toHaveLength(1);
+    t.computer.offline = false;
+    await t.awake(MIN);
+    expect(t.prompts()).toHaveLength(2);
+    expect(t.prompts()[1]).toContain("which harbor is next?");
+    expect(t.prompts()[1]).toContain("older check 1.");
+    expect(t.prompts()[1]).not.toContain("older check 25.");
+  });
+
   it("brings no try forward sooner than 90 seconds, nor for a check that never failed", async () => {
     const t = triesInstall({ offline: true });
     await t.say("one");

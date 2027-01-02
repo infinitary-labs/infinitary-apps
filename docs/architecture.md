@@ -1378,7 +1378,11 @@ Rule 1 says sign in once, and the Claude Keychain grant is the one extra ask.
 Two things kept turning that into a repeat ask on a Mac whose Claude login lives **only** in the Keychain - no `.credentials.json` sidecar to fall back to, which is the ordinary case.
 
 - **The credential is remembered in memory** (`credentialCache`, `src/core/claude/claudeQuota.ts`), per config root, keyed to observable store identity and retained through advisory access expiry.
-  The identity is the account UUID plus config-file path and mtime when available, with the Keychain item's modification date covering a Keychain-only login; an external account rotation therefore invalidates the cache without spending a Keychain VALUE read on every unchanged tick.
+  The identity is the config's account and organization UUIDs and its path when available,
+  plus the Keychain item's modification date,
+  which every write of a login moves;
+  an external account rotation therefore invalidates the cache without spending a Keychain VALUE read on every unchanged tick.
+  The config file's own modification date is left out, because the client saves that file as sessions run.
   Claude Code's account config lookup gives `<config_home>/.config.json` legacy precedence, then uses `(CLAUDE_CONFIG_DIR || HOME)/.claude.json` - not `~/.claude/.claude.json`.
   Without the cache every quota tick - five minutes, plus window focus, resume and startup - spent its own VALUE read, so a grant that did not stick bought exactly one measurement and the meter failed again inside the same launch.
   The credential is never persisted, logged, or sent across the preload boundary.

@@ -957,6 +957,7 @@ describe("a first mate started by a command, controlled from another computer", 
     });
     await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
     return {
+      viewer,
       desktop,
       leave: () => {
         detach();
@@ -964,6 +965,29 @@ describe("a first mate started by a command, controlled from another computer", 
       },
     };
   };
+
+  // Outside issue #2806: the window beside a command's first mate is someone at
+  // that computer, so its readings are not taken as unattended ones.
+  it("counts someone at home by this computer's window, never by a paired one", async () => {
+    const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
+    await connection.settled();
+    const view = await connectClient(
+      await claimLink(link, { ...AT_FIRST_LAUNCH, name: "MacBook Pro" }),
+    );
+    await view.invoke("inf:window:someone-here", [true]);
+    expect(core.services.someoneHere.atHome()).toBe(false);
+
+    const { viewer, leave } = await ownWindow();
+    await core.dispatch("inf:window:someone-here", [true], { kind: "captain" }, viewer);
+    expect(core.services.someoneHere.atHome()).toBe(true);
+    await core.dispatch("inf:window:someone-here", [false], { kind: "captain" }, viewer);
+    expect(core.services.someoneHere.atHome()).toBe(false);
+
+    await core.dispatch("inf:window:someone-here", [true], { kind: "captain" }, viewer);
+    leave();
+    expect(core.services.someoneHere.atHome()).toBe(false);
+    view.close();
+  });
 
   // The captain's answer on the plan for the window opened beside a first
   // mate a command started (dock=split): "The first mate keeps Show in Dock

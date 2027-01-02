@@ -57,6 +57,7 @@ import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
 import { modelHandlers } from "./dispatcher/modelHandlers";
+import { answerOwnWindowHere } from "./dispatcher/ownWindowHandlers";
 import {
   answerBrowserFrames,
   answerBrowserPush,
@@ -95,7 +96,6 @@ import type { SignInReturns } from "./signInReturns";
 import { SilencesHeard } from "./silence/heard";
 import { standbyHandlers } from "./standby/handlers";
 import type { Standbys } from "./standby/wiring";
-import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { DeviceTailscaleHub } from "./tailscale/deviceTailscale";
 import { recentFeed } from "./tasks/taskFeed";
 import { taskRowChannels } from "./tasks/taskRowChannels";
@@ -1049,19 +1049,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return answerBrowserPush(services, channel, rawArgs, viewer);
     const watched = browserViews.answer(channel, rawArgs, viewer);
     if (watched) return watched;
-    if (channel === "inf:own-window:here") {
-      parseInvokeRequest("inf:own-window:here", rawArgs);
-      if (ownWindow) {
-        ownWindow.here(viewer);
-        // What the system starts at login, remembered in the folder as the
-        // window reads it, each time it opens (storage/startAtLoginRecord.ts).
-        void startAtLogin().then(
-          (enabled) => recordStartAtLogin(services.paths.userData, enabled),
-          () => {},
-        );
-      }
-      return { ok: true };
-    }
+    if (channel === "inf:own-window:here")
+      return answerOwnWindowHere(services, ownWindow, startAtLogin, rawArgs, viewer);
     if (channel === "inf:own-window:unsent-words") {
       const [holds] = parseInvokeRequest("inf:own-window:unsent-words", rawArgs);
       services.unsentWords.hear(viewer, holds);

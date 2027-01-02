@@ -16,6 +16,7 @@ export class SomeoneHere {
   /** The phones connected now, which a phone's own notifications never wait for (`any`). */
   private readonly phones = new Set<BrowserViewer>();
   private readonly heard = new WeakSet<BrowserViewer>();
+  private readonly thisComputers = new WeakSet<BrowserViewer>();
   /** The reading of this program's own windows; undefined where it runs none (`own`). */
   private ownWord: boolean | undefined;
   private was = false;
@@ -42,8 +43,20 @@ export class SomeoneHere {
     return this.ownWord !== undefined;
   }
 
+  /**
+   * The window beside a first mate a command started said it is this
+   * computer's own, so its word is about this computer, not another one.
+   */
+  thisComputer(window: BrowserViewer): void {
+    this.thisComputers.add(window);
+  }
+
+  /** Whether someone is at the computer the first mate runs on. */
   atHome(): boolean {
-    return this.ownWord === true;
+    if (this.ownWord) return true;
+    for (const [window, word] of this.words)
+      if (this.thisComputers.has(window) && (word.here ?? word.front)) return true;
+    return false;
   }
 
   any(): boolean {

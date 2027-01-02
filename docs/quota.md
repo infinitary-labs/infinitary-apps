@@ -76,6 +76,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Provider rules that must not regress: model/product windows bound only their own scope (never the account-wide min); a signed-in account with no readable window renders a disclosed detail line, never a silent blank (`GROK_NO_WINDOW_DETAIL` is the Grok case when the meter answers with nothing readable or refuses a live sign-in - it states what happened on that read, never that the credential cannot expose usage).
   On a first mate’s Mac, a paired window’s allowance request or a read with nobody at the Mac first checks whether the app still holds the account’s current Claude sign-in (`heldClaudeLogin`).
   Checking the file or Keychain item’s modification date needs no permission dialog.
+  Someone is at the Mac while the first mate’s own program, or the window opened beside a first mate a command started, says so; a window on another computer never counts.
   With that sign-in the usual web request works even while a session holds the account’s folder.
   Without it, the app asks the installed client for plan usage (`askClaudeUsage`) in that folder instead of reading a new credential.
   This runs no model turn and needs the same exclusive store lease as renewal.
@@ -106,7 +107,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   the allowance is not measured unless the person set an allowance reader ("An allowance reader"),
   and the store is not read for it (`docs/claude-client.md`,
   "Access a company set up").
-  File credentials and the account config are cached by modification date; a Keychain value is cached only when the item reports its modification date, and is invalidated by a changed item or config.
+  File credentials and the account config are cached by modification date;
+  a Keychain value is cached only when the item reports its modification date,
+  and is invalidated by a changed item,
+  or by another account or organization in the config.
+  Saving the config alone keeps it: the client saves that file as sessions run.
   Access expiry alone does not discard a cached value, and concurrent equivalent reads share their work.
   A local Retry that may ask for permission and the reads around the idle renewal bypass the value cache; an explicit permission request never joins a silent read.
   An unreadable result stays stale or degraded, never signed out, and never replaces the last known account label.

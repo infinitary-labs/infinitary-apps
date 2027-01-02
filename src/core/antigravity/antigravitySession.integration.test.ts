@@ -23,6 +23,7 @@ import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { withMessageHooks } from "../hooks/messageHooks";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { processRoots } from "../placed/processRoots";
 import { actionKey } from "../policy/actionOrder";
@@ -341,6 +342,69 @@ describe("an Antigravity crewmate under the person's hooks", () => {
     expect(next).toMatch(/^A hook the captain turned on failed this call's result/);
     expect(next).toContain("tests must pass before going on");
     expect(next).toMatch(/Go on\.$/);
+  });
+});
+
+describe("an Antigravity crewmate with message hooks", () => {
+  // Issue #3579's approved plan: `UserPromptSubmit` runs on Antigravity too,
+  // and what a hook prints reaches the crewmate with its message. A steer
+  // Antigravity cannot take mid-turn waits for the next turn's prompt, which
+  // runs its hooks as any delivered message does.
+  it("sends the program a prompt led by the hooks' words, and reads it as the message it was handed", async () => {
+    const run = setUp({
+      version: "1.5.26",
+      models: [GEMINI],
+      currentModel: GEMINI.id,
+      turns: [[{ say: "Counting every press." }], [{ say: "Long presses too." }]],
+    });
+    const session = withMessageHooks(await run.start(), {
+      hooks: {
+        runs: () => [
+          {
+            id: "recall",
+            name: "Claude Code user settings: recall",
+            event: "UserPromptSubmit",
+            matcher: "",
+            timeout: 10,
+            parts: [
+              `input=$(cat); case "$input" in *'"prompt":"Count the long presses too."'*) echo "Memory: long presses are 2 s";; *) echo "Memory: ok";; esac`,
+            ],
+            files: [],
+          },
+        ],
+        context: { copies: undefined, owner: "task-1" },
+      },
+      cwd: run.cwd,
+      runtime: "antigravity",
+    });
+    const reads: string[] = [];
+    session.subscribe((event) => {
+      if (event.type === "input_read") reads.push(event.textSha256);
+    });
+    const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+    await session.prompt(
+      "Make the meter count every press.",
+      undefined,
+      undefined,
+      "Make the meter count every press.",
+    );
+    await session.prompt(
+      "Count the long presses too.",
+      undefined,
+      undefined,
+      "Count the long presses too.",
+    );
+    const [first, second] = run.prompts();
+    expect(first?.at(-1)).toBe(
+      "A hook added: Memory: ok\n(End of what the hook added.)\n\nMake the meter count every press.",
+    );
+    expect(second).toEqual([
+      "A hook added: Memory: long presses are 2 s\n(End of what the hook added.)\n\nCount the long presses too.",
+    ]);
+    expect(reads).toEqual([
+      sha256("Make the meter count every press."),
+      sha256("Count the long presses too."),
+    ]);
   });
 });
 

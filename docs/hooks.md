@@ -1,8 +1,12 @@
 # Hooks
 
 A person's own hooks hold for crew work on every model: Claude's client, Pi and Antigravity.
-A hook is a command written for Claude Code's hooks, and Infinitary runs it itself at the action gate ([action gate](action-gate.md)), before each crewmate call and after it.
+A hook is a command written for Claude Code's hooks,
+and Infinitary runs it itself at the action gate ([action gate](action-gate.md)),
+before each crewmate call and after it,
+and at each message a crewmate on the computer where the first mate lives gets.
 A hook before a call can stop it, or hold it for the captain's yes; a hook after a call can fail its result, and its words reach the crewmate with that result.
+A hook at a message only adds words: what it prints reaches the crewmate with that message, and nothing it answers holds the message back ("At a message").
 An organization's administrator can set hooks of their own in its policy, which run ahead of the person's on every model, except that on Claude one Claude Code's own managed settings also hold runs under Claude Code's rules ("An organization's hooks", below).
 
 ## The Hooks row
@@ -10,7 +14,8 @@ An organization's administrator can set hooks of their own in its policy, which 
 Settings, General has a Hooks row under Crew actions, off by default (`HooksRow.tsx`).
 Turned on, it lists every hook found, each with:
 
-- when it runs, before or after a call, and which calls it covers on every model, read from its matcher;
+- when it runs, before or after a call or when a crewmate gets a message, and which calls it covers on every model, read from its matcher;
+- for a hook at a message, a line saying it runs only for crewmates on the computer where the first mate lives;
 - its exact command, and each of its `args` in a box of its own;
 - its `if` rule, when it has one, with a line saying Infinitary does not read it;
 - a line naming the first program in it that may run files from the crewmate's working copy,
@@ -26,7 +31,8 @@ Above the list, a line says hooks run on the computer that runs the crewmate, in
 No hook runs until the person presses its Turn on.
 A hook Infinitary does not run is listed as Not run,
 with the reason:
-another event than `PreToolUse` or `PostToolUse` (`Stop`,
+another event than `PreToolUse`,
+`PostToolUse` or `UserPromptSubmit` (`Stop`,
 `SessionStart` and the rest),
 a hook type other than `command`,
 `args` that is not a list of text,
@@ -46,7 +52,7 @@ code given a shell inline whose first command runs such a file,
 as "Kept copies" says;
 with `args`,
 as "What a hook's fields do" says),
-a matcher that is not a regular expression,
+a matcher that is not a regular expression (a `UserPromptSubmit` hook's matcher is not read, as in Claude Code),
 a time limit that is not between 1 second and 10 minutes,
 or more than 64 hooks.
 A hook turned on before its source changed to one Infinitary cannot run shows Changed or Removed,
@@ -64,7 +70,7 @@ An organization's hooks list above the person's under Set by your organization, 
 - The `hooks` key of the person's Claude Code user settings, read through the client library's own settings reader, its user tier alone.
   That reader refuses the whole file when one hook's `args` is not a list of text or its `shell` is neither `bash` nor `powershell`, so none of the file's hooks is listed.
 - Each project's `.claude/settings.json` and `.claude/settings.local.json`, read from the project's own folder, never a task's working copy; a project's hook covers only that project's tasks.
-- Hooks written in the row's Add a hook form, kept in Settings.
+- Hooks written in the row's Add a hook form, kept in Settings: before a call, after a call or when a crewmate gets a message.
 
 A crewmate cannot add, change or turn on a hook: it writes only in its working copy, which is never a source.
 The first mate reads the list through the `hooks` catalog line and says which hooks are on; its offer opens Settings, General, and it never turns one on.
@@ -138,6 +144,7 @@ Beside `args`, `shell` does nothing, as in Claude Code.
 
 Infinitary does not read `if`, the permission rule that narrows a hook to some calls in Claude Code.
 Such a hook runs on every call its matcher covers, its row shows the rule and says so, and a change to the rule alone is not shown as Changed.
+A hook at a message, where Claude Code reads no `if` either, runs as it would without one, and its row does not show the rule.
 
 ## Kept copies
 
@@ -433,6 +440,7 @@ Every source's hooks join, each hook once, and an unreadable source adds none; a
 Infinitary reads them from its own policy, never from Claude Code's settings files.
 
 Each `command` hook at `PreToolUse` or `PostToolUse` runs ahead of the person's hooks at every crewmate call it covers, whether or not Hooks is on (`organizationRuns`, `src/core/hooks/organizationHooks.ts`).
+One at `UserPromptSubmit` is listed as Not run, with a line saying Infinitary runs the organization's hooks only before and after a call, and does nothing.
 It runs as written, with no kept copy, since the administrator installed what it runs: each program the line runs, and each script a shell or interpreter it names runs, is an absolute path, and no word names a file from the project's folder (`organizationCommandProblem`, `src/core/hooks/hookCommand.ts`).
 Infinitary reads there a program at the start of a command, by its own exact name, and what that program runs.
 A script that another program starts is the administrator's to name by its full path, as in `/usr/bin/timeout 5 /usr/bin/python3 /opt/guards/guard.py`.
@@ -490,6 +498,75 @@ After a call, exit 2, `decision: "block"`, `continue: false`, a hook that cannot
 `additionalContext` joins the result's words.
 
 A hook's stop, ask or failed result is a line on the task's timeline, with step `hook`, the hook's source and command, and its answer.
+
+## At a message
+
+A hook at `UserPromptSubmit` runs at each message a crewmate on the computer where the first mate lives gets:
+its task's first one,
+each message delivered as a turn and each message put into a running turn,
+on every model (`withMessageHooks`,
+`src/core/hooks/messageHooks.ts`).
+A crewmate on another computer gets its messages without it, since that computer is sent no such hook ("Where it runs"), and its row in Settings says so.
+It reads Claude Code's input with the message's own words as `prompt` (`promptInput`,
+`src/core/hooks/hookWire.ts`):
+for the first message,
+the person's words and the task's goal;
+for a delivered or running-turn message,
+what it says.
+A notice the app sends a crewmate by itself is such a message,
+such as one that a pull request's checks ended,
+so its words reach the hook too (`laneOwnWords`, `src/core/orchestrator/wakes.ts`).
+The app's words around a message never reach it:
+the instructions and facts a turn carries around a message,
+the notes it adds to one,
+such as a request for a response or a line about its pictures (`ownWords`),
+and the app's own input,
+such as the note after its conversation's older context is folded into a summary,
+which runs no such hook.
+Its matcher is not read, as in Claude Code.
+
+What such a hook prints on exit 0,
+or returns as `additionalContext`,
+leads the message the crewmate reads:
+each hook's words start with `A hook added: ` and end with a line `(End of what the hook added.)`,
+so words of several paragraphs never read as the message's own (`ledBy`).
+The Crewmate tab shows them as a line of their own from the app before the message,
+and the message as its sender's line,
+matched to the conversation's read of it:
+the tab's reader takes the hooks' words apart from the message (`unled`, `src/core/tasks/crewTranscript.ts`).
+Each hook's words are cut at 10,000 characters, as Claude Code cuts them (`HOOK_CONTEXT_MAX`).
+These hooks only add words:
+exit 2,
+`decision: "block"`,
+`continue: false`,
+any other non-zero exit,
+a hook that cannot start and one past its time limit each write a line on the task's timeline,
+with step `hook`,
+the hook's source and command and the moment,
+and the message goes on as it was,
+so no message is held or lost to a hook.
+Inputs reach the crewmate in the order they came: a message waits for the hooks of the one ahead of it.
+The app's own input into a running turn,
+such as the note after a fold,
+goes at once,
+ahead of messages still waiting on their hooks,
+so the turn's next request reads it.
+A message the turn gave back unread returns to the app as it was handed, without the words hooks added.
+A message put into a running turn that still waits on its hooks when the turn ends is given back the same way:
+its hooks end, it is never sent into that turn,
+and the next turn carries it once.
+A stop of the turn, or its let-go, ends the hooks still running, and the message they ran for goes back unread.
+When a stop finds that message is the one the turn started with,
+the task rests as stopped,
+as after a stop before its first message was handed over:
+the message waits until someone sends something,
+and then goes with it (`CrewTurns`, `src/core/orchestrator/crewTurns.ts`).
+After a let-go,
+such as one for its computer's update,
+the message goes again.
+A message put into the running turn goes with the next turn,
+as any message waiting when a turn is stopped does.
+A message hook runs outside the heavy-run line, so a slow one delays each message it runs at, up to its time limit.
 
 ## Where it runs
 
@@ -555,6 +632,7 @@ one without the `organization-hooks` change waits the same way while the task ha
 or a hook that stops its calls until it is turned on again,
 one without `hook-args` while a hook has `args`,
 and one without `hook-programs-in-place` while a hook names a native program.
+A hook at a message is never sent to a computer that runs work, so its crewmates get their messages without it (`hooksNow`).
 An administrator's policy that keeps personal resources off a computer keeps the copies off too, so a covered call stops there.
 
 ## Cost

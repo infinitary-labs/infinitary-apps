@@ -418,6 +418,20 @@ describe("the Hooks list", () => {
     expect(organization.some((row) => "problem" in row)).toBe(false);
   });
 
+  // The first part of issue #3579's change, as the maintainers asked: an
+  // organization's hooks at a message come in a later part, so Settings lists
+  // one as not run and no crewmate runs it.
+  it("lists an organization's hook at a message as not run, and runs it at no message", async () => {
+    const recall = script(installed, "recall.sh", "cat >/dev/null; echo from the organization");
+    const hooks = { UserPromptSubmit: [{ hooks: [{ type: "command", command: recall }] }] };
+    const policy = policyOf([source("/policy.json", { hooks })]);
+    const { organization } = await store({}, () => policy).view();
+    expect(organization).toEqual([
+      expect.objectContaining({ event: "UserPromptSubmit", command: recall, notRun: "event" }),
+    ]);
+    expect(organizationRuns(hooks)).toEqual([]);
+  });
+
   it("shows Claude Code's if rule, which Infinitary does not read, and runs the hook on every call its matcher covers", async () => {
     const guard = script(installed, "guard.sh", "exit 2");
     const policy = policyOf([

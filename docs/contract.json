@@ -179457,7 +179457,8 @@
                       "type": "string",
                       "enum": [
                         "PreToolUse",
-                        "PostToolUse"
+                        "PostToolUse",
+                        "UserPromptSubmit"
                       ]
                     },
                     "matcher": {
@@ -179619,7 +179620,8 @@
                   "type": "string",
                   "enum": [
                     "PreToolUse",
-                    "PostToolUse"
+                    "PostToolUse",
+                    "UserPromptSubmit"
                   ]
                 },
                 "matcher": {
@@ -179885,7 +179887,8 @@
                         "type": "string",
                         "enum": [
                           "PreToolUse",
-                          "PostToolUse"
+                          "PostToolUse",
+                          "UserPromptSubmit"
                         ]
                       },
                       "matcher": {
@@ -180181,7 +180184,8 @@
                       "type": "string",
                       "enum": [
                         "PreToolUse",
-                        "PostToolUse"
+                        "PostToolUse",
+                        "UserPromptSubmit"
                       ]
                     },
                     "matcher": {
@@ -180343,7 +180347,8 @@
                   "type": "string",
                   "enum": [
                     "PreToolUse",
-                    "PostToolUse"
+                    "PostToolUse",
+                    "UserPromptSubmit"
                   ]
                 },
                 "matcher": {
@@ -212730,7 +212735,8 @@
                         "enum": [
                           "deny",
                           "ask",
-                          "fail-result"
+                          "fail-result",
+                          "note"
                         ]
                       },
                       "name": {
@@ -254717,7 +254723,8 @@
                             "type": "string",
                             "enum": [
                               "PreToolUse",
-                              "PostToolUse"
+                              "PostToolUse",
+                              "UserPromptSubmit"
                             ]
                           },
                           "matcher": {
@@ -255259,7 +255266,8 @@
                         "type": "string",
                         "enum": [
                           "PreToolUse",
-                          "PostToolUse"
+                          "PostToolUse",
+                          "UserPromptSubmit"
                         ]
                       },
                       "matcher": {

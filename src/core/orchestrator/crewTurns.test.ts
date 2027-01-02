@@ -35,6 +35,7 @@ import { crewmateHandoverDir } from "../paths";
 import type { CrewMachines } from "../placed/crewMachines";
 import { timeZoneFact } from "../prompts/timeZone";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
+import { laneOrder } from "./crewTurns";
 
 fakeCrewTimersEachTest();
 
@@ -152,6 +153,31 @@ describe("a crewmate's turn, as CrewTurns runs it", () => {
     expect(crewmate.promptCalls[1]).not.toContain("Keep the old totals.");
     expect(h.inbox.inFlight(taskId)).toHaveLength(1);
     expect(h.inbox.pending(taskId)).toEqual([]);
+  });
+
+  // The maintainers' review of issue #3579's first part: only a stop asked for rests a task as
+  // stopped. A turn its client ran by itself whose end never arrived, which the home ends as
+  // unheard with its message unread, sends that message again at once (docs/helper.md).
+  it("sends a message again at once after a turn whose end never arrived left it unread, with nobody sending anything", async () => {
+    const crewmate = fakeCrewmate();
+    const h = setup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Count presses",
+      intent: intentOf("make the meter count every press"),
+    });
+    await tick();
+    await reportTurn(crewmate, taskId, "The meter counts every press.");
+    const prompts = crewmate.promptCalls.length;
+
+    const row = h.inbox.enqueue(taskId, "Count the long presses too.");
+    crewmate.emit({ type: "continuation_started", order: laneOrder([row]) });
+    await tick();
+    crewmate.emit({ type: "continuation_ended", unheard: true, promptUnread: true });
+    await tick();
+
+    expect(crewmate.promptCalls.slice(prompts)).toEqual([
+      expect.stringContaining("Count the long presses too."),
+    ]);
   });
 });
 

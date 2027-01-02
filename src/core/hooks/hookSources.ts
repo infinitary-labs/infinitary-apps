@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   type ApprovedHook,
+  eventReadsMatcher,
   type FoundHook,
   HOOK_COMMAND_MAX,
   HOOK_EVENTS,
@@ -198,7 +199,7 @@ export async function readHooksKey(
                 ? "large-file"
                 : read.unkept
                   ? "working-copy-file"
-                  : !matcherReads(matcher)
+                  : eventReadsMatcher(event) && !matcherReads(matcher)
                     ? "matcher"
                     : limit.notRun;
     const notRunField = notRun === "type" && type === "command" ? form.unread : undefined;

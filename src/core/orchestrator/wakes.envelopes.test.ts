@@ -28,8 +28,10 @@ import { wakeBuiltOn } from "./reportWakes";
 import { computerLeftOutOnce, computerLeftOutWake, systemWaitWake } from "./startWakes";
 import { conversationRestartOnce, conversationRestartWake } from "./turnWakes";
 import {
+  laneOwnWords,
   laneText,
   laneTurnText,
+  ownWords,
   RESTART_REPLAY_NOTE,
   renderWake,
   replyWordsSpan,
@@ -486,5 +488,39 @@ describe("a crewmate lane's rows as one turn", () => {
       facts: { kind: "response-request", requestId: "rq-42", guidance: "Which?" },
     });
     expect(rowAttachments([kept, steer, turn, bare, prose])).toEqual([PICTURE, PICTURE]);
+  });
+});
+
+/**
+ * Issue #3579's approved plan: a crewmate's `UserPromptSubmit` hooks read a
+ * message's own words, and the app's own words never reach them
+ * (docs/hooks.md, "At a message").
+ */
+describe("a message's own words, as its message hooks read them", () => {
+  it("are what the app's carriers wrap, without the response request or the picture line", () => {
+    const carried = {
+      facts: {
+        kind: "response-request" as const,
+        requestId: "rq-41",
+        guidance: {
+          kind: "attachments-kept" as const,
+          guidance: "Sound the north channel as well.",
+          attachments: [PICTURE],
+        },
+      },
+    };
+    expect(renderWake(carried)).toContain("Response requested: rq-41.");
+    expect(ownWords(carried)).toBe("Sound the north channel as well.");
+    expect(ownWords("Rebase onto main and push.")).toBe("Rebase onto main and push.");
+  });
+
+  it("leave out the reasons a lane's turn opens with and a replay's note", () => {
+    const steer = row(1, { text: "Rebase onto main and push." });
+    const resumed = row(2, { facts: { kind: "turn-resumed", stopped: "quit" } });
+    const cut = row(3, { text: "Count the long presses too." }, 1);
+    expect(laneOwnWords([steer, resumed, cut])).toBe(
+      "Rebase onto main and push.\n\nCount the long presses too.",
+    );
+    expect(laneOwnWords([resumed])).toBeUndefined();
   });
 });

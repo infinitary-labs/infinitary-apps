@@ -492,6 +492,10 @@ export type SetupExtras = {
   lineRun?: CrewSupervisorOptions["lineRun"];
   /** A task's administrator policy (docs/managed-policy.md); absent, nothing is turned off. */
   policyOf?: CrewSupervisorOptions["policyOf"];
+  /** The person's and the organization's hooks a task runs (docs/hooks.md); absent, the home runs none. */
+  hooks?: CrewSupervisorOptions["hooks"];
+  /** The home's action gate, which keeps a hook's line on the task's timeline (docs/action-gate.md). */
+  actionGate?: CrewSupervisorOptions["actionGate"];
   moveChangedLine?: CrewSupervisorOptions["moveChangedLine"];
   /** The computers whose followed update is a restart (`Computers.restartingOf`); absent, none. */
   restartingOf?: CrewSupervisorOptions["restartingOf"];
@@ -1002,6 +1006,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.checkCi ? { checkCi: extras.checkCi } : {}),
     ...(extras.runbooks ? { runbooks: extras.runbooks } : {}),
     ...(extras.policyOf ? { policyOf: extras.policyOf } : {}),
+    ...(extras.hooks ? { hooks: extras.hooks } : {}),
+    ...(extras.actionGate ? { actionGate: extras.actionGate } : {}),
     ...(extras.openChange ? { openChange: extras.openChange } : {}),
     ...(extras.completionPresentation
       ? { completionPresentation: extras.completionPresentation }

@@ -1579,3 +1579,19 @@ function closedByWords(facts: { choice?: string; automatic?: true }): string {
     ? `The app closed it by choosing "${facts.choice}" automatically under its Decision cards setting; the captain did not pick it.`
     : `The captain closed it by choosing "${facts.choice}".`;
 }
+
+/**
+ * A brief's own words, as its crewmate's `UserPromptSubmit` hooks read them
+ * (docs/hooks.md, "At a message"): the person's words and the goal, never the
+ * rest the app writes into a brief, such as its standing instructions; the
+ * whole brief for a task with no structured intent.
+ */
+export function briefHookPrompt(
+  record: { intent?: { userWords?: string; goal?: string } | null } | undefined,
+  brief: readonly BriefPart[],
+): string {
+  const own = [record?.intent?.userWords, record?.intent?.goal].flatMap((words) =>
+    words?.trim() ? [words.trim()] : [],
+  );
+  return own.length > 0 ? own.join("\n\n") : briefText(brief);
+}

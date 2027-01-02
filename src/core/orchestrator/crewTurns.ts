@@ -40,7 +40,7 @@ import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
 import { HeldWords } from "./heldWords";
 import { recordInstall } from "./installRecord";
-import { type BriefPart, briefText } from "./intentBrief";
+import { type BriefPart, briefHookPrompt, briefText } from "./intentBrief";
 import { noteQuestionsRead } from "./keepsOpen";
 import { leavesFirst } from "./laneSelection";
 import { outageFailedWake, type SameComputer } from "./outageWakes";
@@ -60,6 +60,7 @@ import { implausibleReport } from "./reportPlausibility";
 import type { ReportSortResult } from "./reportSort";
 import { consentsClosed, filedFacts, ReportSorting } from "./reportSorting";
 import { moveOn, movesNothing, turnBegan } from "./turnMoves";
+import { promptTurn, rowsHookPrompt } from "./turnPrompt";
 import { leavesJobUnsaid, turnEnded } from "./turnTail";
 import { refusedUnread, type ToldPrompt, tellAgain } from "./unreadPrompt";
 import { refusedWrite } from "./unsavedWrites";
@@ -184,7 +185,9 @@ export class CrewTurns {
       this.afterTurn(task);
       return;
     }
-    await this.runTurn(task, briefText(brief), inboxIds, images);
+    await this.runTurn(task, briefText(brief), inboxIds, images, {
+      hookPrompt: briefHookPrompt(this.core.options.tasks.get(task.id), brief),
+    });
   }
 
   /**
@@ -217,7 +220,13 @@ export class CrewTurns {
     text: string,
     inboxIds: number[] = [],
     images?: TurnImage[],
-    options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string } = {},
+    options: {
+      announce?: boolean;
+      rows?: readonly InboxRow[];
+      lead?: string;
+      /** The brief's own words, which its `UserPromptSubmit` hooks read; a turn of `rows` reads theirs. */
+      hookPrompt?: string;
+    } = {},
   ): Promise<void> {
     // Deliveries that waited for one reopened conversation each come here once it opens, and a
     // client can go on by itself as it opens. A session refuses a second prompt, which would close
@@ -269,6 +278,13 @@ export class CrewTurns {
     let laneImages = images;
     if (options.rows?.some((row) => held.has(row.id)))
       ({ text: laneText, images: laneImages } = laneOf(options.rows));
+    // The app's own turn hands its message hooks nothing.
+    const hears = this.core.options.hooks !== undefined;
+    let hookPrompt = options.rows
+      ? rowsHookPrompt(hears, options.rows, held)
+      : hears
+        ? options.hookPrompt
+        : undefined;
     const foldsHeard = this.core.facts.foldsHeard(task.id);
     // Every Persistent turn says the time now, so it is never a held fact.
     const timeBudget = timeBudgetNoteFor(this.core, task.id, task);
@@ -357,6 +373,7 @@ export class CrewTurns {
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
         ({ text: laneText, images: laneImages } = laneOf(rows));
+        hookPrompt = rowsHookPrompt(hears, rows, held);
         ({ served, lane, pending } = compose(directions, computers, timeZone, folders, assignment));
         order = laneOrder(ids);
       }
@@ -398,12 +415,7 @@ export class CrewTurns {
         order,
         readsLater ? taken : undefined,
       );
-      let promptUnread = false;
-      if (task.session?.promptOrJoin)
-        promptUnread = (await task.session.promptOrJoin(served, laneImages, order)) === "unread";
-      else if (laneImages?.length) await task.session?.prompt(served, laneImages, order);
-      else if (order) await task.session?.prompt(served, undefined, order);
-      else await task.session?.prompt(served);
+      const promptUnread = await promptTurn(task.session, served, laneImages, order, hookPrompt);
       needsFolder = false;
       answered = true;
       this.core.facts.yesWaitEnded(task.id);
@@ -415,7 +427,7 @@ export class CrewTurns {
         // A session settles the turn an interrupt cut short (Pi and Claude
         // alike); the interrupt the host asked for is what makes it one.
         const interrupted = task.turn.takeStop();
-        this.turnComplete(task, { interrupted, promptUnread });
+        this.turnComplete(task, { interrupted, stopAsked: interrupted, promptUnread });
       }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
@@ -473,7 +485,7 @@ export class CrewTurns {
       if (task.turn.closing) {
         this.core.sessions.finish(task, "cancelled");
       } else if (task.turn.takeStop()) {
-        this.turnComplete(task, { interrupted: true });
+        this.turnComplete(task, { interrupted: true, stopAsked: true });
       } else if (task.turn.pause) {
         // The update the app stopped it for ended it there: a pause. One
         // its model never took sends its words again.
@@ -698,8 +710,12 @@ export class CrewTurns {
       this.core.unsaved.attempt(task.id, "unheard-line", () => {
         this.core.options.tasks.note(task.id, UNHEARD_END_SAID, { news: true });
       });
-    const interrupted = task.turn.takeStop() || unheard === true;
-    this.turnComplete(task, { interrupted, promptUnread });
+    const stopAsked = task.turn.takeStop();
+    this.turnComplete(task, {
+      interrupted: stopAsked || unheard === true,
+      stopAsked,
+      promptUnread,
+    });
   }
 
   /**
@@ -739,10 +755,7 @@ export class CrewTurns {
    * the first mate then. A report that is not plausible prose is a failed
    * turn, never an outcome.
    */
-  private turnComplete(
-    task: TaskRuntime,
-    options: { interrupted?: boolean; promptUnread?: boolean } = {},
-  ): void {
+  private turnComplete(task: TaskRuntime, options: TurnEnd = {}): void {
     task.unheardSteers = this.unheardSteers(task);
     // A turn the app stopped for its computer's update ends as a pause
     // (`pauseForUpdate`): whatever cut it there is the update, never the
@@ -761,11 +774,7 @@ export class CrewTurns {
    * again from the same turn, so what outlives a rollback - a wake, another
    * owner's count, a broadcast - belongs in what it answers.
    */
-  private endTurn(
-    task: TaskRuntime,
-    options: { interrupted?: boolean; promptUnread?: boolean },
-    paused: TurnPause | undefined,
-  ): () => void {
+  private endTurn(task: TaskRuntime, options: TurnEnd, paused: TurnPause | undefined): () => void {
     this.clearWait(task);
     const placement = this.core.options.tasks.get(task.id)?.placement;
     if (placement)
@@ -1078,7 +1087,11 @@ export class CrewTurns {
       );
     if (paused?.row !== undefined && (report || rowsCarryOn))
       this.core.options.inbox.withdraw([paused.row]);
-    task.turn.rest();
+    // A stop asked for before its session read the prompt, such as one while its message hooks
+    // ran, rests as stopped, as one before the brief was handed over does: its rows wait on the
+    // lane until someone sends something, so the stop is never undone by sending them again. A
+    // turn whose end never arrived was stopped by nobody, and its rows go again at once.
+    task.turn.rest(options.stopAsked && options.promptUnread ? "stopped" : "idle");
     if (report) task.lastCompleteText = report;
     const { tasks, inbox } = this.core.options;
     // The record carries the report (task-system P0): crew_status reads the
@@ -1634,6 +1647,13 @@ export class CrewTurns {
     for (const resolve of waiters) resolve();
   }
 }
+
+/**
+ * How a turn ended: `interrupted` when it was cut short, by a stop or an end
+ * that never arrived; `stopAsked` only for a stop someone asked for
+ * (`CrewTurn.takeStop`); `promptUnread` when its session never read its prompt.
+ */
+type TurnEnd = { interrupted?: boolean; stopAsked?: boolean; promptUnread?: boolean };
 
 /**
  * The order one delivery of lane rows is, for a conversation on another

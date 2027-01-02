@@ -1,5 +1,6 @@
 import {
   type ApprovedHook,
+  eventReadsMatcher,
   type FoundHook,
   HOOK_TIMEOUT_DEFAULT_SECONDS,
   HOOK_TIMEOUT_MAX_SECONDS,
@@ -9,6 +10,7 @@ import {
   type HooksChange,
   type HooksView,
   hookRowState,
+  isMessageHookEvent,
   type OrganizationHookRow,
 } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
@@ -17,7 +19,8 @@ import { followPolicyChanges } from "../app/followPolicy";
 import { Badge, type BadgeTone, Button, Input, Switch, WorkingMark } from "../design";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import {
-  hookCallsWords,
+  hookAddsWordsOnly,
+  hookCoversWords,
   hookFieldWords,
   hookNotRunWords,
   hookSourceWords,
@@ -54,7 +57,8 @@ const drawOff = (id: string) =>
 
 /**
  * Settings → General's Hooks (docs/hooks.md): the person's own Claude Code
- * hooks, run before and after each crewmate call on every model. Off by
+ * hooks, run before and after each crewmate call, and at each message a
+ * crewmate on the home gets, on every model. Off by
  * default; turned on, it lists every hook found with exactly what would run
  * - when, which calls, the command, each file it names with its
  * fingerprint, its time limit and where it was found - and none runs until
@@ -215,10 +219,7 @@ function OrganizationHooks({ rows }: { rows: readonly OrganizationHookRow[] }) {
             >
               {row.notRun === "event"
                 ? hookWhenWords(row.event)
-                : m.settingsHooksWhenCalls({
-                    when: hookWhenWords(row.event),
-                    calls: hookCallsWords(row.problem === "matcher" ? "" : row.matcher),
-                  })}
+                : hookCoversWords(row.event, row.problem === "matcher" ? "" : row.matcher)}
             </div>
             {row.notRun ? (
               <Badge tone="neutral">{m.settingsHooksStateNotRun()}</Badge>
@@ -230,7 +231,13 @@ function OrganizationHooks({ rows }: { rows: readonly OrganizationHookRow[] }) {
               </Badge>
             )}
           </div>
-          {row.notRun ? <div style={QUIET}>{hookNotRunWords(row.notRun)}</div> : null}
+          {row.notRun ? (
+            <div style={QUIET}>
+              {row.notRun === "event" && isMessageHookEvent(row.event)
+                ? m.settingsHooksNotRunOrganizationMessage()
+                : hookNotRunWords(row.notRun)}
+            </div>
+          ) : null}
           {row.problem ? (
             <div style={QUIET}>{organizationProblemWords(row.problemField ?? row.problem)}</div>
           ) : null}
@@ -421,10 +428,7 @@ export function HookEntry({
           <div style={{ fontSize: "var(--text-base)", color: "var(--fg-1)" }}>
             {hook.notRun === "event"
               ? hookWhenWords(hook.event)
-              : m.settingsHooksWhenCalls({
-                  when: hookWhenWords(hook.event),
-                  calls: hookCallsWords(hook.matcher),
-                })}
+              : hookCoversWords(hook.event, hook.matcher)}
           </div>
           <div style={QUIET}>
             {hook.origin
@@ -479,7 +483,14 @@ export function HookEntry({
           {hook.notRunField ? hookFieldWords(hook.notRunField) : hookNotRunWords(hook.notRun)}
         </div>
       ) : null}
-      {hook.if !== undefined && !hook.notRun ? <IfIgnored rule={hook.if} /> : null}
+      {hook.if !== undefined && !hook.notRun && !hookAddsWordsOnly(hook.event) ? (
+        <IfIgnored rule={hook.if} />
+      ) : null}
+      {isMessageHookEvent(hook.event) && !hook.notRun ? (
+        <div style={QUIET} data-hook-message-here="">
+          {m.settingsHooksMessageHere()}
+        </div>
+      ) : null}
       {hook.mayRun !== undefined ? (
         <div style={QUIET} data-hook-may-run="">
           {m.settingsHooksMayRun({ program: hook.mayRun })}
@@ -499,20 +510,40 @@ export function HookEntry({
  * want of a copy (`stops`) or once a program it runs changed (`stopsCalls`).
  */
 function approvedWords({ hook, state, approved, stops, stopsCalls }: HookRow): string {
-  if (approved?.fieldMissed) return m.settingsHooksFieldMissedNote({ field: approved.fieldMissed });
+  // A hook at a message covers no calls: a copy that cannot run adds nothing instead.
+  const words = approved && hookAddsWordsOnly(approved.event) ? MESSAGE_NOTES : CALL_NOTES;
+  if (approved?.fieldMissed) return words.fieldMissed({ field: approved.fieldMissed });
   if (state === "removed") {
-    if (stops) return m.settingsHooksStopsOffNote();
-    return stopsCalls ? m.settingsHooksRemovedProgramNote() : m.settingsHooksRemovedNote();
+    if (stops) return words.stopsOff();
+    return stopsCalls ? words.removedProgram() : m.settingsHooksRemovedNote();
   }
   if (!hook.notRun) {
-    if (stops) return m.settingsHooksStopsNote();
-    return stopsCalls ? m.settingsHooksProgramChangedNote() : m.settingsHooksChangedNote();
+    if (stops) return words.stops();
+    return stopsCalls ? words.programChanged() : m.settingsHooksChangedNote();
   }
-  if (!stops) return stopsCalls ? m.settingsHooksKeptProgramNote() : m.settingsHooksKeptNote();
-  return hook.notRun === "working-copy-file"
-    ? m.settingsHooksStopsPathNote()
-    : m.settingsHooksStopsOffNote();
+  if (!stops) return stopsCalls ? words.keptProgram() : m.settingsHooksKeptNote();
+  return hook.notRun === "working-copy-file" ? words.stopsPath() : words.stopsOff();
 }
+
+/** What an approved copy that cannot run does, for a hook at a call and for one at a message. */
+const CALL_NOTES = {
+  fieldMissed: m.settingsHooksFieldMissedNote,
+  stopsOff: m.settingsHooksStopsOffNote,
+  removedProgram: m.settingsHooksRemovedProgramNote,
+  stops: m.settingsHooksStopsNote,
+  programChanged: m.settingsHooksProgramChangedNote,
+  keptProgram: m.settingsHooksKeptProgramNote,
+  stopsPath: m.settingsHooksStopsPathNote,
+};
+const MESSAGE_NOTES: typeof CALL_NOTES = {
+  fieldMissed: m.settingsHooksFieldMissedMessageNote,
+  stopsOff: m.settingsHooksStopsOffMessageNote,
+  removedProgram: m.settingsHooksRemovedProgramMessageNote,
+  stops: m.settingsHooksStopsMessageNote,
+  programChanged: m.settingsHooksProgramChangedMessageNote,
+  keptProgram: m.settingsHooksKeptProgramMessageNote,
+  stopsPath: m.settingsHooksStopsPathMessageNote,
+};
 
 /** What the person turned on, while its source changed or went, with what it does now. */
 function ApprovedCopy({ row, approved }: { row: HookRow; approved: ApprovedHook }) {
@@ -563,7 +594,7 @@ function WriteHook({
       kind: "write",
       hook: {
         event,
-        matcher: matcher.trim(),
+        matcher: eventReadsMatcher(event) ? matcher.trim() : "",
         command: command.trim(),
         ...(seconds !== undefined ? { timeout: seconds } : {}),
       },
@@ -599,18 +630,25 @@ function WriteHook({
         >
           <option value="PreToolUse">{m.settingsHooksBefore()}</option>
           <option value="PostToolUse">{m.settingsHooksAfter()}</option>
+          <option value="UserPromptSubmit">{m.settingsHooksMessage()}</option>
         </select>
       </label>
-      <label style={QUIET} htmlFor={`${ids}-matcher`}>
-        {m.settingsHooksWriteMatcher()}
-        <Input
-          id={`${ids}-matcher`}
-          mono
-          value={matcher}
-          onChange={(each) => setMatcher(each.target.value)}
-          onSend={add}
-        />
-      </label>
+      {event === "UserPromptSubmit" ? (
+        <div style={QUIET} data-hooks-write-note="">
+          {`${m.settingsHooksWriteMessage()} ${m.settingsHooksMessageHere()}`}
+        </div>
+      ) : (
+        <label style={QUIET} htmlFor={`${ids}-matcher`}>
+          {m.settingsHooksWriteMatcher()}
+          <Input
+            id={`${ids}-matcher`}
+            mono
+            value={matcher}
+            onChange={(each) => setMatcher(each.target.value)}
+            onSend={add}
+          />
+        </label>
+      )}
       <label style={QUIET} htmlFor={`${ids}-command`}>
         {m.settingsHooksWriteCommand()}
         <Input

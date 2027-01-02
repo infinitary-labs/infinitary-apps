@@ -40,7 +40,7 @@ export async function gateCall(
 ): Promise<LocalVerdict> {
   const key = actionKey(action);
   const hook =
-    action.hook && action.hook.answer !== "fail-result"
+    action.hook && (action.hook.answer === "deny" || action.hook.answer === "ask")
       ? { answer: action.hook.answer, words: action.hook.words }
       : undefined;
   if (changes && hook?.answer !== "deny") return { run: false, step: "text", key, text: changes };

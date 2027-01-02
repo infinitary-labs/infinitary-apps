@@ -25,6 +25,7 @@ import {
   contractChange,
 } from "../connection/contractChanges";
 import { containedOpen, withCloneCommits } from "../environments/containedOpen";
+import { withMessageHooks } from "../hooks/messageHooks";
 import { containedFolders, crewmateSessionsDir } from "../paths";
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
 import { parseAccountKey } from "../placed/placedAccounts";
@@ -374,7 +375,18 @@ export class CrewSessions {
     spec.projectFilesSkipped = (files) => noteSkippedProjectFiles(this.core, task.id, files);
     spec.runbookSkillsUnstaged = (reason) => noteUnstagedRunbookSkills(this.core, task.id, reason);
     beforeOpen?.(spec.model);
-    const session = await factory.open(await opening());
+    const fresh = await factory.open(await opening());
+    // Message hooks run only for a crewmate here (docs/hooks.md, "At a message"); another
+    // computer is sent none (`hooksNow`).
+    const session =
+      crewmate.machineId === LOCAL_MACHINE_ID && spec.hooks
+        ? withMessageHooks(fresh, {
+            hooks: spec.hooks,
+            cwd: spec.cwd,
+            runtime: binding.backend,
+            ...(spec.actionGate ? { ask: spec.actionGate } : {}),
+          })
+        : fresh;
     if (spec.personalResources)
       await notePersonalRead(this.core, task.id, crewmate.machineId, !spec.noClaudePluginSkills);
     // Unopenable: the backend could not take the recorded conversation, or

@@ -1,0 +1,11 @@
+reviewed ar/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed de/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed es/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed fr/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed ja/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed ko/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed pt-br/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed ru/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed vi/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed zh-hans/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749
+reviewed zh-hant/settings.md #general read=5bdc1128c33d760d lines=6a99a260,96ea44f7,b0f63f79,9a269749

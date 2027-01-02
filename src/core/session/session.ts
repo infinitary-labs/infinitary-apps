@@ -439,7 +439,8 @@ export type SessionSpec = {
   actionGate?: import("../policy/gateCall").ActionGateAsk;
   /**
    * The person's turned-on hooks for this task (docs/hooks.md), which every
-   * runtime runs at its gate before and after each call; absent while Hooks
+   * runtime runs at its gate before and after each call, and the home at
+   * each message to a crewmate on it (`withMessageHooks`); absent while Hooks
    * is off. A runtime fills the session's own id and record.
    */
   hooks?: Omit<import("../hooks/hookStep").CrewHooks, "sessionId" | "transcriptPath">;
@@ -629,8 +630,11 @@ export type ModelSession = {
    * `order` is the durable id of what this prompt delivers - its owner's
    * lane rows - so a conversation held on another computer starts it once
    * however often it is asked (src/core/placed/); a session here ignores it.
+   * `hookPrompt` is the message's own words, which a crewmate's
+   * `UserPromptSubmit` hooks read (`withMessageHooks`, docs/hooks.md); a
+   * backend ignores it, and an input that names none runs no such hook.
    */
-  prompt(text: string, images?: SessionImage[], order?: string): Promise<void>;
+  prompt(text: string, images?: SessionImage[], order?: string, hookPrompt?: string): Promise<void>;
   /**
    * A session on another computer: a prompt is taken only once its read (`input_read`) names the
    * prompt's order, since that computer answers a prompt an update stopped before its model too. A
@@ -649,9 +653,10 @@ export type ModelSession = {
     text: string,
     images?: SessionImage[],
     order?: string,
+    hookPrompt?: string,
   ): Promise<undefined | "unread">;
-  /** Into the running turn at its next step; a one-shot rejects. `order` as for `prompt`. */
-  steer(text: string, images?: SessionImage[], order?: string): Promise<void>;
+  /** Into the running turn at its next step; a one-shot rejects. `order` and `hookPrompt` as for `prompt`. */
+  steer(text: string, images?: SessionImage[], order?: string, hookPrompt?: string): Promise<void>;
   /**
    * The app's own input that must reach the turn's next request, ahead of
    * the steers still queued, which keep their order: the first mate's

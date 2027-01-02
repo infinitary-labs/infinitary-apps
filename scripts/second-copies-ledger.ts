@@ -96,7 +96,7 @@ export const LEDGER: Ledger = {
       stands("older", "a computer takes hand-over files and source files only where its contract lists the change that adds them", 2),
     ],
     "src/core/orchestrator/crewSessions.ts": [
-      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 15),
+      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 16),
       stands("older", "a crewmate is told of the app's own search tool, a story's sections and the written-out story only where its computer's contract has the change that adds each", 1),
       stands("link", "a moved task's new conversation is told what the crossing map leaves on the computer it left, which reads whether it left this Mac", 1),
       stands("older", "a computer sends Persistent only where its contract lists the change that adds it, so another computer's version is weighed before its conversation opens", 1),

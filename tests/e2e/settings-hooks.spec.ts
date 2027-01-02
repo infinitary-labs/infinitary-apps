@@ -1,10 +1,15 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { userHookScript, userHooksHome, writeUserHookScript } from "./hooksFixtures";
+import {
+  organizationHooksPolicy,
+  userHookScript,
+  userHooksHome,
+  writeUserHookScript,
+} from "./hooksFixtures";
 import { launchApp } from "./launch";
 import { settingRow, settingsSection } from "./settings";
-import { pressKey, pressWindowKey } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
 // INF-11292's approved plan, part personal-hooks, from outside request #422:
 // Settings, General's Hooks row is off by default; turned on, it lists each
@@ -103,6 +108,96 @@ test("Hooks lists exactly what would run, runs nothing until Turn on, and shows 
       await expect.poll(async () => (await pre())?.state).toBe("on");
       expect((await pre())?.approved).toBeUndefined();
       expect((await pre())?.hook.files[0]?.sha256).not.toBe(before);
+    });
+  } finally {
+    await app.close();
+  }
+});
+
+// Issue #3579's approved plan, in the first part the maintainers asked for:
+// the Hooks row and its Turn on stay as they are for a hook at a message,
+// which lists to turn on rather than as not run, and Add a hook offers it;
+// Settings says plainly what does not run yet - a hook as a conversation
+// opens, an organization's hook at a message, and a message hook for a
+// crewmate on another computer.
+test("Hooks lists a message hook to turn on, says what does not run yet, and Add a hook offers a message", async () => {
+  const app = await launchApp({
+    withMockProvider: true,
+    env: {
+      INFINITARY_MANAGED_POLICY_DIR: organizationHooksPolicy({
+        UserPromptSubmit: [{ hooks: [{ type: "command", command: "/opt/company/recall" }] }],
+      }),
+    },
+    prepareHome: userHooksHome(() => ({
+      UserPromptSubmit: [
+        { hooks: [{ type: "command", command: "/usr/local/bin/recall --brief" }] },
+      ],
+      SessionStart: [
+        {
+          matcher: "startup|resume",
+          hooks: [{ type: "command", command: "/usr/local/bin/recall --open" }],
+        },
+      ],
+    })),
+  });
+  try {
+    const { page } = app;
+    const row = settingRow(page, "hooks");
+    const entry = (command: string) => row.locator("[data-hook]").filter({ hasText: command });
+    const message = entry("/usr/local/bin/recall --brief");
+    const opening = entry("/usr/local/bin/recall --open");
+    const organization = row
+      .locator("[data-organization-hook]")
+      .filter({ hasText: "/opt/company/recall" });
+
+    await test.step("the message hook lists off with its moment and where it runs; the others as not run", async () => {
+      await openGeneral(page, app.app);
+      await pressKey(row.getByRole("switch", { name: m.settingsHooks() }), "Space");
+      await expect(message).toHaveAttribute("data-hook-state", "off");
+      await expect(message).toContainText(
+        m.settingsHooksWhenEvery({ when: m.settingsHooksMessage() }),
+      );
+      await expect(message.locator("[data-hook-message-here]")).toHaveText(
+        m.settingsHooksMessageHere(),
+      );
+      await expect(opening).toHaveAttribute("data-hook-state", "not-run");
+      await expect(opening).toContainText(m.settingsHooksNotRunEvent());
+      await expect(organization).toHaveAttribute("data-hook-state", "not-run");
+      await expect(organization).toContainText(m.settingsHooksNotRunOrganizationMessage());
+      const view = await hooksView(page);
+      expect(view.rows.map((each) => [each.hook.event, each.hook.notRun, each.state])).toEqual([
+        ["UserPromptSubmit", undefined, "off"],
+        ["SessionStart", "event", "off"],
+      ]);
+    });
+
+    await test.step("Turn on from the keyboard turns it on", async () => {
+      await pressKey(
+        message.getByRole("button", { name: m.settingsHooksTurnOn(), exact: true }),
+        "Enter",
+      );
+      await expect(message).toHaveAttribute("data-hook-state", "on");
+      await expect
+        .poll(async () => (await hooksView(page)).rows.map((each) => each.state))
+        .toEqual(["on", "off"]);
+    });
+
+    await test.step("Add a hook offers a message, with no calls to name, and no opening", async () => {
+      const form = row.locator("[data-hooks-write]");
+      const when = form.getByLabel(m.settingsHooksWriteWhen());
+      await expect(when.locator("option")).toHaveText([
+        m.settingsHooksBefore(),
+        m.settingsHooksAfter(),
+        m.settingsHooksMessage(),
+      ]);
+      await focusOn(when);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await expect(when).toHaveValue("UserPromptSubmit");
+      await expect(form.locator("[data-hooks-write-note]")).toHaveText(
+        `${m.settingsHooksWriteMessage()} ${m.settingsHooksMessageHere()}`,
+      );
+      await expect(form.getByLabel(m.settingsHooksWriteMatcher())).toHaveCount(0);
     });
   } finally {
     await app.close();

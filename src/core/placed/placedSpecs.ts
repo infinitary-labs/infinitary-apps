@@ -1,7 +1,7 @@
 /** What the home asks a computer that runs work to open, how a conversation there opens again, and what it confirmed it opened against what the home asked. */
 
 import type { CrewApproval } from "@shared/approvalMode";
-import type { HookRun } from "@shared/hooks";
+import { type HookRun, isMessageHookEvent } from "@shared/hooks";
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider, type SpeedOffer, speedOfferFor } from "@shared/providers";
 import { cloudRunsOnlyHere } from "@shared/repos";
@@ -111,10 +111,15 @@ export const HOOK_ARGS = contractChange("hook-args");
 /** A computer that runs a hook's native program where it is installed (`hook-programs-in-place.md`). */
 export const HOOK_PROGRAMS_IN_PLACE = contractChange("hook-programs-in-place");
 
-/** The task's hooks a computer is sent now: the organization's, and the person's while Hooks is on. */
+/**
+ * The task's hooks a computer is sent now: the organization's, and the person's
+ * while Hooks is on, at a call. A hook at a message runs only for a crewmate on
+ * the home computer (docs/hooks.md, "At a message"), so none is sent, and a
+ * computer of any version reads what it is sent.
+ */
 export function hooksNow(spec: Pick<SessionSpec, "hooks">): HookRun[] | undefined {
-  const runs = spec.hooks?.runs();
-  return runs && runs.length > 0 ? [...runs] : undefined;
+  const runs = spec.hooks?.runs().filter((hook) => !isMessageHookEvent(hook.event));
+  return runs && runs.length > 0 ? runs : undefined;
 }
 
 /**

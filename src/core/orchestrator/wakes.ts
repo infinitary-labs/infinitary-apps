@@ -562,6 +562,39 @@ export function laneTurnText(rows: readonly InboxRow[]): string {
     .join("\n\n");
 }
 
+/** The carriers that wrap a message's own words in the app's paragraphs about it. */
+const GUIDANCE_CARRIERS: readonly string[] = [
+  "responses-cancelled",
+  "response-request",
+  "attachments-kept",
+  "kept-merge-guidance",
+  "attachments-dropped",
+];
+
+/**
+ * A message's own words, as a crewmate's `UserPromptSubmit` hooks read them
+ * (docs/hooks.md, "At a message"): what the carriers wrap, without the
+ * paragraphs they add, such as a response request or a line about its pictures.
+ */
+export function ownWords(wake: RenderableWake): string {
+  const facts = typeof wake === "string" ? undefined : wake.facts;
+  if (!facts || !GUIDANCE_CARRIERS.includes(facts.kind) || !("guidance" in facts))
+    return renderWake(wake);
+  const guidance = facts.guidance as string | WakeFacts;
+  if (typeof guidance === "string") return guidance;
+  const ways = typeof wake === "string" ? undefined : wake.ways;
+  return ownWords({ facts: guidance, ...(ways ? { ways } : {}) });
+}
+
+/**
+ * A lane's rows as their message hooks read them: each row's own words,
+ * never the reasons the app leads a turn with or its replay note.
+ */
+export function laneOwnWords(rows: readonly InboxRow[]): string | undefined {
+  const own = rows.filter((row) => !LEADING_KINDS.includes(row.facts?.kind ?? ""));
+  return own.length > 0 ? own.map((row) => ownWords(row)).join("\n\n") : undefined;
+}
+
 /**
  * Guidance whose pictures ride only the live steer: the durable copy says
  * they could not be kept, so a redelivered turn never loses them silently.

@@ -1,4 +1,5 @@
 import type { HookRow } from "@shared/hooks";
+import * as m from "@shared/i18n/messages.generated";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { HookEntry } from "./HooksRow";
@@ -29,13 +30,15 @@ const hook = {
 
 function note({
   notRun,
+  event = "PreToolUse",
   ...row
-}: Pick<HookRow, "state" | "stopsCalls"> & Pick<HookRow["hook"], "notRun">): string {
+}: Pick<HookRow, "state" | "stopsCalls"> &
+  Pick<HookRow["hook"], "notRun"> & { event?: "PreToolUse" | "UserPromptSubmit" }): string {
   const html = renderToStaticMarkup(
     <HookEntry
       row={{
-        hook: { ...hook, ...(notRun ? { notRun } : {}) },
-        approved: { ...hook, approvedAt: 1 },
+        hook: { ...hook, event, ...(notRun ? { notRun } : {}) },
+        approved: { ...hook, event, approvedAt: 1 },
         ...row,
       }}
       error={undefined}
@@ -62,4 +65,14 @@ it("names no Turn on again for a changed hook its row cannot turn on", () => {
   const stops = note({ state: "changed", stopsCalls: true, notRun: "matcher" });
   expect(stops).toContain("stops every call it covers until you turn it off");
   expect(stops).not.toContain("turn it on again");
+});
+
+// The review of issue #3579's change: a message hook's approved copy that
+// cannot run says it adds nothing, never that it stops the calls it covers,
+// since it covers none.
+it("says a message hook whose program changed adds nothing until turned on again", () => {
+  const words = note({ state: "changed", stopsCalls: true, event: "UserPromptSubmit" });
+  // The markup escapes the note's apostrophe.
+  expect(words).toContain(m.settingsHooksProgramChangedMessageNote().replaceAll("'", "&#x27;"));
+  expect(words).not.toContain("stops every call");
 });

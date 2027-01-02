@@ -109,6 +109,13 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a matching line shows its first 200 characters; the first mate reads the file for the whole line",
     ),
   },
+  // Claude Code cuts a hook's added context at 10,000 characters (docs/hooks.md,
+  // "At a message").
+  "src/core/hooks/hookWire.ts": {
+    HOOK_CONTEXT_MAX: outside(
+      "a hook's longer words reach the crewmate cut at 10,000 characters with a line saying how long they were, as Claude Code cuts them",
+    ),
+  },
   "src/core/hooks/hookRunner.ts": {
     OUTPUT_MAX: physical(
       "a hook's output past 64 KiB per stream is not read; its exit code still decides, and the hook writes its answer first",

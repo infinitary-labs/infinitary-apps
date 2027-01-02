@@ -10,6 +10,7 @@ import {
   CREW_APPROVAL,
   HOOK_ARGS,
   HOOK_PROGRAMS_IN_PLACE,
+  hooksNow,
   hooksRefusal,
   ORGANIZATION_HOOKS,
   PERSONAL_HOOKS,
@@ -95,6 +96,20 @@ describe("a computer that cannot run the person's hooks", () => {
     const spec = { hooks: { runs: () => [GUARD], context: { copies: undefined, owner: "t" } } };
     expect(hooksRefusal({}, "work-mac", () => false)).toBe(undefined);
     expect(hooksRefusal(spec, "work-mac", (change) => change === PERSONAL_HOOKS)).toBe(undefined);
+  });
+
+  // Issue #3579's first part, as the maintainers asked: a hook at a message
+  // runs only for a crewmate on the home, so a computer that runs work, of
+  // any version, is sent none and is never held for one.
+  it("is sent no hook at a message, and is not refused for one", () => {
+    const recall: HookRun = { ...GUARD, id: "user-recall", event: "UserPromptSubmit", matcher: "" };
+    const spec = {
+      hooks: { runs: () => [GUARD, recall], context: { copies: undefined, owner: "t" } },
+    };
+    expect(hooksNow(spec)).toEqual([GUARD]);
+    const alone = { hooks: { runs: () => [recall], context: { copies: undefined, owner: "t" } } };
+    expect(hooksNow(alone)).toBe(undefined);
+    expect(hooksRefusal(alone, "work-mac", () => false)).toBe(undefined);
   });
 
   // INF-23612: a hook with args "never runs its command alone", and a computer

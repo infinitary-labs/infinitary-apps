@@ -42,6 +42,7 @@ import { liveVoiceSampleFor } from "./liveVoiceSampleCompatibility";
 import { liveVoiceSourcesFor } from "./liveVoiceSourcesCompatibility";
 import { liveVoiceStyleFor } from "./liveVoiceStyleCompatibility";
 import { liveVoiceTriedFor } from "./liveVoiceTriedCompatibility";
+import { messageHooksFor } from "./messageHooksCompatibility";
 import { mineItemsFor } from "./mineItemsCompatibility";
 import type { FrameAbout } from "./outbox";
 import { phoneNamed } from "./phoneNamed";
@@ -307,9 +308,13 @@ export async function answerRequest(
                                 channel,
                                 secretConsumersFor(
                                   channel,
-                                  keptFilesSavedFor(
+                                  messageHooksFor(
                                     channel,
-                                    mineItemsFor(channel, answered, client),
+                                    keptFilesSavedFor(
+                                      channel,
+                                      mineItemsFor(channel, answered, client),
+                                      client.changes,
+                                    ),
                                     client.changes,
                                   ),
                                   client.changes,

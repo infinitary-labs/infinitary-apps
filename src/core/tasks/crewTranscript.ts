@@ -31,6 +31,7 @@ import { z } from "zod";
 import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
 import { lineCalls } from "../axi/lineCalls";
 import { APP_COMMAND_TOOL_NAME, runsTaskCommand, taskCommandShown } from "../axi/names";
+import { hookAddedLine, unled } from "../hooks/messageHooks";
 import {
   clipHidden,
   firstLineHidden,
@@ -704,7 +705,7 @@ export class EntryLines {
   >();
   private readonly prompts = new WeakMap<
     JsonRecord,
-    { session: unknown; prompt: { text: string; held: string[]; notes: string[] } | null }
+    { session: unknown; prompt: UserPrompt | null }
   >();
   private readonly results = new WeakMap<JsonRecord, { ref: string; result: CrewResult }>();
   private readonly answered = new WeakMap<Call, { result: CrewResult; line: Call }>();
@@ -746,11 +747,7 @@ export class EntryLines {
    * A user entry's prompt: its words, where the session's read of it names
    * it and how a read there is noted; null for one that is nobody's words.
    */
-  prompt(
-    entry: JsonRecord,
-    session: unknown,
-    build: () => { text: string; held: string[]; notes: string[] } | null,
-  ): { text: string; held: string[]; notes: string[] } | null {
+  prompt(entry: JsonRecord, session: unknown, build: () => UserPrompt | null): UserPrompt | null {
     const held = this.prompts.get(entry);
     if (held && held.session === session) return held.prompt;
     const prompt = build();
@@ -808,6 +805,9 @@ export class EntryLines {
     return line;
   }
 }
+
+/** A user entry's message as the app handed it, the words its hooks added, and how its read is noted. */
+type UserPrompt = { text: string; added: string[]; held: string[]; notes: string[] };
 
 /**
  * The brief a first prompt served, whole, and for each prompt that served it, by `promptDigest`,
@@ -902,8 +902,11 @@ export function transcriptLines(
         // a turn was interrupted - are nobody's words: the record says the rest.
         if (message.commandMode === CLIENT_NOTICE) return;
         const prompt = kept.prompt(entry, session, () => {
-          const text = userTextOf(message.content).trim();
-          if (!text || CLIENT_INTERRUPT_NOTICE.test(text)) return null;
+          const whole = userTextOf(message.content).trim();
+          if (!whole || CLIENT_INTERRUPT_NOTICE.test(whole)) return null;
+          // What the crewmate's message hooks added leads the message; the read is noted by the
+          // message as the app handed it (`CrewSteer.readInput`).
+          const { added, text } = unled(whole);
           // Where the session's read of an input names it (`input_read`'s entry).
           const served = [entry.served, entry.id].find((at) => typeof at === "string");
           const held = [
@@ -912,9 +915,19 @@ export function transcriptLines(
               ? [`id:${session}/${entry.id}`]
               : []),
           ];
-          return { text, held, notes: notesOf(text, held) };
+          return { text, added, held, notes: notesOf(text, held) };
         });
         if (!prompt) return;
+        prompt.added.forEach((words, index) => {
+          lines.push({
+            kind: "sent",
+            id: `${id}#hook${index}`,
+            at,
+            from: "app",
+            ...marked(marks, { text: bounded(hideObserveText(hookAddedLine(words))) }),
+            queued: false,
+          });
+        });
         const noted = [...new Set(prompt.notes.flatMap((note) => notedAt.get(note) ?? []))].sort(
           (a, b) => (position.get(a) ?? 0) - (position.get(b) ?? 0),
         );

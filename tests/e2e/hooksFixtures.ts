@@ -1,5 +1,6 @@
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { scratchDir } from "../helpers/scratchDirs";
 
 /**
  * A person's Claude Code user hooks, as they keep them: a script under
@@ -32,4 +33,11 @@ export function userHooksHome(
     const script = writeUserHookScript(home, body);
     writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ hooks: hooks(script) }));
   };
+}
+
+/** A stand-in policy folder whose `managed-policy.json` holds the organization's `hooks`, for `INFINITARY_MANAGED_POLICY_DIR`. */
+export function organizationHooksPolicy(hooks: unknown): string {
+  const dir = scratchDir("infinitary-hooks-policy-");
+  writeFileSync(join(dir, "managed-policy.json"), JSON.stringify({ hooks }));
+  return dir;
 }

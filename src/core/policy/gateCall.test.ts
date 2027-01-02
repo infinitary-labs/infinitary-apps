@@ -212,3 +212,30 @@ describe("a call a hook stopped or held", () => {
     expect(await gateCall({ mode: "full" }, consent, asked)).toMatchObject({ run: true });
   });
 });
+
+/**
+ * Issue #3579's approved plan, with the captain's answer "Add words only: a
+ * block is recorded, and the message still reaches the crewmate": a message
+ * hook's note asks the home to keep a line and is never a stop here.
+ */
+describe("a note from a hook at a message", () => {
+  const note = {
+    ...gateAction("pi", "UserPromptSubmit", {}, undefined),
+    hook: {
+      answer: "note" as const,
+      name: "Claude Code user settings: recall",
+      words: "Claude Code user settings: recall: exit 1",
+    },
+  };
+
+  it("is not a stop, with or without a home", async () => {
+    expect(await gateCall({ mode: "full" }, undefined, note)).toMatchObject({
+      run: true,
+      step: "full",
+    });
+    expect(await gateCall({ mode: "auto" }, async (a) => ran(a), note)).toMatchObject({
+      run: true,
+      step: "reviewer",
+    });
+  });
+});

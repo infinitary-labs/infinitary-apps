@@ -1,9 +1,10 @@
-import type {
-  FoundHook,
-  HookField,
-  HookNotRun,
-  HookState,
-  OrganizationHookProblem,
+import {
+  type FoundHook,
+  type HookField,
+  type HookNotRun,
+  type HookState,
+  isMessageHookEvent,
+  type OrganizationHookProblem,
 } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 
@@ -13,8 +14,22 @@ import * as m from "@shared/i18n/messages.generated";
 export function hookWhenWords(event: string): string {
   if (event === "PreToolUse") return m.settingsHooksBefore();
   if (event === "PostToolUse") return m.settingsHooksAfter();
+  if (event === "UserPromptSubmit") return m.settingsHooksMessage();
   return event;
 }
+
+/**
+ * When a hook runs and what it covers: a call's hooks name their calls, and
+ * a message's none, since it reads no matcher.
+ */
+export function hookCoversWords(event: string, matcher: string): string {
+  const when = hookWhenWords(event);
+  if (event === "UserPromptSubmit") return m.settingsHooksWhenEvery({ when });
+  return m.settingsHooksWhenCalls({ when, calls: hookCallsWords(matcher) });
+}
+
+/** Whether a hook's stop or failure only notes the task's timeline: at a message it adds words and stops nothing. */
+export const hookAddsWordsOnly = (event: string): boolean => isMessageHookEvent(event);
 
 /** Claude Code's tool names, as the calls they are on every model (`hookWire.ts` maps each runtime's calls to them). */
 function callWords(name: string): string {

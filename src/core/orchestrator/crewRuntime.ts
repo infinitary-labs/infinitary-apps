@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { ReplyRefused } from "@shared/customReplyRules";
@@ -594,6 +595,22 @@ export type HandedInput = {
   /** Handed by an earlier run of this app, its words unknown here (`CrewSteer.adoptPrompt`). */
   adopted?: true;
 };
+
+/** An input as it is handed over, before its session's read names it. */
+export function handedInput(
+  text: string,
+  rows: readonly number[],
+  turn: number,
+  order: string | undefined,
+): HandedInput {
+  return {
+    sha: createHash("sha256").update(text).digest("hex"),
+    text,
+    rows: [...rows],
+    turn,
+    ...(order ? { order } : {}),
+  };
+}
 
 export type QueuedSteer = { inboxId: number; since: number; woken?: true };
 

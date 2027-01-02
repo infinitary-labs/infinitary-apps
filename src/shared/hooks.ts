@@ -2,16 +2,36 @@ import { z } from "zod";
 
 /**
  * A person's own hooks for crew work (docs/hooks.md): commands written for
- * Claude Code's hooks that Infinitary runs itself at the action gate, before
- * and after each crewmate call on every model. Off until the person turns
+ * Claude Code's hooks that Infinitary runs itself, at the action gate before
+ * and after each crewmate call, and at each message a crewmate on the home
+ * computer gets, on every model. Off until the person turns
  * Hooks on in Settings, General, and only what they approved there runs: a
  * kept copy, or a native program where it is installed while it is unchanged.
  */
 
-/** The moments a hook runs at: before a call, which it may stop, and after one, whose result it may fail. */
-export const HOOK_EVENTS = ["PreToolUse", "PostToolUse"] as const;
+/**
+ * The moments a hook runs at: before a call, which it may stop; after one,
+ * whose result it may fail; and, adding words only, at each message a
+ * crewmate gets (docs/hooks.md, "At a message").
+ */
+// i18n-exempt: Claude Code's own event names
+export const HOOK_EVENTS = ["PreToolUse", "PostToolUse", "UserPromptSubmit"] as const;
 export const hookEventSchema = z.enum(HOOK_EVENTS);
 export type HookEvent = z.infer<typeof hookEventSchema>;
+
+/** The moments whose hooks add words to what a crewmate reads and never stop anything. */
+// i18n-exempt: Claude Code's own event names
+export const MESSAGE_HOOK_EVENTS = ["UserPromptSubmit"] as const;
+export type MessageHookEvent = (typeof MESSAGE_HOOK_EVENTS)[number];
+
+export const isMessageHookEvent = (event: string): event is MessageHookEvent =>
+  (MESSAGE_HOOK_EVENTS as readonly string[]).includes(event);
+
+/**
+ * Whether a moment reads a hook's matcher: a message names no tool, so a
+ * `UserPromptSubmit` hook's matcher is ignored, as in Claude Code.
+ */
+export const eventReadsMatcher = (event: string): boolean => event !== "UserPromptSubmit";
 
 /**
  * Where a hook was found: the person's Claude Code user settings, a
@@ -183,7 +203,8 @@ export const hookRunSchema = z.object({
    * turned on before Infinitary read its `args` or `shell`, or with no copy
    * of a script it runs: it stops every call it covers before a call, and
    * fails every result after one, with these words, as a hook that cannot
-   * start does.
+   * start does; at a message it adds no words and its words go on the
+   * task's timeline.
    */
   refuse: z.string().max(512).optional(),
   event: hookEventSchema,

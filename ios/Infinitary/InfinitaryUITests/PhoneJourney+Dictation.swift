@@ -70,6 +70,9 @@ extension PhoneJourney {
             (field.value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) == words
         }, object: nil, timeout: timeout), .completed, "\(why): \(String(describing: field.value))")
     }
+    private func speaksForASecond() async throws {
+        try await staysTrue(1, "The phone stopped listening by itself") { dictationRow.exists }
+    }
     private func stillListens(_ why: String) {
         XCTAssertTrue(dictationCheck.isHittable, "\(why) leaves the check in reach\n\(app.debugDescription)")
     }
@@ -159,8 +162,7 @@ extension PhoneJourney {
         holds(reply, "Yes. Take the evening tide, and book the crane. Tell the pilot. Before noon.", "The words stay with the card they were spoken on")
         try await says("Mind the wind.")
         dictateOnPhone()
-        // The person speaks for a second before they leave.
-        try await Task.sleep(for: .seconds(1))
+        try await speaksForASecond()
         XCUIDevice.shared.press(.home)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in self.app.state != .runningForeground }, object: nil, timeout: 10), .completed, "Home leaves the app")
         app.activate()
@@ -188,7 +190,7 @@ extension PhoneJourney {
         try await says("The tug can wait.")
         app.typeKey("d", modifierFlags: [.command, .option])
         XCTAssertTrue(dictationRow.waitForPresence(timeout: 10), app.debugDescription)
-        try await Task.sleep(for: .seconds(1))
+        try await speaksForASecond()
         app.typeKey("d", modifierFlags: [.command, .option])
         XCTAssertTrue(dictationRow.waitForAbsence(timeout: 10), "The keys finish the listening")
         holds(reply, written + " The tug can wait.", "The keys keep what was said")

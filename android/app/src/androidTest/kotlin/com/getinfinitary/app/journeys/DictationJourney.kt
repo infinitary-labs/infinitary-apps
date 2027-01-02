@@ -170,7 +170,7 @@ class DictationJourney : TalkJourney() {
             bringBack()
         }
         endsAndKeeps("Mark the outer buoy.", "The lock") {
-            device.sleep()
+            device.executeShellCommand("input keyevent KEYCODE_SLEEP")
             waitForStop()
             device.wakeUp()
             device.executeShellCommand("wm dismiss-keyguard")
@@ -254,7 +254,7 @@ class DictationJourney : TalkJourney() {
         requireVisible(By.res("note-editor"), "the note editor")
         picture("dictation-note-offered")
         says("Which hour exactly?")
-        device.findObject(By.res("note-editor")).findObject(MICROPHONE)?.click() ?: requireThat(false, "No microphone in the note")
+        tap(By.res("dictate").hasAncestor(By.res("note-editor")))
         val row = requireVisible(ROW, "the listening row").visibleBounds
         val editor = requireVisible(By.res("note-editor"), "the note editor").visibleBounds
         requireThat(row.left >= editor.left && row.right <= editor.right, "The row $row stands in the note's field, not over its frame $editor")

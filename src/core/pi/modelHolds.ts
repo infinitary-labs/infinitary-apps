@@ -8,29 +8,73 @@
  * A hold ends at `resetsAt`, when the store names another login, on the
  * captain's Try again (`AccountVault.tryPastSpent`), or when a reading shows
  * more usage credits left than `creditsLeft`, the least the sensor read
- * since it was held (`creditsRose`). The functions edit the row in place and
- * answer whether it changed, so the vault saves and announces it.
+ * since it was held (`creditsRose`), or when a usage report names every limit
+ * in `spent`, whose spending the hold is for, with room again (`showsRoom`);
+ * a hold saved before `spent` was kept has none and waits for its reset until
+ * a repeat refusal records them. The functions edit the row
+ * in place and answer whether it changed, so the vault saves and announces it.
  */
-export type ModelHold = { since: number; resetsAt: number; creditsLeft?: number; limit?: string };
+export type ModelHold = {
+  since: number;
+  resetsAt: number;
+  creditsLeft?: number;
+  limit?: string;
+  spent?: string[];
+};
+
+/** A hold as a refusal sets it, with the limits its report showed with room (`CutOff.roomy`). */
+type NewHold = Omit<ModelHold, "since"> & { roomy?: readonly string[] };
 
 type Row = { modelHolds?: Record<string, ModelHold> };
 
 /**
+ * The reset and spent limit names a standing hold has once its refusal comes
+ * again. A limit the hold names that the report shows with room (`roomy`) is
+ * spent no longer, so the hold drops it. A report that leaves out a limit the
+ * hold names says nothing of it, so the hold then keeps that name and the
+ * later of the two resets; only one that names them all may bring the reset
+ * nearer.
+ */
+export function repeatedHold(
+  standing: { resetsAt?: number; spent?: readonly string[] },
+  repeat: { resetsAt?: number; spent?: readonly string[]; roomy?: readonly string[] },
+): { resetsAt?: number; spent?: string[] } {
+  const kept = (standing.spent ?? []).filter((name) => !repeat.roomy?.includes(name));
+  const leftOut = kept.some((name) => !repeat.spent?.includes(name));
+  const resetsAt =
+    leftOut && standing.resetsAt !== undefined && repeat.resetsAt !== undefined
+      ? Math.max(standing.resetsAt, repeat.resetsAt)
+      : (repeat.resetsAt ?? standing.resetsAt);
+  const spent = [...new Set([...kept, ...(repeat.spent ?? [])])];
+  return {
+    ...(resetsAt !== undefined ? { resetsAt } : {}),
+    ...(spent.length ? { spent } : {}),
+  };
+}
+
+/** Whether two holds name the same spent limits, in any order. */
+export function sameSpent(one: readonly string[] = [], other: readonly string[] = []): boolean {
+  return one.length === other.length && one.every((name) => other.includes(name));
+}
+
+/**
  * Hold `model` until `resetsAt`. The same model refused again keeps the
- * hold it has, learning a new reset. Answers whether a new hold began, and
- * whether the row changed at all.
+ * hold it has, learning a new reset and what is spent until it. Answers
+ * whether a new hold began, and whether the row changed at all.
  */
 function holdModel(
   row: Row,
   model: string,
-  hold: { resetsAt: number; creditsLeft?: number; limit?: string },
+  hold: NewHold,
   now: number,
 ): { began: boolean; changed: boolean } {
   const standing = row.modelHolds?.[model];
   if (standing && standing.resetsAt > now) {
-    if (standing.resetsAt === hold.resetsAt) return { began: false, changed: false };
-    row.modelHolds = { ...row.modelHolds, [model]: { ...standing, resetsAt: hold.resetsAt } };
-    return { began: false, changed: true };
+    const { spent: _named, ...rest } = standing;
+    const next = { ...rest, ...repeatedHold(standing, hold) };
+    const changed = next.resetsAt !== standing.resetsAt || !sameSpent(next.spent, standing.spent);
+    if (changed) row.modelHolds = { ...row.modelHolds, [model]: next };
+    return { began: false, changed };
   }
   row.modelHolds = {
     ...row.modelHolds,
@@ -39,6 +83,7 @@ function holdModel(
       resetsAt: hold.resetsAt,
       ...(hold.creditsLeft !== undefined ? { creditsLeft: hold.creditsLeft } : {}),
       ...(hold.limit !== undefined ? { limit: hold.limit } : {}),
+      ...(hold.spent?.length ? { spent: [...hold.spent] } : {}),
     },
   };
   return { began: true, changed: true };
@@ -111,11 +156,7 @@ export class ModelHoldBook {
   constructor(private readonly rows: ModelHoldRows) {}
 
   /** Hold `model` on the account until `resetsAt` (`holdModel`). */
-  hold(
-    accountId: string,
-    model: string,
-    hold: { resetsAt: number; creditsLeft?: number; limit?: string },
-  ): void {
+  hold(accountId: string, model: string, hold: NewHold): void {
     const row = this.rows.row(accountId);
     if (!row) return;
     const held = holdModel(row, model, hold, this.rows.now());

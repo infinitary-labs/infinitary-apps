@@ -4,6 +4,7 @@ import { type AccountBudget, budgetPeriod, sameBudget } from "@shared/budget";
 import type { GatewayRefusal } from "@shared/claudeAccess";
 import type { CredentialStamp } from "../accounts/credentialHealth";
 import type { AccountCutOff, HoldSeen } from "./accountRecord";
+import { repeatedHold, sameSpent } from "./modelHolds";
 
 /**
  * How a cut-off on an account's row comes about and changes
@@ -19,6 +20,7 @@ export function newCutOff(cutOff: CutOff, seen: HoldSeen | undefined, now: numbe
     since: now,
     ...(spent && cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
     ...(spent && seen?.leftPercent !== undefined ? { leftPercent: seen.leftPercent } : {}),
+    ...(spent && cutOff.spent?.length ? { spent: [...cutOff.spent] } : {}),
     ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
     ...(spent && cutOff.creditsState !== undefined ? { creditsState: cutOff.creditsState } : {}),
     ...(spent && cutOff.budget !== undefined ? { budget: cutOff.budget } : {}),
@@ -43,20 +45,26 @@ export function shownCutOff(cutOff: AccountCutOff): NonNullable<AccountView["cut
   };
 }
 
-/** The cut-off with the reset, the credits and the spent budget the same one, seen again, names. */
+/**
+ * The cut-off with the reset, the spent limits, the credits and the spent
+ * budget the same one, seen again, names.
+ */
 export function withCredits(standing: AccountCutOff, again: CutOff): AccountCutOff {
-  const resetsAt = again.resetsAt ?? standing.resetsAt;
+  const { resetsAt, spent } = repeatedHold(standing, again);
   const creditsState = again.creditsState ?? standing.creditsState;
   const budget = again.budget ?? standing.budget;
   if (
     resetsAt === standing.resetsAt &&
+    sameSpent(spent, standing.spent) &&
     creditsState === standing.creditsState &&
     sameBudget(budget, standing.budget)
   )
     return standing;
+  const { spent: _named, ...rest } = standing;
   return {
-    ...standing,
+    ...rest,
     ...(resetsAt !== undefined ? { resetsAt } : {}),
+    ...(spent ? { spent } : {}),
     ...(creditsState !== undefined ? { creditsState } : {}),
     ...(budget !== undefined ? { budget } : {}),
   };

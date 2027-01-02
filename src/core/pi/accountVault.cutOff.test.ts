@@ -19,6 +19,7 @@ import type {
 } from "../accounts/credentialHealth";
 import { CredentialHealthService } from "../accounts/credentialHealthService";
 import { checkMissingLogin } from "../accounts/loginMissing";
+import { showsRoom } from "../antigravity/usageReport";
 import { createNormalizerState, fmEventsFromClaudeMessage } from "../claude/claudeEvents";
 import { claudeAvailableModels } from "../claude/claudeModels";
 import { appPathsFor } from "../paths";
@@ -1105,5 +1106,167 @@ describe("a typed cut-off on the account", () => {
     world.facts.now = resetsAt;
     expect(vault.cutOff(id)).toBeUndefined();
     expect(world.open().cutOff(id)).toBeUndefined();
+  });
+
+  // Intent: a limit that got room early (a larger plan, say) must not keep a
+  // model or an account held past the limits still spent. The repeat report
+  // names the weekly limit with room and the five-hour one spent, so the hold
+  // drops the weekly name and takes the nearer reset; a report that leaves the
+  // weekly limit out says nothing of it and keeps the later reset.
+  it("drops a held limit the repeat report shows with room, and keeps one it leaves out", async () => {
+    const world = claudeWorld();
+    const { vault, id } = await signedInClaude(world);
+    const hour = 60 * 60 * 1000;
+    const friday = world.facts.now + 100 * hour;
+    const soon = world.facts.now + 2 * hour;
+    const model = "gemini-4-hydrogen";
+    const group = { model, limit: "Gemini Models" };
+    const fiveHourSpent = { class: "no_headroom" as const, resetsAt: soon, spent: ["5h"] };
+
+    for (const held of [
+      { note: {}, read: () => world.open().cutOff(id) },
+      { note: group, read: () => world.open().modelHolds.held(id, model) },
+    ]) {
+      vault.noteCutOff(id, {
+        class: "no_headroom",
+        resetsAt: friday,
+        spent: ["weekly"],
+        ...held.note,
+      });
+      vault.noteCutOff(id, { ...fiveHourSpent, ...held.note });
+      expect(held.read()).toMatchObject({ resetsAt: friday, spent: ["weekly", "5h"] });
+
+      vault.noteCutOff(id, { ...fiveHourSpent, roomy: ["weekly"], ...held.note });
+      const after = held.read();
+      expect(after).toMatchObject({ resetsAt: soon, spent: ["5h"] });
+      expect(after).not.toHaveProperty("roomy");
+    }
+  });
+
+  // Intent: a standing hold at the same reset learns which limits ran out when
+  // saved without `spent` and adds a second limit reaching zero at the same
+  // reset, for both model holds and account-wide holds.
+  it("updates spent limits on a standing hold with the same reset time", async () => {
+    const world = claudeWorld();
+    const { vault, id } = await signedInClaude(world);
+    const resetsAt = world.facts.now + 60 * 60 * 1000;
+
+    // Account-wide hold saved without `spent`, then refused again at the same reset.
+    vault.noteCutOff(id, { class: "no_headroom", resetsAt });
+    expect(vault.cutOff(id)?.spent).toBeUndefined();
+
+    vault.noteCutOff(id, { class: "no_headroom", resetsAt, spent: ["gemini-5h"] });
+    expect(world.open().cutOff(id)?.spent).toEqual(["gemini-5h"]);
+
+    // A second limit reaching zero with the same reset is added without duplicates.
+    vault.noteCutOff(id, {
+      class: "no_headroom",
+      resetsAt,
+      spent: ["gemini-5h", "gemini-weekly"],
+    });
+    expect(world.open().cutOff(id)?.spent).toEqual(["gemini-5h", "gemini-weekly"]);
+
+    // Model hold saved without `spent`, then refused again at the same reset.
+    const model = "gemini-4-hydrogen";
+    vault.noteCutOff(id, { class: "no_headroom", resetsAt, model, limit: "Gemini Models" });
+    expect(vault.modelHolds.held(id, model)?.spent).toBeUndefined();
+
+    vault.noteCutOff(id, {
+      class: "no_headroom",
+      resetsAt,
+      model,
+      limit: "Gemini Models",
+      spent: ["gemini-5h"],
+    });
+    expect(world.open().modelHolds.held(id, model)?.spent).toEqual(["gemini-5h"]);
+
+    vault.noteCutOff(id, {
+      class: "no_headroom",
+      resetsAt,
+      model,
+      limit: "Gemini Models",
+      spent: ["gemini-weekly"],
+    });
+    expect(world.open().modelHolds.held(id, model)?.spent).toEqual(["gemini-5h", "gemini-weekly"]);
+  });
+
+  // Intent: a report that leaves a known limit out says nothing of it, so a
+  // repeat refusal from such a report never shortens the hold (docs/quota.md).
+  it("keeps the later reset and every known limit when a repeat refusal names only some", async () => {
+    const world = claudeWorld();
+    const { vault, id } = await signedInClaude(world);
+    const soon = world.facts.now + 2 * 60 * 60 * 1000;
+    const late = world.facts.now + 100 * 60 * 60 * 1000;
+    const model = "gemini-4-hydrogen";
+
+    for (const held of [{}, { model, limit: "Gemini Models" }]) {
+      vault.noteCutOff(id, {
+        class: "no_headroom",
+        resetsAt: late,
+        spent: ["gemini-weekly", "gemini-5h"],
+        ...held,
+      });
+      vault.noteCutOff(id, { class: "no_headroom", resetsAt: soon, spent: ["gemini-5h"], ...held });
+    }
+    const reopened = world.open();
+    for (const hold of [reopened.cutOff(id), reopened.modelHolds.held(id, model)])
+      expect(hold).toMatchObject({ resetsAt: late, spent: ["gemini-weekly", "gemini-5h"] });
+
+    // One that names every known limit may bring the reset nearer.
+    for (const held of [{}, { model, limit: "Gemini Models" }])
+      vault.noteCutOff(id, {
+        class: "no_headroom",
+        resetsAt: soon,
+        spent: ["gemini-weekly", "gemini-5h"],
+        ...held,
+      });
+    expect(vault.cutOff(id)?.resetsAt).toBe(soon);
+    expect(vault.modelHolds.held(id, model)?.resetsAt).toBe(soon);
+  });
+
+  // Intent: whatever order partial refusals come in, the hold waits for the
+  // latest reset any of them named and only room in every limit they named
+  // ends it (docs/quota.md). A bounded check over every sequence of up to
+  // three refusals, on both writers, then every recovery report.
+  it("waits for every limit any refusal named, in every order of up to three", async () => {
+    const world = claudeWorld();
+    const { vault, id } = await signedInClaude(world);
+    const soon = world.facts.now + 2 * 60 * 60 * 1000;
+    const late = world.facts.now + 100 * 60 * 60 * 1000;
+    const model = "gemini-4-hydrogen";
+    const refusals = [
+      { spent: ["gemini-5h"], resetsAt: soon },
+      { spent: ["gemini-weekly"], resetsAt: late },
+      { spent: ["gemini-weekly", "gemini-5h"], resetsAt: late },
+    ];
+    let sequences = refusals.map((refusal) => [refusal]);
+    for (const length of [2, 3])
+      sequences = sequences.concat(
+        sequences
+          .filter((sequence) => sequence.length === length - 1)
+          .flatMap((sequence) => refusals.map((refusal) => [...sequence, refusal])),
+      );
+    expect(sequences).toHaveLength(39);
+    const room = (name: string) => ({ name, leftPercent: 80 });
+
+    for (const sequence of sequences) {
+      const named = new Set(sequence.flatMap((refusal) => refusal.spent));
+      for (const held of [{}, { model, limit: "Gemini Models" }]) {
+        for (const refusal of sequence)
+          vault.noteCutOff(id, { class: "no_headroom", ...refusal, ...held }, { leftPercent: 0 });
+        const hold = "model" in held ? vault.modelHolds.held(id, model) : vault.cutOff(id);
+        const context = JSON.stringify({ sequence, held });
+        expect(hold?.resetsAt, context).toBe(named.has("gemini-weekly") ? late : soon);
+        expect(showsRoom([room("gemini-weekly"), room("gemini-5h")], hold?.spent), context).toBe(
+          true,
+        );
+        for (const only of ["gemini-weekly", "gemini-5h"])
+          expect(showsRoom([room(only)], hold?.spent), context).toBe(
+            named.size === 1 && named.has(only),
+          );
+        vault.noteReading(id, 50);
+        vault.modelHolds.end(id);
+      }
+    }
   });
 });

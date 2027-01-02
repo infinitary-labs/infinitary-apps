@@ -152,6 +152,89 @@ describe("route", () => {
     expect(decision.reasons.join(" ")).not.toContain("pinned");
   });
 
+  // Intent: a saved pin is a preference, so it gives way like a chosen model
+  // does; only a model the task names waits (namedSpentPlacement.test.ts).
+  it("skips a saved pin whose allowance is spent, saying so", () => {
+    const decision = route({
+      catalog,
+      available,
+      slotted,
+      pins: [{ provider: "openrouter", id: "kimi-k2" }],
+      bucket: "high",
+    });
+    expect(decision.choice).toEqual({ provider: "xai", id: "grok-4.5" });
+    expect(decision.reasons).toContain(
+      "skipped the pinned openrouter/kimi-k2: its allowance is spent",
+    );
+  });
+
+  // Intent: a person who pinned a model can see why another took the work.
+  // The pin sits at low and the task is high, so no level weighs it: the
+  // record still saves it as used up, in words `spentAtLevel` does not read
+  // as a level's spent allowance.
+  it("saves a spent pin from another level as used up beside the model that took its place", () => {
+    const skippedPin = { provider: "openrouter", id: "kimi-k2" };
+    const saved = (decision: ReturnType<typeof route>) =>
+      decision.candidates.filter((candidate) => candidate.model === "kimi-k2");
+    const passedOver = [
+      {
+        provider: "openrouter",
+        percentRemaining: 0,
+        status: "skipped: pinned, its allowance is spent",
+        outcome: "used-up",
+        levels: ["low"],
+      },
+    ];
+
+    const ladder = route({ catalog, available, slotted, pins: [skippedPin], bucket: "high" });
+    expect(ladder.choice).toEqual({ provider: "xai", id: "grok-4.5" });
+    expect(saved(ladder)).toMatchObject(passedOver);
+    expect(saved(ladder)[0]?.status.startsWith("skipped: exhausted at")).toBe(false);
+
+    const secondPin = route({
+      catalog,
+      available,
+      slotted,
+      pins: [skippedPin, { provider: "codex", id: "gpt-5.5" }],
+      bucket: "high",
+    });
+    expect(secondPin).toMatchObject({
+      choice: { provider: "openai-codex", id: "gpt-5.5" },
+      decidedBy: "pin",
+    });
+    expect(saved(secondPin)).toMatchObject(passedOver);
+
+    const preferred = route({
+      catalog,
+      available,
+      slotted,
+      pins: [skippedPin],
+      prefer: { provider: "anthropic-claude", id: "gpt-4.1" },
+      bucket: "high",
+    });
+    expect(preferred).toMatchObject({
+      choice: { provider: "anthropic-claude", id: "gpt-4.1" },
+      decidedBy: "pin",
+    });
+    expect(saved(preferred)).toMatchObject(passedOver);
+  });
+
+  // Intent: with nothing else to run, the spent pin is why the start stops, so
+  // the wait is read from it (docs/routing.md, "A start a spent allowance stops").
+  it("names a spent pin outside every level as used up when nothing else can run", () => {
+    const decision = route({
+      catalog,
+      available,
+      slotted: [{ provider: "openai-codex", id: "not-served-here", slot: "high" }],
+      pins: [{ provider: "openrouter", id: "kimi-k2" }],
+      bucket: "high",
+    });
+    expect(decision.choice).toBeUndefined();
+    expect(decision.candidates.filter((candidate) => candidate.model === "kimi-k2")).toMatchObject([
+      { status: "skipped: exhausted at high", outcome: "used-up" },
+    ]);
+  });
+
   it("filters exhausted scopes and models Pi cannot serve", () => {
     const decision = route({
       catalog,

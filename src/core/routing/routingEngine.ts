@@ -45,7 +45,7 @@ import { capabilityMiss, type ModelCapabilityLookup, type TurnNeeds } from "./ca
  *    same model line in the same band still overrides (recency within slot).
  *    Models no allowance is read for, placed by a person, take turns: the
  *    one picked least recently goes (`turns`, INF-3782).
- * 4. Pins always win. Unoffered providers never become a choice.
+ * 4. Eligible pins with room precede the ladder. Unoffered providers never become a choice.
  * 5. After the pins, a review's preferred model (`prefer`, INF-5021) goes
  *    next, ahead of the ladder, only while it passes the ladder's own
  *    per-model checks (`preferenceMiss`); `avoidProvider` does not apply
@@ -451,6 +451,14 @@ export function preferenceMissKind(
     : undefined;
 }
 
+/**
+ * The status saved for a pinned model passed over because its allowance is
+ * spent. A level that weighs the model says so in its own words; this one
+ * names no level, so `spentAtLevel` never reads it as a level's spent allowance.
+ */
+// i18n-exempt: the routing engine's saved status, never shown
+const SPENT_PIN_STATUS = "skipped: pinned, its allowance is spent";
+
 /** A catalog model's reading as the record saves it, before the ladder says what became of it. */
 function readingFact(
   model: RoutingInput["catalog"][number],
@@ -499,15 +507,27 @@ export function route(input: RoutingInput): RoutingDecision {
     levels: [...new Set(slotsOf(ref) ?? [])],
   });
 
+  // A spent pin no level holds is still why nothing could serve, and is
+  // saved as used up beside whichever model takes its place.
+  const spentPins = new Map<string, RoutingCandidateFact>();
   for (const pin of input.named ? [input.named, ...input.pins] : input.pins) {
     const piProvider = servedProviderOf(pin.provider);
     if (!isOfferedProvider(piProvider) && !isCustomApiProvider(piProvider)) continue;
     if (availableKeys.has(servedModelKey(pin))) {
-      const row =
-        pin === input.named
-          ? input.catalog.find((model) => servedModelKey(model) === servedModelKey(pin))
-          : undefined;
-      if (row && allowanceSpent(row)) {
+      const row = input.catalog.find((model) => servedModelKey(model) === servedModelKey(pin));
+      const spent = row !== undefined && allowanceSpent(row);
+      if (spent && pin !== input.named) {
+        // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+        reasons.push(`skipped the pinned ${piProvider}/${pin.id}: its allowance is spent`);
+        const ref = { provider: piProvider, id: pin.id };
+        spentPins.set(servedModelKey(pin), {
+          ...readingFact(row, ref, levelsOf(ref).levels),
+          status: SPENT_PIN_STATUS,
+          outcome: "used-up",
+        });
+        continue;
+      }
+      if (spent) {
         const ref = { provider: piProvider, id: pin.id };
         // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
         reasons.push(`skipped the named ${piProvider}/${pin.id}: its allowance is spent`);
@@ -534,7 +554,7 @@ export function route(input: RoutingInput): RoutingDecision {
         bucket,
         choice: { provider: piProvider, id: pin.id },
         reasons,
-        candidates: [],
+        candidates: [...spentPins.values()],
         decidedBy: "pin",
         ...outranked,
       };
@@ -551,7 +571,7 @@ export function route(input: RoutingInput): RoutingDecision {
         bucket,
         choice: { provider: input.prefer.provider, id: input.prefer.id },
         reasons,
-        candidates: [],
+        candidates: [...spentPins.values()],
         decidedBy: "pin",
       };
     }
@@ -567,7 +587,7 @@ export function route(input: RoutingInput): RoutingDecision {
     const ref = toPiRef(model);
     const key = `${ref.provider}/${ref.id}`;
     if (!availableKeys.has(servedModelKey(model)) || facts.has(key)) continue;
-    facts.set(key, readingFact(model, ref, levelsOf(ref).levels));
+    facts.set(key, spentPins.get(key) ?? readingFact(model, ref, levelsOf(ref).levels));
   }
   const mark = (ref: PiModelRef, status: string, outcome?: CandidateOutcome) => {
     const fact = facts.get(`${ref.provider}/${ref.id}`);
@@ -641,6 +661,7 @@ export function route(input: RoutingInput): RoutingDecision {
       if (!availableKeys.has(servedModelKey(model))) return [];
       const memberSlots = slotsOf(ref);
       if (memberSlots === undefined) {
+        if (spentPins.has(servedModelKey(ref))) return [];
         skipped.push(`skipped ${ref.provider}/${ref.id}: not in a slot`);
         mark(ref, "skipped: not in a slot");
         return [];
@@ -895,6 +916,9 @@ export function route(input: RoutingInput): RoutingDecision {
 
   reasons.push(...skipped);
   reasons.push("no serveable catalog model; deferring to the runtime default");
+  // i18n-exempt: the status the ladder saves for a spent model, which `spentAtLevel` reads; never shown
+  for (const pin of spentPins.values())
+    mark({ provider: pin.provider, id: pin.model }, `skipped: exhausted at ${bucket}`, "used-up");
   return {
     bucket,
     ...(input.catalog.length > 0 ? { unserveable: true as const, ...askedSlot } : {}),

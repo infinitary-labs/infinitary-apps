@@ -5,6 +5,8 @@ import { allowanceProviderOf, answersOnCredits } from "@shared/quota";
 import {
   allowanceSpent,
   compareSpendRank,
+  heldModelWindow,
+  type ProviderScopeView,
   providerScopes,
   type ScopeSignals,
 } from "@shared/quotaSignals";
@@ -107,20 +109,29 @@ function slugAppliesToModel(slug: string, modelId: string): boolean {
   return false;
 }
 
+/** The model's own limit as the reading measured it: its group's, else every model's. */
+function measuredScope(view: ProviderScopeView, modelId?: string): ScopeSignals | undefined {
+  const match = modelId
+    ? view.scopes.find(
+        (candidate) =>
+          candidate.scope.startsWith("model:") && scopeAppliesToModel(candidate.scope, modelId),
+      )
+    : undefined;
+  return match ?? view.allModels;
+}
+
 function modelScope(
   provider: QuotaProviderView,
   nowMs: number,
   modelId?: string,
 ): ScopeSignals | undefined {
   const view = providerScopes(provider, nowMs);
-  if (modelId) {
-    const match = view.scopes.find(
-      (candidate) =>
-        candidate.scope.startsWith("model:") && scopeAppliesToModel(candidate.scope, modelId),
-    );
-    if (match) return match;
-  }
-  return view.allModels;
+  // A hold is the model's own refusal, so it outranks its group's reading,
+  // which can still show room.
+  const held = modelId
+    ? view.scopes.find((candidate) => candidate.scope === heldModelWindow(modelId))
+    : undefined;
+  return held ?? measuredScope(view, modelId);
 }
 
 /** The model group whose own limit bounds `modelId`, as the window names it ("opus"), when one does. */
@@ -146,7 +157,17 @@ export function limitingResetOf(
   const row = routingRow(provider, nowMs);
   if (!row) return undefined;
   const scope = modelScope(row, nowMs, modelId);
-  return scope ? scopeResetOf(row, scope, nowMs) : undefined;
+  if (!scope) return undefined;
+  if (!modelId || scope.scope !== heldModelWindow(modelId)) return scopeResetOf(row, scope, nowMs);
+  const reset = scopeResetOf(row, { ...scope, boundedBy: [scope.scope] }, nowMs);
+  // A hold can end before a limit the reading shows spent on the same model,
+  // which holds the model too unless credits serve past it.
+  if (answersOnCredits(row)) return reset;
+  const measured = measuredScope(providerScopes(row, nowMs), modelId);
+  const left = measured?.effectivePercentRemaining;
+  const later =
+    measured && left !== undefined && left <= 0 ? scopeResetOf(row, measured, nowMs) : undefined;
+  return later !== undefined && later > (reset ?? nowMs) ? later : reset;
 }
 
 function scopeResetOf(
@@ -254,6 +275,8 @@ export function effectiveFromProvider(
         : { lastsThroughReset: false }),
     ...(scope.effectivePercentRemaining !== undefined &&
     scope.effectivePercentRemaining <= 0 &&
+    // A held model is refused with the credits its account answers on.
+    !(modelId && scope.scope === heldModelWindow(modelId)) &&
     answersOnCredits(row)
       ? { onCredits: true as const }
       : {}),

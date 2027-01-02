@@ -58,8 +58,8 @@ export type AccountPool = {
   /**
    * The models of the account a spent allowance holds now (docs/quota.md,
    * "A hold on one model"), by the hold that also holds a crew lane on one
-   * (`AccountServeability.modelHeld`): no reading shows it, and the
-   * account's other models serve on.
+   * (`AccountServeability.modelHeld`): the account's own reading can
+   * still show room, and its other models serve on.
    */
   heldModels?(accountId: string): readonly string[];
 };
@@ -124,9 +124,9 @@ export class AccountSelector {
   /**
    * What a pick reads of the accounts, as one comparable string
    * (`AccountAttachment.servingState`), on whichever computer the pool is
-   * of: each account's state, held spent allowance and Use on, the models
-   * it lists, and whether each of its own allowance scopes is spent and
-   * whether it answers on credits as read now (`spentScopes`), so a reset
+   * of: each account's state, held spent allowance, held models and Use on,
+   * the models it lists, and whether each of its own allowance scopes is spent
+   * and whether it answers on credits as read now (`spentScopes`), so a reset
    * that passes changes it with no new reading, and its Use on, so a task
    * waiting on a limit tries again once the limit changes.
    */
@@ -146,6 +146,7 @@ export class AccountSelector {
           pool.withheldReason(account.id) ?? null,
           pool.limitedToSync?.(account.id) ?? null,
           pool.heldSpent?.(account.id) ?? null,
+          pool.heldModels?.(account.id) ?? null,
           rows
             .filter((row) => row.accountId === account.id)
             .map((row) => [row.provider, spentScopes(row, now)]),
@@ -387,6 +388,20 @@ export class AccountSelector {
       );
       return candidate?.accountId;
     }
+    // A held model is ranked by an account that holds it, so it reads as spent:
+    // with none, the provider's reading lends it the room of an account that
+    // may not be able to run it.
+    const holding = this.candidatesFor(piProviderId, model, placed, project)
+      .filter(
+        (row) =>
+          row.enabled &&
+          row.connected !== false &&
+          row.withheld === undefined &&
+          !passing?.includes(row.accountId) &&
+          this.holdsModel(row.accountId, model),
+      )
+      .sort(compareRunOutRoom)[0];
+    if (holding) return holding.accountId;
     // No account the project may use has room: the model is ranked by the
     // allowed one with the most, so it reads as spent and the task waits.
     // Undefined would rank it by the provider's whole reading, a left-out
@@ -472,9 +487,9 @@ export class AccountSelector {
     const free = pickFrom(candidates);
     if (free.accountId || !candidates.some((row) => this.holdsModel(row.accountId, crew?.model)))
       return free;
-    // Routing reads no hold on one model, so it still chose this one: the pick
-    // binds an account that holds it, whose lane waits for the hold's reset,
-    // rather than failing the start.
+    // A resume asks for the model its conversation runs on, which every account
+    // may hold: the pick keeps one of them, whose lane waits for the hold's
+    // reset.
     return pickFrom(candidatesBy("as-read"));
   }
 

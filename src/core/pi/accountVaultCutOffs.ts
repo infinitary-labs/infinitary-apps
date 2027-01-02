@@ -75,6 +75,8 @@ export class AccountVaultCutOffs {
         ...seen,
         resetsAt: cutOff.resetsAt,
         ...(cutOff.limit !== undefined ? { limit: cutOff.limit } : {}),
+        ...(cutOff.spent ? { spent: cutOff.spent } : {}),
+        ...(cutOff.roomy ? { roomy: cutOff.roomy } : {}),
       });
       return;
     }

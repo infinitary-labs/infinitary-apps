@@ -349,6 +349,7 @@ describe.skipIf(!HERE)("a cloud sandbox from a Windows PC", () => {
     const taskFolder = join(root, "tasks", TASK);
     taskStopsCommand(taskFolder, Date.now, undefined, undefined, true).add({
       label: "keep the page",
+      cwd,
       command: kept(`cp page.html "${insidePath(evidence)}/stopped.html"`),
     });
     const environment = await here.closing(TASK);

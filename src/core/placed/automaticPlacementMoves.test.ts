@@ -84,6 +84,12 @@ describe("where a waiting task may move, by a native decision model such as Jev"
     });
   });
 
+  it("goes there past a direction that only says what a task may run on a computer", async () => {
+    const limit: JevDirection =
+      "On the Mac mini, a task runs one Windows virtual machine of its own at a time.";
+    expect((await target(true, "jev", { directions: [limit] })).to).toBe(macMini.id);
+  });
+
   it("stays when the directions keep such work on its computer though that is busy", async () => {
     expect((await target(true, "jev", { directions: [CODE_FOR_JEV] })).to).toBe("stays");
   });

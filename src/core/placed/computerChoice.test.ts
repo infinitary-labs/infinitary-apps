@@ -521,14 +521,14 @@ describe("the computer signals", () => {
     expect(QUESTION_FOR).toEqual({
       chat: "cc19",
       chatWithSandbox: "cc22",
-      native: "cc21",
+      native: "cc23",
     });
     const alone = [
-      { together: false, versions: ["cc21"] },
-      { together: false, versions: ["cc21"], direction: LAST },
+      { together: false, versions: ["cc23"] },
+      { together: false, versions: ["cc23"], direction: LAST },
       {
         together: false,
-        versions: ["cc21"],
+        versions: ["cc23"],
         direction: "Commit messages stay under 72 characters.",
       },
     ];

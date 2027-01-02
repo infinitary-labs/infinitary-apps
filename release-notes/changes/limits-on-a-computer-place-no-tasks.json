@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "limits-on-a-computer-place-no-tasks",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A direction about how work is done on a computer no longer decides where tasks run",
+      "body": "When Jev or another decision model chooses computers, a direction that only names one, such as \"on the Mac mini, a task runs one virtual machine at a time\", could be taken to mean that every task belongs there. New tasks then waited for that computer while another had room, and waiting work stayed in its line. Now a direction counts only when it says which tasks go to a computer or stay off it.",
+      "noPicture": "Only which computer a task runs on changes; no screen looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

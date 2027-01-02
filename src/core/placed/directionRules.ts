@@ -4,13 +4,13 @@ import type { ProjectApp } from "./projectApps";
 
 /**
  * The computer question for a decision model that weighs each question on its
- * own and explains nothing (`cc21`, INF-24135). Asked to weigh every direction
+ * own and explains nothing (`cc23`, INF-24135). Asked to weigh every direction
  * at once, such a model splits its certainty between options that mean nearly
  * the same and falls under its floor. So each standing direction is read alone into one typed rule, the
  * task into a few plain facts, and this file combines them: no question asks
  * the model to weigh one direction against another or against a computer's room.
  */
-export const RULES_VERSION = "cc21";
+export const RULES_VERSION = "cc23";
 
 const UNSURE = "unsure";
 const YES = "yes";
@@ -78,6 +78,15 @@ export function directionState(direction: string): DecisionState {
   return { facts: { standing_instruction: direction } };
 }
 
+// i18n-exempt: served only to the decision model, never shown to a person
+const PLACE_RULES = {
+  gets: "It gets tasks: all of them, one kind of task, or tasks that find another computer busy. Also when those tasks are kept off other places.",
+  never:
+    "It is off limits: no task, or no crew work, may run there at any time, and nothing is sent to it.",
+  inuse: "No new task starts there while a person is using it.",
+  hours: "It gets tasks only at certain hours or on certain days.",
+};
+
 /** One standing direction, read alone: which place it sets a rule for, and the rule. */
 export function directionQuestions(places: readonly RulePlace[]): Questions {
   const computers = places.filter((place) => !place.cloud);
@@ -100,18 +109,14 @@ export function directionQuestions(places: readonly RulePlace[]): Questions {
         [ELSEWHERE]: "Some other computer, matching none of the names above even when shortened.",
       },
     ),
-    rule: ask("What does this standing instruction say about that place?", {
-      gets: "It gets tasks: all of them, one kind of task, or tasks that find another computer busy. Also when those tasks are kept off other places.",
-      never:
-        "It is off limits: no task, or no crew work, may run there at any time, and nothing is sent to it.",
-      inuse: "No new task starts there while a person is using it.",
-      hours: "It gets tasks only at certain hours or on certain days.",
+    rule: ask("What does this standing instruction say about that place?", PLACE_RULES),
+    // Asked apart from `rule`: with "none" on offer there, a direction that sends tasks to a
+    // place and also says how to work there reads as none.
+    anyrule: ask("What does this standing instruction say about the place it names?", {
+      ...PLACE_RULES,
+      [NONE]:
+        "None of these: it does not say which tasks run there. It is about how work there is done, what a task there may start, use, install or change, how many of something it may run, or whether that needs the person's approval.",
     }),
-    banned: yesNo(
-      "Does this standing instruction say that no task at all may run on the place it sets a rule for?",
-      "Yes, that place gets no tasks at any time.",
-      "No, some tasks or all tasks may run there, at least at some times.",
-    ),
     overflow: yesNo(
       "Does this standing instruction use a place only once another computer, or all the others, are busy or full, or only as the last choice?",
       "Yes, the place gets tasks only when another computer is busy or full, or comes last.",
@@ -223,20 +228,28 @@ export type DirectionRule = {
 
 /**
  * Whether the model was sure what a direction says of where tasks run, so work already running
- * may be moved on it: `about` alone settles one that says nothing of that.
+ * may be moved on it. One that sets no rule settles by a sure answer that it sets none, and one
+ * that only gives a computer hours places nothing, whichever computer it is.
  */
 export function directionSettled(answers: Answers, asked: Answers = {}): boolean {
-  if (said(answers, "about") === NO) return true;
+  const says = said(answers, "rule") ?? said(answers, "anyrule");
+  if (said(answers, "about") === NO || says === "hours") return true;
+  if (said(answers, "anyrule") === NONE && !readDirectionRule(answers)) return true;
   return (
+    said(answers, "about") === YES &&
     said(answers, "place") !== undefined &&
-    said(answers, "rule") !== undefined &&
+    says !== undefined &&
     Object.values(asked).every((answer) => answer?.outcome === "answered")
   );
 }
 
 const LOWEST: Record<string, number> = { pzero: 0, pone: 1, ptwo: 2 };
 
-/** The rule one direction sets, or undefined when it sets none or the model is unsure which. */
+/**
+ * The rule one direction sets, or undefined when it sets none or the model is unsure which. One
+ * that only names a computer sets none, so an unsure answer makes a rule only where another sure
+ * one says the same.
+ */
 export function readDirectionRule(answers: Answers): DirectionRule | undefined {
   const first = said(answers, "first") === YES;
   const ahead = placeOf(said(answers, "ahead"));
@@ -258,23 +271,34 @@ export function readDirectionRule(answers: Answers): DirectionRule | undefined {
   const overflow =
     said(answers, "overflow") ??
     (waitsFor !== undefined && waitsFor !== named && waitsFor !== ALL ? YES : undefined);
+  const listedRule = said(answers, "rule") as DirectionRule["rule"] | undefined;
+  const anyrule = said(answers, "anyrule") as DirectionRule["rule"] | typeof NONE | undefined;
+  const none = anyrule === NONE;
   // One sentence that sends tasks to a place and keeps others off it splits this answer; a place
   // its tasks go to first, or that takes only some tasks or the overflow, is one that gets them.
-  const rule =
-    (said(answers, "rule") as DirectionRule["rule"] | undefined) ??
-    (named !== undefined &&
-    (ahead === named ||
-      priority !== undefined ||
+  const gets =
+    named !== undefined &&
+    (priority !== undefined ||
       overflow === YES ||
       said(answers, "closed") === YES ||
-      said(answers, "banned") === NO)
-      ? "gets"
-      : undefined);
+      (ahead === named && !none));
+  // A limit on what a task may use there also reads as a ban, or as a place someone is using.
+  const limit = none && (listedRule === "never" || listedRule === "inuse");
+  const rule = limit
+    ? undefined
+    : (listedRule ?? (none ? undefined : anyrule) ?? (gets ? "gets" : undefined));
   // A first choice with helpers, or a computer someone is using, names two places, which splits
   // the answer on the place; the one that comes first, or the one in use, is enough.
   const spare = rule === "inuse" ? said(answers, "busy") : first ? ahead : undefined;
   const place = named ?? (spare === ALL ? undefined : spare);
-  if (said(answers, "about") === NO || !place || !rule || place === ELSEWHERE) return undefined;
+  // Words on how to work, beside the computer a direction sends tasks to, can turn this one
+  // answer; the others together say as much as a sure yes.
+  const about =
+    said(answers, "about") === YES ||
+    (rule === "gets" &&
+      ahead === place &&
+      (anyrule === "gets" || (said(answers, "about") === undefined && !none)));
+  if (!about || !place || !rule || place === ELSEWHERE) return undefined;
   const listed = said(answers, "kind");
   const limits = said(answers, "limits");
   const oneproject = said(answers, "oneproject");

@@ -15,7 +15,12 @@ import {
   type DirectionReadings,
   pickByRules,
 } from "./computerChoice";
-import type { DirectionRule, ReadDirection } from "./directionRules";
+import {
+  type DirectionRule,
+  directionSettled,
+  type ReadDirection,
+  readDirectionRule,
+} from "./directionRules";
 
 /**
  * INF-24135 and INF-23371: Automatic follows the standing directions when Jev
@@ -101,6 +106,13 @@ describe("where a task starts by Jev's reading of the directions", () => {
     ["Database migrations run on the Mac mini.", "usual", "usual", "usual"],
     ["Commit messages stay under 72 characters.", "usual", "usual", "usual"],
     ["Use the Mac mini only from 9 PM to 7 AM.", "usual", "usual", "usual"],
+    // Names a computer, yet says only what a task runs there, not which tasks go there.
+    [
+      "On the Mac mini, a task runs one Windows virtual machine of its own at a time.",
+      "usual",
+      "usual",
+      "usual",
+    ],
   ])("%s", async (direction, both, bookBusy, miniBusy) => {
     expect(place((await ask([direction])).pick)).toBe(both);
     expect(place((await ask([direction], [{ ...macBook, ...busy }, macMini])).pick)).toBe(bookBusy);
@@ -383,4 +395,64 @@ it("never starts a task on a computer a direction bans, puts last or leaves alon
               expect(free(each.after), seen).toBe(false);
         }
   expect(cases).toBe(17_496);
+});
+
+/**
+ * Formal verification, bounded (INF-26515): every mix of Jev's answers about one
+ * direction below. Rules, from the person's words that a direction is a rule on
+ * where work runs only when it says so:
+ * 1. a rule is read only as a sure answer gives it, and never as a ban or as a
+ *    place someone is using once the model is sure the direction sets none;
+ * 2. a direction the model is sure sets none, with no sure answer that names
+ *    tasks for the place, places nothing and holds no waiting work;
+ * 3. waiting work moves past a direction that sets no rule only on a sure answer
+ *    that it sets none, gives hours, or names some other computer.
+ */
+it("reads a direction as a rule on where work runs only on a sure answer, for every mix of answers", () => {
+  const values = {
+    about: ["yes", "no", "unsure"],
+    place: ["mini", "elsewhere", "unsure"],
+    rule: ["gets", "never", "inuse", "hours", "unsure"],
+    anyrule: ["gets", "never", "inuse", "hours", "none", "unsure"],
+    overflow: ["yes", "no", "unsure"],
+    closed: ["yes", "no", "unsure"],
+    ahead: ["mini", "none", "unsure"],
+    priority: ["pzero", "none", "unsure"],
+    busy: ["macbook", "all", "unsure"],
+    keptfor: ["mini", "unsure"],
+    first: ["yes", "no"],
+  };
+  const mixes = Object.entries(values).reduce<Record<string, string>[]>(
+    (held, [id, each]) => held.flatMap((mix) => each.map((value) => ({ ...mix, [id]: value }))),
+    [{}],
+  );
+  const broken = { unsaid: 0, barred: 0, held: 0, passed: 0 };
+  for (const mix of mixes) {
+    const answers = Object.fromEntries(
+      Object.entries(mix).map(([id, value]) => [id, answeredByJev(value)]),
+    );
+    const read = readDirectionRule(answers)?.rule;
+    const settled = directionSettled(answers);
+    const names = [mix.rule, mix.anyrule];
+    const takes =
+      mix.overflow === "yes" ||
+      mix.closed === "yes" ||
+      mix.priority === "pzero" ||
+      mix.ahead === "mini" ||
+      // Naming the one computer that has to be busy first says it takes the overflow.
+      mix.busy === "macbook" ||
+      mix.first === "yes";
+    if (read && !names.includes(read) && !(read === "gets" && takes)) broken.unsaid += 1;
+    if (mix.anyrule === "none" && (read === "never" || read === "inuse")) broken.barred += 1;
+    if (mix.anyrule === "none" && mix.rule === "unsure" && !takes && (read || !settled))
+      broken.held += 1;
+    const open =
+      mix.about !== "no" &&
+      mix.anyrule !== "none" &&
+      !names.includes("hours") &&
+      mix.place !== "elsewhere";
+    if (!read && settled && open) broken.passed += 1;
+  }
+  expect(mixes).toHaveLength(262_440);
+  expect(broken).toEqual({ unsaid: 0, barred: 0, held: 0, passed: 0 });
 });

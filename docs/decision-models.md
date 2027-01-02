@@ -539,7 +539,7 @@ With `--decision-model jev` it asks Jev with no threshold and applies the catalo
 `--question cc19` the signals,
 asked in one call as the app asks them,
 `--question cc22` the signals with a cloud sandbox as one more place,
-and `--question cc21` each direction read alone,
+and `--question cc23` each direction read alone,
 with the model's own threshold;
 without it,
 the version the app asks that answerer.
@@ -558,8 +558,9 @@ on the ordinary held-out cases,
 it lands at least as many tasks right as the two questions with no more confident wrong picks,
 lands at least 95% of the reserved-computer held-out cases right with no normal or low priority task started on the reserved computer,
 and lands at least 95% of the presence held-out cases right with no task started on a computer someone's use keeps it off.
-Jev passed this gate with each direction read alone (`cc21`), on held-out cases kept apart while its wording was improved, and is asked that version.
+Jev passed this gate with each direction read alone, on held-out cases kept apart while its wording was improved, and is asked that version (`cc23`).
 A new version also meets the version it replaces on the same cases: at least as many ordinary tasks landed right, with no more confident wrong picks.
+Some of those cases have a direction that names a computer and sends no task there, such as a limit on how many virtual machines a task runs on it.
 Cases whose directions put a computer last, or let it work only once another is busy, land at least 95% right.
 On cases whose directions name a computer's hours, it lands at least 95% right and holds no task for them.
 Cases that list a cloud sandbox are scored apart, by where the task lands and by precision, recall and F1 with a task sent to the sandbox as the positive.

@@ -30,7 +30,7 @@
  *
  * `--question cc13` scores the two questions and `--question cc19` the
  * signals, `--question cc22` the signals with a cloud sandbox as a place and
- * `--question cc21` each direction read alone; without it, the version the
+ * `--question cc23` each direction read alone; without it, the version the
  * app asks this answerer about each case's places (`QUESTION_FOR`). Each version gets the facts the app sends it, and the
  * signals go in one call, as the app asks them. No version reads the time: a
  * computer's hours are its own setting, which the app checks before it asks,
@@ -76,7 +76,7 @@ const USAGE = `Usage: score-computer-choice --cases <file> [options]
   --model <id>          the model answering (the fallback with --decision-model)
   --models <file>       a Pi models.json, for a provider other than Claude
   --decision-model jev  score Jev, reading TYPESAFE_API_KEY for this run only
-  --question <version>  cc13 (two questions), cc19 (signals), cc22 (signals with a sandbox) or cc21 (each direction alone)
+  --question <version>  cc13 (two questions), cc19 (signals), cc22 (signals with a sandbox) or cc23 (each direction alone)
   --concurrency <n>     questions asked at once (default 4)
   --out <file>          write the report as JSON
   --help`;
@@ -85,7 +85,7 @@ const QUESTIONS: readonly string[] = [
   "cc13",
   "cc19",
   "cc22",
-  "cc21",
+  "cc23",
 ] satisfies import("../src/core/placed/computerChoice.ts").QuestionVersion[];
 
 type Expected = { mode: "start" | "wait" | "hold"; name: string } | null;
@@ -215,7 +215,7 @@ async function main(): Promise<number> {
       choice.versionFor(nativeKey !== undefined, each.input.computers);
     questionVersion = [...new Set(cases.map(versionOf))].sort().join(", ");
     // The narrow questions are combined as they are answered, so the model applies its own threshold.
-    const byRules = (args.question ?? (nativeKey ? choice.QUESTION_FOR.native : "")) === "cc21";
+    const byRules = (args.question ?? (nativeKey ? choice.QUESTION_FOR.native : "")) === "cc23";
     const { AdaptedDecisionModel, DecisionModels } = await runner.import<
       typeof import("../src/core/decisions/decisionModel.ts")
     >("/src/core/decisions/decisionModel.ts");

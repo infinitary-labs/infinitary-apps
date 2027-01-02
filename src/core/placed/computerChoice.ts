@@ -308,7 +308,7 @@ export function computerChoiceQuestions(
  * started on a computer someone's use keeps it off. A computer's hours are
  * its own setting, which the app checks before either question is asked
  * (docs/devices.md, "Work hours"), so no version reads the time. Jev missed
- * the signals' gate and passed it with each direction read alone (`cc21`).
+ * the signals' gate and passed it with each direction read alone (`cc23`).
  */
 export const QUESTION_FOR: {
   chat: QuestionVersion;
@@ -1027,7 +1027,7 @@ function turns(size: number) {
 }
 
 /**
- * `cc21`: each direction read alone, the task's own facts, then whether the
+ * `cc23`: each direction read alone, the task's own facts, then whether the
  * few directions about one project or an unusual kind of work are about this
  * task. A failed reading gives no pick, so the usual rules choose rather than
  * a rule standing in for one that was not read.

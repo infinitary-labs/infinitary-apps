@@ -393,7 +393,7 @@ function startHome(options: {
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
   });
   const answers = new HomeAnswers(placed);
-  const dispatch = answers.followed((async (channel, rawArgs, actor) => {
+  const dispatch = (async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
         ok: true,
@@ -410,7 +410,7 @@ function startHome(options: {
     if (channel === "inf:work:sign-ins")
       return signIns.changed(actor.deviceId, request as InvokeRequest<"inf:work:sign-ins">[0]);
     return placed.answer(actor.deviceId, channel, request as InvokeRequest<typeof channel>[0]);
-  }) as CoreDispatch);
+  }) as CoreDispatch;
   let connection: HomeConnection | undefined;
   return {
     settings,

@@ -49,8 +49,9 @@ So a run's folder and a test's own go through `removeFolder` (`tests/helpers/rem
 A test's home ends with its test, but the process it ran in goes on.
 A turn's end it is still taking from a computer then copies the task's record and saves its place, and each of those makes its folders first,
 so one that lands after the home's folder was removed brings the folder back and fails a run whose tests all passed.
-So a test that builds a home for a computer's work hands its answers through `HomeAnswers` (`tests/helpers/homeAnswers.ts`),
+So a test that builds a home for a computer's work follows its answers with `HomeAnswers` (`tests/helpers/homeAnswers.ts`),
 and its quit waits for `finished()` once the connection is closed; `startPlacedHome` and `placedContractWorld` do it for the tests over them.
+An answer a test itself holds back or never gives is not waited for, and one it lets go after the quit is refused.
 Putting away a closed task's working copy on the home makes folders there too, so `startPlacedHome`'s quit also waits for `workspacesRetired()`.
 The app needs no such wait: its process ends with its quit and its folder stays.
 

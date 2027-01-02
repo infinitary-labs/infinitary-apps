@@ -339,7 +339,7 @@ function startHome(options: {
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
   });
   const answers = new HomeAnswers(placed);
-  const dispatch = answers.followed((async (channel, rawArgs, actor) => {
+  const dispatch = (async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
         ok: true,
@@ -352,7 +352,7 @@ function startHome(options: {
       throw new Error(`Rejected ${channel}`);
     const [request] = parseInvokeRequest(channel, rawArgs);
     return placed.answer(actor.deviceId, channel, request);
-  }) as CoreDispatch);
+  }) as CoreDispatch;
   let connection: HomeConnection | undefined;
   return {
     tasks,

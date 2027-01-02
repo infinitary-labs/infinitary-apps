@@ -182,7 +182,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
   });
   const answers = new HomeAnswers(placed);
   started.answers.push(answers);
-  const dispatch = answers.followed((async (channel, rawArgs, actor) => {
+  const dispatch = (async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
         ok: true,
@@ -195,7 +195,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
       throw new Error(`Rejected ${channel}`);
     const [request] = parseInvokeRequest(channel, rawArgs);
     return placed.answer(actor.deviceId, channel, request);
-  }) as CoreDispatch);
+  }) as CoreDispatch;
   const port = await claimedPort();
   const connection = startConnection({
     dispatch,

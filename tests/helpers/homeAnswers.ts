@@ -1,4 +1,3 @@
-import type { CoreDispatch } from "../../src/core/dispatcher";
 import type { PlacedSessions } from "../../src/core/placed/placedSessions";
 
 /**
@@ -7,29 +6,34 @@ import type { PlacedSessions } from "../../src/core/placed/placedSessions";
  * which goes on. A turn's end still being taken then copies the task's record
  * and saves its place, each of which makes its folders first, so one that
  * lands after the test's folder was removed brings that folder back.
+ *
+ * It stands under `placed.answer`, where a test's own stand-in goes over it:
+ * an answer a test holds back, or never gives, is not the home's to finish.
  */
 export class HomeAnswers {
   private readonly answering = new Set<Promise<unknown>>();
+  private over = false;
 
-  constructor(private readonly placed: PlacedSessions) {}
-
-  /** `dispatch`, with each of its answers followed until it is given. */
-  followed(dispatch: CoreDispatch): CoreDispatch {
-    return ((...args) => {
-      const answer = dispatch(...args);
-      this.answering.add(answer);
-      const settle = () => this.answering.delete(answer);
-      answer.then(settle, settle);
-      return answer;
-    }) as CoreDispatch;
+  constructor(private readonly placed: PlacedSessions) {
+    const answer = placed.answer.bind(placed);
+    placed.answer = ((...asked: Parameters<PlacedSessions["answer"]>) => {
+      if (this.over) return Promise.reject(new Error("This home has quit."));
+      const given = answer(...asked);
+      this.answering.add(given);
+      const settle = () => this.answering.delete(given);
+      given.then(settle, settle);
+      return given;
+    }) as PlacedSessions["answer"];
   }
 
   /**
    * Resolves once the home writes nothing more for its computers: every
    * answer given, every contact read, every record copied and every place
-   * saved. Asked once its connection is closed, so nothing new is asked.
+   * saved. Asked once its connection is closed; an answer a test lets go
+   * after this is refused, as by a process that has ended.
    */
   async finished(): Promise<void> {
+    this.over = true;
     await Promise.allSettled(this.answering);
     await this.placed.settled();
     // Read past `private`: the app never waits for a record's last copy, so it has no call for it.

@@ -91,16 +91,18 @@ export function holdFirstDocument(
 /**
  * Answer a request in a session's request hook: refused when the policy
  * (`allow`) refuses it, and held while it is the first document of a window
- * being opened. A page's own document has its answer from the load that asks
- * for it (`PageMoves`).
+ * being opened. A page's own document and a frame's have their answer from
+ * the load that asks for it (`PageMoves`).
  */
 export function answerRequest(
   details: OnBeforeRequestListenerDetails,
   allow: () => boolean,
   callback: (response: CallbackResponse) => void,
 ): void {
-  const page = details.resourceType === "mainFrame" ? details.webContents : undefined;
-  const allowed = (page && PageMoves.of(page)?.answerFor(details.url)) ?? allow();
+  const { resourceType, webContents } = details;
+  const page = resourceType === "mainFrame" ? webContents : undefined;
+  const loads = page ?? (resourceType === "subFrame" ? webContents : undefined);
+  const allowed = (loads && PageMoves.of(loads)?.answerFor(details)) ?? allow();
   const hold = page && holds.get(page);
   if (!allowed || !hold) callback({ cancel: !allowed });
   else void hold(details).then((goesOn) => callback({ cancel: !goesOn }));

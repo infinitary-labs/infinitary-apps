@@ -45,9 +45,9 @@ import {
   typeOf,
 } from "./answerWhole";
 import type { CdpPipe } from "./cdpPipe";
+import { JudgedDocuments } from "./judgedDocuments";
 import { PageFrameIds } from "./pageFrameIds";
 import { RequestMakers } from "./requestMakers";
-import { TopDocuments } from "./topDocuments";
 
 /**
  * One task page in Google Chrome (docs/task-browser.md, "Installed browser engines"): a tab of the task's own empty Chrome context, driven over
@@ -241,8 +241,8 @@ export type ChromePage = {
   closedItself: () => void;
   /** Whether a frame id is one of this page's, for a download it started. */
   hasFrame: (frameId: string) => boolean;
-  /** Whether a file the page offers is the task's. */
-  givesFile: (url: string) => boolean;
+  /** Whether a file one of its frames offers is the task's. */
+  givesFile: (frameId: string, url: string) => boolean;
   /** Settles once Chrome has answered every command that prepared the page; fails if one failed. */
   prepared: Promise<void>;
   /** Let the page run, once the engine hears its events. */
@@ -276,7 +276,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const toChrome: SessionSend = (method, params, to) =>
     pipe.send(method, params ?? {}, to ?? sessionId);
   const shared: ProtocolPage = {
-    sendTo: (method, params, to) => tops.command(method, () => toChrome(method, params, to)),
+    sendTo: (method, params, to) => judged.command(method, to, () => toChrome(method, params, to)),
     events,
     onRefused: open.onRefused,
     allow: open.allow,
@@ -353,9 +353,13 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // In the person's own Chrome no service worker answers and no page is made
   // ahead, and the core itself leaves a page Chrome kept whole as it is told of.
   const asksOfAnswers = input.own === undefined;
-  const tops = new TopDocuments(
+  const judged = new JudgedDocuments(
     targetId,
-    (at) => open.allow({ url: at, topLevel: true, frame: false }),
+    (at, frameId) => {
+      if (frameId === targetId) return open.allow({ url: at, topLevel: true, frame: false });
+      const page = makerDecides(at) ? makers.pageOf(frameId) : undefined;
+      return open.allow({ url: at, topLevel: false, frame: true, ...(page ? { page } : {}) });
+    },
     toChrome,
     () => {
       readTitle();
@@ -403,8 +407,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   /** A request of this page, a frame or a worker under it: the core's `allow`, then on or refused. */
   const paused = (params: Record<string, unknown>, from: string): void => {
     const request = params.request as { url: string };
-    const top = params.resourceType === "Document" && params.frameId === targetId;
-    const frame = params.resourceType === "Document" && !top;
+    const document = params.resourceType === "Document";
+    const top = document && params.frameId === targetId;
     const requestId = String(params.requestId);
     if (params.responseStatusCode !== undefined || params.responseErrorReason !== undefined) {
       answered(params, request.url, top, requestId, from);
@@ -415,17 +419,19 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       linked =
         linked.url === request.url ? { ...linked, networkId: String(params.networkId) } : undefined;
     }
-    if (top) {
-      decide(params, from, tops.request(String(params.networkId), request.url), true);
-      return;
-    }
-    const judge = (page?: string): void =>
-      decide(
-        params,
-        from,
-        open.allow({ url: request.url, topLevel: false, frame, ...(page ? { page } : {}) }),
-      );
-    if (makerDecides(request.url)) makers.judge(params, from, judge);
+    const judge = (page?: string): void => {
+      const allowed = document
+        ? judged.request(String(params.frameId), String(params.networkId), request.url)
+        : open.allow({
+            url: request.url,
+            topLevel: false,
+            frame: false,
+            ...(page ? { page } : {}),
+          });
+      decide(params, from, allowed, top);
+    };
+    // A frame's document is judged by its page, which Chrome may tell of after this.
+    if (!top && makerDecides(request.url)) makers.judge(params, from, judge);
     else judge();
   };
   const decide = (
@@ -757,6 +763,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     (params.type === "Document" && params.frameId === targetId);
 
   const message = (method: string, params: Record<string, unknown>, from: string): void => {
+    const frame = from === sessionId ? undefined : from;
     if (method === "Fetch.requestPaused") {
       paused(params, from);
       return;
@@ -766,7 +773,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       return;
     }
     if (method === "Page.frameStartedNavigating") {
-      if (!tops.held) startedApp(params, from);
+      if (judged.tells(method, params, frame)) startedApp(params, from);
       return;
     }
     if (input.own) {
@@ -778,13 +785,12 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       // Chrome's own word for the window the engine opens in its place.
       if (method === "Log.entryAdded" && sealWord(params)) return;
     }
-    const frame = from === sessionId ? undefined : from;
     followRequest(method, params, from);
     frames.onEvent(method, params);
     makers.onEvent(method, params, from);
-    if (asksOfAnswers && !frame) tops.onEvent(method, params);
+    if (asksOfAnswers) judged.onEvent(method, params, frame);
     // i18n-exempt: the domain of Chrome's protocol, never shown
-    if (!tops.tells(method) && !(method.startsWith("Network.") && ofTop(params))) {
+    if (!judged.tells(method, params, frame) && !(method.startsWith("Network.") && ofTop(params))) {
       // A dialog nobody hears of would keep the page where it is.
       if (method === "Page.javascriptDialogOpening") {
         const accept = params.type === "beforeunload";
@@ -806,6 +812,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         | { type?: string; targetId?: string; url?: string }
         | undefined;
       if (info?.type === "iframe") {
+        if (!judged.mayRun(String(info.targetId))) return;
         void (input.own ? pastServiceWorkers(child) : Promise.resolve())
           .then(() => intercept(child))
           .then(() => hearRequests(child))
@@ -863,7 +870,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       return;
     }
     if (method === "Page.frameStoppedLoading") {
-      if (params.frameId === targetId && !tops.atRefused) stopped();
+      if (params.frameId === targetId && !judged.atRefused) stopped();
       return;
     }
     if (method === "Page.frameNavigated") {
@@ -877,7 +884,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       };
       if (frame.parentId || frame.id !== targetId) return;
       const failed = frame.unreachableUrl !== undefined;
-      if (asksOfAnswers && !tops.shows(frame.loaderId, frame.url, failed)) return;
+      if (asksOfAnswers && !judged.shows(targetId, frame.loaderId, frame.url, failed, undefined))
+        return;
       // Chrome's own page for a load that failed is no new document of the
       // site's: the built-in engine reports none either.
       if (frame.unreachableUrl) {
@@ -945,7 +953,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     if (closed) return;
     closed = true;
     makers.close();
-    tops.close();
+    judged.close();
     state.watcher = undefined;
     endAsks(state);
     stopped();
@@ -955,7 +963,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     if (closed) return;
     closed = true;
     makers.close();
-    tops.close();
+    judged.close();
     state.watcher = undefined;
     endAsks(state);
     stopped();
@@ -1011,7 +1019,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // The crewmate's own move: it waits for a page on its way past a refused
   // address, and one that reaches such an address ends with its load's outcome.
   // Every other one starts in the caller's own turn.
-  const past = (): Promise<void> => tops.ready().catch(() => undefined);
+  const past = (): Promise<void> => judged.ready().catch(() => undefined);
   const page: HostBrowserPage = {
     cookies: input.cookies,
     storage: pageStorage(send, true, async (origin) => {
@@ -1021,7 +1029,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     url: () => url,
     title: () => title,
     load: async (next) => {
-      if (tops.held) await past();
+      if (judged.held) await past();
       lastStatus = undefined;
       const done = nextLoad();
       let answer: { errorText?: string; loaderId?: string };
@@ -1033,7 +1041,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         stopped();
         return { ok: false, code: error instanceof Error ? error.message : String(error) };
       }
-      if (answer.errorText && !tops.atRefused) {
+      if (answer.errorText && !judged.atRefused) {
         stopped();
         const outcome = await done;
         return outcome.ok ? { ok: false, code: loadCode(answer.errorText) } : outcome;
@@ -1059,14 +1067,14 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       }>("Page.getNavigationHistory");
       const entry = entries[direction === "back" ? currentIndex - 1 : currentIndex + 1];
       if (!entry) return { ok: false, code: "no-history" };
-      if (tops.held) await past();
+      if (judged.held) await past();
       const done = nextLoad(SETTLE_MS);
       await toChrome("Page.navigateToHistoryEntry", { entryId: entry.id });
       return done;
     },
     reload: async () => {
       if (formAnswer) return { ok: false, code: FORM_RESEND };
-      if (tops.held) await past();
+      if (judged.held) await past();
       const done = nextLoad(SETTLE_MS);
       await toChrome("Page.reload");
       return done;
@@ -1149,7 +1157,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       if (closed) return;
       closed = true;
       makers.close();
-      tops.close();
+      judged.close();
       state.watcher = undefined;
       endAsks(state);
       stopped();
@@ -1174,7 +1182,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       void hold(worker).catch(() => undefined);
     },
     info: (next) => {
-      if (next.title !== undefined && !tops.held) title = next.title;
+      if (next.title !== undefined && !judged.held) title = next.title;
       // The address comes from the page's own navigation; Chrome's target
       // address fills it only before the first one.
       if (next.url !== undefined && !url) url = next.url;
@@ -1182,7 +1190,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     gone,
     closedItself,
     hasFrame: (frameId) => frames.has(frameId),
-    givesFile: (url) => tops.givesFile(url),
+    givesFile: (frameId, url) => judged.givesFile(frameId, url),
     prepared,
     run: async () => {
       await send("Runtime.runIfWaitingForDebugger");

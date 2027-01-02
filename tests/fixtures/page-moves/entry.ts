@@ -6,13 +6,15 @@ import { app, webContents } from "electron";
 import { TaskBrowsers } from "../../../src/core/browser/taskBrowsers";
 import { WebSignIns } from "../../../src/core/browser/webSignIns";
 import { createTaskBrowserHost } from "../../../src/main/host/taskBrowser";
+import { NO_BROWSER_RULES } from "../../../src/shared/browserRules";
 import type { BrowserEntryRun } from "../../helpers/browserEntry";
 
 /**
  * The task browser's core and its built-in engine in an Electron of their own,
  * for `tests/e2e/task-browser-page-moves.spec.ts`. Two sites are signed in to
  * the kept profile, each with a service worker of its own that answers its
- * "/account" and sends its "/sent-on" to the other site's "/account".
+ * "/account" and sends its "/sent-on" to the other site's "/account", and the
+ * other site has such a worker in a frame of the first's page too.
  *
  * The core's owners below are one import further than a journey's own reach
  * (docs/testing/task-browser-owners.md), so a change to one asks for it here.
@@ -29,6 +31,8 @@ export type PageMoveStep = {
   script: string;
   /** Whether the task may use the other site's sign-in too. */
   both?: boolean;
+  /** Addresses the organization's rules block, as its list writes them. */
+  blocked?: string[];
 };
 /** The documents that ran after the move, each by who answered it, and the audit stream's pages. */
 export type PageMoveAnswer = { ran: string[]; pages: string[] };
@@ -50,6 +54,7 @@ async function openSites(): Promise<{ site: string; other: string }> {
         document.body.append(made);
         made.submit();
       };
+      const frame = (src) => document.body.append(Object.assign(document.createElement("iframe"), { src }));
       const signed = document.cookie.includes("signed=in") ? "signed in" : "signed out";
       fetch("/ran?" + encodeURIComponent(location.origin + location.pathname + " from ${by}, " + signed));
     </script>`;
@@ -76,6 +81,12 @@ async function openSites(): Promise<{ site: string; other: string }> {
       response.end();
       return;
     }
+    if (pathname === "/moves") {
+      response.end(
+        `<script>onload = () => setTimeout(() => { location.href = "/account"; })</script>`,
+      );
+      return;
+    }
     if (pathname === "/signs-in")
       response.setHeader("set-cookie", "signed=in; path=/; max-age=999");
     response.end(telling("its server"));
@@ -86,6 +97,15 @@ async function openSites(): Promise<{ site: string; other: string }> {
   const other = `http://127.0.0.1:${port}`;
   return { site, other };
 }
+
+const REGISTERS = `(async () => {
+  for (const scope of ["/account", "/sent-on"]) {
+    const { installing } = await navigator.serviceWorker.register("/worker.js", { scope });
+    await new Promise((done) => {
+      installing.onstatechange = () => installing.state === "activated" && done();
+    });
+  }
+})()`;
 
 const pageAt = (url: string) =>
   webContents.getAllWebContents().find((each) => each.getURL() === url);
@@ -108,10 +128,12 @@ async function runSteps(run: BrowserEntryRun<PageMoveStep>): Promise<Record<stri
   const { site, other } = await openSites();
   const signIns = new WebSignIns(join(run.evidence, "sign-ins"));
   const pages: string[] = [];
+  let blocked: string[] = [];
   const browsers = new TaskBrowsers({
     host: createTaskBrowserHost(),
     evidenceDir: () => run.evidence,
     signIns,
+    rules: () => ({ ...NO_BROWSER_RULES, blocked }),
     audit: (_task, body) => {
       if (body.name === "browser.page") pages.push(`${body.url} ${body.outcome}`);
     },
@@ -122,29 +144,33 @@ async function runSteps(run: BrowserEntryRun<PageMoveStep>): Promise<Record<stri
   for (const at of [site, other]) {
     kept(at);
     await browsers.forTask(`signs in at ${at}`).navigate({ url: `${at}/signs-in` });
-    await pageAt(`${at}/signs-in`)?.executeJavaScript(`(async () => {
-      for (const scope of ["/account", "/sent-on"]) {
-        const { installing } = await navigator.serviceWorker.register("/worker.js", { scope });
-        await new Promise((done) => {
-          installing.onstatechange = () => installing.state === "activated" && done();
-        });
-      }
-    })()`);
+    await pageAt(`${at}/signs-in`)?.executeJavaScript(REGISTERS);
     browsers.closeAll();
   }
+
+  // Each open outside the kept profile adds one site's sign-in by its rule,
+  // and the first open of a site not added yet leaves the profile.
+  const opens = async (task: string, sites: string[]) => {
+    for (const at of sites) await browsers.forTask(task).navigate({ url: `${at}/` });
+    const page = pageAt(`${site}/`);
+    if (!page) throw new Error("The site's page is not open");
+    return page;
+  };
+  const both = [other, site, site];
+  const holder = await opens("a frame's worker", both);
+  await holder.executeJavaScript(`new Promise((done) => {
+    frame(OTHER + "/signs-in");
+    document.querySelector("iframe").onload = () => done(0);
+  })`);
+  await holder.mainFrame.frames[0]?.executeJavaScript(REGISTERS);
 
   const answers: Record<string, unknown> = {};
   for (const step of run.steps) {
     browsers.closeAll();
+    blocked = step.blocked ?? [];
     if (step.both) kept(other);
     else signIns.remove(new URL(other).host);
-    const crewmate = browsers.forTask(step.name);
-    // Each open outside the kept profile adds one site's sign-in by its rule,
-    // and the first open of a site not added yet leaves the profile.
-    const opens = step.both ? [other, site, site] : [site];
-    for (const at of opens) await crewmate.navigate({ url: `${at}/` });
-    const page = pageAt(`${site}/`);
-    if (!page) throw new Error("The site's page is not open");
+    const page = await opens(step.name, step.both ? both : [site]);
     await quiet(() => [ran, pages]);
     ran.length = 0;
     pages.length = 0;

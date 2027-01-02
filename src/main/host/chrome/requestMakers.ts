@@ -125,6 +125,11 @@ export class RequestMakers {
     waits.add(settle);
   }
 
+  /** The address a frame's own document is judged by: its page's. */
+  pageOf(frame: string): string | undefined {
+    return this.framePages.get(frame)?.address;
+  }
+
   /** The page is closing or gone: what still waits is answered by what is known now. */
   close(): void {
     this.closed = true;
@@ -134,9 +139,7 @@ export class RequestMakers {
   private read(params: Params, session: string): Document | undefined {
     if (params.resourceType === "Document") {
       const frame = String(params.frameId);
-      return this.framePages.has(frame)
-        ? { address: this.framePages.get(frame)?.address }
-        : undefined;
+      return this.framePages.has(frame) ? { address: this.pageOf(frame) } : undefined;
     }
     if (this.workers.has(session)) return { address: this.workers.get(session) };
     const told = this.told.get(String(params.networkId));

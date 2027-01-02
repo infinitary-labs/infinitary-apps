@@ -240,18 +240,28 @@ and the crewmate's first look after the return names the site ("Taking control")
 
 ### The page's own loads
 
-The host puts every address a page's own load turns to before the address policy, once, before anything of that document's reaches the crewmate or the captain's view.
+The host puts every address a page's own load turns to,
+and every address a load of one of its frames turns to,
+before the address policy,
+once,
+before anything of that document's reaches the crewmate or the captain's view.
 An address the policy refuses ends in the engine's own error there ("A page on a refused address" below),
-and a page it allows loads as its site answers,
+in the page or in the frame alone,
+and a page or frame it allows loads as its site answers,
 service worker included ("The new window's first document" names the exceptions).
 
 - In the built-in engine the policy is asked as the load starts and at each redirect (`PageMoves`, `src/main/host/pageMoves.ts`).
   The load's request then gets the same answer from its session's request hook.
   A load that a redirect sends to a refused address ends there, and the host loads that address anew.
-- In Google Chrome and Edge the policy is asked when Chrome pauses the document's request, or as Chrome tells of the document's answer (`TopDocuments`, `src/main/host/chrome/topDocuments.ts`).
-  When the answer is refused, the host loads the address anew, which ends in Chrome's own error, and holds the page until that error is drawn.
+  While a frame is on its way to a refused address, its page's other loads go past their sites' service workers too.
+- In Google Chrome and Edge the policy is asked when Chrome pauses the document's request, or as Chrome tells of the document's answer (`JudgedDocuments`, `src/main/host/chrome/judgedDocuments.ts`).
+  When the answer is refused, the host loads the address anew, in the page or in the frame, which ends in Chrome's own error, and holds the page until that error is drawn.
+  Chrome drops a load like the one still under way, so each load the host sends a page or a frame is of another kind than its last (`KINDS`).
+  When the refused document comes up in a frame, Chrome can let go of the session it held for the error, and that load never ends, so the host then sends it again.
   A held page's commands wait, a command it was held during fails as one its page left does, and nothing it logs, asks or draws is passed on.
-  A file it offers is cancelled and told to no task, and so is one from that site afterwards, until the policy allows an address there.
+  For a frame, what waits is the page's own session and those the frame can run in, and what is kept back is what that frame's document logs or asks, and the page's picture.
+  A file the page or the frame offers is cancelled and told to no task, and so is one from that site afterwards, until the policy allows an address there.
+  A frame that a refused document makes never runs, is refused without asking, and its files are told to no task.
 - In the person's own Chrome only the request is asked about:
   no service worker answers there ("The person's own Chrome" below),
   and the core leaves a page Chrome kept whole as soon as it is told of it (`arrived`, `src/core/browser/ownChrome.ts`).
@@ -2839,7 +2849,7 @@ the address policy is asked once about each address a new window requests;
 a page gets no window it did not stop for,
 and the page goes on when the window closes or cannot be prepared,
 and past a `debugger` statement of its own.
-`pageMoves.test.ts` and `topDocuments.test.ts` hold the page's own loads on each engine,
+`pageMoves.test.ts` and `judgedDocuments.test.ts` hold the page's own loads and its frames' on each engine,
 every pair of loads over every set of allowed addresses,
 of up to three addresses each on the built-in engine and two on Chrome:
 no refused address shows,
@@ -2847,6 +2857,8 @@ each one a load turns to is judged once,
 and the page rests at the first refused;
 on Chrome a command waits while the page is held, one answered across a hold fails unless it is an input,
 and a refused page's site gives no file until the policy allows an address there.
+A frame goes the same ways, in its page's process and in one of its own, on its own and beside another frame,
+and what a refused document makes never runs, asks the policy nothing and gives no file.
 `tests/e2e/task-browser-page-moves.spec.ts` drives the real core and built-in engine the way the opened-window journey does (`tests/fixtures/page-moves/entry.ts`),
 and `chromeEngine.pageMoves.integration.test.ts`,
 a probe,
@@ -2857,7 +2869,13 @@ a sent form,
 and a redirect by the site or its worker,
 in the same window and a new one,
 once refused and once allowed.
-The probe also follows a link to a file the site's worker answers with, to a page that builds one and to a page whose server answers with one late:
+Both take a frame the same ways too:
+from its page's site and from another,
+by a redirect of its site's or its worker's,
+and by a move of its own.
+The probe also follows a link to a file the site's worker answers with,
+to a page that builds one and to a page whose server answers with one late,
+and opens a page with a frame that asks for a late one:
 the task is offered each from an allowed address and none from a refused one.
 `tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site:
 the frame reads under its site's line,

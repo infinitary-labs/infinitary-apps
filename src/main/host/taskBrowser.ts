@@ -59,7 +59,7 @@ import { inputThroughFrames } from "./offscreenInput";
 import { OpeningWindows } from "./openingWindows";
 import { ownChromeWay } from "./ownChrome/ownChromeWay";
 import { systemClipboard } from "./pageClipboard";
-import { PageMoves, WEB_NAVIGATION } from "./pageMoves";
+import { type FrameAsker, PageMoves, WEB_NAVIGATION } from "./pageMoves";
 import { givePagePrompt } from "./pagePrompt";
 import {
   AskGrants,
@@ -159,9 +159,7 @@ let signInsAnswered = false;
  * decides only a request the browser started with no initiator. An opaque
  * initiator ("null") names no page.
  */
-function topPageOf(details: { initiatorOrigin?: string; frame?: Electron.WebFrameMain | null }): {
-  page?: string;
-} {
+function topPageOf(details: FrameAsker): { page?: string } {
   if (details.initiatorOrigin !== undefined) {
     return details.initiatorOrigin && details.initiatorOrigin !== "null"
       ? { page: details.initiatorOrigin }
@@ -707,14 +705,21 @@ async function drivePage(
   // WebRTC reaches its peers only through the proxy, so never around the guard.
   contents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
   // A web address the policy refuses still loads, to be refused there
-  // (`PageMoves`, and `onBeforeRequest` for a frame's), so the page shows the
+  // (`PageMoves`), so the page or its frame shows the
   // browser's own refusal at that address, as Google Chrome's does, and never
   // stays put as if nothing was asked (docs/task-browser.md, "A page on a
   // refused address"); any other scheme never reaches the network, so it is
   // refused here, with the move's maker when this engine names it, which
   // decides whether an app link's move asks Allow once
   // (docs/task-browser.md, "A program on the browser's computer").
-  const moves = new PageMoves(contents, (url) => open.allow({ url, topLevel: true, frame: false }));
+  const moves = new PageMoves(contents, (url, asker) =>
+    open.allow({
+      url,
+      topLevel: !asker,
+      frame: asker !== undefined,
+      ...(asker ? topPageOf(asker) : {}),
+    }),
+  );
   const refuse = (
     event: { preventDefault: () => void },
     url: string,

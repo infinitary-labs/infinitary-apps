@@ -1118,11 +1118,12 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   /** A page started a download: where the core says it goes, or nowhere. */
   const downloadBegins = (state: Running, params: Record<string, unknown>): void => {
     const guid = String(params.guid);
-    const from = pageOfFrame(state, String(params.frameId));
+    const frameId = String(params.frameId);
+    const from = pageOfFrame(state, frameId);
     if (!from) return;
     const { context, page } = from;
     const url = String(params.url ?? "");
-    const target = page.givesFile(url)
+    const target = page.givesFile(frameId, url)
       ? context.open.onDownload({
           url,
           name: String(params.suggestedFilename ?? "download"),

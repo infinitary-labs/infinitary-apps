@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "browser-frame-load-rules",
+      "reason": "A task's browser asks its address rules about each frame of a page as it asks them about the page itself, once for each address the frame's load turns to and in the same way on every engine, with tests for each kind of move. Pages and frames a task may open look and work as before."
+    }
+  ]
+}

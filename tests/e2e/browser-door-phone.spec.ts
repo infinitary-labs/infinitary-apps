@@ -4,6 +4,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, panelBody } from "./frames";
@@ -116,7 +117,7 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
   });
   let browser: Browser | undefined;
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch(chromiumLaunchOptions({}));
     const tab = await browser.newPage({
       viewport: { width: 393, height: 852 },
       hasTouch: true,
@@ -239,7 +240,7 @@ test("a finger that starts anywhere on a long card moves its words, down to its 
   });
   let browser: Browser | undefined;
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch(chromiumLaunchOptions({}));
     const tab = await browser.newPage({
       viewport: { width: 402, height: 620 },
       hasTouch: true,

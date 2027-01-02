@@ -2312,6 +2312,21 @@ The reviewer leaves an effect that falls outside its named consent out of its cl
 The task timeline records each source and the merge card's private Live validation section counts its recorded runs.
 A stale approval refuses through the ordinary unavailable-choice path, shows its card, removes the unusable actions and asks the builder for a fresh request and revised question.
 
+An effect request that has not started can be withdrawn, and then it never acts again (outside request #4105).
+The builder records `{kind: "withdraw", request, reason}` for an effect still asked or approved.
+The record keeps the request and any answer the captain gave.
+It adds when, why and by whom the request was withdrawn (`withdrawal`).
+Its state becomes `expired`, which every build reads as ended for good (`docs/saved-data/withdrawn-validation-request.md`).
+An effect's yes from its own card is kept on its request, not on the Already allowed list.
+So the captain's words taking back their yes on that card (`update_task` `take_back_yes`) also withdraw each effect approved there that has not started (`takeBackEffectApprovals`).
+Its crewmates are told the yes was taken back, as for any kept yes.
+A withdrawn request never starts, no review's assignment lists it, so a review naming it is refused, and no card binding or click approves it.
+Recording it again under its own id is refused with the way forward: a new request with a new id, asked on a card of its own.
+A card still asking a request its builder withdrew loses its buttons and says why (`retireWithdrawnQuestion`).
+An effect that started, ran, was declined or expired is not withdrawn, and a check or gap request still ends when the plan drops or changes its check.
+Leaving an effect out of one review takes back only that review's clearance: a later review may clear it again, so withdrawing it is what lasts.
+The consent reads name a request the captain withdrew as taken back, and one its crewmate withdrew as withdrawn, or as lapsed when the captain had answered it.
+
 A diagnostic is an effect that gathers the evidence an open review finding asks for, such as a check run showing that a repaired test fails against a deliberately broken copy (INF-8125).
 Its request names that finding's id in `diagnosticFor`;
 the host refuses one whose finding is not a finding that blocks in the newest review of this version,

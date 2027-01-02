@@ -970,6 +970,7 @@
   "recordNoteTaskValidationRequest": "Anfrage",
   "recordNoteTaskValidationReview": "Review",
   "recordNoteTaskValidationRun": "Lauf",
+  "recordNoteTaskValidationWithdraw": "Rückzug",
   "recordNoteTaskWorkingCopyRemoved": "Arbeitskopie geleert",
   "recordNoteTaskYesGiven": "Du hast zugestimmt: „{words}“. Das gilt für: „{covers}“",
   "recordNoteTaskYesTakenBack": "Du hast deine Zustimmung zurückgenommen: „{words}“",

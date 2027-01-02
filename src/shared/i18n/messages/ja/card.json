@@ -1239,6 +1239,8 @@
   "cardUpdateTitle": "{name} を更新しますか？",
   "cardUseSavedReset": "保存済みのリセットを使う",
   "cardUseSavedResets": "保存済みのリセットを自動で使う",
+  "cardValidationWithdrawnBody": "乗組員がこの依頼を取り下げたため、この質問のボタンを外しました。乗組員が改めて尋ねない限り、依頼された内容は行われません。",
+  "cardValidationWithdrawnTitle": "回答の前にこの依頼は取り下げられました",
   "cardWhyOnlyYou": "あなたにしかできない理由：{reason}",
   "cardWithdrawnChoices": "「削除」を選ぶと、ファイルと保存データが削除されます。「オンに戻す」を選ぶと、追加したコピーをそのまま使います。",
   "cardWithdrawnPanel": "{author} のパネル {title} は、審査で有害と判断されたため、コミュニティから取り下げられました。手元のコピーは停止中で、何も表示せず、何も読み取りません。",

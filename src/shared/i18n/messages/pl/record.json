@@ -1032,6 +1032,7 @@
   "recordNoteTaskValidationRequest": "prośba",
   "recordNoteTaskValidationReview": "recenzja",
   "recordNoteTaskValidationRun": "uruchomienie",
+  "recordNoteTaskValidationWithdraw": "wycofanie",
   "recordNoteTaskWorkingCopyRemoved": "opróżniono kopię roboczą",
   "recordNoteTaskYesGiven": "Twoja zgoda: „{words}”. Obejmuje: „{covers}”",
   "recordNoteTaskYesTakenBack": "Wycofano twoją zgodę: „{words}”",

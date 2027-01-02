@@ -1001,6 +1001,7 @@
   "recordNoteTaskValidationRequest": "pedido",
   "recordNoteTaskValidationReview": "revisão",
   "recordNoteTaskValidationRun": "execução",
+  "recordNoteTaskValidationWithdraw": "retirada",
   "recordNoteTaskWorkingCopyRemoved": "cópia de trabalho esvaziada",
   "recordNoteTaskYesGiven": "Você disse sim: “{words}”. Isso cobre: “{covers}”",
   "recordNoteTaskYesTakenBack": "Você retirou seu sim: “{words}”",

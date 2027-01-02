@@ -31,6 +31,7 @@ import {
   validationRevision,
   validationScenarioSchema,
   validationStateRevision,
+  validationWithdrawn,
   verdictContradiction,
   waitingCheckQuestion,
   yesListsCheck,
@@ -94,6 +95,11 @@ function unlistedCheck(
 
 /** The project and branch a task publishes its change on. */
 export type BranchPublication = { repoId: string; branch: string };
+
+/** A recorded request for a validation effect. */
+export type EffectPermission = ValidationPermission & {
+  request: Extract<ValidationRequest, { kind: "effect" }>;
+};
 
 function publishesBranch(
   permission: ValidationPermission,
@@ -174,6 +180,74 @@ function gapMismatchReason(
     return `The current run (verdict ${run.verdict}) recorded no gap for ${scenario.id} (observation result: ${observation?.result ?? "missing"}). An exception covers only a required scenario left untested in an inconclusive run, or in a no-go run whose failure is another scenario's, never a failure.`;
   // i18n-exempt: served only to crewmates as a report tool refusal
   return `The current run recorded a gap for ${scenario.id} with missingCapability ${JSON.stringify(observation.missingCapability ?? "")} and reason ${JSON.stringify(observation.reason ?? "")}, which does not match request missingCapability ${JSON.stringify(request.missingCapability)} and reason ${JSON.stringify(request.reason)}. Send the exact missingCapability and reason recorded by the current run.`;
+}
+
+/**
+ * Outside request #4105: why a withdrawn request never acts again, and how
+ * to ask once more. A new request has a new id, so the captain sees it on a
+ * card of its own.
+ */
+function withdrawnRefusal(permission: ValidationPermission): string {
+  const { request, withdrawal } = permission;
+  // i18n-exempt: served only to the crewmate as its report tool's refusal
+  const who =
+    withdrawal?.by === "captain"
+      ? "the captain took back their yes on its card"
+      : `you withdrew it${withdrawal ? ` (${JSON.stringify(withdrawal.reason)})` : ""}`;
+  // i18n-exempt: served only to the crewmate as its report tool's refusal
+  return `Request ${request.id} is withdrawn: ${who}, so it never starts, no review clears it and no click on its card approves it. If the action is still needed, record a new request with a new id and ask again.`;
+}
+
+/** Why the builder cannot withdraw this request, or undefined when it can: an effect that has not started. */
+function withdrawalRefusal(permission: ValidationPermission): string | undefined {
+  const { request, state } = permission;
+  if (request.kind !== "effect")
+    // i18n-exempt: served only to the crewmate as its report tool's refusal
+    return `Request ${request.id} is a ${request.kind} request, and only an effect request is withdrawn. A ${request.kind} request ends when your plan drops or changes its check.`;
+  if (validationWithdrawn(permission)) return withdrawnRefusal(permission);
+  if (state === "started" || state === "unknown")
+    // i18n-exempt: served only to the crewmate as its report tool's refusal
+    return `Request ${request.id} started and has no known outcome, so it cannot be withdrawn: record effect-state succeeded, failed or unknown from what it returned, and never start it again.`;
+  if (state === "succeeded" || state === "failed")
+    // i18n-exempt: served only to the crewmate as its report tool's refusal
+    return `Request ${request.id} already ran (${state}), so nothing of it is left to withdraw.`;
+  if (state === "declined" || state === "expired")
+    // i18n-exempt: served only to the crewmate as its report tool's refusal
+    return `Request ${request.id} is ${state} and never starts, so nothing of it is left to withdraw.`;
+  return undefined;
+}
+
+/**
+ * Outside request #4105: the captain's words taking back their yes on
+ * `card` (`update_task` `take_back_yes`) withdraw each effect they approved
+ * there that has not started. An effect's yes is kept on its request, not
+ * on the Already allowed list, so taking that list's entry back alone left
+ * the approval free to start. What already started keeps its outcome, as a
+ * kept yes taken back after it ran does (`effectRunApproval`).
+ */
+export function takeBackEffectApprovals(
+  previous: LiveValidation,
+  card: string,
+  at: number,
+): { state: LiveValidation; withdrawn: EffectPermission[] } {
+  const state = structuredClone(previous);
+  const withdrawn = state.permissions.filter(
+    (permission): permission is EffectPermission =>
+      permission.request.kind === "effect" &&
+      permission.state === "approved" &&
+      permission.decision?.card === card,
+  );
+  for (const permission of withdrawn) {
+    permission.state = "expired";
+    permission.withdrawal = {
+      at,
+      // i18n-exempt: served to agents reading the record, stays English
+      reason: "The captain took back their yes on this request's card.",
+      by: "captain",
+    };
+  }
+  if (withdrawn.length) state.stateRevision = validationStateRevision(state) + 1;
+  return { state, withdrawn };
 }
 
 /** Pure transitions; TaskService is the only writer. Reports only consume consent the captain still keeps. */
@@ -386,6 +460,7 @@ export function recordValidation(
       const scenario = state.scenarios.find((item) => item.id === request.scenario);
       if (!scenario) fail("Name a scenario in the current plan.");
       const existing = state.permissions.find((item) => item.request.id === request.id);
+      if (existing && validationWithdrawn(existing)) fail(withdrawnRefusal(existing));
       if (existing) {
         if (
           JSON.stringify(existing.request) !== JSON.stringify(request) ||
@@ -571,6 +646,7 @@ export function recordValidation(
     }
     case "decision": {
       const permission = state.permissions.find((item) => item.request.id === input.request);
+      if (permission && validationWithdrawn(permission)) fail(withdrawnRefusal(permission));
       if (
         !permission ||
         permission.state !== "requested" ||
@@ -643,6 +719,7 @@ export function recordValidation(
       const permission = state.permissions.find((item) => item.request.id === input.request);
       if (!permission || permission.request.kind !== "effect")
         fail("Name a recorded validation effect.");
+      if (validationWithdrawn(permission)) fail(withdrawnRefusal(permission));
       if (
         input.state === "started" &&
         permission.request.prerequisitePublication &&
@@ -713,6 +790,19 @@ export function recordValidation(
         fail("An outcome belongs to an action already started, never an approval.");
       permission.state = input.state;
       permission.outcome = input.evidence;
+      break;
+    }
+    case "withdraw": {
+      const permission = state.permissions.find((item) => item.request.id === input.request);
+      if (!permission)
+        // i18n-exempt: served only to the crewmate as its report tool's refusal
+        fail(
+          `No request ${input.request} is recorded on this task; name a recorded effect request.`,
+        );
+      const refusal = withdrawalRefusal(permission);
+      if (refusal) fail(refusal);
+      permission.state = "expired";
+      permission.withdrawal = { at: context.at, reason: input.reason, by: "crewmate" };
       break;
     }
   }

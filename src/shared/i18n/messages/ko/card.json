@@ -1239,6 +1239,8 @@
   "cardUpdateTitle": "{name}을(를) 업데이트할까요?",
   "cardUseSavedReset": "저장된 재설정 사용",
   "cardUseSavedResets": "저장된 재설정 자동 사용",
+  "cardValidationWithdrawnBody": "선원이 이 요청을 거둬들여서 이 질문의 버튼을 없앴어요. 선원이 다시 묻지 않으면 요청한 일은 일어나지 않아요.",
+  "cardValidationWithdrawnTitle": "답하기 전에 이 요청을 거둬들였어요",
   "cardWhyOnlyYou": "선장님만 할 수 있는 이유: {reason}",
   "cardWithdrawnChoices": "제거하면 파일과 저장된 데이터가 삭제돼요. 다시 켜면 추가해 둔 사본을 그대로 사용해요.",
   "cardWithdrawnPanel": "{author}의 패널 {title}은(는) 검토에서 해롭다고 판단되어 커뮤니티에서 내려갔어요. 사본은 중지되어 아무것도 그리거나 읽지 않아요.",

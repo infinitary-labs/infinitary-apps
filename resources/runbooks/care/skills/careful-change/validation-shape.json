@@ -630,6 +630,26 @@
         "state",
         "evidence"
       ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "withdraw"
+        },
+        "request": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "request",
+        "reason"
+      ]
     }
   ]
 }

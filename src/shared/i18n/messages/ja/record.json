@@ -939,6 +939,7 @@
   "recordNoteTaskValidationRequest": "依頼",
   "recordNoteTaskValidationReview": "レビュー",
   "recordNoteTaskValidationRun": "実行",
+  "recordNoteTaskValidationWithdraw": "取り下げ",
   "recordNoteTaskWorkingCopyRemoved": "作業コピーを空にしました",
   "recordNoteTaskYesGiven": "あなたが許可しました：「{words}」。対象：「{covers}」",
   "recordNoteTaskYesTakenBack": "あなたが許可を取り消しました：「{words}」",

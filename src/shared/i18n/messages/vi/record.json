@@ -939,6 +939,7 @@
   "recordNoteTaskValidationRequest": "yêu cầu",
   "recordNoteTaskValidationReview": "rà soát",
   "recordNoteTaskValidationRun": "lần chạy",
+  "recordNoteTaskValidationWithdraw": "rút lại",
   "recordNoteTaskWorkingCopyRemoved": "đã dọn sạch bản sao làm việc",
   "recordNoteTaskYesGiven": "Bạn đã đồng ý: “{words}”. Sự đồng ý này áp dụng cho: “{covers}”",
   "recordNoteTaskYesTakenBack": "Bạn đã rút lại sự đồng ý: “{words}”",

@@ -314,12 +314,24 @@ export const validationEffectStateSchema = z.object({
   state: z.enum(["started", "succeeded", "failed", "unknown"]),
   evidence: words,
 });
+/**
+ * Outside request #4105: the builder takes back an effect request that has
+ * not started, asked or already approved, with its reason. The request stays
+ * on the record with its withdrawal, so no later review, commit or click
+ * sends it.
+ */
+export const validationWithdrawalSchema = z.object({
+  kind: z.literal("withdraw"),
+  request: id,
+  reason: words,
+});
 export const liveValidationInputSchema = z.discriminatedUnion("kind", [
   validationPlanSchema,
   validationRunInputSchema,
   validationReviewSchema,
   z.object({ kind: z.literal("request"), request: validationRequestSchema }),
   validationEffectStateSchema,
+  validationWithdrawalSchema,
 ]);
 export type LiveValidationInput = z.infer<typeof liveValidationInputSchema>;
 export const keptValidationInputSchema = z.discriminatedUnion("kind", [
@@ -329,6 +341,7 @@ export const keptValidationInputSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("request"), request: validationRequestSchema }),
   validationDecisionSchema,
   validationEffectStateSchema,
+  validationWithdrawalSchema,
 ]);
 export type KeptValidationInput = z.infer<typeof keptValidationInputSchema>;
 
@@ -346,6 +359,16 @@ export const validationPermissionSchema = z.object({
     "unknown",
   ]),
   at: z.number(),
+  /**
+   * Outside request #4105: why and by whom an unstarted request was
+   * withdrawn: its builder's `withdraw` record, or the captain's words taking
+   * back their yes on its card (`update_task` `take_back_yes`). A withdrawn
+   * request is `expired`, a state every build reads as ended for good, so an
+   * older build never starts it (`docs/saved-data/withdrawn-validation-request.md`).
+   */
+  withdrawal: z
+    .object({ at: z.number(), reason: words, by: z.enum(["crewmate", "captain"]) })
+    .optional(),
   decision: z
     .object({
       card: z.string(),
@@ -407,6 +430,11 @@ export function carriedWrite(request: ValidationRequest): request is CarriedWrit
     !request.preChange &&
     request.diagnosticFor === undefined
   );
+}
+
+/** Outside request #4105: whether a request was withdrawn before it started, so it never acts again. */
+export function validationWithdrawn(permission: Pick<ValidationPermission, "withdrawal">): boolean {
+  return permission.withdrawal !== undefined;
 }
 
 /**
@@ -527,9 +555,10 @@ export function validationAssignment(state: LiveValidation | undefined, head: st
     revision: validationRevision(state),
     scenarioRevision: state?.scenarioRevision ?? 0,
     stateRevision: validationStateRevision(state),
+    // A withdrawn effect is no review's to clear (outside request #4105).
     effects:
       state?.permissions
-        .filter((item) => item.request.kind === "effect")
+        .filter((item) => item.request.kind === "effect" && !validationWithdrawn(item))
         .map((item) => item.request.id) ?? [],
   };
 }

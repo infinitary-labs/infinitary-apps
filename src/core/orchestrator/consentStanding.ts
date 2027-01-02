@@ -5,7 +5,11 @@ import {
 } from "@shared/captainAllowances";
 import type { Card, PastCard } from "@shared/cards";
 import { PUT_OFF_BY_REPLY_ACTION_ID } from "@shared/endedCard";
-import type { ValidationAllowance, ValidationPermission } from "@shared/liveValidation";
+import {
+  type ValidationAllowance,
+  type ValidationPermission,
+  validationWithdrawn,
+} from "@shared/liveValidation";
 import { cutText } from "@shared/textCut";
 import type { CardStore } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -241,12 +245,19 @@ function unansweredState(card: RequestCard | undefined): RequestStands {
  * no answer to it, the card it was asked on. `kept` says whether the yes an
  * approved check rests on is still on the task's list, and `acts` whether an
  * approved effect could still start on its yes (`approvalStillActs`).
+ * A withdrawn request reads by who withdrew it, before its `expired` state.
  */
 export function requestState(
-  permission: Pick<ValidationPermission, "state" | "answer" | "request">,
+  permission: Pick<ValidationPermission, "state" | "answer" | "request" | "withdrawal">,
   card: RequestCard | undefined,
   { kept, acts }: { kept: boolean; acts: boolean },
 ): RequestStands {
+  if (validationWithdrawn(permission)) {
+    if (permission.withdrawal?.by === "captain") return { state: "taken-back", by: "captain" };
+    return permission.answer
+      ? { state: "lapsed", by: "crewmate" }
+      : { state: "withdrawn", by: "crewmate" };
+  }
   switch (permission.state) {
     case "requested":
       return unansweredState(card);

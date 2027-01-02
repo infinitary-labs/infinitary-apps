@@ -1239,6 +1239,8 @@
   "cardUpdateTitle": "Cập nhật {name}?",
   "cardUseSavedReset": "Dùng lượt đặt lại đã lưu",
   "cardUseSavedResets": "Tự động dùng lượt đặt lại đã lưu",
+  "cardValidationWithdrawnBody": "Thủy thủ đã rút lại yêu cầu này, nên tôi đã gỡ các nút của câu hỏi này. Điều nó hỏi sẽ không xảy ra trừ khi thủy thủ hỏi lại.",
+  "cardValidationWithdrawnTitle": "Yêu cầu này đã được rút lại trước khi bạn trả lời",
   "cardWhyOnlyYou": "Lý do chỉ bạn mới làm được: {reason}",
   "cardWithdrawnChoices": "Gỡ bỏ sẽ xóa các tệp và dữ liệu đã lưu. Bật lại sẽ dùng đúng bản bạn đã thêm, không thay đổi.",
   "cardWithdrawnPanel": "{title}, một bảng của {author}, đã bị rút khỏi Cộng đồng vì một lượt rà soát cho thấy nó gây hại. Bản của bạn đã dừng: không hiển thị và không đọc gì.",

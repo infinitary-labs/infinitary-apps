@@ -1094,6 +1094,7 @@
   "recordNoteTaskValidationRequest": "طلب",
   "recordNoteTaskValidationReview": "مراجعة",
   "recordNoteTaskValidationRun": "تشغيل",
+  "recordNoteTaskValidationWithdraw": "سحب",
   "recordNoteTaskWorkingCopyRemoved": "أُفرغت نسخة العمل",
   "recordNoteTaskYesGiven": "منحتَ موافقتك: «{words}». وهي تشمل: «{covers}»",
   "recordNoteTaskYesTakenBack": "سحبتَ موافقتك: «{words}»",

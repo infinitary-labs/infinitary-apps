@@ -970,6 +970,7 @@
   "recordNoteTaskValidationRequest": "request",
   "recordNoteTaskValidationReview": "review",
   "recordNoteTaskValidationRun": "run",
+  "recordNoteTaskValidationWithdraw": "withdrawal",
   "recordNoteTaskWorkingCopyRemoved": "working copy cleared",
   "recordNoteTaskYesGiven": "You said yes: \"{words}\". It covers: \"{covers}\"",
   "recordNoteTaskYesTakenBack": "You took back your yes: \"{words}\"",

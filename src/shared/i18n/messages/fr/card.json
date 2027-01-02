@@ -1363,6 +1363,8 @@
   "cardUpdateTitle": "Mettre à jour {name} ?",
   "cardUseSavedReset": "Utiliser une réinitialisation enregistrée",
   "cardUseSavedResets": "Utiliser les réinitialisations enregistrées d’office",
+  "cardValidationWithdrawnBody": "L’équipier a retiré cette demande, j’ai donc retiré les boutons de cette question. Ce qu’elle demandait n’aura pas lieu sauf si l’équipier redemande.",
+  "cardValidationWithdrawnTitle": "Cette demande a été retirée avant votre réponse",
   "cardWhyOnlyYou": "Pourquoi vous seul : {reason}",
   "cardWithdrawnChoices": "Retirer supprime ses fichiers et ses données enregistrées. Réactiver utilise la copie que vous avez ajoutée, inchangée.",
   "cardWithdrawnPanel": "{title}, un panneau de {author}, a été retiré de Communauté parce qu’une revue l’a jugé nuisible. Votre copie est arrêtée : elle n’affiche rien et ne lit rien.",

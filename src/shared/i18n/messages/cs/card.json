@@ -1425,6 +1425,8 @@
   "cardUpdateTitle": "Aktualizovat {name}?",
   "cardUseSavedReset": "Uplatnit uložený reset",
   "cardUseSavedResets": "Uplatňovat uložené resety automaticky",
+  "cardValidationWithdrawnBody": "Člen posádky tuto žádost stáhl, a tak jsem z této otázky odebral tlačítka. To, na co se ptala, se nestane, dokud se člen posádky nezeptá znovu.",
+  "cardValidationWithdrawnTitle": "Tato žádost byla stažena ještě před vaší odpovědí",
   "cardWhyOnlyYou": "Proč jen vy: {reason}",
   "cardWithdrawnChoices": "Odebrat smaže soubory a uložená data. Znovu zapnout použije kopii, kterou jste přidali, beze změny.",
   "cardWithdrawnPanel": "{title}, panel od autora {author}, byl stažen z Komunity, protože ho posouzení označilo jako škodlivý. Vaše kopie je zastavená: nic nekreslí a nic nečte.",

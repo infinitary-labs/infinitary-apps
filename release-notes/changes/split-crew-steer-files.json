@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-crew-steer-files",
+      "reason": "Internal: the crewmate steering module's file hand-overs move to a file of their own; nothing a person sees or does changes."
+    }
+  ]
+}

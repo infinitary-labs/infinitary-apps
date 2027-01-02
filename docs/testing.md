@@ -1,7 +1,7 @@
 # Testing and CI rules
 
 The green gate, the CI shape, and the mechanics every test keeps.
-Cohorts and probes are `docs/test-cohorts.md`; the e2e harness is `docs/e2e-contracts.md`; how a change picks the tests it writes and runs is `docs/delivery-rigor.md`.
+Cohorts and probes: `docs/test-cohorts.md`; dates: [the runner calendar](testing/runner-calendar.md); journeys: `docs/e2e-contracts.md`; test selection: `docs/delivery-rigor.md`.
 
 ## This project's rulings on tests
 

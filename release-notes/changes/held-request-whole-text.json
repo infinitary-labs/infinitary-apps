@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "held-request-whole-text",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A maximized card shows a request's whole text",
+      "body": "When a card asks before sending something where your project lives or to an integration, such as a problem report from /feedback, the text it would send sat in a box at most 240 px tall, even with the card maximized. Maximize card now shows that text whole, so you can read everything before you click. At its usual size the card keeps the shorter box, which scrolls inside.",
+      "picture": {
+        "dark": "held-request-whole-text-dark.webp",
+        "light": "held-request-whole-text-light.webp",
+        "alt": "A maximized card asking to publish a problem report shows the report's whole text, from What happened to the diagnostics"
+      },
+      "noDocsSite": "The docs site's Maximizing a card section already says a maximized card gives the window's full height for a long read; this fix makes the request text follow it.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

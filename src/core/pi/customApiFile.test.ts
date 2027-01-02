@@ -286,3 +286,41 @@ describe("a connection file in Pi's models.json format", () => {
     ]);
   });
 });
+
+it("reads only unambiguous, guarded addresses in a decision-only file", () => {
+  const definition = {
+    name: "Support decisions",
+    baseUrl: "https://decisions.example.com/typesafe/v1",
+    api: "typesafe-system-one",
+    headers: { "x-project-id": "1" },
+    models: [{ id: "decision-latest", name: "Support triage", cost: { input: 2, output: 5 } }],
+  };
+  const { baseUrl, ...fields } = definition;
+  const explicit = { ...fields, endpointUrl: `${baseUrl}/systemone/` };
+  expect(
+    readCustomApiFile(
+      JSON.stringify({
+        decisionProviders: {
+          support: definition,
+          explicit,
+          ambiguous: { ...explicit, baseUrl },
+          missing: fields,
+          suffix: { ...definition, baseUrl: explicit.endpointUrl },
+          query: { ...explicit, endpointUrl: `${explicit.endpointUrl}?route=check` },
+          fragment: { ...explicit, endpointUrl: `${explicit.endpointUrl}#route` },
+          userInfo: { ...explicit, endpointUrl: "https://user@decisions.example.com/check" },
+          normalized: { ...explicit, endpointUrl: `${baseUrl}/a/../check` },
+        },
+      }),
+    ),
+  ).toEqual({
+    connections: [],
+    decisionProviders: [
+      { name: "support", definition },
+      { name: "explicit", definition: explicit },
+      ...["ambiguous", "missing", "suffix", "query", "fragment", "userInfo", "normalized"].map(
+        (name) => ({ name }),
+      ),
+    ],
+  });
+});

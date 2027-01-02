@@ -457,7 +457,7 @@ async function buildServices(
   const { personalStore, axiBinDir, secretKeys, integrationKeys, cloud, environments } = reach;
   const { integrations, integrationInbox, panelAsks, outsideReads, moveIntegrationKeys } = reach;
   const { onConnectionsChanged, onRowsChanged, homePersonal, personal, panelMounts } = reach;
-  const { decisions, moveDecisionKeys, programQuestions, classifier } = reach;
+  const { decisions, decisionName, moveDecisionKeys, programQuestions, classifier } = reach;
   const { browserData, readBrowsers, browserDisabled } = reach;
   const { computerUse, computerUseDisabled } = reach;
   const taskCommands = await openTaskChannel({
@@ -1132,7 +1132,7 @@ async function buildServices(
     supervisor,
     firstmate,
     localOrchestrator,
-    usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
+    usage: { ...usageReads(usageStore, slots, recordReader, decisionName), ...usageRoutes.reads },
     costLimit: {
       view: () => appCostLimitView(),
       set: async (limit) => {

@@ -583,6 +583,7 @@ export type DecisionModelsOptions = {
   /** The user's own keys for native models. Absent in a build with none. */
   keys?: DecisionKeys;
   adapted: DecisionModel;
+  customConnections?: () => NonNullable<DecisionsView["customConnections"]>;
   /**
    * What a pinned offering comes to right now (`AdaptedDecisionModel.
    * pinState`), so the row names a pick only while it is the model
@@ -826,6 +827,9 @@ export class DecisionModels {
         };
       }),
       ...(catalog ? { catalog } : {}),
+      ...(this.options.customConnections
+        ? { customConnections: this.options.customConnections(), customDecisionEndpointUrls: true }
+        : {}),
       natives: DECISION_MODEL_CATALOG.map((row) => {
         const egress = settings.egress[row.id];
         const keyStored = this.options.keys?.has(row.id) ?? false;
@@ -927,7 +931,7 @@ export class DecisionModels {
         ...(burned.observed ? { observed: true as const } : {}),
       });
     const outcome = decisionCheckOutcome(model, run);
-    if (outcome.outcome === "unreachable") return outcome;
+    if (outcome.outcome === "unreachable" || !this.signedInProvider(provider)) return outcome;
     const { [provider]: before = [], ...others } = providers.refusals.get();
     const after =
       outcome.outcome === "refused"
@@ -1000,20 +1004,33 @@ export class DecisionModels {
   async removeKey(id: DecisionModelId): Promise<DecisionsView> {
     await this.options.keys?.remove(id);
     this.rejected.delete(id);
-    this.last.delete(id);
+    this.removeProvider(id);
+    return this.view();
+  }
+
+  removeProvider(id: string): void {
+    this.writes++;
+    this.checks.delete(id);
+    for (const key of this.last.keys()) {
+      if (key === id || key.startsWith(`${id}/`)) this.last.delete(key);
+    }
     this.cachedNative = undefined;
+    const refusals = this.options.providers?.refusals;
+    if (refusals) {
+      const { [id]: removed, ...remaining } = refusals.get();
+      if (removed) refusals.set(remaining);
+    }
     const settings = this.decisions();
-    const egress = { ...settings.egress };
-    delete egress[id];
+    const { [id]: _removed, ...egress } = settings.egress;
     this.options.settings.setDecisions({
       ...settings,
       egress,
       answerer:
-        settings.answerer.kind === "native" && settings.answerer.id === id
+        (settings.answerer.kind === "native" && settings.answerer.id === id) ||
+        decisionProviderPick(settings.answerer)?.provider === id
           ? { kind: "adapted", offering: "auto" }
           : settings.answerer,
     });
-    return this.view();
   }
 
   /**

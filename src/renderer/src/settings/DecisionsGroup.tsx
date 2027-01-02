@@ -1,3 +1,8 @@
+import {
+  CUSTOM_DECISION_PROTOCOL_NAME,
+  type CustomDecisionAction,
+  isCustomDecisionProvider,
+} from "@shared/customDecisionApi";
 import { decisionLastAnswerLine } from "@shared/decisionAnswerWords";
 import type {
   DecisionConsentText,
@@ -39,6 +44,7 @@ import { ConsentDialog } from "../design/core/ConsentDialog";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { Switch } from "../design/core/Switch";
 import { arrivalOf } from "./accountArrival";
+import { CustomDecisionApiForm } from "./CustomDecisionApiForm";
 import { DECISION_USES_WORDS, MODELS_WORDS } from "./modelsWords";
 import { ChoiceProvider, ChoiceRow, ChoiceSection, LockedChoice } from "./SupportedChoices";
 import { SettingError } from "./settingRows";
@@ -81,6 +87,7 @@ export function DecisionsGroup({
   liveVoiceGeminiKept = false,
   onSetDecisions,
   onSetDecisionKey,
+  onCustomDecision,
   onRemoveDecisionKey,
   onSetDecisionUse,
 }: {
@@ -97,11 +104,31 @@ export function DecisionsGroup({
   liveVoiceGeminiKept?: boolean;
   /** Settles once the home answered; `asks` is a provider's pick, which stands only once its test question was answered. */
   onSetDecisions: (decisions: DecisionsSettings, asks?: boolean) => unknown;
+  onCustomDecision?: (action: CustomDecisionAction) => Promise<boolean>;
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;
   onSetDecisionUse: (request: DecisionUseRequest) => void;
 }) {
   const { models, byName } = slots;
+  const [addingCustom, setAddingCustom] = useState(false);
+  const [approval, setApproval] = useState<string | null>(null);
+  const [approveHttp, setApproveHttp] = useState(false);
+  const [approvalFailed, setApprovalFailed] = useState(false);
+  const connection = decisions.customConnections?.find(
+    (row) => row.revision && row.revision === approval,
+  );
+  const customProvider = (provider: string) =>
+    decisions.customConnections?.find((row) => row.provider === provider);
+  const nameOfProvider = (provider: string) =>
+    customProvider(provider)?.name ?? decisionProviderName(provider);
+  const priceOf = (model: DecisionOffering) =>
+    model.outputPrice === undefined
+      ? m.settingsDecisionsModelPrice({ model: model.name, price: decisionPrice(model.inputPrice) })
+      : m.settingsDecisionsCustomModelPrice({
+          model: model.name,
+          inputPrice: decisionPrice(model.inputPrice),
+          outputPrice: decisionPrice(model.outputPrice),
+        });
   /** The provider whose decision models are listed under the row, if any. */
   const [pickingProvider, setPickingProvider] = useState<string | null>(null);
   const [pickingDecisionModel, setPickingDecisionModel] = useState(false);
@@ -222,8 +249,11 @@ export function DecisionsGroup({
     }
     if (pick) {
       const model = pickModel?.name ?? pick.model;
-      const provider = decisionProviderName(pick.provider);
-      if (!pickRow) return m.settingsDecisionsWaitsSignIn({ model, provider });
+      const provider = nameOfProvider(pick.provider);
+      if (!pickRow)
+        return isCustomDecisionProvider(pick.provider)
+          ? m.settingsDecisionsChosenFallback()
+          : m.settingsDecisionsWaitsSignIn({ model, provider });
       if (!pickModel) return m.settingsDecisionsWaitsListed({ model, provider });
       if (pickRow.state !== "ready") return m.settingsDecisionsWaitsApproval({ model });
       return undefined;
@@ -240,7 +270,12 @@ export function DecisionsGroup({
   const line =
     waits ??
     (pick && providerReady
-      ? providerDecisionLine(pickModel, pick.provider)
+      ? customProvider(pick.provider)
+        ? m.settingsDecisionsLineNative({
+            model: pickModel.name,
+            vendor: nameOfProvider(pick.provider),
+          })
+        : providerDecisionLine(pickModel, pick.provider)
       : activeNative
         ? m.settingsDecisionsLineNative({
             model: activeNative.row.name,
@@ -378,13 +413,17 @@ export function DecisionsGroup({
     }
     if (consent.kind === "provider") {
       const { provider, model } = consent;
+      const endpoint = customProvider(provider)?.baseUrl;
       return (
         <ConsentDialog
           title={m.settingsDecisionsTurnOnThrough({
             model: model.name,
-            provider: decisionProviderName(provider),
+            provider: nameOfProvider(provider),
           })}
-          facts={rows(providerDecisionConsent(model, provider))}
+          facts={[
+            ...rows(providerDecisionConsent(model, provider)),
+            ...(endpoint ? [[m.accountsCustomApiAddressLabel(), endpoint] as const] : []),
+          ]}
           act={DECISION_USES_WORDS.turnOn}
           onClose={closeConsent}
           onAct={() => {
@@ -432,7 +471,9 @@ export function DecisionsGroup({
       {(waits || rejected || lastLine) && (
         <DecisionAnswerer line={line} tone={tone} danger={Boolean(rejected)} lastLine={lastLine} />
       )}
-      {consent?.kind !== "native" && <SettingError error={error} surface="decisions" />}
+      {consent?.kind !== "native" && !addingCustom && !connection && (
+        <SettingError error={error} surface="decisions" />
+      )}
       <div
         role="radiogroup"
         aria-label={m.settingsDecisionsHeading()}
@@ -610,7 +651,7 @@ export function DecisionsGroup({
           );
         })}
         {catalog.map((entry) => {
-          const provider = decisionProviderName(entry.provider);
+          const provider = nameOfProvider(entry.provider);
           const count = m.settingsDecisionsModelCount({ count: entry.models });
           const choice = `provider-${entry.provider}`;
           const pickedHere = pick?.provider === entry.provider;
@@ -624,6 +665,23 @@ export function DecisionsGroup({
                   : m.settingsDecisionsStateLocked()
               }
               tone={entry.state === "ready" ? "ok" : "muted"}
+              menu={
+                customProvider(entry.provider) && onCustomDecision ? (
+                  <RowMenu
+                    label={provider}
+                    size={24}
+                    items={[
+                      {
+                        disabled: busy,
+                        id: "disconnect",
+                        label: m.accountsCustomApiDisconnect(),
+                        onSelect: () =>
+                          void onCustomDecision({ kind: "remove", provider: entry.provider }),
+                      },
+                    ]}
+                  />
+                ) : undefined
+              }
               data={{ "data-decision-provider": entry.provider, "data-state": entry.state }}
             >
               {entry.state === "ready" ? (
@@ -635,10 +693,7 @@ export function DecisionsGroup({
                     label={m.settingsDecisionsProviderModels({ provider })}
                     about={
                       pickedHere && pickModel
-                        ? m.settingsDecisionsModelPrice({
-                            model: pickModel.name,
-                            price: decisionPrice(pickModel.inputPrice),
-                          })
+                        ? priceOf(pickModel)
                         : m.settingsDecisionsProviderAbout()
                     }
                     data={{
@@ -656,7 +711,7 @@ export function DecisionsGroup({
                   {picking?.provider === entry.provider && (
                     <fieldset
                       aria-label={m.settingsDecisionsProviderModels({
-                        provider: decisionProviderName(picking.provider),
+                        provider: nameOfProvider(picking.provider),
                       })}
                       style={{
                         border: 0,
@@ -678,7 +733,12 @@ export function DecisionsGroup({
                           const model =
                             check && picking.models.find((entry) => entry.id === check.model);
                           return check && model
-                            ? decisionCheckLine(check, model, picking.provider)
+                            ? decisionCheckLine(
+                                check,
+                                model,
+                                picking.provider,
+                                nameOfProvider(picking.provider),
+                              )
                             : undefined;
                         })()}
                       />
@@ -735,12 +795,7 @@ export function DecisionsGroup({
                                     alignItems: "start",
                                   }}
                                 >
-                                  <span>
-                                    {m.settingsDecisionsModelPrice({
-                                      model: model.name,
-                                      price: decisionPrice(model.inputPrice),
-                                    })}
-                                  </span>
+                                  <span>{priceOf(model)}</span>
                                   {model.refused && (
                                     <span
                                       style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
@@ -782,6 +837,105 @@ export function DecisionsGroup({
           );
         })}
       </div>
+      {decisions.customConnections && onCustomDecision && (
+        <>
+          {decisions.customConnections
+            .filter((row) => row.state !== "ready")
+            .map((row) => {
+              const status =
+                row.state === "invalid"
+                  ? m.accountsCustomApiFileNotRead()
+                  : m.accountsCustomApiFileNew();
+              return (
+                <section
+                  key={row.revision ?? row.name}
+                  aria-label={`${row.name}, ${status}`}
+                  data-custom-decision-state={row.state}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "var(--space-2)",
+                    borderBlockStart: "1px solid var(--line-1)",
+                    paddingBlock: "var(--space-2)",
+                  }}
+                >
+                  <div>
+                    <div>{row.name}</div>
+                    <div style={{ color: "var(--fg-2)" }}>{status}</div>
+                  </div>
+                  {row.revision ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() => {
+                        setApproveHttp(false);
+                        setApprovalFailed(false);
+                        setApproval(row.revision ?? null);
+                      }}
+                    >
+                      {m.accountsCustomApiFileApprove()}
+                    </Button>
+                  ) : (
+                    m.accountsCustomApiFileInvalidEntry()
+                  )}
+                </section>
+              );
+            })}
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAddingCustom(true)}>
+            {m.settingsDecisionsAddCustomApi()}
+          </Button>
+          {addingCustom && (
+            <CustomDecisionApiForm
+              allowFullUrl={decisions.customDecisionEndpointUrls === true}
+              error={error}
+              save={onCustomDecision}
+              close={() => setAddingCustom(false)}
+            />
+          )}
+          {connection?.revision && (
+            <ConsentDialog
+              title={m.accountsCustomApiApproveTitle({ name: connection.name })}
+              facts={[
+                [m.accountsCustomApiAddressLabel(), connection.baseUrl ?? ""],
+                [m.settingsUsageConnectionProtocol(), CUSTOM_DECISION_PROTOCOL_NAME],
+                ...(connection.headerNames?.length
+                  ? [[m.accountsCustomApiHeaderName(), connection.headerNames.join(", ")] as const]
+                  : []),
+              ]}
+              act={m.accountsCustomApiFileApprove()}
+              actDisabled={busy || (/^http:/iu.test(connection.baseUrl ?? "") && !approveHttp)}
+              onClose={() => setApproval(null)}
+              onAct={() => {
+                const revision = connection.revision;
+                if (!revision) return;
+                setApprovalFailed(false);
+                void onCustomDecision({
+                  kind: "approve",
+                  revision,
+                  unencryptedApproved: approveHttp,
+                }).then((ok) => {
+                  if (ok) setApproval(null);
+                  else setApprovalFailed(true);
+                });
+              }}
+            >
+              {/^http:/iu.test(connection.baseUrl ?? "") && (
+                <label style={{ display: "flex", alignItems: "start", gap: "var(--space-2)" }}>
+                  <input
+                    type="checkbox"
+                    checked={approveHttp}
+                    onChange={(event) => setApproveHttp(event.target.checked)}
+                  />
+                  {m.settingsDecisionsCustomHttp()}
+                </label>
+              )}
+              <SettingError error={approvalFailed ? error : null} surface="decisions" />
+            </ConsentDialog>
+          )}
+        </>
+      )}
       {decisions.uses && (
         <section
           aria-label={DECISION_USES_WORDS.group}

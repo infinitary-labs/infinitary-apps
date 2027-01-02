@@ -114,6 +114,12 @@ Với khóa Google AI Studio gói miễn phí, Google có thể dùng nội dung
 Nếu mô hình không trả lời được, các mô hình của chính bạn sẽ trả lời thay.
 Tắt hoặc gỡ nó ngay tại cùng chỗ đó.
 
+API quyết định tùy chỉnh gửi từng câu hỏi cùng các tiêu đề đã cấu hình đến địa chỉ bạn phê duyệt.
+Infinitary xin phép trước khi gửi câu hỏi quyết định đến địa chỉ đó.
+Các giá trị tiêu đề bạn nhập trong phần Quyết định được lưu trong mục Bí mật nếu có, hoặc trong tệp cài đặt riêng trên máy tính không có mục đó.
+Giá trị từ tệp kết nối vẫn nằm trong tệp đó.
+Nếu đổi một giá trị, bạn cần phê duyệt lại kết nối.
+
 ## Báo cáo mức sử dụng của công ty bạn {#your-companys-usage-reporting}
 
 Nếu tệp cài đặt Claude Code hoặc shell của bạn thiết lập báo cáo mức sử dụng cho công ty bạn, như hướng dẫn của Claude Code mô tả, Infinitary gửi mức sử dụng của mọi công việc làm tại đây đến cùng nơi đó.

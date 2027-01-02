@@ -194,6 +194,7 @@ export const APPLICATION_SUITES = [
   "claude-seat-instructions.spec.ts",
   "claude-seat.spec.ts",
   "closing-note.spec.ts",
+  "custom-decision-api.spec.ts",
   "decision-models.spec.ts",
   "dependency-wait.spec.ts",
   "dev-observe.spec.ts",

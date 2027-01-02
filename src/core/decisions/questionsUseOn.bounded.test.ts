@@ -39,7 +39,7 @@ const WORK = [
 /** The runtime no account is behind, which still holds the providers' models. */
 const BASE = { getModels: () => [] } as unknown as ModelRuntime;
 
-function home() {
+async function home() {
   const db = openInMemoryDatabase();
   const settings = new SettingsStore(db);
   const asked: (string | undefined)[] = [];
@@ -95,7 +95,7 @@ function home() {
     selectAccount: (taskId: string, provider: string) => selector.selectForSpawn(taskId, provider),
     recordUsage: () => {},
   };
-  const { decisions } = startHomeDecisions({
+  const { decisions } = await startHomeDecisions({
     ...shared,
     standIns: {},
     secrets: { registerBroker: () => {} } as never,
@@ -132,7 +132,7 @@ function home() {
 }
 
 it("asks a project's question on the first model whose account may take it, and never around the accounts", async () => {
-  const at = home();
+  const at = await home();
   let checked = 0;
   for (const codex of USE_ONS)
     for (const grok of USE_ONS)

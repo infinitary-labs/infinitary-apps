@@ -104037,6 +104037,50 @@
               "egress"
             ]
           },
+          "customConnections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "headerNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "pending",
+                    "invalid"
+                  ]
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "name",
+                "state"
+              ]
+            }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -104133,6 +104177,9 @@
                       "type": "string"
                     },
                     "inputPrice": {
+                      "type": "number"
+                    },
+                    "outputPrice": {
                       "type": "number"
                     },
                     "refused": {
@@ -104239,6 +104286,9 @@
                         "type": "string"
                       },
                       "inputPrice": {
+                        "type": "number"
+                      },
+                      "outputPrice": {
                         "type": "number"
                       },
                       "refused": {
@@ -104759,6 +104809,50 @@
               "egress"
             ]
           },
+          "customConnections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "headerNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "pending",
+                    "invalid"
+                  ]
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "name",
+                "state"
+              ]
+            }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -104855,6 +104949,9 @@
                       "type": "string"
                     },
                     "inputPrice": {
+                      "type": "number"
+                    },
+                    "outputPrice": {
                       "type": "number"
                     },
                     "refused": {
@@ -104961,6 +105058,883 @@
                         "type": "string"
                       },
                       "inputPrice": {
+                        "type": "number"
+                      },
+                      "outputPrice": {
+                        "type": "number"
+                      },
+                      "refused": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "vendor",
+                      "inputPrice"
+                    ]
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "ready"
+                  ]
+                },
+                "consented": {
+                  "type": "boolean"
+                },
+                "last": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string"
+                        },
+                        "tokens": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "tokens",
+                        "at"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "check": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "answered",
+                        "refused",
+                        "unreachable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "outcome"
+                  ]
+                }
+              },
+              "required": [
+                "provider",
+                "models",
+                "state",
+                "consented",
+                "last"
+              ]
+            }
+          },
+          "catalog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "locked"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "no-account",
+                    "paused",
+                    "signed-out",
+                    "no-models"
+                  ]
+                },
+                "models": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "provider",
+                "state",
+                "models"
+              ]
+            }
+          },
+          "natives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "jev",
+                    "gemini"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "vendor": {
+                  "type": "string"
+                },
+                "keysUrl": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "absent",
+                    "off",
+                    "ready",
+                    "key-rejected"
+                  ]
+                },
+                "keyStored": {
+                  "type": "boolean"
+                },
+                "consented": {
+                  "type": "boolean"
+                },
+                "last": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string"
+                        },
+                        "tokens": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "tokens",
+                        "at"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "vendor",
+                "keysUrl",
+                "state",
+                "keyStored",
+                "consented",
+                "last"
+              ]
+            }
+          }
+        },
+        "required": [
+          "settings",
+          "stateVersion",
+          "natives"
+        ]
+      }
+    },
+    "inf:decisions:custom": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "add"
+                  },
+                  "definition": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "api": {
+                            "type": "string",
+                            "const": "typesafe-system-one"
+                          },
+                          "headers": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "additionalProperties": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8192
+                            }
+                          },
+                          "models": {
+                            "minItems": 1,
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "cost": {
+                                  "type": "object",
+                                  "properties": {
+                                    "input": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    },
+                                    "output": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    }
+                                  },
+                                  "required": [
+                                    "input",
+                                    "output"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "cost"
+                              ]
+                            }
+                          },
+                          "baseUrl": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "endpointUrl": {
+                            "not": {}
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "api",
+                          "models",
+                          "baseUrl"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "api": {
+                            "type": "string",
+                            "const": "typesafe-system-one"
+                          },
+                          "headers": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "additionalProperties": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8192
+                            }
+                          },
+                          "models": {
+                            "minItems": 1,
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "cost": {
+                                  "type": "object",
+                                  "properties": {
+                                    "input": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    },
+                                    "output": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    }
+                                  },
+                                  "required": [
+                                    "input",
+                                    "output"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "cost"
+                              ]
+                            }
+                          },
+                          "endpointUrl": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "baseUrl": {
+                            "not": {}
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "api",
+                          "models",
+                          "endpointUrl"
+                        ]
+                      }
+                    ]
+                  },
+                  "unencryptedApproved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "definition",
+                  "unencryptedApproved"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "approve"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "unencryptedApproved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "revision",
+                  "unencryptedApproved"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "remove"
+                  },
+                  "provider": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "provider"
+                ]
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number",
+                "const": 1
+              },
+              "answerer": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "adapted"
+                      },
+                      "offering": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "auto"
+                          },
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "offering"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "native"
+                      },
+                      "id": {
+                        "type": "string",
+                        "enum": [
+                          "jev",
+                          "gemini"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "openrouter"
+                      },
+                      "model": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "model"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "provider"
+                      },
+                      "provider": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "model": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "provider",
+                      "model"
+                    ]
+                  }
+                ]
+              },
+              "egress": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "consentedVersion": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "version",
+              "answerer",
+              "egress"
+            ]
+          },
+          "customConnections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "headerNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "pending",
+                    "invalid"
+                  ]
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "name",
+                "state"
+              ]
+            }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
+          "stateVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "approvalVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reads": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "always-on",
+                    "default-on",
+                    "needs-ok"
+                  ]
+                },
+                "on": {
+                  "type": "boolean"
+                },
+                "needsApproval": {
+                  "type": "boolean"
+                },
+                "disclosure": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "text": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "text"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "reads",
+                "kind",
+                "on",
+                "needsApproval"
+              ]
+            }
+          },
+          "pinned": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "fallback",
+              "held"
+            ]
+          },
+          "openrouter": {
+            "type": "object",
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "vendor": {
+                      "type": "string"
+                    },
+                    "inputPrice": {
+                      "type": "number"
+                    },
+                    "outputPrice": {
+                      "type": "number"
+                    },
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "vendor",
+                    "inputPrice"
+                  ]
+                }
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "ready",
+                  "signed-out"
+                ]
+              },
+              "consented": {
+                "type": "boolean"
+              },
+              "last": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "tokens": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "at": {
+                        "type": "number"
+                      },
+                      "use": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "value"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "tokens",
+                      "at"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "models",
+              "state",
+              "consented",
+              "last"
+            ]
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "vendor": {
+                        "type": "string"
+                      },
+                      "inputPrice": {
+                        "type": "number"
+                      },
+                      "outputPrice": {
                         "type": "number"
                       },
                       "refused": {
@@ -105361,6 +106335,50 @@
               "egress"
             ]
           },
+          "customConnections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "headerNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "pending",
+                    "invalid"
+                  ]
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "name",
+                "state"
+              ]
+            }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -105457,6 +106475,9 @@
                       "type": "string"
                     },
                     "inputPrice": {
+                      "type": "number"
+                    },
+                    "outputPrice": {
                       "type": "number"
                     },
                     "refused": {
@@ -105563,6 +106584,9 @@
                         "type": "string"
                       },
                       "inputPrice": {
+                        "type": "number"
+                      },
+                      "outputPrice": {
                         "type": "number"
                       },
                       "refused": {
@@ -105959,6 +106983,50 @@
               "egress"
             ]
           },
+          "customConnections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "headerNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "pending",
+                    "invalid"
+                  ]
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "name",
+                "state"
+              ]
+            }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -106055,6 +107123,9 @@
                       "type": "string"
                     },
                     "inputPrice": {
+                      "type": "number"
+                    },
+                    "outputPrice": {
                       "type": "number"
                     },
                     "refused": {
@@ -106161,6 +107232,9 @@
                         "type": "string"
                       },
                       "inputPrice": {
+                        "type": "number"
+                      },
+                      "outputPrice": {
                         "type": "number"
                       },
                       "refused": {
@@ -106577,6 +107651,50 @@
               "egress"
             ]
           },
+          "customConnections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "headerNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "pending",
+                    "invalid"
+                  ]
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "name",
+                "state"
+              ]
+            }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -106673,6 +107791,9 @@
                       "type": "string"
                     },
                     "inputPrice": {
+                      "type": "number"
+                    },
+                    "outputPrice": {
                       "type": "number"
                     },
                     "refused": {
@@ -106779,6 +107900,9 @@
                         "type": "string"
                       },
                       "inputPrice": {
+                        "type": "number"
+                      },
+                      "outputPrice": {
                         "type": "number"
                       },
                       "refused": {

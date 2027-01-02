@@ -1,4 +1,5 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
+import type { CustomDecisionAction } from "@shared/customDecisionApi";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
 import { FACT_GAP } from "@shared/factGap";
@@ -75,6 +76,7 @@ export function ModelsSection({
   onResetSlots,
   onSetDecisions,
   onSetDecisionKey,
+  onCustomDecision,
   onRemoveDecisionKey,
   onSetDecisionUse,
   accountsKey,
@@ -113,6 +115,7 @@ export function ModelsSection({
   onResetSlots: () => void;
   /** The row, never a key. */
   onSetDecisions: (decisions: DecisionsSettings, asks?: boolean) => unknown;
+  onCustomDecision?: (action: CustomDecisionAction) => Promise<boolean>;
   /** Write-only: the key goes down, the row's new state comes back. */
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;
@@ -342,6 +345,7 @@ export function ModelsSection({
           liveVoiceGeminiKept={liveVoiceGeminiKept}
           onSetDecisions={onSetDecisions}
           onSetDecisionKey={onSetDecisionKey}
+          onCustomDecision={onCustomDecision}
           onRemoveDecisionKey={onRemoveDecisionKey}
           onSetDecisionUse={onSetDecisionUse}
         />

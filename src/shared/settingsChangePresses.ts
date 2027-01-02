@@ -206,6 +206,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:decisions:key:set": CHECKED_FIRST,
   "inf:decisions:key:remove": SAVED_VIEW,
   "inf:decisions:use:set": SAVED_VIEW,
+  "inf:decisions:custom": working("Only the home knows whether it saved the connection change"),
   "inf:settings:web-search:set": SAVED_VIEW,
   "inf:settings:web-search:remove": SAVED_VIEW,
   "inf:settings:web-search:add": CHECKED_FIRST,

@@ -34,7 +34,7 @@ import type { DecisionKeyStore } from "./jev/jevKeyStore";
 export const DECISION_MODELS_BROKER = "decision-models";
 
 /** The Secrets owner of the native models' keys, which Settings → Secrets names. */
-const DECISION_MODELS_CONSUMER = "decision-models" satisfies SecretConsumer;
+export const DECISION_MODELS_CONSUMER = "decision-models" satisfies SecretConsumer;
 
 export type CreateNative = (row: DecisionModelCatalogRow, key: string) => DecisionModel;
 
@@ -49,6 +49,7 @@ type Pending = {
 };
 
 export type DecisionKeysDeps = {
+  customHeaderRefs?: () => readonly string[] | undefined;
   secrets: Pick<
     IntegrationKeys,
     | "shown"
@@ -344,7 +345,11 @@ function decisionsBroker(deps: DecisionKeysDeps, pending: Map<string, Pending>):
     signIn: true,
     keeps: {
       consumer: DECISION_MODELS_CONSUMER,
-      named: () => deps.settings.readDecisionKeys(),
+      named: () => {
+        const native = deps.settings.readDecisionKeys();
+        const custom = deps.customHeaderRefs ? deps.customHeaderRefs() : [];
+        return native && custom ? [...native, ...custom] : undefined;
+      },
     },
     async prepare(input) {
       const asked = input && typeof input === "object" && !Array.isArray(input) ? input : undefined;

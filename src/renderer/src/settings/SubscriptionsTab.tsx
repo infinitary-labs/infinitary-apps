@@ -229,9 +229,10 @@ function askSensorNow(apply: (snapshot: QuotaSnapshotView | null) => void): void
     .catch(() => {});
 }
 
-/** The two changes on the Models board only the home can judge, by their places in their writers. */
+/** Where the Models board shows writes it cannot draw before the home replies. */
 const RESET = rowAt("", "reset");
 const KEY = rowAt("", "key");
+const CUSTOM = rowAt("", "custom");
 
 /** No accounts read yet, as one value so the list's readers keep their identity. */
 const NO_ACCOUNTS: AccountView[] = [];
@@ -999,6 +1000,13 @@ export function SubscriptionsTab() {
                     () => window.infinitary.models.setDecisions(next),
                     asks ? undefined : DECISION_DRAWS.settings(next),
                     rowAt("", "answerer"),
+                  )
+                }
+                onCustomDecision={(action) =>
+                  decisionSave.save(
+                    () => window.infinitary.models.customDecision(action),
+                    undefined,
+                    CUSTOM,
                   )
                 }
                 onSetDecisionKey={(id, key) =>

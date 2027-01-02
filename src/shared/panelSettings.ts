@@ -102,6 +102,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "voice-model": { unreadable: "home" },
   "account-sign-in": { unreadable: "act" },
   "custom-connection": { unreadable: "act" },
+  "custom-decision-connection": { unreadable: "act" },
   "decision-key": { unreadable: "act" },
   "panel-remove": { unreadable: "act" },
   "task-actions": { unreadable: "act" },

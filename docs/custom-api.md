@@ -69,7 +69,8 @@ This is a transport lifetime, not the account Pause policy.
   Private HTTPS may append explicitly reviewed, locally supplied public CAs to this transport only ("Organization certificates" below).
   Private keys, remote downloads and client certificates are refused.
   There is no certificate bypass.
-- The only request operations are `models` and `model/info` (GET), `chat/completions`, `responses` and `messages` (POST).
+- The only request operations are `models` and `model/info` (GET), `chat/completions`, `responses`, `messages` and `systemone` (POST).
+  System One returns a bounded JSON reply; the chat operations stream.
   Callers cannot supply request headers or an alternate URL;
   the only extra headers are the connection's own,
   captured at construction ("Extra request headers" below),
@@ -655,6 +656,9 @@ Neither policy uses `previous_response_id`, remote conversation objects, retriev
 Neither policy prevents implicit server logging/caching.
 
 ## Connection file
+
+Decisions reads the optional `decisionProviders` section from the same Connection file as Pi's `providers` and does not write to the file.
+See [Custom decision APIs](decision-models.md#custom-decision-apis) for the format and approval steps.
 
 A team can define its custom connections once, in a file in Pi's `models.json` format that each computer reads (`src/core/pi/customApiFile.ts`).
 Each entry under `providers` is one connection: `name`, `baseUrl`, `api` (`openai-completions`, `openai-responses` or `anthropic-messages`), visible `headers`, `compat`, and `models[]` with `id`, `name`, `contextWindow`, `maxTokens`, `input`, `cost`, `reasoning`, `thinkingLevelMap`, `samplingParams` and `samplingParamsByThinkingLevel`.

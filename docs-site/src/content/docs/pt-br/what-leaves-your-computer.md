@@ -114,6 +114,12 @@ Os termos do Google para uma chave paga são diferentes.
 Se o modelo não puder responder, os seus próprios modelos respondem no lugar dele.
 Desative-o ou remova-o no mesmo lugar.
 
+Uma API de decisão personalizada envia cada pergunta com os cabeçalhos configurados para o endereço que você aprovar.
+O Infinitary pede sua autorização antes de enviar perguntas de decisão para esse endereço.
+Os valores de cabeçalho inseridos em Decisões ficam em Segredos, quando disponível, ou em um arquivo de configurações privado em um computador sem Segredos.
+Os valores do arquivo de conexão permanecem nesse arquivo.
+Se você alterar um valor, precisará aprovar a conexão novamente.
+
 ## Os relatórios de uso da sua empresa {#your-companys-usage-reporting}
 
 Se o seu arquivo de ajustes do Claude Code ou o seu shell configura relatórios de uso para a sua empresa, como o guia do Claude Code descreve, o Infinitary envia o uso de todo o trabalho feito aqui para o mesmo lugar.

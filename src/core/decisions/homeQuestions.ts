@@ -14,7 +14,7 @@ type ProgramOptions = Parameters<typeof startProgramQuestions>[0];
  * The home's typed, bounded questions (docs/decision-models.md): the decision
  * models any module asks, a program's own questions and the spawn classifier.
  */
-export function startHomeQuestions({
+export async function startHomeQuestions({
   paths,
   standIns,
   settings,
@@ -64,7 +64,11 @@ export function startHomeQuestions({
   const selectQuestionAccount = (taskId: string, piProviderId: string) =>
     accounts.selectForSpawn(taskId, piProviderId);
   const levelsWait = () => slots.routable(routing.availableModels()).rung === "waiting";
-  const { decisions, moveKeys: moveDecisionKeys } = startHomeDecisions({
+  const {
+    decisions,
+    customDecisions,
+    moveKeys: moveDecisionKeys,
+  } = await startHomeDecisions({
     paths,
     standIns,
     settings,
@@ -95,5 +99,12 @@ export function startHomeQuestions({
   });
   // The class's first consumer (S7a): what a spawn IS, so the captain's table can route it.
   const classifier = new DecisionKindClassifier(decisions);
-  return { decisions, moveDecisionKeys, programQuestions, classifier };
+  return {
+    decisions,
+    customDecisions,
+    decisionName: (provider: string) => customDecisions.nameOf(provider),
+    moveDecisionKeys,
+    programQuestions,
+    classifier,
+  };
 }

@@ -245,6 +245,11 @@ Một phiên bản Infinitary cũ hơn, hoặc một máy tính khác chưa cậ
 
 Trong Cài đặt → **Trí tuệ** → **Quyết định**, bạn chọn mô hình trả lời các câu hỏi quyết định của Infinitary, chẳng hạn một nhiệm vụ là loại công việc gì.
 Ở đó mọi lựa chọn đều hiện ra: **Tự động**, mô hình đã xếp rẻ nhất của bạn; **Một mô hình cụ thể** trong các mô hình đã xếp của bạn; **Jev** của TypeSafe và **Gemini Decision 1** của Google, mỗi cái dùng khóa riêng của bạn; và các mô hình quyết định của **OpenRouter** và **OpenCode Go**, kèm số lượng mỗi bên cung cấp.
+Chọn **Thêm API quyết định tùy chỉnh** để thêm điểm cuối System One với địa chỉ, tiêu đề và giá đầu vào, đầu ra của bạn.
+Bạn cũng có thể thêm điểm cuối vào `decisionProviders` trong tệp kết nối rồi phê duyệt trong Quyết định.
+Để dùng URL đầy đủ mà không nối thêm `/systemone`, chọn **Dùng URL đầy đủ của điểm cuối** hoặc đặt `endpointUrl` thay cho `baseUrl` trong tệp kết nối.
+Khi bạn chọn mô hình, ứng dụng sẽ hỏi ý kiến trước khi gửi câu hỏi kiểm tra.
+Mô hình quyết định tùy chỉnh chỉ hiện trong Quyết định và không thể chạy phiên làm việc.
 Một lựa chọn bạn chưa dùng được sẽ nói nó cần gì, chẳng hạn một khóa hay một lần đăng nhập, và nút của nó bắt đầu bước đó.
 Khi lựa chọn bạn đã lưu chưa thể trả lời, dòng ở đầu nhóm sẽ nói vậy và mô hình nào trả lời cho đến lúc đó.
 Xem [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/#decision-models-you-turn-on) để biết một mô hình bạn bật được gửi những gì.

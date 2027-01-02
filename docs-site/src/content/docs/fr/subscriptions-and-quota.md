@@ -245,6 +245,11 @@ Une version plus ancienne d’Infinitary, ou un autre ordinateur qui n’a pas e
 
 Dans Réglages → **Intelligence** → **Décisions**, vous choisissez le modèle qui répond aux questions de décision d’Infinitary, comme le type de travail d’une tâche.
 Chaque choix y figure en clair : **Automatique**, votre modèle placé le moins cher ; **Un modèle précis** parmi vos modèles placés ; **Jev** de TypeSafe et **Gemini Decision 1** de Google, chacun avec votre propre clé ; et les modèles de décision d’**OpenRouter** et d’**OpenCode Go**, avec le nombre que chacun propose.
+Choisissez **Ajouter une API de décision personnalisée** pour ajouter un point de terminaison System One avec votre adresse, vos en-têtes et vos tarifs en entrée et en sortie.
+Vous pouvez aussi l’ajouter sous `decisionProviders` dans le fichier de connexion et l’approuver dans Décisions.
+Pour utiliser une URL complète sans ajouter `/systemone`, sélectionnez **Utiliser l’URL complète du point de terminaison** ou indiquez `endpointUrl` au lieu de `baseUrl` dans le fichier de connexion.
+Quand vous sélectionnez le modèle, l’application vous demande votre accord avant d’envoyer une question de test.
+Les modèles de décision personnalisés figurent uniquement dans Décisions et ne peuvent pas exécuter de sessions de travail.
 Un choix que vous ne pouvez pas encore utiliser dit ce qu’il lui faut, comme une clé ou une connexion, et son bouton lance cette étape.
 Quand le choix enregistré ne peut pas encore répondre, la ligne en haut du groupe le dit, avec le modèle qui répond d’ici là.
 Voyez [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#decision-models-you-turn-on) pour ce qu’un modèle que vous activez reçoit.

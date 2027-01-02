@@ -316,6 +316,7 @@ export const REQUEST_COPY = {
     fallback: "Could not save the decision model. Please try again.",
     prefix: "Could not save the decision model: ",
   },
+  "inf:decisions:custom": { fallback: m.accountsCustomApiSaveFailed(), prefix: "" },
   "inf:decisions:key:set": {
     fallback: "Could not save the decision model key. Please try again.",
     prefix: "Could not save the decision model key: ",

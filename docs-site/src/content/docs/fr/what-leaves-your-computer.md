@@ -114,6 +114,12 @@ Les conditions de Google pour une clé payante sont différentes.
 Si le modèle ne peut pas répondre, vos propres modèles répondent à sa place.
 Désactivez-le ou retirez-le au même endroit.
 
+Une API de décision personnalisée envoie chaque question avec les en-têtes configurés à l’adresse que vous approuvez.
+Infinitary vous demande votre accord avant d’y envoyer des questions de décision.
+Les valeurs d’en-tête saisies dans Décisions restent dans Secrets si cette fonction est disponible, ou dans un fichier de réglages privé sur un ordinateur sans Secrets.
+Les valeurs du fichier de connexion restent dans ce fichier.
+Si vous modifiez une valeur, vous devez approuver de nouveau la connexion.
+
 ## Les rapports d’utilisation de votre entreprise {#your-companys-usage-reporting}
 
 Si votre fichier de réglages Claude Code ou votre shell configure des rapports d’utilisation pour votre entreprise, comme le décrit le guide de Claude Code, Infinitary envoie au même endroit l’utilisation de tout le travail fait ici.

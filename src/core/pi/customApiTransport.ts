@@ -14,6 +14,7 @@ import {
   assertCustomApiException,
   assertCustomHeaders,
   assertLiteralBearerKey,
+  type CustomApiAddressKind,
   type CustomApiDestination,
   CustomApiError,
   type CustomApiFailure,
@@ -87,8 +88,16 @@ export const CUSTOM_API_TURN_LIMITS: CustomApiReplyLimits = {
  * leaves out (`listCustomApiModels`), and `key` is OpenRouter's account of a
  * key's limits (`openRouterTransport`); like the list, each is a bounded GET.
  */
-type Operation = "models" | "model/info" | "key" | "chat/completions" | "responses" | "messages";
-const LISTINGS: readonly Operation[] = ["models", "model/info", "key"];
+const OPERATIONS = {
+  models: "get-json",
+  "model/info": "get-json",
+  key: "get-json",
+  "chat/completions": "post-stream",
+  responses: "post-stream",
+  messages: "post-stream",
+  systemone: "post-json",
+} as const;
+type Operation = keyof typeof OPERATIONS;
 /** Anthropic's documented API version; the Messages request carries it, never the connection. */
 const ANTHROPIC_VERSION = "2023-06-01";
 export type CustomApiHeader = Readonly<{ name: string; value: string; secret: boolean }>;
@@ -106,8 +115,9 @@ export const lookupAll: CustomApiResolver = async (hostname) =>
 export async function readCustomApiDestination(
   baseUrl: string,
   resolve: CustomApiResolver = lookupAll,
+  kind: CustomApiAddressKind = "base",
 ): Promise<CustomApiDestination> {
-  const hostname = customApiHostname(baseUrl);
+  const hostname = customApiHostname(baseUrl, kind);
   let addresses: readonly string[];
   if (isIP(hostname)) addresses = [hostname];
   else {
@@ -117,7 +127,7 @@ export async function readCustomApiDestination(
       throw new CustomApiError("network");
     }
   }
-  return normalizeCustomApiBase(baseUrl, classifyCustomApiAddresses(addresses));
+  return normalizeCustomApiBase(baseUrl, classifyCustomApiAddresses(addresses), kind);
 }
 const OPENCODE_SESSION_HEADER = "x-opencode-session";
 function isOpenCodeAddress(hostname: string): boolean {
@@ -129,6 +139,7 @@ export type CustomApiTransportOptions = {
   /** The Anthropic Messages format authenticates with `x-api-key` and names its API version. */
   anthropic?: boolean;
   baseUrl: string;
+  addressKind?: CustomApiAddressKind;
   mode: CustomNetworkMode;
   /**
    * The person made an exception for this address: its answers may be reserved
@@ -188,7 +199,8 @@ export function createCustomApiTransport(
   options: CustomApiTransportOptions,
   resolve: CustomApiResolver = lookupAll,
 ): CustomApiTransport {
-  const destination = normalizeCustomApiBase(options.baseUrl, options.mode);
+  const destination = normalizeCustomApiBase(options.baseUrl, options.mode, options.addressKind);
+  const exactEndpoint = options.addressKind === "system-one-endpoint";
   const roots = [
     ...normalRoots,
     ...approvedCustomApiCertificates(options.certificates, destination.mode),
@@ -234,14 +246,11 @@ export function createCustomApiTransport(
     requestKey = key,
   ): Promise<Response> {
     if (closed) throw new CustomApiError("closed");
-    if (
-      !["models", "model/info", "key", "chat/completions", "responses", "messages"].includes(
-        operation,
-      )
-    ) {
+    if (!Object.hasOwn(OPERATIONS, operation) || (exactEndpoint && operation !== "systemone"))
       throw new CustomApiError("address");
-    }
-    const listing = LISTINGS.includes(operation);
+    const format = OPERATIONS[operation];
+    const listing = format === "get-json";
+    const contentType = format === "post-stream" ? "text/event-stream" : "application/json";
     if (listing !== (body === undefined)) throw new CustomApiError("malformed");
     if (
       body !== undefined &&
@@ -252,7 +261,11 @@ export function createCustomApiTransport(
       throw new CustomApiError("context-limit");
     }
     if (signal?.aborted) throw new CustomApiError("cancelled");
-    const limits = listing ? LIST_LIMITS : generation;
+    const limits = listing
+      ? LIST_LIMITS
+      : format === "post-json"
+        ? CUSTOM_API_CHECK_LIMITS
+        : generation;
     const releaseToken = requestKey === undefined ? undefined : token?.retain(requestKey);
 
     // Bounds start before DNS; cancellation/close also cuts off pending lookup.
@@ -299,7 +312,9 @@ export function createCustomApiTransport(
         else assertCustomApiAddresses(addresses, destination.mode);
         const address = addresses[0];
         if (!address) throw new CustomApiError("destination");
-        const url = new URL(`${destination.baseUrl}/${operation}`);
+        const url = new URL(
+          exactEndpoint ? destination.baseUrl : `${destination.baseUrl}/${operation}`,
+        );
         const send = url.protocol === "https:" ? httpsRequest : httpRequest;
         req = send(
           url,
@@ -329,7 +344,7 @@ export function createCustomApiTransport(
               ...(opencodeSession && session && !listing
                 ? { [OPENCODE_SESSION_HEADER]: session }
                 : {}),
-              Accept: listing ? "application/json" : "text/event-stream",
+              Accept: contentType,
               ...(options.anthropic
                 ? {
                     "anthropic-version": ANTHROPIC_VERSION,
@@ -397,7 +412,7 @@ export function createCustomApiTransport(
               return;
             }
             const type = reply.headers["content-type"]?.split(";", 1)[0]?.trim().toLowerCase();
-            if (type !== (listing ? "application/json" : "text/event-stream")) {
+            if (type !== contentType) {
               fail(new CustomApiError("malformed"));
               reply.destroy();
               return;

@@ -1,4 +1,4 @@
-import type { ClassifierContext } from "@earendil-works/pi-ai";
+import type { ClassifierContext, ClassifierModel } from "@earendil-works/pi-ai";
 import { classify } from "@earendil-works/pi-ai/api/typesafe-system-one";
 import { getBuiltinClassifierModel } from "@earendil-works/pi-ai/providers/all";
 import { type DecisionOffering, decisionProviderName } from "@shared/decisions";
@@ -10,6 +10,8 @@ import {
   QuotaTransportError,
   readBoundedBody,
 } from "../quota/http";
+import { CustomApiError } from "./customApiPolicy";
+import type { CustomApiTransport } from "./customApiTransport";
 import type { ModelRuntime } from "./types";
 
 /**
@@ -157,7 +159,7 @@ export async function classifyWithProvider(
 }
 
 /** One bounded metadata observer for both native System One paths, never an answer parser. */
-function classifierObserver(fetcher: typeof fetch, target?: string) {
+function classifierObserver(fetcher: typeof fetch, target?: string, customModel?: string) {
   let status: number | undefined;
   let failure: string | undefined;
   let reported: ReturnType<typeof reportedBy> = {};
@@ -176,24 +178,55 @@ function classifierObserver(fetcher: typeof fetch, target?: string) {
           headers: response.headers,
         });
       } catch (error) {
-        failure = error instanceof QuotaTransportError ? error.failure : "network";
+        if (error instanceof CustomApiError) {
+          status = error.status;
+          failure = error.category;
+        } else {
+          failure = error instanceof QuotaTransportError ? error.failure : "network";
+        }
         throw error;
       }
     }) as typeof fetch,
     result(result: ClassifierResult) {
-      const usage = usageOf(result, reported);
+      const usage = usageOf(result, customModel ? { ...reported, cost: undefined } : reported);
       return {
-        result,
+        result: customModel ? { ...result, model: customModel } : result,
         status,
         oversized: failure === "oversized",
         failure,
         /** The body of an answer that was no success, for `ProviderDecisionModel` to name. */
         refused,
-        ...(reported.model ? { served: reported.model } : {}),
+        ...(!customModel && reported.model ? { served: reported.model } : {}),
         ...(usage ? { usage } : {}),
       };
     },
   };
+}
+
+export async function classifyCustomDecision(
+  model: ClassifierModel<"typesafe-system-one">,
+  context: ClassifierContext,
+  transport: CustomApiTransport,
+  signal: AbortSignal,
+  timeoutMs: number,
+) {
+  const observer = classifierObserver(
+    (_url, init) =>
+      transport.request("systemone", String(init?.body ?? ""), init?.signal ?? signal),
+    undefined,
+    // Only validated choices and token counts from a custom reply may be displayed or kept.
+    model.id,
+  );
+  const result = await classify(model, context, {
+    // Pi requires a key to prepare the request. The guarded transport owns every wire header.
+    apiKey: "availability-only",
+    env: {},
+    maxRetries: 0,
+    signal,
+    timeoutMs,
+    fetch: observer.fetch,
+  });
+  return observer.result(result);
 }
 
 /** Retain the approved native rate as configuration; Pi owns multiplication. */

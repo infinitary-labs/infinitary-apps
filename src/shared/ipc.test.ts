@@ -700,6 +700,7 @@ describe("ipc contract", () => {
       "inf:conversation:thread",
       "inf:converse",
       "inf:crew:counts",
+      "inf:decisions:custom",
       "inf:decisions:key:remove",
       "inf:decisions:key:set",
       "inf:decisions:use:set",

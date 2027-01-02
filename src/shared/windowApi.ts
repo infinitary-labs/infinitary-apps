@@ -63,6 +63,7 @@ import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
 import type { CrewSpeed } from "./crewSpeed";
 import type { CrewPicture, CrewResultText, CrewSendResult } from "./crewTranscript";
+import type { CustomDecisionAction } from "./customDecisionApi";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
 import type { DecisionUseRequest } from "./decisionUses";
 import type { AbilityAnswer, DeviceAbility } from "./deviceAbilities";
@@ -1351,6 +1352,7 @@ export type FirstmateApi = SignInsApi & {
      */
     decisions: () => Promise<DecisionsView>;
     setDecisions: (decisions: DecisionsSettings) => Promise<DecisionsView>;
+    customDecision: (action: CustomDecisionAction) => Promise<DecisionsView>;
     setDecisionKey: (id: DecisionModelId, key: string) => Promise<DecisionsView>;
     removeDecisionKey: (id: DecisionModelId) => Promise<DecisionsView>;
     /** One decision model use switched; `approve` only after the person agreed in the consent dialog. */

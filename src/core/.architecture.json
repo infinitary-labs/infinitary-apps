@@ -725,7 +725,7 @@
     {
       "from": "decisions",
       "to": "pi",
-      "why": "asks decision models and checks card ids"
+      "why": "asks decision models, sends custom System One requests through the guarded transport and checks card ids"
     },
     {
       "from": "decisions",
@@ -1720,7 +1720,7 @@
     {
       "from": "decisions",
       "to": "secrets",
-      "why": "digests a decision's facts in canonical form and keeps each decision model's key, typed or handed over"
+      "why": "digests decision facts and file approvals, keeps native model keys, and brokers custom decision headers"
     },
     {
       "from": "devices",

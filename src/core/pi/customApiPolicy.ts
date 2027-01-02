@@ -88,10 +88,12 @@ export type CustomApiDestination = Readonly<{
   mode: CustomNetworkMode;
 }>;
 
-type ParsedBase = { url: URL; hostname: string; rawHost: string };
+export type CustomApiAddressKind = "base" | "system-one-endpoint";
+
+type ParsedAddress = { url: URL; hostname: string; rawHost: string };
 
 /** The address's syntax alone, before any network class is known. */
-function parseCustomApiBase(input: string): ParsedBase {
+function parseCustomApiAddress(input: string, kind: CustomApiAddressKind): ParsedAddress {
   if (typeof input !== "string" || input.length > 4096) throw new CustomApiError("address");
   const raw = input.trim();
   if (
@@ -115,11 +117,17 @@ function parseCustomApiBase(input: string): ParsedBase {
     url.password ||
     rawAuthority.includes("@") ||
     rawPath.includes("%") ||
+    (kind === "system-one-endpoint" && rawPath !== "" && url.pathname !== rawPath) ||
     /[^\x21-\x7e]/.test(rawPath) ||
     rawPath.split("/").some((part) => part === "." || part === "..") ||
     rawPath.replace(/\/+$/, "").includes("//")
   ) {
     throw new CustomApiError("address");
+  }
+  const base = url.toString().replace(/\/+$/, "");
+  const suffix = /\/(?:chat\/completions|responses|models|systemone)$/i;
+  if (kind === "base" && suffix.test(base)) {
+    throw new CustomApiError("address", undefined, base.replace(suffix, ""));
   }
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   const rawHost = rawAuthority.startsWith("[")
@@ -131,17 +139,18 @@ function parseCustomApiBase(input: string): ParsedBase {
 }
 
 /** The host an address names, for reading its network before a class is chosen. */
-export function customApiHostname(input: string): string {
-  return parseCustomApiBase(input).hostname;
+export function customApiHostname(input: string, kind: CustomApiAddressKind = "base"): string {
+  return parseCustomApiAddress(input, kind).hostname;
 }
 
 /** No guessed /v1; conservative paths avoid normalization changing consent. */
 export function normalizeCustomApiBase(
   input: string,
   mode: CustomNetworkMode,
+  kind: CustomApiAddressKind = "base",
 ): CustomApiDestination {
   if (!["public", "private", "local"].includes(mode)) throw new CustomApiError("address");
-  const { url, hostname, rawHost } = parseCustomApiBase(input);
+  const { url, hostname, rawHost } = parseCustomApiAddress(input, kind);
   if (mode === "local") {
     // Names are checked against every DNS answer at request time; keep the
     // original name for Host routing and TLS identity on local proxies.
@@ -152,12 +161,7 @@ export function normalizeCustomApiBase(
   } else if (isIP(hostname)) {
     assertCustomApiAddresses([hostname], mode);
   }
-  url.pathname = url.pathname.replace(/\/+$/, "");
-  const baseUrl = url.toString().replace(/\/$/, "");
-  const suffix = /\/(?:chat\/completions|responses|models)$/i;
-  if (suffix.test(baseUrl)) {
-    throw new CustomApiError("address", undefined, baseUrl.replace(suffix, ""));
-  }
+  const baseUrl = kind === "base" ? url.href.replace(/\/+$/, "") : url.href;
   return Object.freeze({ baseUrl, hostname, mode });
 }
 

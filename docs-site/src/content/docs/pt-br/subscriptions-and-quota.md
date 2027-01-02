@@ -245,6 +245,11 @@ Uma versão anterior do Infinitary, ou outro computador que ainda não foi atual
 
 Em Ajustes → **Inteligência** → **Decisões** você escolhe o modelo que responde às perguntas de decisão do Infinitary, como que tipo de trabalho uma tarefa é.
 Ali cada opção aparece à vista: **Automático**, seu modelo posicionado mais barato; **Um modelo específico** dos seus modelos posicionados; **Jev** da TypeSafe e **Gemini Decision 1** do Google, cada um com sua própria chave; e os modelos de decisão do **OpenRouter** e do **OpenCode Go**, com quantos cada um oferece.
+Escolha **Adicionar API de decisões personalizada** para adicionar um endpoint do System One com seu endereço, cabeçalhos e preços de entrada e saída.
+Você também pode adicioná-lo em `decisionProviders` no arquivo de conexão e aprová-lo em Decisões.
+Para usar uma URL completa sem acrescentar `/systemone`, selecione **Usar a URL completa do endpoint** ou defina `endpointUrl` em vez de `baseUrl` no arquivo de conexão.
+Quando você escolhe o modelo, o app pede seu consentimento antes de enviar uma pergunta de teste.
+Os modelos de decisão personalizados só aparecem em Decisões e não podem executar sessões de trabalho.
 Uma opção que você ainda não pode usar diz do que precisa, como uma chave ou um login, e o botão dela começa esse passo.
 Quando a opção que você salvou ainda não pode responder, a linha no topo do grupo diz isso e qual modelo responde até lá.
 Veja [O que sai do seu computador](/pt-br/what-leaves-your-computer/#decision-models-you-turn-on) para o que é enviado a um modelo que você ativa.

@@ -114,6 +114,12 @@ Für einen kostenpflichtigen Schlüssel gelten andere Bedingungen von Google.
 Kann das Modell nicht antworten, antworten stattdessen deine eigenen Modelle.
 Schalte es am selben Ort aus oder entferne es.
 
+Eine benutzerdefinierte Entscheidungs-API sendet jede Frage mit den eingerichteten Headern an die von dir genehmigte Adresse.
+Infinitary fragt dich, bevor es Entscheidungsfragen dorthin sendet.
+In den Einstellungen unter Entscheidungen eingegebene Headerwerte bleiben in Geheimnisse, sofern verfügbar, sonst in einer privaten Einstellungsdatei auf dem Computer.
+Werte aus deiner Verbindungsdatei bleiben in dieser Datei.
+Änderst du einen Wert, musst du die Verbindung erneut genehmigen.
+
 ## Die Nutzungsberichte deiner Firma {#your-companys-usage-reporting}
 
 Wenn deine Claude-Code-Einstellungsdatei oder deine Shell Nutzungsberichte für deine Firma einrichtet, wie es die Anleitung von Claude Code beschreibt, schickt Infinitary die Nutzung aller Arbeit hier an dieselbe Stelle.

@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute } from "node:path";
 import type { CustomApiFileView, CustomFileConnection } from "@shared/customApiFile";
+import type { CustomDecisionApi } from "@shared/customDecisionApi";
 import { type FolderWatcher, watchFolder } from "../folderWatch";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { AccountVault } from "./accountVault";
@@ -38,6 +39,11 @@ export class CustomApiFileSource {
       save: (path: string | null) => void;
       /** Each good reading's connections; null when no file is chosen, which holds nothing. */
       apply: (connections: CustomFileConnection[] | null) => void;
+      applyDecisions?: (
+        path: string | null,
+        entries: { name: string; definition?: CustomDecisionApi }[],
+        unreadable?: boolean,
+      ) => void;
       watchRetryMs?: number;
     },
   ) {}
@@ -61,6 +67,7 @@ export class CustomApiFileSource {
     this.connections = [];
     this.goodReading = false;
     this.failure = undefined;
+    this.options.applyDecisions?.(path, []);
     if (path === null) this.options.apply(null);
     await this.follow();
     return this.view();
@@ -134,17 +141,20 @@ export class CustomApiFileSource {
     } catch (error) {
       if (generation !== this.generation) return;
       this.failure = (error as NodeJS.ErrnoException).code === "ENOENT" ? "missing" : "unreadable";
+      this.options.applyDecisions?.(path, [], true);
       return;
     }
     if (generation !== this.generation) return;
     const reading = readCustomApiFile(text);
     if (reading.failure) {
       this.failure = reading.failure;
+      this.options.applyDecisions?.(path, [], true);
       return;
     }
     this.failure = undefined;
     this.connections = reading.connections;
     this.goodReading = true;
+    this.options.applyDecisions?.(path, reading.decisionProviders ?? []);
     this.options.apply(this.connections);
   }
 }
@@ -158,10 +168,12 @@ export function followCustomApiFile(
   settings: Pick<SettingsStore, "getCustomApiFile" | "setCustomApiFile">,
   vault: Pick<AccountVault, "applyCustomFile">,
   changed: () => void,
+  applyDecisions?: ConstructorParameters<typeof CustomApiFileSource>[0]["applyDecisions"],
 ): CustomApiFileSource {
   const source = new CustomApiFileSource({
     path: () => settings.getCustomApiFile(),
     save: (path) => settings.setCustomApiFile(path),
+    applyDecisions,
     apply: (connections) => {
       const checks = vault.applyCustomFile(connections);
       changed();

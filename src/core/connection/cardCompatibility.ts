@@ -4,8 +4,10 @@ import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNotes";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
+import { isCustomDecisionProvider } from "@shared/customDecisionApi";
 import {
   type DecisionsView,
+  decisionProviderPick,
   decisionsViewBeforeCatalog,
   decisionsViewBeforeChecks,
   decisionsViewBeforeGemini,
@@ -1138,8 +1140,11 @@ export const DECISION_GEMINI = contractChange("gemini-decision-model");
 export const DECISION_LAST_USE = contractChange("decision-last-use");
 /** Every decision provider, ready or locked, with its model count (`decision-catalog.md`). */
 export const DECISION_CATALOG = contractChange("decision-catalog");
+export const CUSTOM_DECISIONS = contractChange("custom-decision-providers");
+export const CUSTOM_DECISION_ENDPOINT_URLS = contractChange("custom-decision-endpoint-urls");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
+  "inf:decisions:custom",
   "inf:settings:decisions",
   "inf:settings:decisions:set",
   "inf:decisions:key:set",
@@ -1154,9 +1159,29 @@ export function decisionsFor(
   changes: readonly string[] | null | undefined,
 ): unknown {
   if (!DECISIONS_CHANNELS.has(channel)) return value;
-  const listed = listsChange(changes, DECISION_CATALOG)
-    ? (value as DecisionsView)
-    : decisionsViewBeforeCatalog(value as DecisionsView);
+  let view = value as DecisionsView;
+  if (view.customDecisionEndpointUrls && !listsChange(changes, CUSTOM_DECISION_ENDPOINT_URLS)) {
+    const { customDecisionEndpointUrls: _endpointUrls, ...older } = view;
+    view = older;
+  }
+  const pick = decisionProviderPick(view.settings.answerer);
+  const customPick = pick && isCustomDecisionProvider(pick.provider);
+  if ((view.customConnections || customPick) && !listsChange(changes, CUSTOM_DECISIONS)) {
+    const { customConnections: _custom, ...older } = view;
+    view = {
+      ...older,
+      ...(customPick
+        ? { settings: { ...older.settings, answerer: { kind: "adapted", offering: "auto" } } }
+        : {}),
+      ...(older.providers
+        ? { providers: older.providers.filter((row) => !isCustomDecisionProvider(row.provider)) }
+        : {}),
+      ...(older.catalog
+        ? { catalog: older.catalog.filter((row) => !isCustomDecisionProvider(row.provider)) }
+        : {}),
+    };
+  }
+  const listed = listsChange(changes, DECISION_CATALOG) ? view : decisionsViewBeforeCatalog(view);
   const gemini = listsChange(changes, DECISION_GEMINI) ? listed : decisionsViewBeforeGemini(listed);
   const known = listsChange(changes, DECISION_LAST_USE)
     ? gemini

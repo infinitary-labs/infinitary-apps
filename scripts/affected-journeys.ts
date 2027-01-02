@@ -754,6 +754,11 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    paths: ["src/core/decisions/customDecisionConnections.ts", "src/core/pi/customApiFile.ts", "src/core/pi/customApiTransport.ts", "src/renderer/src/settings/CustomDecisionApiForm.tsx"],
+    specs: ["custom-decision-api.spec.ts"],
+    request: true,
+  },
+  {
     // Pi's patches are named by its version, so a Pi upgrade renames them and
     // fires this row without firing on every edit to package.json; these
     // journeys send real requests through Pi to stand-in providers (INF-8911).

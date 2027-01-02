@@ -288,10 +288,12 @@ An older home sends no `uses`, so the Uses list is not drawn.
 The board's header line grows one token: `· decisions auto` or `· decisions Jev` or `· decisions Gemini Decision 1` (or the selected provider decision model, or the pinned model's name).
 A pick that cannot answer reads `· decisions auto` while the walk answers for it, and `· decisions unanswered` while nothing does.
 
-Five IPC channels, all `surface: "core"`, and the split between them is the point - the ROW travels on the first pair and carries no secret, the KEY has its own write-only call, and no call returns one:
+Six IPC channels, all `surface: "core"`, separate the settings view from write-only credentials.
+No call returns a credential:
 
 - `inf:settings:decisions` / `inf:settings:decisions:set`
 - `inf:decisions:key:set` / `inf:decisions:key:remove`
+- `inf:decisions:custom`, to add, approve, or disconnect a custom decision connection
 - `inf:decisions:use:set`, one use's switch, with the approval the consent dialog just gave
 
 They hang off the frozen `window.infinitary.models` namespace; the top-level key set is unchanged.
@@ -721,6 +723,43 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   four `surface: "core"` channels off the frozen `models` namespace.
   `tests/e2e/decision-models.spec.ts` is the binding test and `pnpm score:kinds --decision-model jev` scores it.
   S7c asked whether a decision model should pre-sort supervision; the captain answered no (C7 A) - it shipped as the whose-turn rule, with no `decide()` in the report path at all.
+
+## Custom decision APIs
+
+In **Settings → Intelligence → Decisions**, choose **Add custom decision API** and enter a name, address, and headers.
+By default, enter a base URL such as `https://decisions.example.com/typesafe/v1`; Decisions appends `/systemone`.
+To paste a full URL such as `https://decisions.example.com/typesafe/v1/systemone`, select **Use the full endpoint URL**.
+Decisions sends the request to that URL without appending a path.
+Enter the model ID, display name, and input and output prices in US dollars per million tokens, with `0` for a free direction.
+The form masks header values, and the app does not send [saved header values](saved-data/custom-decision-connections.md) back to the window.
+
+In the Connection file chosen under Intelligence, put these details under `decisionProviders`, alongside `providers` if you have chat connections.
+Use either `baseUrl` for a base or `endpointUrl` for a full URL, not both.
+The decision entries stay out of chat accounts, the Models board, and **A specific model**.
+
+```json
+{
+  "decisionProviders": {
+    "support": {
+      "name": "Support decisions",
+      "endpointUrl": "http://127.0.0.1:9000/typesafe/v1/systemone",
+      "api": "typesafe-system-one",
+      "headers": { "x-project-id": "support-triage" },
+      "models": [{ "id": "decision-latest", "name": "Support triage", "cost": { "input": 2, "output": 5 } }]
+    }
+  }
+}
+```
+
+Approve file entries in Decisions; removal withdraws the model, and a changed entry stops answering until approved again.
+Both address modes require explicit permission for unencrypted HTTP and disallow credentials, query strings, and fragments in the URL.
+The app does not run commands or expand environment variables from header values.
+Keep any file that contains credentials private.
+
+After saving or approving the connection, pick a model and accept the Decisions disclosure to send its test question.
+The same confidence floor and fallback apply as for other System One models.
+The app estimates the cost from the configured prices and the token counts the server reports.
+Requests use the [guarded custom transport](custom-api.md#p1-guarded-transport) and do not support client certificates.
 
 ## Decision models from a provider
 

@@ -49,6 +49,7 @@ import {
 } from "./dispatcher/catalogDispatch";
 import { ChangeLines } from "./dispatcher/changeLines";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { decisionConnectionHandlers } from "./dispatcher/decisionConnectionHandlers";
 import { deviceReachHandlers } from "./dispatcher/deviceReachHandlers";
 import { deviceSignInHandlers } from "./dispatcher/deviceSignInHandlers";
 import { deviceSwitchHandlers } from "./dispatcher/deviceSwitchHandlers";
@@ -889,9 +890,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:settings:decisions:set": (decisions) => services.decisions.setSettings(decisions),
 
-    "inf:decisions:key:set": (id, key) => services.decisions.setKey(id, key),
-
-    "inf:decisions:key:remove": (id) => services.decisions.removeKey(id),
+    ...decisionConnectionHandlers(services, emit),
 
     // Live voice models (docs/live-voice.md): as with Decisions, the key has
     // its own write-only call and nothing here returns it.

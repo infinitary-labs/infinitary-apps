@@ -1367,6 +1367,9 @@ class PhoneSession(
     private val waitingReads = PhoneSessionWaitingReads({ contact }, { reaches }, { removed },
         { channel, args -> invoke(channel, changes = false, args) })
 
+    /** Waits at most `limitMs` for the computer to be in reach (`PhoneSessionWaitingReads.comesInReach`). */
+    suspend fun comesInReach(limitMs: Long) = waitingReads.comesInReach(limitMs)
+
     /** A card's own file, which waits for In reach (`PhoneSessionWaitingReads.cardFile`). */
     suspend fun readCardFile(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement = waitingReads.cardFile(channel, args)
 

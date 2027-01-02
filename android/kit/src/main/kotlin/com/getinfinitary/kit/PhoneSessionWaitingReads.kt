@@ -2,6 +2,7 @@ package com.getinfinitary.kit
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -51,6 +52,11 @@ internal class PhoneSessionWaitingReads(
         throw error
     } catch (_: Exception) {
         null
+    }
+
+    /** Waits at most `limitMs` for the computer to be in reach. */
+    suspend fun comesInReach(limitMs: Long) {
+        try { withTimeoutOrNull(limitMs) { inReach(after = -1) } } catch (_: PhoneError.Unavailable) {}
     }
 
     /** Returns once contact is In reach on a reach other than `after`. */

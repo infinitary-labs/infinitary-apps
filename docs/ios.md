@@ -2664,6 +2664,7 @@ Two rules hold across every order of presses, answers, drops and replies:
   renew or disconnect leaves the phone only after its owner confirmed that one request with Face ID,
   Touch ID or the passcode;
   a phone with no passcode is refused and told to set one.
+  A yes waits up to 10 seconds for a computer that is coming back in reach, then the step says it is out of reach.
 - What is typed reaches only the sign-in that asked for it, and a cancelled sign-in takes nothing.
 
 The phone makes up each sign-in's id and sends it with the request (`signInId`; the `named-sign-ins` change), so asking again after a lost answer is the same sign-in.

@@ -254,6 +254,8 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
             Task {
                 let answer: String = switch await gate(reason) { case .yes: "yes"; case .no: "no"; case .noLock: "no-lock" }
                 if answer != "yes", key?.ask == id { key = nil }
+                // The passcode can cover the app, which checks its connection again as it returns.
+                if answer == "yes" { await session.comesInReach(within: Self.yesWait) }
                 happen("confirmed", ["id": .string(id), "answer": .string(answer)])
             }
         case "send":
@@ -274,6 +276,9 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
         default: break
         }
     }
+
+    /// How long the owner's yes waits for a computer out of reach before the step says so.
+    private static let yesWait = Duration.seconds(10)
 
     private func send(_ id: String, _ request: PhoneRequest, _ args: [PhoneJSON]) {
         Task {

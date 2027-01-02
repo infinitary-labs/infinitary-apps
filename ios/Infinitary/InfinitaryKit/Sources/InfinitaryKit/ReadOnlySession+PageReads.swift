@@ -75,6 +75,15 @@ extension ReadOnlySession {
         }
     }
 
+    /// Waits at most `limit` for the computer to be in reach.
+    func comesInReach(within limit: Duration) async {
+        if contact == "in-reach" { return }
+        let wait = Task { try? await inReach(after: -1) }
+        let end = Task { if (try? await Task.sleep(for: limit)) != nil { wait.cancel() } }
+        await wait.value
+        end.cancel()
+    }
+
     /// Returns once contact is in-reach on a reach other than `asked`; throws if cancelled or this phone was removed.
     private func inReach(after asked: Int) async throws {
         while contact != "in-reach" || reaches == asked {

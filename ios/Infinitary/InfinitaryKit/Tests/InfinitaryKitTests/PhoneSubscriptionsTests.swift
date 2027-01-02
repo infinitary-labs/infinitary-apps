@@ -10,12 +10,17 @@ import Testing
 @MainActor @Suite struct PhoneSubscriptionsTests {
     /// A first mate's computer that answers the sign-in requests itself; the sample home answers every other read.
     final class Computer: PhoneSocket, @unchecked Sendable {
-        private let home = PhoneSampleHome(), socket: PhoneSampleSocket
+        private let home = PhoneSampleHome()
+        private var socket: PhoneSampleSocket
         private let lock = NSLock()
         private var said: [(channel: String, args: PhoneJSON)] = []
         /// Requests left unanswered, as while an install runs or a connection is about to go.
         let holds: Set<String>
         init(holds: Set<PhoneRequest> = []) { self.holds = Set(holds.map(\.rawValue)); socket = home.connect() }
+
+        /// The line a dial after the first talks on.
+        func dialed() -> Computer { if dials > 0 { socket = home.connect() }; dials += 1; return self }
+        private var dials = 0
 
         func asked(_ request: PhoneRequest) -> [PhoneJSON] {
             lock.withLock { said.filter { $0.channel == request.rawValue }.map(\.args) }
@@ -52,11 +57,13 @@ import Testing
 
         /// `says` is what the script answers by the event's type, its last answer again once the list runs out; any
         /// other event draws nothing. Each event comes back as text to copy, the one way out of the script.
-        init(_ says: [String: [String]] = [:], holds: Set<PhoneRequest> = [], answers: [PhoneBrowserGate.Answer] = [.yes]) async throws {
+        /// `redials` closes the connection and dials again while the owner answers.
+        init(_ says: [String: [String]] = [:], holds: Set<PhoneRequest> = [], answers: [PhoneBrowserGate.Answer] = [.yes],
+             redials: Bool = false) async throws {
             let computer = Computer(holds: holds)
             self.computer = computer
             session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "harbor"),
-                                      phone: nil, sampleHome: nil, dialer: { computer })
+                                      phone: nil, sampleHome: nil, dialer: { computer.dialed() })
             let table = says.map { "\"\($0.key)\":[\($0.value.joined(separator: ","))]" }.joined(separator: ",")
             let script = """
             var says = {\(table)};
@@ -74,6 +81,7 @@ import Testing
             subscriptions = PhoneSubscriptions(session: session, script: script, gate: { [weak self] reason in
                 guard let self else { return .no }
                 reasons.append(reason)
+                if redials { session.stop(); session.start() }
                 return answers[reasons.count - 1]
             }, copy: { [weak self] text in
                 // A request still out when its test ends comes back with nobody left to tell.
@@ -113,6 +121,15 @@ import Testing
         #expect(t.event("confirmed")?["id"].text == "one")
         #expect(t.computer.asked(.accountAdd) == [.array([.string("xai")])])
         #expect(t.event("sent")?["ok"].flag == true)
+    }
+
+    @Test func aYesWaitsForAComputerThatIsComingBack() async throws {
+        let t = try await Harness(["connect": [Self.confirm("one")], "confirmed": [Self.add]], redials: true)
+        defer { t.session.stop() }
+        t.subscriptions.connect("xai", from: .home)
+        try await t.until("The answer never came back") { t.event("sent") != nil }
+        #expect(t.event("sent")?["ok"].flag == true)
+        #expect(t.computer.asked(.accountAdd) == [.array([.string("xai")])])
     }
 
     @Test func saysNoAndAPhoneWithNoLockApart() async throws {

@@ -5,6 +5,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -34,6 +35,8 @@ class PhoneSubscriptionsTest {
         }
         override val name = "harbor"
         override var inReach = true
+        var comesBack: suspend () -> Unit = {}
+        override suspend fun comesInReach(limitMs: Long) { withTimeoutOrNull(limitMs) { comesBack() } }
         override val canChange = true
         override val namesSignIns = true
         override var onFlow: ((JsonElement) -> Unit)? = null
@@ -90,6 +93,20 @@ class PhoneSubscriptionsTest {
         assertEquals("one", t.event("confirmed")["id"].text)
         assertEquals(listOf(listOf(JsonPrimitive("xai"))), t.home.sent(PhoneRequest.`accountAdd`))
         assertTrue(t.event("sent")["ok"].flag)
+    }
+
+    @Test fun aYesWaitsForAComputerThatIsComingBack() = runTest {
+        val t = Harness(this)
+        val back = CompletableDeferred<Unit>()
+        t.home.comesBack = { back.await() }
+        t.says["connect"] = out(null, mapOf("do" to "confirm", "id" to "one", "reason" to "Connect Grok on harbor"))
+        t.says["confirmed"] = out(null, add)
+        t.subscriptions.connect("xai", from = PhoneSubscriptions.Place.Home)
+        runCurrent()
+        assertEquals("Nothing leaves while the computer is out of reach", emptyList<Any>(), t.home.sent(PhoneRequest.`accountAdd`))
+        back.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(listOf(JsonPrimitive("xai"))), t.home.sent(PhoneRequest.`accountAdd`))
     }
 
     @Test fun saysNoAndAPhoneWithNoLockApart() = runTest {

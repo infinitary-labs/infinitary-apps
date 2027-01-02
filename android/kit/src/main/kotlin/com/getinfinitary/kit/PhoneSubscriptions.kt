@@ -83,6 +83,8 @@ interface SubscriptionsHome {
     suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean): JsonElement
     val name: String
     val inReach: Boolean
+    /** Waits at most `limitMs` for the computer to be in reach. */
+    suspend fun comesInReach(limitMs: Long)
     val canChange: Boolean
     /** The computer runs a sign-in under the name this phone gives it (`named-sign-ins`). */
     val namesSignIns: Boolean
@@ -96,6 +98,7 @@ val PhoneSession.subscriptionsHome: SubscriptionsHome
         override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean) = this@subscriptionsHome.ask(channel, args, waits)
         override val name get() = mac.value.name
         override val inReach get() = this@subscriptionsHome.inReach
+        override suspend fun comesInReach(limitMs: Long) = this@subscriptionsHome.comesInReach(limitMs)
         override val canChange get() = this@subscriptionsHome.canChange
         override val namesSignIns get() = signIns.named
         override var onFlow by this@subscriptionsHome.signIns::onFlow
@@ -327,6 +330,8 @@ class PhoneSubscriptions(
                         PhoneBrowserGate.Answer.NoLock -> "no-lock"
                     }
                     if (answer != "yes" && key?.ask == id) key = null
+                    // The screen lock covers the app, which checks its connection again as it returns.
+                    if (answer == "yes") home.comesInReach(YES_WAIT_MS)
                     happen("confirmed", "id" to JsonPrimitive(id), "answer" to JsonPrimitive(answer))
                 }
             }
@@ -378,4 +383,9 @@ class PhoneSubscriptions(
 
     private fun given(vararg fields: Pair<String, String?>): Array<Pair<String, JsonElement>> =
         fields.mapNotNull { (name, value) -> value?.let { name to JsonPrimitive(it) } }.toTypedArray()
+
+    private companion object {
+        /** How long the owner's yes waits for a computer out of reach before the step says so. */
+        const val YES_WAIT_MS = 10_000L
+    }
 }

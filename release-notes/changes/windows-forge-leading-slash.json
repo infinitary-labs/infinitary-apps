@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "windows-forge-leading-slash",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates on Windows can read GitHub paths that start with a slash",
+      "body": "On Windows, a crewmate asking your project's host for a path such as /repos/owner/repo was refused. The path now works with or without its leading slash.",
+      "noPicture": "No screen or control changes: a command a crewmate runs now succeeds.",
+      "noDocsSite": "The docs site does not describe the command's path argument.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

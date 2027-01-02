@@ -237,10 +237,34 @@ if [ "$tool" = infinitary-load-axi ]; then
 fi
 
 # Each argument travels as its own form field, in order.
+# Git Bash rewrites a value that starts with one slash into a Windows path
+# before curl reads it, which puts the forge command's API path inside Git's
+# own folder. The app reads that path with or without the slash, so it goes
+# without. Only the forge command's API path, given to --path or as read's one
+# bare word: in other arguments the rewrite is what makes a file path readable.
+api_path=
+case ${OSTYPE:-}:$tool in
+  msys*:infinitary-forge-axi | cygwin*:infinitary-forge-axi) api_path=1 ;;
+esac
+previous=
 count=$#
 while [ "$count" -gt 0 ]; do
   arg=$1
   shift
+  if [ -n "$api_path" ]; then
+    case $arg in
+      --path=/[!/]*) arg=--path=${arg#--path=/} ;;
+      /[!/]*)
+        # A bare word unless it is the value of another flag, such as a file's.
+        case $previous in
+          --path | -- | --*=*) arg=${arg#/} ;;
+          --*) ;;
+          *) arg=${arg#/} ;;
+        esac
+        ;;
+    esac
+    previous=$arg
+  fi
   set -- "$@" --data-urlencode "arg=$arg"
   count=$((count - 1))
 done

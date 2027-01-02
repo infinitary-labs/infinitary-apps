@@ -433,6 +433,7 @@ class PhoneSession(
         { _taps.tryEmit(Unit) },
         ::readTurn,
         ::noteUsage,
+        { passed.behind },
     )
     private var syncedCards: List<PhoneCard> = emptyList()
     private var syncedThreads: Map<String, JsonElement> = emptyMap()
@@ -441,6 +442,7 @@ class PhoneSession(
     private var welcomeSeq = 0
     private var epoch: String? = null
     private var sequence = 0
+    private val passed = PhonePassed()
     private var nextId = 0
     private val pending = mutableMapOf<Int, String>()
     private val waitingSince = mutableMapOf<Int, Long>()
@@ -754,7 +756,7 @@ class PhoneSession(
                 // A push that waits is still the computer talking.
                 if (ready.isEmpty()) { hear(); framed = now() }
                 for (frame in ready) {
-                    receive(frame, socket, PhoneParts.isCall(whole))
+                    receive(frame, socket, PhoneParts.comesBetween(whole))
                     if (frame.kind == "welcome") welcomed = true
                     if (current != generation || removed) break
                 }
@@ -772,7 +774,7 @@ class PhoneSession(
         }
         if (current == generation) {
             // Taken as they stand; a read one of them asks for goes with the next connection (`owed`).
-            try { for (frame in moving.drain()) receive(frame, socket, ofCall = false) } catch (_: Exception) {}
+            try { for (frame in moving.drain()) receive(frame, socket, between = false) } catch (_: Exception) {}
             showHeld()
         }
         owed += pending.values
@@ -881,7 +883,7 @@ class PhoneSession(
         val socket = socket ?: return
         val ready = moving.letGo(at).ifEmpty { return }
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            try { for (frame in ready) receive(frame, socket, ofCall = false) } catch (_: Exception) { cut(socket, Cut.Failed) }
+            try { for (frame in ready) receive(frame, socket, between = false) } catch (_: Exception) { cut(socket, Cut.Failed) }
         }
     }
 
@@ -894,14 +896,14 @@ class PhoneSession(
         else -> PhonePushHold.Kind.Other
     }
 
-    private suspend fun receive(decoded: PhoneFrame, socket: PhoneSocket, ofCall: Boolean) {
+    private suspend fun receive(decoded: PhoneFrame, socket: PhoneSocket, between: Boolean) {
         val frame = decoded.frame
         val kind = decoded.kind ?: throw PhoneError.InvalidReply
         // A welcome is heard only once it is this phone's home: a home it refuses never keeps the words at In reach.
         if (kind != "welcome") { hear(); framed = now() }
-        // A held catch-up covers only the run of replayed pushes; anything else shows it first, but a call's frame,
-        // which may come in the middle of that run.
-        if (kind != "push" && !ofCall) showHeld()
+        // A held catch-up covers only the run of replayed pushes; anything else shows it first, but a frame that comes
+        // between parts, which may come in the middle of that run.
+        if (kind != "push" && !between) showHeld()
         when (kind) {
             "welcome" -> welcome(frame, socket)
             "push" -> push(decoded, socket)
@@ -943,7 +945,7 @@ class PhoneSession(
         hear(); framed = now()
         PhoneTakeOver.welcomed(_mac.value, frame)?.let(::updateMac)
         PhoneHomeMove.kept(_mac.value, number)?.let(::updateMac)
-        if (catchUp == "reload") { sequence = seq; caughtUp = false; owed.clear(); attention.unprime(); sites.reloaded() }
+        if (catchUp == "reload") { sequence = seq; passed.reloaded(seq); caughtUp = false; owed.clear(); attention.unprime(); sites.reloaded() }
         _access.value = if (frame["access"].text == "full") "full" else "read"
         this.epoch = epoch
         welcomeSeq = seq
@@ -1045,6 +1047,7 @@ class PhoneSession(
         if (seq <= sequence) return
         if (seq != sequence + 1) { epoch = null; throw PhoneError.InvalidReply }
         sequence = seq
+        passed.landed(seq, replacedBy = frame["by"].whole)
         val replayed = seq <= welcomeSeq
         if (!replayed) showHeld()
         val holding = held != null
@@ -1172,6 +1175,7 @@ class PhoneSession(
     private suspend fun result(decoded: PhoneFrame, socket: PhoneSocket) {
         val frame = decoded.frame
         val id = frame["id"].whole ?: throw PhoneError.InvalidReply
+        frame["after"].whole?.let(passed::answered)
         calls.remove(id)?.let { (_, continuation) ->
             waitingSince.remove(id)
             val value = frame["value"]
@@ -1222,7 +1226,7 @@ class PhoneSession(
     }
 
     private fun markReady(channel: String) {
-        ready += channel; owed -= channel
+        ready += channel; owed -= channel; if (channel == PhoneContract.cards) passed.cardsRead()
         if (initialReads.all { it in ready }) caughtUp = true
         if (!reachReads.all { it in ready }) return
         val reached = contact != PhoneReach.InReach
@@ -1647,6 +1651,9 @@ class PhoneSession(
             continuation.resumeWithException(PhoneError.Unconfirmed)
         } else continuation.resumeWithException(PhoneError.Unavailable)
     }
+
+    /** Returns once every push an answer went ahead of has landed: what a decision changed shows only then. */
+    suspend fun passedLanded() = passed.allLanded()
 
     /** The connection ended: no answer still owed arrives, and the computer ended the phone's call with it. */
     private fun failCalls() {

@@ -109,9 +109,6 @@ extension ReadOnlySession {
     public func recordOpened(_ task: String) { ledger.recordOpened(task) }
     public func recordClosed(_ task: String) { if step(.recordClosed(task)) { refold() } }
 
-    /// How long an accepted change may wait for the snapshot that shows it.
-    static let acceptedWait: Duration = .seconds(15)
-
     private func begin(_ kind: PhoneIntent.Kind, _ restore: (@MainActor () -> Void)?) -> Int {
         let id = ledger.add(kind)
         guard let intent = ledger.intent(id) else { return id }
@@ -151,13 +148,18 @@ extension ReadOnlySession {
         return true
     }
 
-    /// The home accepted it. The snapshot that holds the change retires it; one that never comes lets it go quietly.
+    /// The home accepted it. The snapshot that holds the change retires it; one that never comes lets it go quietly,
+    /// `acceptedWait` after the last push its answer may have gone ahead of.
     func accept(_ id: Int) {
         if step(.accepted(id, welcome: welcomes)) { refold() }
         guard ledger.intent(id)?.state == .accepted else { return }
         // Ids are never reused, so a reconnect in between leaves the wait to end as it would have.
         Task { [weak self] in
-            try? await Task.sleep(for: Self.acceptedWait)
+            while let wait = self?.acceptedWait {
+                try? await Task.sleep(for: wait)
+                guard let self, self.ledger.intent(id) != nil else { return }
+                if !self.passed.behind { break }
+            }
             guard let self, self.step(.waited(id)) else { return }
             self.refold()
         }

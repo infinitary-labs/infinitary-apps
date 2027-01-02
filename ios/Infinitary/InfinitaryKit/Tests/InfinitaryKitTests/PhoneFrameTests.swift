@@ -99,8 +99,8 @@ struct PhoneFrameTests {
         var parts = PhoneParts()
         let messages = [try text(["t": "parts", "bytes": board.utf8.count]), voice, String(board[..<half]), voice, String(board[half...]), voice]
         #expect(try messages.map { try parts.read($0)?.joined() } == [nil, voice, nil, voice, board, voice])
-        #expect(PhoneParts.isCall(voice))
-        #expect(!PhoneParts.isCall(board))
+        #expect(PhoneParts.comesBetween(voice))
+        #expect(!PhoneParts.comesBetween(board))
         #expect((try JSONSerialization.jsonObject(with: Data(voice.utf8)) as? [String: Any])?["t"] as? String == "live")
     }
 

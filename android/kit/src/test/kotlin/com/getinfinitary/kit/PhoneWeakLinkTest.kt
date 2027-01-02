@@ -9,6 +9,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.tls.HeldCertificate
@@ -279,6 +280,43 @@ class PhoneWeakLinkTest {
             call.hangUp()
             home("away-cleanup")
         }
+    }
+
+    /**
+     * INF-24039: the computer ended the card list it was sending before it answered a press, 81 s later behind one of
+     * 2.41 MB at 36 KB/s. The answer now comes between the list's parts (`answers-between-parts`). The list here takes
+     * about 30 s, past the 15 s an accepted press otherwise waits for the cards to show it, and the cards that show it come
+     * behind that list, so the pressed card stays away until they do.
+     */
+    @Test fun aPressWhileALongCardListArrivesIsAnsweredAndTheCardStaysAway() = check {
+        val session = joined()
+        val pressed = home("card-to-press")["card"].text!!
+        // Slow before the phone connects, so what the home lets go ahead of an answer fits this link from the start.
+        shape(bytesPerSec = 36_000, delayMs = 50)
+        val watch = Watch(scope, session)
+        session.start()
+        watch.inReach(within = 60.0)
+        watch.until(30.0, "the first reads answered") { !session.awaitsAnswer }
+        val card = session.cards.value.single { it.id == pressed }
+        val dials = readings().down.size
+        val archive = home("heavy-archive")["card"].text!!
+        watch.hold(3.0)
+        val asked = watch.now
+        session.change(PhoneIntent.Kind.Choose(pressed, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
+            listOf(JsonPrimitive(pressed), JsonPrimitive("go"), JsonPrimitive("chrome")))
+        val answered = watch.now - asked
+        assertTrue("The press waited $answered s for the card list", answered < 2)
+        assertTrue("The card list had arrived, so nothing kept the answer waiting", session.cards.value.none { it.id == archive })
+        var back: Double? = null
+        fun stillAway() { if (back == null && session.cards.value.any { it.id == pressed }) back = watch.now - asked }
+        watch.until(180.0, "the card list arrived") { stillAway(); session.cards.value.any { it.id == archive } }
+        val landed = watch.now - asked
+        assertTrue("The card list outlasted an accepted press's own wait: $landed s", landed > PhoneSessionTapChanges.ACCEPTED_WAIT_MS / 1000.0 + 1)
+        // The cards the press changed come right behind the list, and the wait that was held ends after them.
+        withTimeout(20_000) { session.passedLanded() }
+        watch.until(20.0, "the press settled") { stillAway(); watch.now - asked > landed + 2 }
+        assertNull("The pressed card came back, answered in $answered s, the list in $landed s", back)
+        assertEquals("One connection carried the list and the answer", dials, readings().down.size)
     }
 
     /** INF-2832: a computer that answers the phone's pings but never a read, and sends nothing else, is stuck and is cut. */

@@ -117,22 +117,22 @@ class PhoneCardBase private constructor(
 
 /**
  * `frame-parts`: a frame longer than one piece comes as `{"t":"parts","bytes":N}`, then whole text messages that add up
- * to its N UTF-8 bytes. Only a call's frame comes between them (`call-between-parts`): whole, and starting with a line
- * feed, which no part does. Each part is heard as it arrives, so an answer still arriving is never
- * taken for one that is stuck.
+ * to its N UTF-8 bytes. Only a call's frame (`call-between-parts`) or a click's answer (`answers-between-parts`) comes
+ * between them: whole, and starting with a line feed, which no part does. Each part is heard as it arrives, so an answer
+ * still arriving is never taken for one that is stuck.
  */
 class PhoneParts {
     private var owed = 0
     private var have = 0
     private val gathered = StringBuilder()
 
-    /** The frame `text` is or completes, a call's between another's parts included, or null while a frame's parts are still arriving. */
+    /** The frame `text` is or completes, one between another's parts included, or null while a frame's parts are still arriving. */
     fun read(text: String): String? {
         if (owed == 0) {
             owed = header(text) ?: return text
             return null
         }
-        if (isCall(text)) return text
+        if (comesBetween(text)) return text
         gathered.append(text)
         have += text.toByteArray(Charsets.UTF_8).size
         if (have < owed) return null
@@ -153,7 +153,7 @@ class PhoneParts {
     }
 
     companion object {
-        /** Whether `text` is a frame of a call, which the computer sends ahead of everything else it has for this phone. */
-        fun isCall(text: String): Boolean = text.startsWith('\n')
+        /** Whether `text` is a frame the computer sent ahead of everything else it has for this phone. */
+        fun comesBetween(text: String): Boolean = text.startsWith('\n')
     }
 }

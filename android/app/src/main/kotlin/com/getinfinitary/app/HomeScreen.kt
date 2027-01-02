@@ -1016,7 +1016,8 @@ internal fun CardPage(
                 CharacterReactions.pressed(card.id)
                 perform {
                     when (val outcome = secrets.decide(press.choice, press.use, card.id, action["id"].text, answers)) {
-                        PhoneSecrets.Outcome.Accepted -> null
+                        // The card takes no second press while the list that takes it down is still on its way.
+                        PhoneSecrets.Outcome.Accepted -> { session.passedLanded(); null }
                         PhoneSecrets.Outcome.StillWaiting -> PhoneMessages.`phoneCardsApprovalStillWaiting`(`computer` = computer)
                         is PhoneSecrets.Outcome.Refused -> outcome.words
                     }

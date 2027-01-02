@@ -239,6 +239,8 @@ that heavy card written anew as the megabyte card beside it closes,
 arriving in about 25 s on one connection,
 on a link that slowed once the phone had nothing out after that megabyte went out on it fast (`heavy-archive`,
 `heavy-archive-close`),
+a press answered in under 2 seconds while a list of about a megabyte arrives at 36 KB/s,
+whose card stays away (`card-to-press`, `heavy-archive`),
 and INF-6476's removal heard right behind a feed line the phone answers with a read (`remove` with `feedFirst`),
 through the test home's relay,
 which can slow,
@@ -2423,6 +2425,9 @@ whether or not it is the card up,
 the Tasks list's line for a card put aside again,
 and the composer's line for a message.
 An accepted change waits up to 15 seconds for the snapshot that shows it, then goes quietly, even when the phone reconnected meanwhile.
+The 15 seconds start over while a push its answer went ahead of is still on its way,
+or while the phone reads the cards again after a `reload` (`PhonePassed`; `docs/connection.md`, "Pacing and liveness"),
+so on a slow link a pressed card stays away until the list without it has landed.
 A change whose answer was lost to a disconnect stays shown until the first snapshot after reconnecting, which retires it or takes it back with "Could not confirm the change.
 Check your computer before sending it again."
 A push the welcome replays can predate the change, so it only retires; the snapshots that can take a change back are the reads after the welcome and the pushes newer than it.
@@ -2439,7 +2444,9 @@ The desktop's tests, the iPhone's and Android's replay it, so the three predict 
 Each phone also runs its real ledger and its Settings draws through every order of a few presses,
 their answers,
 the computer's lists and one drop of the link (`PhonePressOrdersTests`,
-`PhonePressOrdersTest`).
+`PhonePressOrdersTest`),
+and through every order in which the lists an answer went ahead of land, are replaced, or are cut off and sent or read again (`PhonePassedTests`,
+`PhonePassedTest`).
 The desktop window and the browser page take it through a press ledger of their own (`primitives/predicted-changes.md`).
 A native draft, last turn, task and transcript are never written to the phone’s saved connection file.
 

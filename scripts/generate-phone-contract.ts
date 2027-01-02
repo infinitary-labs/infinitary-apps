@@ -144,12 +144,14 @@ try {
   const callVoiceSectionsChange = "call-voice-sections";
   // The phone lists it, so its call's voice comes between the parts of a long frame.
   const callBetweenPartsChange = "call-between-parts";
+  // The phone lists it, so a tap's answer comes between the parts of a long frame too.
+  const answersBetweenPartsChange = "answers-between-parts";
   // The phone lists it, so its home sends each exchange of the call as a turn, which the phone draws as the window does.
   const callTurnsChange = "call-turns";
   // The phone lists it, so its home names a call that ended on the account's limit as `limited`.
   const callEndLimitedChange = "call-end-limited";
   for (const change of [callVoiceMovesChange, callVoiceHeldPressesChange, callOutputChange, callVoiceCardIdsChange,
-    callVoiceSectionsChange, callBetweenPartsChange, callTurnsChange, callElsewhereChange, callEndLimitedChange])
+    callVoiceSectionsChange, callBetweenPartsChange, answersBetweenPartsChange, callTurnsChange, callElsewhereChange, callEndLimitedChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   const voiceMoves = await runner.import<typeof import("../src/shared/voiceMoves.ts")>(join(REPO_ROOT, "src/shared/voiceMoves.ts"));
   // The voice's English refusals: a word for each, and a function's sample words for its one argument. A refusal
@@ -426,6 +428,7 @@ public enum PhoneContract {
     public static let callVoiceSections = ${JSON.stringify(callVoiceSectionsChange)}
     public static let callOutput = ${JSON.stringify(callOutputChange)}
     public static let callBetweenParts = ${JSON.stringify(callBetweenPartsChange)}
+    public static let answersBetweenParts = ${JSON.stringify(answersBetweenPartsChange)}
     public static let cardsDelta = ${JSON.stringify(cardsDeltaChange)}
     public static let changedCards = ${JSON.stringify(CARDS_DELTA_CHANNEL)}
     public static let callTurns = ${JSON.stringify(callTurnsChange)}
@@ -738,7 +741,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     `    val cloudProviders = listOf(${CLOUD_PROVIDERS.map((id) => `${kt(id)} to ${kt(CLOUD_NAMES[id])}`).join(", ")})`,
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
-      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, cardsDelta: cardsDeltaChange, changedCards: CARDS_DELTA_CHANNEL, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
+      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, answersBetweenParts: answersBetweenPartsChange, cardsDelta: cardsDeltaChange, changedCards: CARDS_DELTA_CHANNEL, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange, namedSignIns: namedSignInsChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,

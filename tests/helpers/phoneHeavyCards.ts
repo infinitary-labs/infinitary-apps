@@ -139,6 +139,18 @@ export function phoneHeavyCards(core: Core, home: HeavyCardsHome) {
           archive = card;
           return { card };
         }
+        case "POST card-to-press": {
+          // INF-24039: a small card with a choice, to press while `heavy-archive`'s list goes out. The press closes it,
+          // so `away-cleanup` never has to.
+          const card = core.services.supervisor.addFirstmateCard({
+            id: "phone-card-to-press",
+            title: "Send the harbour's weekly note",
+            body: "<p>The note is ready to go out.</p>",
+            actions: [{ id: "go", label: "Send it", default: true }],
+          });
+          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+          return { card };
+        }
         case "POST heavy-archive-close": {
           const card = archive;
           if (!card || !awayCards.includes(card))

@@ -631,7 +631,8 @@ The read of waiting approvals always goes ahead,
 as the fingerprint prompt waits on it,
 so a refusal this computer then says itself (`MacApprover`) waits until the device is no longer `behind` (`ViewBackend.passedLanded`).
 When a newer whole list replaces that push, its empty push names the newer one in `by`, and the device waits for that one.
-The phones do not list the change: their own 15-second wait would bring a pressed card back while its list still arrives.
+The phone apps keep the same rule (`PhonePassed` in each phone's kit, over an accepted press's own 15 seconds):
+`PhoneWeakLinkTests` and Android's `PhoneWeakLinkTest` press a card while a long list arrives at 36 KB/s, and the answer comes in under 2 seconds.
 
 The kernel's send buffer and anything between the home and the device read eagerly, so the socket's own `bufferedAmount` says nothing about what a device has received; only its answers do.
 `behind` counts what waits in the outbox and in the socket together, except the answers to the device's own requests that wait in the outbox (`Outbox.waitingAnswers`).

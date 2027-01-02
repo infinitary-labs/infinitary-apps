@@ -403,6 +403,62 @@ import PhoneTestIdentity
         try await finish(session)
     }
 
+    /// INF-24039: the computer ended the card list it was sending before it answered a press, 81 s later behind one of
+    /// 2.41 MB at 36 KB/s. The answer now comes between the list's parts (`answers-between-parts`). The list here takes
+    /// about 30 s, past the 15 s an accepted press otherwise waits for the cards to show it, and the cards that show it
+    /// come behind that list, so the pressed card stays away until they do.
+    func testAPressWhileALongCardListArrivesIsAnsweredAndTheCardStaysAway() async throws {
+        let session = try await joined()
+        // The heavy card and this connection leave the home shared with the other checks, even when this one fails.
+        addTeardownBlock {
+            await session.stop()
+            guard let control = ProcessInfo.processInfo.environment["PHONE_TEST_HOME"],
+                  let url = URL(string: control + "/away-cleanup") else { return }
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            _ = try? await URLSession.shared.data(for: request)
+        }
+        let shown = try await home("card-to-press")
+        let pressed = try XCTUnwrap(shown["card"] as? String)
+        // Slow before the phone connects, so what the home lets go ahead of an answer fits this link from the start.
+        try await shape(bytesPerSec: 36_000, delayMs: 50)
+        let watch = Watch(session)
+        session.start()
+        try await inReach(session, watch, within: 60)
+        try await settled(session, watch)
+        let card = try XCTUnwrap(session.cards.first { $0.id == pressed }, "The card to press is up")
+        let dials = try await readings().dials.count
+        let archived = try await home("heavy-archive")
+        let archive = try XCTUnwrap(archived["card"] as? String)
+        try await watch.hold(3)
+        let asked = watch.now
+        _ = try await session.change(.choose(card: pressed, lifecycle: card.lifecycleID, offer: card.offerID), .act,
+                                     [.string(pressed), .string("go"), .string("chrome")])
+        let answered = watch.now - asked
+        XCTAssertLessThan(answered, 2, "The press waited for the card list")
+        XCTAssertFalse(session.cards.contains { $0.id == archive }, "The card list had arrived, so nothing kept the answer waiting")
+        var back: Double?
+        func stillAway() {
+            if back == nil, session.cards.contains(where: { $0.id == pressed }) { back = watch.now - asked }
+        }
+        try await watch.until(180, "the card list arrived") {
+            stillAway()
+            return session.cards.contains { $0.id == archive }
+        }
+        let landed = watch.now - asked
+        XCTAssertGreaterThan(landed, 16, "The card list outlasted an accepted press's own wait")
+        // The cards the press changed come right behind the list, and the wait that was held ends after them.
+        try await watch.until(20, "the press settled") {
+            stillAway()
+            return !session.passed.behind && watch.now - asked > landed + 2
+        }
+        XCTAssertNil(back, "The pressed card came back \(back ?? 0) s after the press, answered in \(answered) s, the list in \(landed) s")
+        let after = try await readings().dials.count
+        XCTAssertEqual(after, dials, "One connection carried the list and the answer")
+        _ = try await home("away-cleanup")
+        try await finish(session)
+    }
+
     /// INF-2832: a computer that answers the phone's pings but never a read, and sends nothing else, is stuck. Hearing
     /// every part of a long answer changes nothing for it: the phone still cuts it `ReadOnlySession.answerWait` after
     /// the read, though its pings were answered all along, and dials again.

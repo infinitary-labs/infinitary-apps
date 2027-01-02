@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "phone-taps-pass-long-lists",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Taps answer quickly on a slow connection",
+      "body": "On iPhone, iPad and Android, a tap on a card over a slow connection no longer waits for the whole card list to finish loading. A card you answered also stays away while the list is still on its way.",
+      "noPicture": "Only how soon a tap is answered changed; the screens look the same.",
+      "noDocsSite": "The docs site does not describe how long a tap takes to be answered.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

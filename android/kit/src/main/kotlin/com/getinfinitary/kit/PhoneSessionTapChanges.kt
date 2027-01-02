@@ -25,6 +25,7 @@ internal class PhoneSessionTapChanges(
     private val tap: () -> Unit,
     private val readTurn: () -> Unit,
     private val noteUsage: (PhoneDiagnosticEvent) -> Unit,
+    private val behind: () -> Boolean,
 ) {
     private val welcomes: Int get() = sessionWelcomes()
     private val changeRefusal: String? get() = sessionChangeRefusal()
@@ -80,12 +81,15 @@ internal class PhoneSessionTapChanges(
         return id
     }
 
-    /** The computer took it: drawn until a snapshot shows it, and no longer than [ACCEPTED_WAIT_MS]. */
+    /**
+     * The computer took it: drawn until a snapshot shows it, and no longer than [ACCEPTED_WAIT_MS] after the last push its
+     * answer may have gone ahead of.
+     */
     private fun accept(id: Int) {
         step(PhoneIntentLedger.Event.Accepted(id, welcomes))
         if (ledger.intent(id) == null) return
         scope.launch {
-            delay(ACCEPTED_WAIT_MS)
+            do delay(ACCEPTED_WAIT_MS) while (behind() && ledger.intent(id) != null)
             if (step(PhoneIntentLedger.Event.Waited(id))) refold()
         }
     }

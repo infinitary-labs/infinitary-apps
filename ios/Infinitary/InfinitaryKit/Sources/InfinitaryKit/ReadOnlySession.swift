@@ -436,6 +436,9 @@ import Observation
     @ObservationIgnored private var servingOverTailscale = false
     @ObservationIgnored private var epoch: String?
     @ObservationIgnored private var sequence = 0
+    @ObservationIgnored private(set) var passed = PhonePassed()
+    /// How long an accepted change may wait for the snapshot that shows it; a test shortens it.
+    @ObservationIgnored var acceptedWait: Duration = .seconds(15)
     @ObservationIgnored private var nextID = 0
     @ObservationIgnored private var pending: [Int: String] = [:]
     @ObservationIgnored private var order = ReadOrder()
@@ -757,7 +760,7 @@ import Observation
     /// next connection (`owed`).
     private func takeHeld(on socket: any PhoneSocket) async {
         for frame in moving.drain() {
-            do { try await receive(frame, on: socket, ofCall: false) } catch { return }
+            do { try await receive(frame, on: socket, between: false) } catch { return }
         }
     }
 
@@ -1117,7 +1120,7 @@ import Observation
                         PhoneContract.homeMoveReachPhone,
                         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses,
                         PhoneContract.callVoiceCardIds, PhoneContract.callVoiceSections,
-                        PhoneContract.callBetweenParts, PhoneContract.cardsDelta, PhoneContract.callTurns, PhoneContract.browserDialogs, PhoneContract.callEndLimited]]
+                        PhoneContract.callBetweenParts, PhoneContract.answersBetweenParts, PhoneContract.cardsDelta, PhoneContract.callTurns, PhoneContract.browserDialogs, PhoneContract.callEndLimited]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }
@@ -1177,7 +1180,7 @@ import Observation
                 guard current == generation, !Task.isCancelled else { break }
                 if case .lookAtHeld(let at) = arrival {
                     for frame in moving.letGo(at: at) {
-                        try await receive(frame, on: socket, ofCall: false)
+                        try await receive(frame, on: socket, between: false)
                         guard current == generation, !Task.isCancelled, !removed else { break }
                     }
                     guard current == generation, !Task.isCancelled, !removed else { break }
@@ -1206,7 +1209,7 @@ import Observation
                 // A push that waits is still the computer talking.
                 if ready.isEmpty { hear(); framed = .now }
                 for frame in ready {
-                    try await receive(frame, on: socket, ofCall: PhoneParts.isCall(whole[0]))
+                    try await receive(frame, on: socket, between: PhoneParts.comesBetween(whole[0]))
                     if frame.frame["t"] as? String == "welcome" { welcomed = true }
                     guard current == generation, !Task.isCancelled, !removed else { break }
                 }
@@ -1237,14 +1240,14 @@ import Observation
         return reached
     }
 
-    private func receive(_ decoded: PhoneFrame, on socket: any PhoneSocket, ofCall: Bool) async throws {
+    private func receive(_ decoded: PhoneFrame, on socket: any PhoneSocket, between: Bool) async throws {
         let frame = decoded.frame
         guard let kind = frame["t"] as? String else { throw PhoneError.invalidReply }
         // A welcome is heard only once it is this phone's home: a home it refuses never keeps the words at In reach.
         if kind != "welcome" { hear(); framed = .now }
-        // A held catch-up covers only the run of replayed pushes; anything else shows it first, but a call's frame,
-        // which may come in the middle of that run.
-        if kind != "push", !ofCall { showHeld() }
+        // A held catch-up covers only the run of replayed pushes; anything else shows it first, but a frame that comes
+        // between parts, which may come in the middle of that run.
+        if kind != "push", !between { showHeld() }
         switch kind {
         case "welcome":
             guard let epoch = frame["epoch"] as? String, !epoch.isEmpty,
@@ -1259,7 +1262,7 @@ import Observation
             hear(); framed = .now
             if let welcomed = PhoneTakeOver.welcomed(mac, frame: frame) { mac = welcomed; onMacChanged?(mac) }
             if let kept = PhoneHomeMove.kept(mac, welcome: homeNumber) { mac = kept; onMacChanged?(mac) }
-            if catchUp == "reload" { self.sequence = seq; primed = false; notified = [:]; awaited = []; caughtUp = false; owed = []; sitesRead = false }
+            if catchUp == "reload" { self.sequence = seq; passed.reloaded(at: seq); primed = false; notified = [:]; awaited = []; caughtUp = false; owed = []; sitesRead = false }
             access = frame["access"] as? String == "full" ? "full" : "read"
             homeVersion = frame["protocolVersion"] as? String
             self.epoch = epoch
@@ -1376,6 +1379,7 @@ import Observation
             if seq <= sequence { return }
             guard seq == sequence + 1 else { epoch = nil; throw PhoneError.invalidReply }
             sequence = seq
+            passed.landed(seq, replacedBy: frame["by"] as? Int)
             let replayed = seq <= welcomeSeq
             if !replayed { showHeld() }
             let holding = held != nil
@@ -1518,6 +1522,7 @@ import Observation
             }
         case "result":
             guard let id = frame["id"] as? Int else { throw PhoneError.invalidReply }
+            if let after = frame["after"] as? Int { passed.answered(after: after) }
             if let (_, continuation) = calls.removeValue(forKey: id) {
                 waitingSince.removeValue(forKey: id)
                 if frame["ok"] as? Bool == true, frame["value"] != nil {
@@ -1622,6 +1627,7 @@ import Observation
 
     private func markReady(_ channel: String) {
         ready.insert(channel); owed.remove(channel)
+        if channel == PhoneContract.cards { passed.cardsRead() }
         if initialReads.allSatisfy({ ready.contains($0) }) { caughtUp = true }
         guard reachReads.allSatisfy({ ready.contains($0) }) else { return }
         let reached = contact != "in-reach"
